@@ -1,6 +1,8 @@
 # Storylines · Hexagonal architecture in action
 
-Three different films for #190, in words only (HyperFrames `story.md`). The user picks one; the picked one becomes `script.md` and then the storyboard. All three tell the realistic mode (Auth0 only) and use only facts from the repository.
+Three different films for #190, in words only (HyperFrames `story.md`).
+
+**Decision (user, 2026-11-28):** **A** is video 1 (`script.md`). **B** moves to video 2 ([#191](https://github.com/dawnrock/Proyect-DDD-Claude/issues/191)) as its second half, after the move from layers to hexagonal, so each video keeps one idea. C is not used. All three tell the realistic mode (Auth0 only) and use only facts from the repository.
 
 **The one thing to remember:** the technology at the edge changes; the core stays the same.
 
@@ -13,7 +15,7 @@ Three different films for #190, in words only (HyperFrames `story.md`). The user
 
 ---
 
-## A · One transfer, three doors (recommended)
+## A · One transfer, three doors (picked for video 1)
 
 *It follows one real example from start to end, with people the viewer can name, and it ends on a fact the repository proves.*
 
@@ -25,7 +27,7 @@ Three different films for #190, in words only (HyperFrames `story.md`). The user
 - **Sound:** the user's voice carries it; a very low, steady pulse under it (optional); a soft tick when a door opens.
 - **Length:** about 2:15-2:45.
 
-## B · Change the edge, keep the core
+## B · Change the edge, keep the core (moved to video 2, #191)
 
 *The bold one: a before/after told with the project's own history.*
 

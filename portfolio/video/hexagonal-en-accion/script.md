@@ -1,6 +1,6 @@
 # Script · Hexagonal architecture in action
 
-Storyline **A · One transfer, three doors** (`STORYLINES.md`). Narration and on-screen text in Spanish (#189); the rest of this file in English. Status: **draft, waiting for the user's approval** (plan task T4).
+Storyline **A · One transfer, three doors** (`STORYLINES.md`). Narration and on-screen text in Spanish (#189); the rest of this file in English. Storyline A picked by the user on 2026-11-28 (B goes to video 2, #191). Status: **draft, waiting for the user's approval** (plan task T4).
 
 - **One idea:** cambia la tecnología del borde; el núcleo sigue igual.
 - **Length:** about 400 spoken words → about 2:40 at 150 words per minute. No cap (decided by the user on 2026-11-28); the draft voice will give the real length.
