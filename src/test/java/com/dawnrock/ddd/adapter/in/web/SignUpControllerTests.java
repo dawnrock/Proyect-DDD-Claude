@@ -102,9 +102,11 @@ class SignUpControllerTests {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("role=\"progressbar\"")))
                     .andExpect(content().string(containsString("aria-valuemin=\"0\" aria-valuemax=\"3\" aria-valuenow=\"1\"")))
-                    .andExpect(content().string(containsString("style=\"width: 33%\"")))
+                    // #206: el ancho del paso es una clase de app.css, no un style en línea (CSP)
+                    .andExpect(content().string(not(containsString("style=\"width"))))
                     // #126: con nombre de transición de vista, la barra crece de un paso al siguiente
-                    .andExpect(content().string(containsString("<div class=\"progress-bar signup-progress-bar\"")));
+                    .andExpect(content().string(containsString(
+                            "<div class=\"progress-bar signup-progress-bar signup-progress-step-1\"")));
         }
 
         @Test
@@ -150,7 +152,7 @@ class SignUpControllerTests {
                     .andExpect(status().isOk())
                     .andExpect(view().name("signup/data"))
                     .andExpect(content().string(containsString(
-                            com.dawnrock.ddd.application.OpenAccountCommandDef.TAX_ID_MESSAGE)))
+                            com.dawnrock.ddd.application.OpenAccountCommand.TAX_ID_MESSAGE)))
                     .andExpect(content().string(containsString("El correo electrónico no es válido")));
         }
 
@@ -317,9 +319,8 @@ class SignUpControllerTests {
     }
 
     private static AccountSummary openedAccount(UUID id) {
-        return AccountSummary.builder().id(id).accountNumber("ES2199990001220000000001")
-                .holderName("Margaret Hamilton").segment("RETAIL").balance(new BigDecimal("100.00"))
-                .currency("EUR").build();
+        return new AccountSummary(id, "ES2199990001220000000001", "Margaret Hamilton", "RETAIL",
+                new BigDecimal("100.00"), "EUR");
     }
 
     @Nested
@@ -484,9 +485,8 @@ class SignUpControllerTests {
     class SesionTrasElAlta {
 
         private AccountDetails details(UUID id) {
-            return AccountDetails.builder().id(id).accountNumber("ES2199990001220000000001")
-                    .holderName("Margaret Hamilton").segment("RETAIL").balance(new BigDecimal("100.00"))
-                    .currency("EUR").build();
+            return AccountDetails.of(id, "ES2199990001220000000001", "Margaret Hamilton", "RETAIL",
+                    new BigDecimal("100.00"), "EUR");
         }
 
         @Test

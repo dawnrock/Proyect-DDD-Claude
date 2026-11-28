@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.dawnrock</groupId>
@@ -28,22 +28,22 @@
     </scm>
     <properties>
         <java.version>21</java.version>
-        <immutables.version>2.12.3</immutables.version>
         <!-- Librerías del frontend web servidas como WebJars (ADR 0016, #124) -->
         <bootstrap.version>5.3.8</bootstrap.version>
         <htmx.version>2.0.11</htmx.version>
-        <alpinejs.version>3.17.5</alpinejs.version>
         <lucide-static.version>1.67.0</lucide-static.version>
         <webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
         <!-- spring-boot:run arranca con los datos de demostración (#11); -Dspring-boot.run.profiles=default lo evita -->
         <spring-boot.run.profiles>demo</spring-boot.run.profiles>
         <!-- Análisis estático en ./mvnw verify (ADR 0020), con las versiones del curso de Clean Code -->
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
-        <checkstyle.version>14.3.0</checkstyle.version>
+        <checkstyle.version>14.4.0</checkstyle.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <!-- Línea base de PMD; ./mvnw pmd:pmd -Dpmd.baseline= enseña también los smells que ya existían -->
         <pmd.baseline>${project.basedir}/pmd-baseline.properties</pmd.baseline>
         <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
+        <!-- Detectores de seguridad de OWASP para SpotBugs (#205, ADR 0020) -->
+        <findsecbugs.version>1.14.0</findsecbugs.version>
     </properties>
     <dependencies>
         <dependency>
@@ -91,6 +91,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>
+        <!-- Inicio de sesión con Auth0, OAuth2/OIDC (#196): justificado en docs/adr/0024-oauth2-oidc-auth0.md -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+        </dependency>
         <!-- Frontend web (ADR 0016): WebJars con rutas sin versión gracias a webjars-locator-lite -->
         <dependency>
             <groupId>org.webjars</groupId>
@@ -109,11 +114,6 @@
         </dependency>
         <dependency>
             <groupId>org.webjars.npm</groupId>
-            <artifactId>alpinejs</artifactId>
-            <version>${alpinejs.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.webjars.npm</groupId>
             <artifactId>lucide-static</artifactId>
             <version>${lucide-static.version}</version>
         </dependency>
@@ -121,12 +121,6 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
-        </dependency>
-        <dependency>
-            <groupId>org.immutables</groupId>
-            <artifactId>value-annotations</artifactId>
-            <version>${immutables.version}</version>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -177,7 +171,7 @@
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>
-            <version>1.5.0</version>
+            <version>1.5.1</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -224,11 +218,6 @@
                             <artifactId>lombok</artifactId>
                             <version>${lombok.version}</version>
                         </path>
-                        <path>
-                            <groupId>org.immutables</groupId>
-                            <artifactId>value</artifactId>
-                            <version>${immutables.version}</version>
-                        </path>
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
@@ -259,10 +248,6 @@
                 <configuration>
                     <configLocation>checkstyle.xml</configLocation>
                     <propertyExpansion>checkstyle.suppressions.file=${project.basedir}/checkstyle-suppressions.xml</propertyExpansion>
-                    <!-- Solo el código escrito a mano: el que genera Immutables en target/generated-sources no se puede corregir -->
-                    <sourceDirectories>
-                        <sourceDirectory>${project.build.sourceDirectory}</sourceDirectory>
-                    </sourceDirectories>
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
                     <testSourceDirectories>
                         <testSourceDirectory>${project.build.testSourceDirectory}</testSourceDirectory>
@@ -290,11 +275,6 @@
                         <ruleset>pmd-ruleset.xml</ruleset>
                     </rulesets>
                     <includeTests>true</includeTests>
-                    <!-- Solo el código escrito a mano: el que genera Immutables no se puede corregir -->
-                    <excludeRoots>
-                        <excludeRoot>${project.build.directory}/generated-sources</excludeRoot>
-                        <excludeRoot>${project.build.directory}/generated-test-sources</excludeRoot>
-                    </excludeRoots>
                     <!-- Los smells que ya existían no hacen fallar el build ni salen en el informe; los nuevos, sí -->
                     <excludeFromFailureFile>${pmd.baseline}</excludeFromFailureFile>
                     <printFailingErrors>true</printFailingErrors>
@@ -318,6 +298,14 @@
                 <version>${spotbugs-maven-plugin.version}</version>
                 <configuration>
                     <excludeFilterFile>${project.basedir}/spotbugs-exclude.xml</excludeFilterFile>
+                    <!-- Find Security Bugs (#205, ADR 0020): inyecciones, XSS, criptografía débil, redirecciones y CSRF -->
+                    <plugins>
+                        <plugin>
+                            <groupId>com.h3xstream.findsecbugs</groupId>
+                            <artifactId>findsecbugs-plugin</artifactId>
+                            <version>${findsecbugs.version}</version>
+                        </plugin>
+                    </plugins>
                 </configuration>
                 <executions>
                     <execution>

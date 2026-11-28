@@ -91,16 +91,11 @@ class DddLabApplicationTests {
 	@ExtendWith(OutputCaptureExtension.class)
 	@DisplayName("Un ingreso llega al consumidor de auditoría a través del publicador de eventos")
 	void aDepositReachesTheAuditConsumer(CapturedOutput output) {
-		Caller admin = Caller.builder().username("admin").admin(true).build();
-		UUID accountId = commands.openAccount(admin, OpenAccountCommand.builder()
-				.holderName("Ada Lovelace")
-				.holderTaxId("12345678Z")
-				.holderEmail("ada@example.com")
-				.initialDeposit(new BigDecimal("100"))
-				.ownerUsername("ada")
-				.build()).id();
+		Caller admin = Caller.administrator("admin");
+		UUID accountId = commands.openAccount(admin, OpenAccountCommand.of("Ada Lovelace", "12345678Z", "ada@example.com",
+        new BigDecimal("100"), "ada")).id();
 
-		movements.deposit(admin, DepositCommand.builder().accountId(accountId).amount(new BigDecimal("25")).build());
+		movements.deposit(admin, DepositCommand.of(accountId, new BigDecimal("25")));
 		// Desde #165 los eventos se guardan en el outbox y los entrega el relé, no la propia transacción
 		context.getBean(OutboxRelay.class).relayPending();
 
@@ -539,11 +534,12 @@ class DddLabApplicationTests {
 							.formatted(URLEncoder.encode(" Ada ", StandardCharsets.UTF_8), PASSWORD, csrf.group(1))))
 					.build(), HttpResponse.BodyHandlers.ofString());
 
-			String location = login.headers().firstValue("Location").orElseThrow();
-			assertThat(location).doesNotContain("login");
+			// Desde Spring Boot 4.2 la redirección es relativa («/»); el navegador la resuelve contra la página del login
+			URI location = URI.create(url("/login")).resolve(login.headers().firstValue("Location").orElseThrow());
+			assertThat(location.getPath()).doesNotContain("login");
 			HttpClient browser = HttpClient.newBuilder().cookieHandler(cookies)
 					.followRedirects(HttpClient.Redirect.NORMAL).build();
-			HttpResponse<String> home = browser.send(HttpRequest.newBuilder(URI.create(location))
+			HttpResponse<String> home = browser.send(HttpRequest.newBuilder(location)
 					.header("Accept", "text/html").GET().build(), HttpResponse.BodyHandlers.ofString());
 			assertThat(home.body()).contains("<span>ada</span>");
 		}
@@ -790,17 +786,22 @@ class DddLabApplicationTests {
 
 			assertThat(response.statusCode()).isEqualTo(200);
 			assertThat(response.uri().getPath()).isEqualTo("/api-docs/index.html");
-			assertThat(response.body()).contains("SwaggerUIBundle");
+			assertThat(response.body()).contains("swagger-ui-bundle.js", "<script src=\"init.js\"></script>");
 		}
 
 		@Test
-		@DisplayName("La página de Swagger UI se sirve sin credenciales y carga el contrato escrito a mano")
+		@DisplayName("La página de Swagger UI y su init.js se sirven sin credenciales y cargan el contrato escrito a mano")
 		void theSwaggerUiPageIsServedWithoutCredentials() throws Exception {
 			HttpResponse<String> response = http.send(HttpRequest.newBuilder(URI.create(url("/api-docs/index.html"))).GET().build(),
 					HttpResponse.BodyHandlers.ofString());
 
 			assertThat(response.statusCode()).isEqualTo(200);
-			assertThat(response.body()).contains("SwaggerUIBundle", "url: '/openapi.yaml'", "integrity=\"sha384-");
+			assertThat(response.body()).contains("swagger-ui-bundle.js", "integrity=\"sha384-");
+			// El arranque va en init.js, no en línea (CSP, #206)
+			HttpResponse<String> init = http.send(HttpRequest.newBuilder(URI.create(url("/api-docs/init.js"))).GET().build(),
+					HttpResponse.BodyHandlers.ofString());
+			assertThat(init.statusCode()).isEqualTo(200);
+			assertThat(init.body()).contains("SwaggerUIBundle", "url: '/openapi.yaml'");
 		}
 	}
 

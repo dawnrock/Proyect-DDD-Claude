@@ -3,6 +3,7 @@ package com.dawnrock.ddd.adapter.in.rest;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -29,6 +30,7 @@ import com.dawnrock.ddd.adapter.in.TooManyLoginAttemptsException;
  * inicio de sesión de la web.
  */
 @Component
+@ConditionalOnBooleanProperty(name = "app.auth.local", matchIfMissing = true)
 public class AccessTokenIssuer {
 
     static final String ROLES_CLAIM = "roles";
@@ -71,10 +73,6 @@ public class AccessTokenIssuer {
                 .build();
         String token = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
                 .getTokenValue();
-        return TokenResponse.builder()
-                .accessToken(token)
-                .tokenType(TOKEN_TYPE)
-                .expiresIn(properties.ttl().toSeconds())
-                .build();
+        return new TokenResponse(token, TOKEN_TYPE, properties.ttl().toSeconds());
     }
 }

@@ -1,6 +1,6 @@
 name: CI
 
-# Lo determinista (compilar, tests JUnit, reglas de ArchUnit, reglas del dominio) lo hace el CI,
+# Lo determinista (compilar, tests JUnit, reglas de ArchUnit, que incluyen las del dominio) lo hace el CI,
 # no el agente. Se ejecuta en las ramas de fase y en sus PR; master está congelada.
 on:
   push:
@@ -9,26 +9,41 @@ on:
     branches: [Monolithic, Hexagonal]
 
 jobs:
+  # Revisión de dependencias (#204, OWASP A06): falla si la PR añade o sube una dependencia (Maven, acciones) con una
+  # vulnerabilidad conocida de severidad alta o crítica. Usa el grafo de dependencias de GitHub (repositorio público).
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Dependencias con vulnerabilidades conocidas
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+
   verify:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # para comparar la PR con su rama base
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -42,14 +57,11 @@ jobs:
       - name: Tests de los scripts (node:test)
         run: node --test "scripts/*.test.mjs"
 
-      - name: Reglas del dominio (Lombok / Immutables / dependencias)
-        run: node .claude/skills/ddd-building-block/scripts/check-domain.mjs
-
       - name: Contrato OpenAPI (Redocly)
         run: npx --yes @redocly/cli@2.71.0 lint docs/api/openapi.yaml
 
       # Versionado del contrato (#112, ADR 0014): si cambia, sube info.version; si es incompatible, la mayor.
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         if: github.event_name == 'pull_request'
         with:
           go-version: '1.27'

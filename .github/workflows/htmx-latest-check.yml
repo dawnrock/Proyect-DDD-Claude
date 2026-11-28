@@ -1,0 +1,40 @@
+name: Aviso de htmx 4 estable
+
+# La migración a htmx 4 (#214) espera a que npm marque htmx 4 como «latest» (hoy lo es la 2.x y la 4.x es «next»).
+# Una vez al mes se mira la etiqueta y, la primera vez que sea 4.x, se avisa con un comentario en la #214. Es una
+# comprobación determinista: no hace falta una sesión de Claude. Se borra este workflow al migrar, en la propia #214,
+# junto con la regla de htmx de .github/dependabot.yml.
+on:
+  schedule:
+    - cron: '17 6 1 * *'   # día 1 de cada mes, 06:17 UTC
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Etiqueta «latest» de htmx en npm
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: '214'
+        run: |
+          latest="$(npm view htmx.org dist-tags.latest)"
+          echo "htmx.org latest: $latest"
+          case "$latest" in
+            4.*) ;;
+            *) echo "Todavía no es htmx 4: no se avisa."; exit 0 ;;
+          esac
+          if [ "$(gh issue view "$ISSUE" --repo "$GITHUB_REPOSITORY" --json state --jq .state)" != "OPEN" ]; then
+            echo "La #$ISSUE ya no está abierta: no se avisa."; exit 0
+          fi
+          # Un solo aviso: el comentario lleva una marca que se busca antes de escribir otro
+          if gh issue view "$ISSUE" --repo "$GITHUB_REPOSITORY" --json comments --jq '.comments[].body' \
+              | grep -q 'htmx-latest-check'; then
+            echo "Ya se avisó en la #$ISSUE."; exit 0
+          fi
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "<!-- htmx-latest-check -->
+          htmx $latest ya es la versión «latest» en npm: se puede retomar la migración de esta issue (el análisis está en los comentarios de arriba).
+
+          Al migrar, quitar la regla de htmx de \`.github/dependabot.yml\` y el workflow \`.github/workflows/htmx-latest-check.yml\`."

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Proyecto de práctica: aplicar **DDD con Java 21 + Spring Boot 4.1** sobre el dominio de cuentas corrientes, y la **arquitectura de IA de Claude Code** (skills, agentes, hooks, issues de GitHub). Parte del estado del Lab 22 del curso de DDD (solo `domain.model`).
+Proyecto de práctica: aplicar **DDD con Java 21 + Spring Boot 4.2** sobre el dominio de cuentas corrientes, y la **arquitectura de IA de Claude Code** (skills, agentes, hooks, issues de GitHub). Parte del estado del Lab 22 del curso de DDD (solo `domain.model`).
 
 El proyecto mantiene dos "fotografías" en ramas separadas:
 
@@ -22,11 +22,10 @@ Antes de tocar código, comprueba en qué rama estás (`git branch --show-curren
 ./mvnw spring-boot:run             # arranca en :8080 con el perfil demo (tres cuentas y sus operaciones); GET /actuator/health → {"status":"UP"}
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=default   # arranca sin datos de demostración
 node scripts/contract-test.mjs                       # pruebas de contrato (Schemathesis) contra el jar; requiere ./mvnw verify y schemathesis instalado (ADR 0013)
-node scripts/graphify.mjs update .                   # regenera el grafo del código (local, sin tokens)
-node scripts/graphify.mjs affected "<Clase>"         # quién depende de una clase (ADR 0010)
 ```
 
 - En Windows usa `mvnw.cmd`. Necesita Java 21 (`JAVA_HOME`).
+- Búsquedas en el código: Grep/Glob y, para referencias, definiciones e implementaciones de símbolos Java, la herramienta `LSP` del plugin `jdtls-lsp` (activado en `.claude/settings.json`; necesita `jdtls` en el `PATH`). Sin `jdtls`, todo funciona con Grep (ADR 0027).
 - Persistencia real con JPA y migraciones Flyway (ADR 0019): en local y en los tests, H2 en memoria en modo PostgreSQL (`jdbc:h2:mem:ddd`, consola en `/h2-console`); en producción (perfil `prod`, Render), PostgreSQL en Neon con `SPRING_DATASOURCE_URL`/`_USERNAME`/`_PASSWORD`. Los usuarios de Spring Security también están en la base de datos.
 - Análisis estático (ADR 0020): las reglas están en `checkstyle.xml`, `pmd-ruleset.xml` y `spotbugs-exclude.xml`, y los smells que ya existían, en `pmd-baseline.properties`. Ante un falso positivo, exclusión acotada con un comentario que diga por qué; nunca se ignora un aviso ni se salta el análisis en el CI.
 
@@ -46,14 +45,14 @@ En ambas fases el dominio no depende de Spring ni de `jakarta` y su estado es pr
 - Los agregados se crean con métodos factoría estáticos (`CheckingAccount.open(...)`) y constructor privado; solo cambian de estado mediante métodos de negocio.
 - Lenguaje ubicuo: usa los términos de `docs/dominio/glosario.md`. Si aparece un término nuevo, añádelo allí.
 
-### Lombok e Immutables: dónde sí y dónde no
+### Lombok y record: dónde sí y dónde no
 
 | Librería | Sí | No |
 | -------- | -- | -- |
 | Lombok | `@RequiredArgsConstructor` (inyección por constructor) y `@Slf4j` fuera del dominio. `@Getter`/`@Setter` en formularios web. `@Builder` solo en builders de test | Cualquier anotación en `domain..` (ADR 0009): accesores y `equals`/`hashCode` por id se escriben a mano |
-| Immutables | Commands, queries y vistas de `application`; DTOs de los adaptadores | Cualquier clase de `domain..` (su código generado deja dependencias `org.immutables` en el bytecode) |
+| `record` | Todos los objetos de datos: objetos de valor y eventos del dominio, commands, queries y vistas de `application`, peticiones y respuestas de los adaptadores. Validación y valores por defecto en el constructor compacto; se construyen con factorías estáticas con nombre (`Caller.customer(…)`, `DepositCommand.of(…)`) o el constructor canónico (ADR 0028) | Builders en código de producción. Immutables ya no se usa (ADR 0028) |
 
-ArchUnit no ve las anotaciones de Lombok (retención `SOURCE`): lo comprueba `node .claude/skills/ddd-building-block/scripts/check-domain.mjs`.
+Lombok genera accesores JavaBean (`getX()`/`setX()`). Las reglas del dominio (solo JDK, sin Lombok, estado privado, sin setters) las comprueba ArchUnit en `./mvnw verify`: Lombok deja `@lombok.Generated` en el bytecode y la regla D1 lo rechaza (ADR 0026).
 
 ## Flujo de trabajo con issues
 
@@ -71,7 +70,7 @@ ArchUnit no ve las anotaciones de Lombok (retención `SOURCE`): lo comprueba `no
 
 - `docs/ia/arquitectura-ia.md`: qué pieza de Claude Code hace qué en este repo.
 - `docs/arquitectura/fase-1-capas.md`, `docs/arquitectura/fase-2-hexagonal.md`: diseño objetivo de cada fase.
-- `docs/adr/`: decisiones (ramas por fase, Lombok/Immutables, Thymeleaf, Telegram…).
+- `docs/adr/`: decisiones (ramas por fase, Lombok y record, Thymeleaf, Telegram…).
 - `docs/dominio/glosario.md`: lenguaje ubicuo y reglas de negocio.
 - `docs/api/openapi.yaml`: contrato REST (cuando exista). Cualquier cambio en la API lo actualiza.
 - `docs/contracts/`: contratos back ↔ web acordados por funcionalidad.
@@ -80,5 +79,5 @@ ArchUnit no ve las anotaciones de Lombok (retención `SOURCE`): lo comprueba `no
 
 - No hagas push a `master` ni la uses como base de ninguna PR.
 - No uses `git push --force`, `--no-verify` ni `git add -A`.
-- No añadas dependencias fuera de las previstas (Lombok, Immutables, Thymeleaf, Mockito, ArchUnit) sin justificarlo en un ADR.
+- No añadas dependencias fuera de las previstas (Lombok, Thymeleaf, Mockito, ArchUnit) sin justificarlo en un ADR.
 - Los secretos (token de Telegram, `.env`) viven en `.claude/settings.local.json` o variables de entorno, nunca en el repositorio.

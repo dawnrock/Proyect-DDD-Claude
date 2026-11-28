@@ -41,7 +41,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
+import com.dawnrock.ddd.adapter.in.ContentSecurityPolicies;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
 import com.dawnrock.ddd.application.AccountSummary;
@@ -111,8 +113,8 @@ class ApiSecurityTests {
     }
 
     private static AccountSummary summary() {
-        return AccountSummary.builder().id(ID).accountNumber("ES9121000418450200051332").holderName("Ada Lovelace")
-                .segment("RETAIL").balance(new BigDecimal("100.00")).currency("EUR").build();
+        return new AccountSummary(ID, "ES9121000418450200051332", "Ada Lovelace", "RETAIL", new BigDecimal("100.00"),
+                "EUR");
     }
 
     @Nested
@@ -142,7 +144,7 @@ class ApiSecurityTests {
                             .contentType(MediaType.APPLICATION_JSON).content(OPEN_BODY))
                     .andExpect(status().isCreated());
 
-            verify(commands).openAccount(eq(Caller.builder().username("admin").admin(true).build()), any());
+            verify(commands).openAccount(eq(Caller.administrator("admin")), any());
         }
 
         @Test
@@ -159,7 +161,7 @@ class ApiSecurityTests {
             mvc.perform(post("/api/accounts").header(HttpHeaders.AUTHORIZATION, noRoles)
                             .contentType(MediaType.APPLICATION_JSON).content(OPEN_BODY))
                     .andExpect(status().isForbidden());
-            verify(queries).listAccounts(Caller.builder().username("ada").admin(false).build());
+            verify(queries).listAccounts(Caller.customer("ada"));
             verifyNoInteractions(commands, movements);
         }
 
@@ -184,7 +186,9 @@ class ApiSecurityTests {
             mvc.perform(get("/api/accounts"))
                     .andExpect(status().isUnauthorized())
                     .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Bearer"))
-                    .andExpect(jsonPath("$.title").value("No autenticado"));
+                    .andExpect(jsonPath("$.title").value("No autenticado"))
+                    // Con autenticación local, el token se pide a la propia API (#199)
+                    .andExpect(jsonPath("$.detail").value(ApiSecurityConfig.MISSING_TOKEN_DETAIL));
             verifyNoInteractions(queries);
         }
 
@@ -256,6 +260,27 @@ class ApiSecurityTests {
             mvc.perform(get("/api/accounts").header(HttpHeaders.AUTHORIZATION, "Bearer " + forged))
                     .andExpect(status().isUnauthorized());
             verifyNoInteractions(queries);
+        }
+    }
+
+    @Nested
+    @DisplayName("Cabeceras de seguridad (#206, ADR 0025)")
+    class SecurityHeaders {
+
+        @Test
+        @DisplayName("Toda respuesta de la API, con o sin token y con o sin permiso, prohíbe cargar nada y que la enmarquen")
+        void everyApiResponseForbidsLoadingAnythingAndFraming() throws Exception {
+            given(queries.listAccounts(any(Caller.class))).willReturn(List.of());
+
+            for (ResultActions response : List.of(
+                    mvc.perform(get("/api/accounts").header(HttpHeaders.AUTHORIZATION, bearer("ada"))),
+                    mvc.perform(get("/api/accounts")),
+                    mvc.perform(post("/api/accounts").header(HttpHeaders.AUTHORIZATION, bearer("ada"))
+                            .contentType(MediaType.APPLICATION_JSON).content(OPEN_BODY)))) {
+                response.andExpect(header().string("Content-Security-Policy", ContentSecurityPolicies.api()))
+                        .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                        .andExpect(header().string("Permissions-Policy", ContentSecurityPolicies.PERMISSIONS_POLICY));
+            }
         }
     }
 }
