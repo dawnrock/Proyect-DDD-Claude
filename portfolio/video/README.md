@@ -56,5 +56,6 @@ HyperFrames generates a `CLAUDE.md` and an `AGENTS.md` in each project it scaffo
 - Only what exists in the repository, as it is today: names, routes and figures are checked against the code (Grep or the Java LSP, ADR 0027).
 - The monA Bank brand (ADR 0022 and 0023): palette, logo, the A's slant, Tektur for titles and Sora for text.
 - On-screen texts and narration in Spanish; code exactly as in the repository.
+- Working documents of each video (`STORYLINES.md`, `script.md`, the storyboard, reviews) in Spanish: they are the user's working documents, not project documentation (decided by the user on 2026-11-28). This README and `_shared/README.md` stay in English.
 - Length: whatever the script needs, within the usual length of the kind of video (about 2-3 min for an explainer).
 - No secrets or personal data on screen.

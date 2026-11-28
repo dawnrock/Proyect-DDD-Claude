@@ -20,6 +20,7 @@ Agreed with the user (2026-11-26 and 2026-11-28):
 - HyperFrames skills are installed **only in the working session** (`npx skills add heygen-com/hyperframes`), never committed; `.claude/` does not change.
 - HTML compositions are versioned in `portfolio/video/`; MP4 and audio files are **not** committed (they go to a GitHub release when #189 closes).
 - monA Bank brand style (ADR 0022, 0023): palette, logo, the A's slant, Tektur and Sora.
+- **Working documents in Spanish** (decided by the user on 2026-11-28): storylines, script, storyboard and reviews of each video are written in Spanish, because they are the user's working documents, not project documentation. The project documentation (this plan, the READMEs) stays in English.
 
 ### Out of scope
 
