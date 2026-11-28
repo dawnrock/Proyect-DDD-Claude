@@ -39,7 +39,7 @@ En ambas fases el dominio no depende de Spring ni de `jakarta` y su estado es pr
 
 ## Convenciones
 
-- Código (clases, métodos, variables) y **documentación** (`docs/`: planes, contratos, ADR, arquitectura, glosario, OpenAPI; y las plantillas que los generan) en **inglés**. Toda la documentación está ya en inglés (#70); la única excepción es `docs/analysis/`, que se queda en español.
+- Código (clases, métodos, variables) y **documentación** (`docs/`: planes, contratos, ADR, arquitectura, glosario, OpenAPI; y las plantillas que los generan) en **inglés**. Toda la documentación está ya en inglés (#70). Excepciones, en español: `docs/analysis/` y los documentos de trabajo de los vídeos de `portfolio/video/<vídeo>/` (líneas argumentales, guion, storyboard y revisiones), que son para el usuario; los README de `portfolio/video/` siguen en inglés.
 - La conversación con el usuario, los mensajes de error del dominio, los commits y los `@DisplayName` siguen en español.
 - Accesores estilo record (`id()`, `currentBalance()`), nunca `getX()`/`setX()` en el dominio.
 - Los agregados se crean con métodos factoría estáticos (`CheckingAccount.open(...)`) y constructor privado; solo cambian de estado mediante métodos de negocio.

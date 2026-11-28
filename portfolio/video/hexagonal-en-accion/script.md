@@ -55,9 +55,10 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| Cambia la tecnología del borde; el núcleo sigue igual. Esto es monA Bank. | La idea en una línea; después, el logo, «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace al repositorio | `pom.xml`, `CLAUDE.md` |
+| Cambia la tecnología del borde; el núcleo sigue igual. | La idea en una línea; después, el logo, «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace al repositorio | `pom.xml`, `CLAUDE.md` |
 
 ## Cambios respecto al plan
 
 - La puerta web enseña una **transferencia** en lugar de un ingreso, para que el mismo ejemplo recorra todas las puertas (la tarea T8 del plan hablaba de un ingreso con htmx; `TransferWebController` también responde con htmx).
 - El bloque de entradas no tiene un tiempo fijo: dura lo que necesiten sus seis frases.
+- Cierre (usuario, 28-11-2026): se quita «Esto es monA Bank». Sonaba a anuncio, y lo que se enseña es una arquitectura, no un producto.

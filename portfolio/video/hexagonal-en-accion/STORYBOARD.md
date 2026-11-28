@@ -191,7 +191,7 @@ Flechas finas desde cada adaptador hacia el centro, dibujándose a la vez. Una f
 
 - duration: 8s
 - scene: La idea en una línea; después, el logo, el stack y el enlace al repositorio.
-- voiceover: Cambia la tecnología del borde; el núcleo sigue igual. Esto es monA Bank.
+- voiceover: Cambia la tecnología del borde; el núcleo sigue igual.
 - reads: la idea (0-4s); el logo y «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» (4-8s); se mantiene 3 s
 - sound: silencio final
 
