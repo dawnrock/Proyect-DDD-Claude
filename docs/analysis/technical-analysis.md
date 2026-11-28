@@ -26,7 +26,7 @@
 | Contrato de la API | OpenAPI 3 (`docs/api/openapi.yaml`) + lint con Redocly CLI | 2.71.0 en la CI | CI |
 | CI | GitHub Actions (`ci.yml`) + scripts de Node | Node 22 | CI |
 | Despliegue | `Dockerfile` + Render (plan gratuito) | — | [guía](../deploy/render.md) |
-| Herramientas de IA | Claude Code (skills, agentes, hooks, workflows de GitHub) y Graphify | — | proceso de desarrollo |
+| Herramientas de IA | Claude Code (skills, agentes, hooks, workflows de GitHub) | — | proceso de desarrollo |
 
 Añadir una dependencia distinta de Lombok, Immutables, Thymeleaf, Mockito y ArchUnit exige un ADR (`CLAUDE.md`); por eso Spring Security tiene el [ADR 0008](../adr/0008-spring-security.md).
 
@@ -198,7 +198,6 @@ Parte del objetivo del proyecto es practicar un flujo de trabajo asistido por IA
 | Skills `ddd-building-block`, `hexagonal-adapter` | Plantillas y reglas para los bloques del dominio y para los puertos y adaptadores |
 | Agentes `backend-dev`, `web-dev` | Implementación en paralelo de back y web contra un contrato congelado |
 | Agentes `revisor-ddd`, `buscador-referencias` | Revisión de DDD y arquitectura antes de una PR; búsquedas amplias en el código |
-| Graphify ([ADR 0010](../adr/0010-graphify-token-savings.md)) | Grafo local del código para preguntas de dependencias (`affected`, `path`) sin gastar tokens |
 | Hooks | Bloquear la edición del JSON del backlog generado, limpiar worktrees fusionados y avisos por Telegram |
 | `CLAUDE.md` + `estado-del-proyecto.md` | Reglas persistentes y estado actual para cada sesión |
 
