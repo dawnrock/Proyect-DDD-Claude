@@ -19,6 +19,13 @@ updates:
         update-types:
           - minor
           - patch
+    # htmx 4 es una reescritura que exige migrar plantillas, app.js y la configuración de la CSP (#214): no la propone
+    # Dependabot, que solo cambiaría la versión. Se migra en la #214 cuando htmx 4 sea «latest» en npm (lo vigila
+    # .github/workflows/htmx-latest-check.yml); al migrar se quita esta regla. Los parches de htmx 2 sí llegan.
+    ignore:
+      - dependency-name: "org.webjars.npm:htmx.org"
+        update-types:
+          - version-update:semver-major
 
   # Las acciones de .github/workflows, todas en una PR.
   - package-ecosystem: github-actions
