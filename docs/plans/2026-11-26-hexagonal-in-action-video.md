@@ -150,7 +150,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Acceptance criteria:**
   - [x] Draft render of the scene alone; key frames reviewed with Playwright (screenshots at its start, middle and end). Built as a persistent base scene (`compositions/stage.html`: hexagon, doors, outputs) plus one overlay scene per storyboard frame (`f01`…`f16`), timed from `timing.json` by `portfolio/video/sync-timing.mjs`. Frames 1-2 rendered as a 27 s draft and checked with `hyperframes snapshot` (same Chromium as Playwright) and `check` (no errors).
 
-### [ ] T8 — Scene 2 · Input adapters and security at the edge (~10 min)
+### [x] T8 — Scene 2 · Input adapters and security at the edge (~10 min)
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/` (scene 2)
@@ -160,7 +160,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Each door shows a short real fragment (route, class, log line) and lights up the input port it uses.
   3. A beat that shows Auth0 and the CSP as a ring around the doors, never inside the hexagon (`theApplicationDoesNotDependOnSpringSecurity`).
 - **Acceptance criteria:**
-  - [ ] The four adapters appear with fragments copied from the repo, Auth0 in the web and the REST doors; draft render of the scene.
+  - [x] The four adapters appear with fragments copied from the repo, Auth0 in the web and the REST doors; draft render of the scene. Frames 3-8 (`f03`…`f08`): web (Auth0 button, transfer, balance 5.000,00 → 4.700,00 € from the demo accounts), REST (`POST /api/transfers`, Auth0 token → local user), terminal (the `[demo]` trace), the three cards merging into `MoneyMovementCommands`, the clock at 03:00 and the `Auth0 · CSP` frame with the bouncing lock. Rendered as a 50 s draft; `check` without errors.
 
 ### [ ] T9 — Scene 3 · Interchangeable outputs (~10 min)
 
