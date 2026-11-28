@@ -4,13 +4,13 @@
 - **Type:** feature
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
-- **Date:** 2026-11-26 · **revised** 2026-11-28 after the Auth0 series (#196-#199), the CSP (#206), `record` (#219) and code searches with Grep and the LSP (#222)
+- **Date:** 2026-11-26 · **revised** 2026-11-28 (no length cap) after the Auth0 series (#196-#199), the CSP (#206), `record` (#219) and code searches with Grep and the LSP (#222)
 - **Status:** draft
 - **Total estimate:** ~130 min of work in 13 tasks, plus the user's reviews and the voice recording
 
 ## Goal
 
-A video of **90 s at most** for the user's portfolio website. It shows monA Bank's hexagonal architecture working in its **realistic mode** (the one on Render): different **input and output adapters** reach the same core through its ports, each one with a **real use case or port** of the app. Viewers should come away understanding why the domain does not know the technology —not even the security, which lives at the edge with Auth0— and what the project gains from that. It is the first video of #189, so it also lays the shared base (folder, brand kit, render script) that the other four reuse.
+A video for the user's portfolio website, **as long as the script needs** (decided by the user on 2026-11-28: no fixed cap, within the usual length of a technical explainer, about 2-3 min). It shows monA Bank's hexagonal architecture working in its **realistic mode** (the one on Render): different **input and output adapters** reach the same core through its ports, each one with a **real use case or port** of the app. Viewers should come away understanding why the domain does not know the technology —not even the security, which lives at the edge with Auth0— and what the project gains from that. It is the first video of #189, so it also lays the shared base (folder, brand kit, render script) that the other four reuse.
 
 Agreed with the user (2026-11-26 and 2026-11-28):
 
@@ -97,9 +97,9 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Depends on:** T2
 - **What to do:**
   1. `node portfolio/video/render.mjs <slug> [--draft|--final]`: prepares the shared assets, renders with the HyperFrames CLI to `portfolio/video/<slug>/renders/` at 1920×1080, and muxes the voice from `audio/`.
-  2. Checks the duration with `ffprobe` and fails if it goes over the maximum the composition declares (90 s for this video).
+  2. Reports the duration with `ffprobe` and warns when it goes over the usual length the composition declares (3 min for this video); it never cuts or fails on it.
 - **Acceptance criteria:**
-  - [ ] Rendering a 3 s placeholder composition produces an MP4 1920×1080, and a 95 s one with a 90 s maximum fails with a clear message.
+  - [ ] Rendering a 3 s placeholder composition produces an MP4 1920×1080 and prints its duration; a placeholder over the declared length prints the warning.
 
 ### [ ] T4 — Script in Spanish (~10 min) · **user review**
 
@@ -107,7 +107,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Files:** `portfolio/video/hexagonal-en-accion/script.md`
 - **Depends on:** —
 - **What to do:**
-  1. Write the narration in Spanish, 200-220 words (≈ 85 s), in five blocks with target times: hexagon (≈ 10 s), input adapters with security at the edge (≈ 35 s), output adapters (≈ 25 s), protected domain (≈ 10 s), closing (≈ 5 s).
+  1. Write the narration in Spanish in five blocks, giving each one the time it needs: hexagon, input adapters with security at the edge, output adapters, protected domain, closing. Guide: about 150 words per minute, so a 2-3 min video is roughly 300-450 words; the script sets the length, not the other way round.
   2. Next to each block, the on-screen text (short, readable on a phone) and the real repo elements it names (Context table). Polish it with `design:ux-copy`.
   3. Check every class, route and rule name against the repo (Grep or the `LSP` tool).
 - **Acceptance criteria:**
@@ -136,7 +136,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   1. Generate the narration with Kokoro, a Spanish voice, into `audio/draft.wav` (not committed).
   2. Get word timestamps with Whisper/Parakeet and derive the start and end of each block into `timing.json`, which the composition reads to sync scenes and subtitles.
 - **Acceptance criteria:**
-  - [ ] `timing.json` has the five blocks and their total is ≤ 90 s; if not, go back to T4 and trim the script.
+  - [ ] `timing.json` has the five blocks; the total length is reported to the user with the draft (no cap).
 
 ### [ ] T7 — Scene 1 · The hexagon (~10 min)
 
@@ -193,7 +193,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Full draft render with the Kokoro voice; `design:accessibility-review` over key frames (contrast, text size).
   3. Hand the draft to the user and iterate (back to T4-T10 as needed) until script, pace and look are closed.
 - **Acceptance criteria:**
-  - [ ] Full draft ≤ 90 s, 1920×1080, with subtitles.
+  - [ ] Full draft 1920×1080 with subtitles, its length reported.
   - [ ] The user approves the draft.
 
 ### [ ] T12 — Final voice and final render (~10 min, after the user's recording)
@@ -206,7 +206,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Clean it up if needed (ffmpeg: normalise loudness, trim silences), get timestamps, regenerate `timing.json` and the subtitles from the real voice.
   3. `node portfolio/video/render.mjs hexagonal-en-accion --final`.
 - **Acceptance criteria:**
-  - [ ] Final MP4 1920×1080 of 90 s or less (checked by `ffprobe`), with the user's voice and subtitles in sync.
+  - [ ] Final MP4 1920×1080 (length checked by `ffprobe`), with the user's voice and subtitles in sync.
   - [ ] The user approves the final video.
 
 ### [ ] T13 — Project docs (~10 min)
@@ -225,7 +225,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 
 **Specific:**
 
-- [ ] Composition in `portfolio/video/hexagonal-en-accion/`, rendered to an MP4 1920×1080 of 90 s or less.
+- [ ] Composition in `portfolio/video/hexagonal-en-accion/`, rendered to an MP4 1920×1080, as long as the approved script needs.
 - [ ] At least three different input adapters and three output adapters appear, each with a real use case or port, and Auth0 as the way into the web and the API.
 - [ ] Nothing of the local mode (login form, `POST /api/auth/token`) appears.
 - [ ] Narration in the user's voice and burnt-in subtitles; no draft voice in the final video.
@@ -252,7 +252,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **The skills could install inside the repo.** T1 checks it before anything else; if so, they go to the user directory.
 - **Fonts and logo outside the composition folder.** If the renderer does not read them, `render.mjs` copies them at render time (T2-T3), without duplicating them in git.
 - **Kokoro in Spanish** has few voices and sounds robotic; that is fine for drafts. If it cannot be installed, the drafts are timed with silent placeholders at 150 words per minute.
-- **Render time in the cloud container**: a 90 s video at 30 fps is ~2,700 frames; the drafts can render at lower resolution or frame rate to iterate faster.
-- **Five things to tell in the input block** (four doors plus security at the edge) in ≈ 35 s is tight; T4 decides whether the scheduler door gets a single beat so Auth0 has room.
+- **Render time in the cloud container**: a 3 min video at 30 fps is ~5,400 frames; the drafts can render at lower resolution or frame rate to iterate faster.
+- **Length versus attention**: with no cap, the risk is a video that drags. T4 and T11 check the pace with `design:design-critique`; every block must earn its time, and the user decides the final length.
 - **The user's reviews are gates** (T4, T5, T11, T12): the work stops there until the user answers.
 - **Each cloud session starts clean:** the skills and Kokoro are installed again in each session (documented in the README).
