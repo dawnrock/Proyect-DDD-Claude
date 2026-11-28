@@ -1,10 +1,90 @@
 <template>
-  <!-- Fotograma 9 del storyboard (core): pendiente de animar. -->
+  <!--
+    Fotograma 9 · El núcleo decide. Un acercamiento al dominio: el fondo tapa el resto del hexágono y el dominio crece
+    hasta llenar el centro. Dentro, MoneyTransferService mueve 300,00 € de la cuenta de Grace a la de Ada (perfil demo:
+    Grace abre con 5.000,00 €; Ada, con 1.000,00 € y un ingreso de 200,00 €) y cada cuenta protege sus reglas.
+  -->
   <style>
     #root { position: absolute; inset: 0; }
+    #f09-backdrop { position: absolute; inset: 0; background: var(--mona-ground); }
+    #f09-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    .f09-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    #f09-title { left: 960px; top: 232px; font-family: var(--mona-display); font-weight: 700; font-size: 52px; color: var(--mona-ink); }
+    #f09-service { left: 960px; top: 330px; font-family: var(--mona-code); font-size: var(--mona-size-code); color: var(--mona-rise); }
+    .f09-account { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 30px; --slant-bg: var(--mona-surface-hover); }
+    .f09-name { font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink-2); }
+    .f09-balance { position: relative; height: 62px; width: 264px; }
+    .f09-amount { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--mona-display); font-weight: 700; font-size: 52px; color: var(--mona-ink); }
+    #f09-grace { left: 770px; top: 530px; }
+    #f09-ada { left: 1150px; top: 530px; }
+    .f09-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    #f09-grace-texture { left: 770px; top: 660px; }
+    #f09-ada-texture { left: 1150px; top: 660px; }
+    .f09-mover { position: absolute; left: 0; top: 0; }
+    .f09-token { display: block; padding: 10px 38px; font-family: var(--mona-display); font-weight: 700; font-size: 44px; white-space: nowrap; }
   </style>
-  <div id="root" data-composition-id="f09" data-width="1920" data-height="1080"></div>
+  <div id="root" data-composition-id="f09" data-width="1920" data-height="1080">
+    <div id="f09-backdrop"></div>
+    <svg id="f09-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+      <path id="f09-hex" d="M1340 500 L1150 829.1 L770 829.1 L580 500 L770 170.9 L1150 170.9 Z" fill="#2b3035" stroke="#8b949c" stroke-width="3" />
+      <path id="f09-rules-grace" d="M646 446 L948 446 L894 614 L592 614 Z" fill="none" stroke="#1fc8b0" stroke-width="4" />
+      <path id="f09-rules-ada" d="M1026 446 L1328 446 L1274 614 L972 614 Z" fill="none" stroke="#1fc8b0" stroke-width="4" />
+    </svg>
+    <div id="f09-title" class="f09-at">Dominio</div>
+    <div id="f09-service" class="f09-at">MoneyTransferService</div>
+    <div id="f09-grace" class="f09-at">
+      <div class="f09-account mona-slant">
+        <span class="f09-name">Grace</span>
+        <div class="f09-balance"><span id="f09-grace-before" class="f09-amount">5.000,00 €</span><span id="f09-grace-after" class="f09-amount">4.700,00 €</span></div>
+      </div>
+    </div>
+    <div id="f09-ada" class="f09-at">
+      <div class="f09-account mona-slant">
+        <span class="f09-name">Ada</span>
+        <div class="f09-balance"><span id="f09-ada-before" class="f09-amount">1.200,00 €</span><span id="f09-ada-after" class="f09-amount">1.500,00 €</span></div>
+      </div>
+    </div>
+    <div id="f09-grace-texture" class="f09-at f09-texture">CheckingAccount</div>
+    <div id="f09-ada-texture" class="f09-at f09-texture">CheckingAccount</div>
+    <div id="f09-token" class="f09-mover"><span class="f09-token mona-slant mona-slant-rise">300,00 €</span></div>
+  </div>
   <script>
-    window.__timelines["f09"] = gsap.timeline({ paused: true });
+    /* timing:begin */ const T = {"total":142.074,"frames":{"1":{"start":0,"end":10.347},"2":{"start":10.697,"end":26.185},"3":{"start":26.535,"end":35.729},"4":{"start":36.079,"end":44.975},"5":{"start":45.325,"end":53.133},"6":{"start":53.483,"end":58.155},"7":{"start":58.505,"end":64.009},"8":{"start":64.359,"end":75.73},"9":{"start":76.08,"end":83.205},"10":{"start":83.555,"end":90.403},"11":{"start":90.753,"end":102.593},"12":{"start":102.943,"end":109.813},"13":{"start":110.163,"end":116.371},"14":{"start":116.721,"end":127.985},"15":{"start":128.335,"end":135.652},"16":{"start":136.002,"end":139.074}}}; /* timing:end */
+    const D = T.frames[9].end - T.frames[9].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // Acercamiento: el fondo tapa el borde y el dominio crece hasta llenar el centro.
+    tl.fromTo("#f09-backdrop", { opacity: 0 }, { opacity: 0.94, duration: 0.6, ease: "power2.inOut" }, 0);
+    tl.fromTo("#f09-hex", { scale: 0.33, opacity: 1, transformOrigin: "960px 500px" }, { scale: 1, duration: 0.9, ease: "power2.inOut" }, 0);
+    tl.fromTo("#f09-title", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.6);
+
+    // «El servicio de transferencias carga las dos cuentas».
+    tl.fromTo("#f09-service", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.25 * D);
+    tl.fromTo(["#f09-grace .f09-account", "#f09-ada .f09-account"], { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "expo.out", stagger: 0.12 }, 0.35 * D);
+    tl.fromTo(["#f09-grace-texture", "#f09-ada-texture"], { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.45 * D);
+
+    // El dinero pasa de Grace a Ada.
+    tl.set(["#f09-grace-after", "#f09-ada-after"], { opacity: 0 }, 0);
+    tl.fromTo("#f09-token", { xPercent: -50, yPercent: -50, x: 770, y: 420, opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.5 * D);
+    tl.to("#f09-token", { x: 1150, duration: 0.8, ease: "power2.inOut" }, 0.5 * D + 0.1);
+    tl.to("#f09-token", { opacity: 0, duration: 0.2 }, 0.5 * D + 0.9);
+    tl.to("#f09-grace-before", { opacity: 0, duration: 0.25 }, 0.5 * D + 0.1);
+    tl.fromTo("#f09-grace-after", { opacity: 0, color: "#f0545c" }, { opacity: 1, duration: 0.3 }, 0.5 * D + 0.2);
+    tl.to("#f09-ada-before", { opacity: 0, duration: 0.25 }, 0.5 * D + 0.85);
+    tl.fromTo("#f09-ada-after", { opacity: 0, color: "#1fc8b0" }, { opacity: 1, duration: 0.3 }, 0.5 * D + 0.9);
+
+    // «cada cuenta protege sus propias reglas»: un borde alrededor de cada cuenta.
+    ["#f09-rules-grace", "#f09-rules-ada"].forEach((id) => {
+      const el = document.querySelector(id);
+      const length = el.getTotalLength();
+      tl.fromTo(el, { strokeDasharray: length, strokeDashoffset: length }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 0.78 * D);
+    });
+
+    // Las cuentas de Grace y Ada dejan sitio a la de Alan; el fondo y el dominio siguen en el fotograma 10.
+    tl.to(["#f09-service", "#f09-grace", "#f09-ada", "#f09-grace-texture", "#f09-ada-texture", "#f09-rules-grace", "#f09-rules-ada"],
+      { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.1);
+
+    window.__timelines["f09"] = tl;
   </script>
 </template>

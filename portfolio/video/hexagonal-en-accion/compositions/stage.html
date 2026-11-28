@@ -156,6 +156,10 @@
     openDoor("events", 12, "#st-c-events", "#st-s-events");
     openDoor("tax", 13, "#st-c-tax", "#st-s-tax");
 
+    // Fotograma 14 · el contador de f14 ocupa el dominio: su etiqueta se aparta mientras tanto.
+    tl.to(["#st-domain", "#st-domain-pkg"], { opacity: 0, duration: 0.2 }, at(14, 0.58));
+    tl.to(["#st-domain", "#st-domain-pkg"], { opacity: 1, duration: 0.3 }, T.frames[14].end + 0.3);
+
     // Fotograma 15 · todo apunta hacia dentro: las líneas se iluminan a la vez.
     tl.to("#st-svg line", { stroke: RISE, duration: 0.5 }, at(15, 0.15));
     tl.to("#st-svg line", { stroke: "#5b636b", duration: 0.5 }, T.frames[15].end + 0.2);

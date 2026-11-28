@@ -173,7 +173,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Acceptance criteria:**
   - [x] Three ports with their real adapters; the swap of the repository adapter is visible; draft render of the scene. Frames 11-13 (`f11`…`f13`): `CheckingAccountRepository` with the plugs PostgreSQL · Neon, H2 · local and En memoria · tests (`JpaCheckingAccountRepository`, `InMemoryCheckingAccountRepository`); `DomainEventPublisher` with `MoneyWithdrawn`/`MoneyDeposited` into the outbox and the relay; `IncomeVerifier` with the simulated tax agency. Rendered with frames 9-10 as a 41 s draft; `check` without errors.
 
-### [ ] T10 — Scenes 4 and 5 · Protected domain and closing (~10 min)
+### [x] T10 — Scenes 4 and 5 · Protected domain and closing (~10 min)
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/` (scenes 4-5)
@@ -182,7 +182,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   1. A withdrawal rejected by `CheckingAccount` (the balance does not move) and the ArchUnit rules that keep the architecture from being broken.
   2. Closing: the one idea over the still hexagon, then the stack (Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0) and the repository link, small. No brand line and no big logo: the logo stays small in the corner for the whole video (user, 2026-11-28).
 - **Acceptance criteria:**
-  - [ ] Draft render of both scenes.
+  - [x] Draft render of both scenes. Frames 9-10 (zoom into the domain: Grace's 300,00 € to Ada through `MoneyTransferService`, Alan's rejected 1.000,00 € withdrawal) and 14-16 (the five PR chips on the adapter ring and the counter at 0, the arrows pointing inwards with «21 reglas · ArchUnit», the closing on the one idea with the stack and the repository link, no big logo). Rendered as drafts (41 s and 26 s); `check` without errors.
 
 ### [ ] T11 — Subtitles and full draft (~10 min) · **user review**
 
