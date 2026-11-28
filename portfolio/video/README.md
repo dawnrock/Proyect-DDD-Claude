@@ -33,10 +33,11 @@ HyperFrames generates a `CLAUDE.md` and an `AGENTS.md` in each project it scaffo
 
 ## Work on a video
 
-1. **Prepare the brand assets:** `node portfolio/video/render.mjs <slug> --prepare` copies the fonts and logos of `_shared/` into `<slug>/assets/brand/` (ignored by git: the originals stay in `src/main/resources/static/`).
-2. **Preview:** from `portfolio/video/<slug>/`, `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs preview`.
-3. **Check:** `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs check --json` and fix every error.
-4. **Render:** `node portfolio/video/render.mjs <slug> --draft` (fast, lower quality) or `--final`. The MP4 lands in `<slug>/renders/` with the voice of `<slug>/audio/draft.*` or `final.*` (`.wav`, `.m4a` or `.mp3`) when it exists, and the script prints its size and length. It never cuts a video: when `<slug>/video.json` declares a `usualLengthSeconds` and the video is longer, it only warns.
+1. **Sync the timing:** `node portfolio/video/sync-timing.mjs <slug>` copies the frame times of `<slug>/timing.json` into `index.html` (each scene's `data-start`/`data-duration`) and into the `/* timing:begin */ … /* timing:end */` block of each scene, so a new voice re-times the whole video.
+2. **Prepare the brand assets:** `node portfolio/video/render.mjs <slug> --prepare` copies the fonts and logos of `_shared/` into `<slug>/assets/brand/` (ignored by git: the originals stay in `src/main/resources/static/`).
+3. **Preview:** from `portfolio/video/<slug>/`, `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs preview`.
+4. **Check:** `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs check --json` and fix every error.
+5. **Render:** `node portfolio/video/render.mjs <slug> --draft` (fast, lower quality) or `--final`. The MP4 lands in `<slug>/renders/` with the voice of `<slug>/audio/draft.*` or `final.*` (`.wav`, `.m4a` or `.mp3`) when it exists, and the script prints its size and length. It never cuts a video: when `<slug>/video.json` declares a `usualLengthSeconds` and the video is longer, it only warns.
 
 ## Voice and subtitles
 

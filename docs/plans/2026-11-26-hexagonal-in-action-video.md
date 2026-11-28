@@ -139,7 +139,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Acceptance criteria:**
   - [x] `timing.json` has the five blocks; the total length is reported to the user with the draft (no cap). It is finer than planned: one entry per storyboard frame (16), generated per frame by `portfolio/video/draft-voice.mjs`, so the scene times are exact without a transcription pass; total 2:20.
 
-### [ ] T7 — Scene 1 · The hexagon (~10 min)
+### [x] T7 — Scene 1 · The hexagon (~10 min)
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/index.html` (scene 1), `scenes/01-hexagon.*` if the composition is split
@@ -148,7 +148,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   1. The hexagon builds up: domain in the centre, application with its ports, adapter slots around, with the brand slant and colours.
   2. Timing taken from `timing.json`.
 - **Acceptance criteria:**
-  - [ ] Draft render of the scene alone; key frames reviewed with Playwright (screenshots at its start, middle and end).
+  - [x] Draft render of the scene alone; key frames reviewed with Playwright (screenshots at its start, middle and end). Built as a persistent base scene (`compositions/stage.html`: hexagon, doors, outputs) plus one overlay scene per storyboard frame (`f01`…`f16`), timed from `timing.json` by `portfolio/video/sync-timing.mjs`. Frames 1-2 rendered as a 27 s draft and checked with `hyperframes snapshot` (same Chromium as Playwright) and `check` (no errors).
 
 ### [ ] T8 — Scene 2 · Input adapters and security at the edge (~10 min)
 

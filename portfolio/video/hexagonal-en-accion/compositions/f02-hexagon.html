@@ -1,0 +1,27 @@
+<template>
+  <!--
+    Fotograma 2 · El hexágono. Lo dibuja la escena base (stage.html); aquí solo queda la tarjeta de la transferencia
+    aparcada arriba, donde la dejó el fotograma 1, esperando a entrar por la primera puerta.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #f02-card-place { position: absolute; left: 960px; top: 112px; transform: translate(-50%, -50%) scale(0.6); }
+    .f02-card {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 110px;
+      --slant-bg: var(--mona-rise); color: var(--mona-on-accent);
+    }
+    .f02-card-who { font-family: var(--mona-text); font-weight: 600; font-size: 48px; white-space: nowrap; }
+    .f02-card-amount { font-family: var(--mona-display); font-weight: 700; font-size: 96px; line-height: 1; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="f02" data-width="1920" data-height="1080">
+    <div id="f02-card-place">
+      <div id="f02-card" class="f02-card mona-slant">
+        <span class="f02-card-who">Grace → Ada</span>
+        <span class="f02-card-amount">300,00 €</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    window.__timelines["f02"] = gsap.timeline({ paused: true });
+  </script>
+</template>
