@@ -11,7 +11,7 @@ mode: collaborative
 
 Documento de trabajo (en español, decisión del usuario del 28-11-2026). Sigue el formato `STORYBOARD.md` de HyperFrames para que su CLI lo lea. Cada fotograma clave corresponde a una frase del guion aprobado (`script.md`). Las duraciones salen de las palabras de cada frase a 150 por minuto; la voz de borrador las ajustará (`timing.json`).
 
-Estado: **borrador, pendiente de la aprobación del usuario** (tarea T5 del plan). Revisado con la skill `design:design-critique` el 28-11-2026: tamaños mínimos para móvil, iconos en el gancho, menos texto en el fotograma 2 y «Terminal» en lugar de «CLI».
+Estado: **aprobado por el usuario el 28-11-2026** (tarea T5 del plan), con el cierre sin «Esto es monA Bank» ni logo grande. Revisado con la skill `design:design-critique` el 28-11-2026: tamaños mínimos para móvil, iconos en el gancho, menos texto en el fotograma 2 y «Terminal» en lugar de «CLI».
 
 ## Reglas de composición (valen para todo el vídeo)
 
@@ -35,6 +35,7 @@ Estado: **borrador, pendiente de la aprobación del usuario** (tarea T5 del plan
   - los nombres de clase en gris son textura (34 px): nunca hace falta leerlos para entender el vídeo;
   - el gris `#5b636b`, solo en líneas, nunca en texto.
 - **Movimiento:** cada pieza aparece cuando la voz la nombra, en la segunda mitad de su frase; entradas con `power3.out` de unos 0,5 s; nada se mueve sin motivo.
+- **Marca:** el logo horizontal, pequeño (unos 220 px de ancho) y al 70 % de opacidad, en la esquina superior izquierda durante todo el vídeo, dentro del 90 % seguro. Es la única aparición del logo: el cierre no lo repite (decisión del usuario del 28-11-2026).
 - **Sonido:** la voz manda. Un clic suave cuando se abre una puerta y un golpe seco y bajo en el rechazo de Alan. Sin música por ahora (fuera del plan; se puede añadir después).
 
 ## Frame 1 — Gancho
@@ -190,9 +191,9 @@ Flechas finas desde cada adaptador hacia el centro, dibujándose a la vez. Una f
 ## Frame 16 — Cierre
 
 - duration: 8s
-- scene: La idea en una línea; después, el logo, el stack y el enlace al repositorio.
+- scene: La idea en una línea sobre el hexágono quieto; debajo, en pequeño, el stack y el enlace al repositorio.
 - voiceover: Cambia la tecnología del borde; el núcleo sigue igual.
-- reads: la idea (0-4s); el logo y «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» (4-8s); se mantiene 3 s
+- reads: la idea (0-4s); «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace (4-8s); se mantiene 3 s
 - sound: silencio final
 
-El hexágono se encoge y se convierte en la A del logo horizontal (la forma inclinada se reutiliza). Debajo, el stack en Sora y el enlace al repositorio en mono.
+Sin eslogan ni logo grande: se enseña una arquitectura, no un producto. El hexágono se queda quieto y entero, con todas sus puertas y salidas; la idea aparece en Tektur sobre él. Debajo, en pequeño, el stack en Sora y el enlace al repositorio en mono. El logo sigue solo en su esquina.

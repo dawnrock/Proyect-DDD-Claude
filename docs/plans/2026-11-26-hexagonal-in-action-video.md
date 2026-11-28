@@ -115,7 +115,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   - [x] The user approves the script (it is the gate for T5-T11). Approved on 2026-11-28 (storyline A; B moved to #191).
   - [x] Every name it shows exists in the repo, and nothing of the local mode (login form, `POST /api/auth/token`) appears.
 
-### [ ] T5 — Storyboard (~10 min) · **user review**
+### [x] T5 — Storyboard (~10 min) · **user review**
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/storyboard.md`
@@ -125,8 +125,8 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Optional rough sketch in Excalidraw of the key frames, shown to the user before committing (diagram agreement).
   3. `design:design-critique` over the storyboard: hierarchy, pace, legibility.
 - **Acceptance criteria:**
-  - [ ] At least three different input adapters and three output adapters, each one with a real use case or port, and Auth0 as the way into the web and the API.
-  - [ ] The user approves the storyboard.
+  - [x] At least three different input adapters and three output adapters, each one with a real use case or port, and Auth0 as the way into the web and the API.
+  - [x] The user approves the storyboard. Approved on 2026-11-28 as `STORYBOARD.md` (HyperFrames format, 16 frames), reviewed with `design:design-critique`; the closing ends on the one idea, without the brand line or a big logo.
 
 ### [x] T6 — Draft voice and timing (~10 min)
 
@@ -180,7 +180,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Depends on:** T7
 - **What to do:**
   1. A withdrawal rejected by `CheckingAccount` (the balance does not move) and the ArchUnit rules that keep the architecture from being broken.
-  2. Closing: monA Bank logo, stack (Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0) and the repository link.
+  2. Closing: the one idea over the still hexagon, then the stack (Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0) and the repository link, small. No brand line and no big logo: the logo stays small in the corner for the whole video (user, 2026-11-28).
 - **Acceptance criteria:**
   - [ ] Draft render of both scenes.
 

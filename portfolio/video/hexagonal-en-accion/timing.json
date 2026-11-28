@@ -3,7 +3,7 @@
   "voice": "Kokoro ef_dora",
   "speed": 1,
   "gapSeconds": 0.35,
-  "totalSeconds": 140.469,
+  "totalSeconds": 139.424,
   "frames": [
     {
       "frame": 1,
@@ -114,8 +114,8 @@
       "frame": 16,
       "title": "Cierre",
       "start": 136.002,
-      "end": 140.119,
-      "words": 13
+      "end": 139.074,
+      "words": 9
     }
   ]
 }
