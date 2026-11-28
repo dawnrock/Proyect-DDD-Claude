@@ -168,7 +168,7 @@ Decided in [ADR 0008](../adr/0008-spring-security.md) (#50, contract [`login-rol
 | #48 | Dark minimal web redesign | #49 |
 | #50 | Login with admin and user roles (Spring Security) | #51 |
 | #54 | Pending ADR ArchUnit rules and `DomainIsolationTests` cleanup | #56 |
-| #57 | Graphify to reduce token usage | #58 |
+| #57 | Short project status to reduce token usage | #58 |
 | #13 | Close phase 1: final documentation and `v1-monolito` tag | this PR |
 
 Issues marked *team* were implemented with `/implement-plan-team` (contract first, ADR 0007).

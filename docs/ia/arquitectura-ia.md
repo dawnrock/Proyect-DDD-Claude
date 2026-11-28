@@ -112,7 +112,6 @@ Every functional issue went through `/plan-feature` → plan approved by the use
 | #48 | `dark-minimal-web-redesign` | `implement-plan` | #49 |
 | #50 | `login-roles` | `implement-plan-team` | #51 |
 | #54 | `pending-adr-archunit-rules` | `implement-plan` | #56 |
-| #57 | `graphify-token-savings` | `implement-plan` | #58 |
 | #13 | `close-phase-1` | `implement-plan` | #60 |
 
 #9 and #10 (web-only issues) were folded into the team issues #5 and #6 when the backlog was reorganised (#32).
@@ -126,7 +125,6 @@ Every functional issue went through `/plan-feature` → plan approved by the use
 - Memory between sessions: project status required by CI on every PR that closes an issue (#37), later split into a short status plus annexes to save tokens (#58), and written as it will be after the merge (#59).
 - Language: documentation in English from #38; conversation, commits and domain messages stay in Spanish.
 - Domain without Lombok (ADR 0009, #53, #55): `check-domain.mjs` rejects any `lombok` import, because ArchUnit cannot see it.
-- Graphify only for dependency questions (ADR 0010, #58): measured on `buscador-referencias`, it saves tokens on dependency questions but not on general searches, and its reminder hooks were left out.
 
 ### Phase 2 · Hexagonal architecture (tag `v2-hexagonal`)
 
