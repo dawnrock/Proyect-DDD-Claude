@@ -1,0 +1,125 @@
+<template>
+  <!--
+    Subtítulos incrustados del vídeo (#189): se generan con «node portfolio/video/captions.mjs hexagonal-en-accion» a partir del
+    storyboard, timing.json y las pausas de la voz. No se editan a mano: se regeneran cuando cambian la voz o el texto.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .cap-group { position: absolute; left: 0; right: 0; top: 942px; text-align: center; overflow: visible; opacity: 0; }
+    .cap-text {
+      display: inline-block; padding: 8px 26px; background: rgba(33, 37, 41, 0.85);
+      font-family: var(--mona-text); font-weight: 600; font-size: var(--mona-size-caption); line-height: 1.25; color: var(--mona-ink);
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap-001" class="cap-group"><span class="cap-text">Grace le transfiere trescientos</span></div>
+    <div id="cap-002" class="cap-group"><span class="cap-text">euros a Ada.</span></div>
+    <div id="cap-003" class="cap-group"><span class="cap-text">Puede hacerlo desde la web,</span></div>
+    <div id="cap-004" class="cap-group"><span class="cap-text">desde la API</span></div>
+    <div id="cap-005" class="cap-group"><span class="cap-text">o desde una tarea automática.</span></div>
+    <div id="cap-006" class="cap-group"><span class="cap-text">Por dentro,</span></div>
+    <div id="cap-007" class="cap-group"><span class="cap-text">monA Bank hace exactamente lo mismo.</span></div>
+    <div id="cap-008" class="cap-group"><span class="cap-text">Veamos por qué.</span></div>
+    <div id="cap-009" class="cap-group"><span class="cap-text">monA Bank sigue la arquitectura hexagonal.</span></div>
+    <div id="cap-010" class="cap-group"><span class="cap-text">En el centro,</span></div>
+    <div id="cap-011" class="cap-group"><span class="cap-text">el dominio:</span></div>
+    <div id="cap-012" class="cap-group"><span class="cap-text">las cuentas corrientes y sus reglas.</span></div>
+    <div id="cap-013" class="cap-group"><span class="cap-text">Alrededor,</span></div>
+    <div id="cap-014" class="cap-group"><span class="cap-text">la aplicación,</span></div>
+    <div id="cap-015" class="cap-group"><span class="cap-text">con sus puertos:</span></div>
+    <div id="cap-016" class="cap-group"><span class="cap-text">contratos que dicen qué</span></div>
+    <div id="cap-017" class="cap-group"><span class="cap-text">se le puede pedir al sistema</span></div>
+    <div id="cap-018" class="cap-group"><span class="cap-text">y qué necesita para responder.</span></div>
+    <div id="cap-019" class="cap-group"><span class="cap-text">Y fuera,</span></div>
+    <div id="cap-020" class="cap-group"><span class="cap-text">los adaptadores:</span></div>
+    <div id="cap-021" class="cap-group"><span class="cap-text">la tecnología.</span></div>
+    <div id="cap-022" class="cap-group"><span class="cap-text">Primera puerta:</span></div>
+    <div id="cap-023" class="cap-group"><span class="cap-text">la web.</span></div>
+    <div id="cap-024" class="cap-group"><span class="cap-text">Grace inicia sesión en Auth0,</span></div>
+    <div id="cap-025" class="cap-group"><span class="cap-text">no en monA Bank,</span></div>
+    <div id="cap-026" class="cap-group"><span class="cap-text">rellena la transferencia y htmx actualiza</span></div>
+    <div id="cap-027" class="cap-group"><span class="cap-text">el saldo sin recargar la página.</span></div>
+    <div id="cap-028" class="cap-group"><span class="cap-text">Segunda puerta:</span></div>
+    <div id="cap-029" class="cap-group"><span class="cap-text">la API REST.</span></div>
+    <div id="cap-030" class="cap-group"><span class="cap-text">La misma transferencia llega como</span></div>
+    <div id="cap-031" class="cap-group"><span class="cap-text">un POST con un token</span></div>
+    <div id="cap-032" class="cap-group"><span class="cap-text">de acceso de Auth0.</span></div>
+    <div id="cap-033" class="cap-group"><span class="cap-text">El adaptador lo traduce</span></div>
+    <div id="cap-034" class="cap-group"><span class="cap-text">al usuario de monA Bank.</span></div>
+    <div id="cap-035" class="cap-group"><span class="cap-text">Tercera puerta:</span></div>
+    <div id="cap-036" class="cap-group"><span class="cap-text">la línea de comandos.</span></div>
+    <div id="cap-037" class="cap-group"><span class="cap-text">En modo demo,</span></div>
+    <div id="cap-038" class="cap-group"><span class="cap-text">un adaptador abre</span></div>
+    <div id="cap-039" class="cap-group"><span class="cap-text">las cuentas de Ada,</span></div>
+    <div id="cap-040" class="cap-group"><span class="cap-text">Grace y Alan</span></div>
+    <div id="cap-041" class="cap-group"><span class="cap-text">y repite la misma operación.</span></div>
+    <div id="cap-042" class="cap-group"><span class="cap-text">Las tres puertas construyen</span></div>
+    <div id="cap-043" class="cap-group"><span class="cap-text">el mismo comando y llaman</span></div>
+    <div id="cap-044" class="cap-group"><span class="cap-text">al mismo puerto de entrada.</span></div>
+    <div id="cap-045" class="cap-group"><span class="cap-text">Hay una cuarta puerta</span></div>
+    <div id="cap-046" class="cap-group"><span class="cap-text">sin nadie detrás:</span></div>
+    <div id="cap-047" class="cap-group"><span class="cap-text">cada madrugada,</span></div>
+    <div id="cap-048" class="cap-group"><span class="cap-text">el reloj pide</span></div>
+    <div id="cap-049" class="cap-group"><span class="cap-text">la revisión de segmentos.</span></div>
+    <div id="cap-050" class="cap-group"><span class="cap-text">Y la seguridad vive</span></div>
+    <div id="cap-051" class="cap-group"><span class="cap-text">en el borde.</span></div>
+    <div id="cap-052" class="cap-group"><span class="cap-text">Auth0 y la política de seguridad</span></div>
+    <div id="cap-053" class="cap-group"><span class="cap-text">de contenidos están en los adaptadores;</span></div>
+    <div id="cap-054" class="cap-group"><span class="cap-text">la aplicación ni siquiera</span></div>
+    <div id="cap-055" class="cap-group"><span class="cap-text">conoce Spring Security,</span></div>
+    <div id="cap-056" class="cap-group"><span class="cap-text">y una regla</span></div>
+    <div id="cap-057" class="cap-group"><span class="cap-text">lo comprueba en cada build.</span></div>
+    <div id="cap-058" class="cap-group"><span class="cap-text">Dentro,</span></div>
+    <div id="cap-059" class="cap-group"><span class="cap-text">decide el dominio.</span></div>
+    <div id="cap-060" class="cap-group"><span class="cap-text">El servicio de transferencias</span></div>
+    <div id="cap-061" class="cap-group"><span class="cap-text">carga las dos cuentas,</span></div>
+    <div id="cap-062" class="cap-group"><span class="cap-text">y cada cuenta protege</span></div>
+    <div id="cap-063" class="cap-group"><span class="cap-text">sus propias reglas.</span></div>
+    <div id="cap-064" class="cap-group"><span class="cap-text">Cuando Alan intenta retirar mil euros</span></div>
+    <div id="cap-065" class="cap-group"><span class="cap-text">con doscientos en la cuenta,</span></div>
+    <div id="cap-066" class="cap-group"><span class="cap-text">la retirada queda rechazada</span></div>
+    <div id="cap-067" class="cap-group"><span class="cap-text">y el saldo no se mueve.</span></div>
+    <div id="cap-068" class="cap-group"><span class="cap-text">Para guardar,</span></div>
+    <div id="cap-069" class="cap-group"><span class="cap-text">el dominio solo conoce un puerto.</span></div>
+    <div id="cap-070" class="cap-group"><span class="cap-text">En producción lo implementa</span></div>
+    <div id="cap-071" class="cap-group"><span class="cap-text">JPA sobre PostgreSQL,</span></div>
+    <div id="cap-072" class="cap-group"><span class="cap-text">en Neon;</span></div>
+    <div id="cap-073" class="cap-group"><span class="cap-text">en local,</span></div>
+    <div id="cap-074" class="cap-group"><span class="cap-text">H2;</span></div>
+    <div id="cap-075" class="cap-group"><span class="cap-text">y en los tests,</span></div>
+    <div id="cap-076" class="cap-group"><span class="cap-text">un doble en memoria.</span></div>
+    <div id="cap-077" class="cap-group"><span class="cap-text">El núcleo no nota la diferencia.</span></div>
+    <div id="cap-078" class="cap-group"><span class="cap-text">Los eventos del dominio salen</span></div>
+    <div id="cap-079" class="cap-group"><span class="cap-text">por otro puerto a una tabla outbox,</span></div>
+    <div id="cap-080" class="cap-group"><span class="cap-text">en la misma transacción,</span></div>
+    <div id="cap-081" class="cap-group"><span class="cap-text">y un relay los entrega después.</span></div>
+    <div id="cap-082" class="cap-group"><span class="cap-text">Y para saber si</span></div>
+    <div id="cap-083" class="cap-group"><span class="cap-text">un cliente tiene ingresos altos,</span></div>
+    <div id="cap-084" class="cap-group"><span class="cap-text">el dominio pregunta</span></div>
+    <div id="cap-085" class="cap-group"><span class="cap-text">a una agencia tributaria,</span></div>
+    <div id="cap-086" class="cap-group"><span class="cap-text">aquí simulada.</span></div>
+    <div id="cap-087" class="cap-group"><span class="cap-text">La prueba:</span></div>
+    <div id="cap-088" class="cap-group"><span class="cap-text">el inicio de sesión con Auth0,</span></div>
+    <div id="cap-089" class="cap-group"><span class="cap-text">el alta,</span></div>
+    <div id="cap-090" class="cap-group"><span class="cap-text">los tokens de la API</span></div>
+    <div id="cap-091" class="cap-group"><span class="cap-text">y la política de seguridad</span></div>
+    <div id="cap-092" class="cap-group"><span class="cap-text">llegaron en cinco pull requests.</span></div>
+    <div id="cap-093" class="cap-group"><span class="cap-text">Ninguna cambió un solo archivo</span></div>
+    <div id="cap-094" class="cap-group"><span class="cap-text">del dominio ni de la aplicación.</span></div>
+    <div id="cap-095" class="cap-group"><span class="cap-text">Y para que siga así,</span></div>
+    <div id="cap-096" class="cap-group"><span class="cap-text">veintiuna reglas de ArchUnit comprueban</span></div>
+    <div id="cap-097" class="cap-group"><span class="cap-text">en cada build que todas las dependencias</span></div>
+    <div id="cap-098" class="cap-group"><span class="cap-text">apuntan hacia el hexágono.</span></div>
+  </div>
+  <script>
+    const CAPTIONS = [["cap-001",0.15,1.804],["cap-002",1.804,2.448],["cap-003",2.448,4.208],["cap-004",4.208,4.839],["cap-005",4.839,6.416],["cap-006",6.416,7.312],["cap-007",7.312,9.286],["cap-008",9.286,10.347],["cap-009",10.697,12.985],["cap-010",12.985,13.929],["cap-011",13.929,14.603],["cap-012",14.603,16.777],["cap-013",16.777,17.364],["cap-014",17.364,19.225],["cap-015",19.225,19.182],["cap-016",19.182,20.432],["cap-017",20.432,21.87],["cap-018",21.87,23.495],["cap-019",23.495,24.3],["cap-020",24.3,25.31],["cap-021",25.31,26.185],["cap-022",26.535,27.42],["cap-023",27.42,28.122],["cap-024",28.122,30.256],["cap-025",30.256,31.138],["cap-026",31.138,33.762],["cap-027",33.762,35.729],["cap-028",36.079,37.958],["cap-029",37.958,37.787],["cap-030",37.787,39.851],["cap-031",39.851,40.99],["cap-032",40.99,42.129],["cap-033",42.129,43.552],["cap-034",43.552,44.975],["cap-035",45.325,47.665],["cap-036",47.665,47.638],["cap-037",47.638,48.434],["cap-038",48.434,49.518],["cap-039",49.518,50.675],["cap-040",50.675,51.398],["cap-041",51.398,53.133],["cap-042",53.483,55.132],["cap-043",55.132,56.575],["cap-044",56.575,58.155],["cap-045",58.505,59.731],["cap-046",59.731,60.752],["cap-047",60.752,61.739],["cap-048",61.739,62.495],["cap-049",62.495,64.009],["cap-050",64.359,65.553],["cap-051",65.553,66.299],["cap-052",66.299,68.255],["cap-053",68.255,70.718],["cap-054",70.718,72.214],["cap-055",72.214,73.642],["cap-056",73.642,74.229],["cap-057",74.229,75.73],["cap-058",76.08,77.794],["cap-059",77.794,77.671],["cap-060",77.671,79.47],["cap-061",79.47,80.784],["cap-062",80.784,82.029],["cap-063",82.029,83.205],["cap-064",83.555,85.697],["cap-065",85.697,87.303],["cap-066",87.303,89.075],["cap-067",89.075,90.403],["cap-068",90.753,91.658],["cap-069",91.658,93.38],["cap-070",93.38,95.407],["cap-071",95.407,97.012],["cap-072",97.012,97.54],["cap-073",97.54,98.144],["cap-074",98.144,98.37],["cap-075",98.37,100.708],["cap-076",100.708,100.557],["cap-077",100.557,102.593],["cap-078",102.943,105.287],["cap-079",105.287,108.006],["cap-080",108.006,108.044],["cap-081",108.044,109.813],["cap-082",110.163,110.963],["cap-083",110.963,112.829],["cap-084",112.829,113.99],["cap-085",113.99,115.494],["cap-086",115.494,116.371],["cap-087",116.721,117.355],["cap-088",117.355,119.327],["cap-089",119.327,120.127],["cap-090",120.127,121.233],["cap-091",121.233,122.753],["cap-092",122.753,124.687],["cap-093",124.687,126.305],["cap-094",126.305,127.985],["cap-095",128.335,129.612],["cap-096",129.612,131.91],["cap-097",131.91,134.142],["cap-098",134.142,135.652]];
+    const tl = gsap.timeline({ paused: true });
+    for (const [id, start, end] of CAPTIONS) {
+      const group = "#" + id;
+      tl.set(group, { opacity: 1, visibility: "visible" }, start);
+      tl.to(group, { opacity: 0, duration: 0.08, ease: "power2.in" }, Math.max(start, end - 0.08));
+      tl.set(group, { opacity: 0, visibility: "hidden" }, end);
+    }
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

@@ -55,7 +55,7 @@
 
     // Acercamiento: el fondo tapa el borde y el dominio crece hasta llenar el centro.
     tl.fromTo("#f09-backdrop", { opacity: 0 }, { opacity: 0.94, duration: 0.6, ease: "power2.inOut" }, 0);
-    tl.fromTo("#f09-hex", { scale: 0.33, opacity: 1, transformOrigin: "960px 500px" }, { scale: 1, duration: 0.9, ease: "power2.inOut" }, 0);
+    tl.fromTo("#f09-hex", { scale: 0.33, opacity: 1, svgOrigin: "960 500" }, { scale: 1, duration: 0.9, ease: "power2.inOut" }, 0);
     tl.fromTo("#f09-title", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.6);
 
     // «El servicio de transferencias carga las dos cuentas».
@@ -66,7 +66,7 @@
 
     // El dinero pasa de Grace a Ada.
     tl.set(["#f09-grace-after", "#f09-ada-after"], { opacity: 0 }, 0);
-    tl.fromTo("#f09-token", { xPercent: -50, yPercent: -50, x: 770, y: 420, opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.5 * D);
+    tl.fromTo("#f09-token", { xPercent: -50, yPercent: -50, x: 770, y: 398, opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.5 * D);
     tl.to("#f09-token", { x: 1150, duration: 0.8, ease: "power2.inOut" }, 0.5 * D + 0.1);
     tl.to("#f09-token", { opacity: 0, duration: 0.2 }, 0.5 * D + 0.9);
     tl.to("#f09-grace-before", { opacity: 0, duration: 0.25 }, 0.5 * D + 0.1);

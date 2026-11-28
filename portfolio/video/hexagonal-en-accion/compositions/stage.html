@@ -111,11 +111,11 @@
 
     // Fotograma 2 · el hexágono crece anillo a anillo.
     appear("#st-hex-domain", at(2, 0.18), 0.6);
-    tl.fromTo("#st-hex-domain", { scale: 0.6, transformOrigin: "960px 500px" }, { scale: 1, duration: 0.8, ease: "expo.out" }, at(2, 0.18));
+    tl.fromTo("#st-hex-domain", { scale: 0.6, svgOrigin: "960 500" }, { scale: 1, duration: 0.8, ease: "expo.out" }, at(2, 0.18));
     appear("#st-domain", at(2, 0.2));
     appear("#st-domain-pkg", at(2, 0.24));
     appear("#st-hex-app", at(2, 0.42), 0.6);
-    tl.fromTo("#st-hex-app", { scale: 0.75, transformOrigin: "960px 500px" }, { scale: 1, duration: 0.8, ease: "expo.out" }, at(2, 0.42));
+    tl.fromTo("#st-hex-app", { scale: 0.75, svgOrigin: "960 500" }, { scale: 1, duration: 0.8, ease: "expo.out" }, at(2, 0.42));
     appear("#st-app", at(2, 0.45));
     appear(["#st-s-money", "#st-s-segment"], at(2, 0.62), 0.3);
     appear(["#st-s-repo", "#st-s-events", "#st-s-tax"], at(2, 0.66), 0.3);
