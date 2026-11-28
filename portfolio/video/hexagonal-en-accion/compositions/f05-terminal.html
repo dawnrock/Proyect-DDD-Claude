@@ -1,8 +1,8 @@
 <template>
   <!--
     Fotograma 5 · Puerta «Terminal». La tercera copia de la tarjeta entra por la línea de comandos; a la derecha, la
-    traza real del perfil demo (DomainModelRunner), abreviada: abre las cuentas de Ada, Grace y Alan y repite la
-    transferencia. Los números de cuenta se recortan a «ES…».
+    traza real del perfil demo (DomainModelRunner), abreviada sin nombres ni importes (decisión del usuario): abre
+    unas cuentas de prueba y repite la transferencia.
   -->
   <style>
     #root { position: absolute; inset: 0; }
@@ -15,7 +15,7 @@
     #f05-terminal {
       position: absolute; left: 1330px; top: 230px; width: 560px; height: 520px; padding: 26px 30px;
       background: #14181b; border: 3px solid var(--mona-line-strong);
-      font-family: var(--mona-code); font-size: 36px; line-height: 1.42; color: var(--mona-ink-2); white-space: nowrap;
+      font-family: var(--mona-code); font-size: 32px; line-height: 1.5; color: var(--mona-ink-2); white-space: nowrap;
     }
     .f05-tag { color: var(--mona-flat); }
     .f05-ok { color: var(--mona-rise); }
@@ -23,30 +23,29 @@
   </style>
   <div id="root" data-composition-id="f05" data-width="1920" data-height="1080">
     <div id="f05-terminal">
-      <div class="f05-line"><span class="f05-tag">[demo]</span> Abrir cuenta</div>
-      <div class="f05-line">· Ada Lovelace</div>
-      <div class="f05-line">· Grace Hopper</div>
-      <div class="f05-line">· Alan Turing</div>
+      <div class="f05-line"><span class="f05-tag">[demo]</span> Abrir cuenta · …</div>
+      <div class="f05-line"><span class="f05-tag">[demo]</span> Abrir cuenta · …</div>
+      <div class="f05-line"><span class="f05-tag">[demo]</span> Abrir cuenta · …</div>
       <div class="f05-line"><span class="f05-tag">[demo]</span> Transferir</div>
-      <div class="f05-line">· ES… → ES…</div>
-      <div class="f05-line">· 300.00 EUR · <span class="f05-ok">aprobada</span></div>
+      <div class="f05-line">· … → …</div>
+      <div class="f05-line">· <span class="f05-ok">aprobada</span></div>
     </div>
     <div id="f05-texture">DomainModelRunner</div>
     <div id="f05-card" class="f05-mover">
       <div class="f05-card mona-slant">
-        <span class="f05-card-amount">300,00 €</span>
+        <span class="f05-card-amount">Transferencia</span>
       </div>
     </div>
   </div>
   <script>
-    /* timing:begin */ const T = {"total":142.074,"frames":{"1":{"start":0,"end":10.347},"2":{"start":10.697,"end":26.185},"3":{"start":26.535,"end":35.729},"4":{"start":36.079,"end":44.975},"5":{"start":45.325,"end":53.133},"6":{"start":53.483,"end":58.155},"7":{"start":58.505,"end":64.009},"8":{"start":64.359,"end":75.73},"9":{"start":76.08,"end":83.205},"10":{"start":83.555,"end":90.403},"11":{"start":90.753,"end":102.593},"12":{"start":102.943,"end":109.813},"13":{"start":110.163,"end":116.371},"14":{"start":116.721,"end":127.985},"15":{"start":128.335,"end":135.652},"16":{"start":136.002,"end":139.074}}}; /* timing:end */
+    /* timing:begin */ const T = {"total":138.213,"frames":{"1":{"start":0,"end":8.64},"2":{"start":8.99,"end":24.478},"3":{"start":24.828,"end":34.257},"4":{"start":34.607,"end":43.503},"5":{"start":43.853,"end":50.787},"6":{"start":51.137,"end":55.809},"7":{"start":56.159,"end":61.663},"8":{"start":62.013,"end":73.383},"9":{"start":73.733,"end":80.859},"10":{"start":81.209,"end":87.139},"11":{"start":87.489,"end":99.329},"12":{"start":99.679,"end":106.549},"13":{"start":106.899,"end":113.107},"14":{"start":113.457,"end":124.123},"15":{"start":124.473,"end":131.791},"16":{"start":132.141,"end":135.213}}}; /* timing:end */
     const D = T.frames[5].end - T.frames[5].start;
     const tl = gsap.timeline({ paused: true });
 
     tl.fromTo("#f05-terminal", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, 0.12 * D);
     // Las líneas del log, una a una: primero las tres cuentas, luego la misma transferencia.
     const lines = document.querySelectorAll("#f05-terminal .f05-line");
-    const when = [0.3, 0.42, 0.5, 0.58, 0.72, 0.78, 0.84];
+    const when = [0.32, 0.42, 0.52, 0.72, 0.78, 0.84];
     lines.forEach((line, i) => {
       tl.fromTo(line, { opacity: 0 }, { opacity: 1, duration: 0.12 }, when[i] * D);
     });

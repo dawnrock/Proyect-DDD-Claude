@@ -1,8 +1,8 @@
 <template>
   <!--
-    Fotograma 10 · El rechazo de Alan. Sigue el acercamiento al dominio. La cuenta de Alan tiene 200,00 € (perfil demo:
-    abre con 250,00 € y retira 50,00 €); intenta retirar 1.000,00 €, la retirada se tacha en coral como en la web
-    (WithdrawalRejected) y el saldo no se mueve. Al final, el acercamiento se deshace y vuelve el hexágono entero.
+    Fotograma 10 · La retirada rechazada. Sigue el acercamiento al dominio. Una cuenta, con su saldo dibujado como una
+    barra (sin cifras); una retirada que la dejaría por debajo de lo permitido se tacha en coral como en la web
+    (WithdrawalRejected) y la barra no se mueve. Al final, el acercamiento se deshace y vuelve el hexágono entero.
   -->
   <style>
     #root { position: absolute; inset: 0; }
@@ -10,10 +10,11 @@
     #f10-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
     .f10-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
     #f10-title { left: 960px; top: 232px; font-family: var(--mona-display); font-weight: 700; font-size: 52px; color: var(--mona-ink); }
-    #f10-alan { left: 960px; top: 400px; }
+    #f10-account-place { left: 960px; top: 400px; }
     .f10-account { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 70px; }
     .f10-name { font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink-2); }
-    .f10-amount { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .f10-balance-label { font-family: var(--mona-text); font-size: 36px; color: var(--mona-ink-3); }
+    .f10-bar { display: block; width: 260px; height: 22px; margin-top: 6px; background: var(--mona-ink-2); }
     #f10-withdrawal { left: 960px; top: 560px; font-family: var(--mona-text); font-weight: 600; font-size: 48px; color: var(--mona-ink); }
     #f10-strike { position: absolute; left: -4%; right: -4%; top: 52%; height: 6px; background: var(--mona-drop); transform-origin: left center; }
     #f10-texture { left: 960px; top: 660px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
@@ -24,31 +25,31 @@
       <path id="f10-hex" d="M1340 500 L1150 829.1 L770 829.1 L580 500 L770 170.9 L1150 170.9 Z" fill="#2b3035" stroke="#8b949c" stroke-width="3" />
     </svg>
     <div id="f10-title" class="f10-at">Dominio</div>
-    <div id="f10-alan" class="f10-at">
+    <div id="f10-account-place" class="f10-at">
       <div class="f10-account mona-slant">
-        <span class="f10-name">Alan</span>
-        <span id="f10-balance" class="f10-amount">200,00 €</span>
+        <span class="f10-name">Cuenta</span>
+        <span class="f10-balance-label">saldo</span><span id="f10-balance" class="f10-bar"></span>
       </div>
     </div>
-    <div id="f10-withdrawal" class="f10-at"><span id="f10-withdrawal-text">Retirar 1.000,00 €</span><span id="f10-strike"></span></div>
+    <div id="f10-withdrawal" class="f10-at"><span id="f10-withdrawal-text">Retirada</span><span id="f10-strike"></span></div>
     <div id="f10-texture" class="f10-at">WithdrawalRejected</div>
   </div>
   <script>
-    /* timing:begin */ const T = {"total":142.074,"frames":{"1":{"start":0,"end":10.347},"2":{"start":10.697,"end":26.185},"3":{"start":26.535,"end":35.729},"4":{"start":36.079,"end":44.975},"5":{"start":45.325,"end":53.133},"6":{"start":53.483,"end":58.155},"7":{"start":58.505,"end":64.009},"8":{"start":64.359,"end":75.73},"9":{"start":76.08,"end":83.205},"10":{"start":83.555,"end":90.403},"11":{"start":90.753,"end":102.593},"12":{"start":102.943,"end":109.813},"13":{"start":110.163,"end":116.371},"14":{"start":116.721,"end":127.985},"15":{"start":128.335,"end":135.652},"16":{"start":136.002,"end":139.074}}}; /* timing:end */
+    /* timing:begin */ const T = {"total":138.213,"frames":{"1":{"start":0,"end":8.64},"2":{"start":8.99,"end":24.478},"3":{"start":24.828,"end":34.257},"4":{"start":34.607,"end":43.503},"5":{"start":43.853,"end":50.787},"6":{"start":51.137,"end":55.809},"7":{"start":56.159,"end":61.663},"8":{"start":62.013,"end":73.383},"9":{"start":73.733,"end":80.859},"10":{"start":81.209,"end":87.139},"11":{"start":87.489,"end":99.329},"12":{"start":99.679,"end":106.549},"13":{"start":106.899,"end":113.107},"14":{"start":113.457,"end":124.123},"15":{"start":124.473,"end":131.791},"16":{"start":132.141,"end":135.213}}}; /* timing:end */
     const D = T.frames[10].end - T.frames[10].start;
     const tl = gsap.timeline({ paused: true });
 
-    // «Cuando Alan intenta retirar mil euros con doscientos en la cuenta…»
-    tl.fromTo("#f10-alan .f10-account", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.05 * D);
+    // «Si una retirada deja la cuenta por debajo de lo permitido…»
+    tl.fromTo("#f10-account-place .f10-account", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.05 * D);
     tl.fromTo("#f10-withdrawal-text", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.4 * D);
-    // «…la retirada queda rechazada y el saldo no se mueve».
+    // «…el dominio la rechaza y el saldo no se mueve».
     tl.fromTo("#f10-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 0.62 * D);
     tl.to("#f10-withdrawal-text", { color: "#f0545c", duration: 0.2 }, 0.62 * D);
     tl.fromTo("#f10-texture", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.66 * D);
     tl.fromTo("#f10-balance", { scale: 1 }, { scale: 1.06, duration: 0.15, yoyo: true, repeat: 1 }, 0.85 * D);
 
     // Se deshace el acercamiento: vuelve el hexágono entero para las salidas.
-    tl.to(["#f10-alan", "#f10-withdrawal", "#f10-texture", "#f10-title"], { opacity: 0, filter: "blur(6px)", duration: 0.2, ease: "power3.in" }, D - 0.35);
+    tl.to(["#f10-account-place", "#f10-withdrawal", "#f10-texture", "#f10-title"], { opacity: 0, filter: "blur(6px)", duration: 0.2, ease: "power3.in" }, D - 0.35);
     tl.to("#f10-hex", { scale: 0.33, svgOrigin: "960 500", duration: 0.5, ease: "power2.inOut" }, D - 0.2);
     tl.to(["#f10-hex", "#f10-backdrop"], { opacity: 0, duration: 0.25 }, D + 0.05);
 

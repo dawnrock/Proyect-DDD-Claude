@@ -10,9 +10,9 @@ Las tres cuentan el modo realista (solo Auth0) y usan solo datos del repositorio
 
 **Datos que puede usar cualquier línea** (comprobados el 28-11-2026):
 
-- El perfil `demo` abre las cuentas de Ada Lovelace, Grace Hopper y Alan Turing. Grace transfiere 300 € a Ada y la retirada de 1.000 € de Alan se rechaza (`DomainModelRunner`).
+- El perfil `demo` abre unas cuentas de prueba y repite una transferencia; una retirada que deja la cuenta por debajo de lo permitido se rechaza (`DomainModelRunner`, `WithdrawalRejected`). El vídeo no enseña sus nombres ni sus importes (usuario, 28-11-2026).
 - La web (`TransferWebController`), la API (`TransferController`, `POST /api/transfers` con un token de acceso de Auth0) y la línea de comandos crean el mismo `TransferCommand` y llaman al mismo puerto de entrada, `MoneyMovementCommands.transfer`.
-- La serie de Auth0 y la CSP llegaron en cinco pull requests (#200, #201, #202, #203 y #216) que cambiaron **cero** archivos de `domain` y de `application` (el `git diff` de cada merge).
+- El inicio de sesión con Auth0, el alta, los tokens de la API y la CSP se añadieron sin cambiar **ningún** archivo de `domain` ni de `application` (comprobado con el `git diff` de cada merge). El vídeo nombra los cambios, no las PR (usuario, 28-11-2026).
 - 21 reglas de ArchUnit en `HexagonalArchitectureTests`, además de `DomainIsolationTests`.
 
 ---
@@ -22,17 +22,17 @@ Las tres cuentan el modo realista (solo Auth0) y usan solo datos del repositorio
 *Sigue un ejemplo real de principio a fin, con personas a las que el espectador puede poner nombre, y termina con un dato que el repositorio demuestra.*
 
 - **Planteamiento y forma:** un ejemplo concreto que recorre todo el vídeo, en un único encuadre que se va recomponiendo. El hexágono no sale nunca de la pantalla: a su alrededor se abren las puertas, la transferencia entra, el núcleo decide y las salidas se iluminan.
-- **Qué ve y qué siente el espectador:** Grace envía 300 € a Ada tres veces, por tres puertas distintas, y cada vez pasa lo mismo por dentro. Es tranquilo y claro, y resulta satisfactorio ver los tres caminos juntarse en uno.
-- **Los dos primeros segundos:** sobre el fondo oscuro entra la tarjeta «Grace → Ada · 300,00 €», inclinada como los botones de la web. Detrás se dibuja el contorno vacío de un hexágono.
+- **Qué ve y qué siente el espectador:** la misma transferencia llega tres veces, por tres puertas distintas, y cada vez pasa lo mismo por dentro. Es tranquilo y claro, y resulta satisfactorio ver los tres caminos juntarse en uno.
+- **Los dos primeros segundos:** sobre el fondo oscuro entra la tarjeta «Transferencia», inclinada como los botones de la web. Detrás se dibuja el contorno vacío de un hexágono.
 - **Momentos:**
-  1. La transferencia de Grace.
+  1. Una transferencia.
   2. El hexágono: dominio, aplicación y adaptadores.
   3. Tres puertas que se juntan en `MoneyMovementCommands`: la web con Auth0, la API REST con un token de Auth0 y la línea de comandos.
   4. El reloj como cuarta puerta.
   5. La seguridad en el borde.
-  6. El núcleo decide: la retirada de Alan se rechaza.
+  6. El núcleo decide: una retirada se rechaza.
   7. Salidas intercambiables: Neon, H2 o memoria; el outbox; la agencia tributaria.
-  8. La prueba: cinco PR y cero archivos del núcleo.
+  8. La prueba: los cambios del borde y cero archivos del núcleo.
   9. ArchUnit hace que siga así.
   10. La idea final y el logo.
 - **Estética:**

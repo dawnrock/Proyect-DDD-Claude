@@ -2,7 +2,7 @@
   <!--
     Fotograma 3 · Puerta web. La tarjeta aparcada baja hasta la puerta «Web» y sigue hasta el puerto de entrada; a la
     derecha, una ventana estilizada con los colores de la web real: «Entrar con Auth0» y luego la transferencia, con el
-    saldo de Grace que pasa de 5.000,00 € a 4.700,00 € (cuentas del perfil demo).
+    saldo que se actualiza sin recargar la página.
   -->
   <style>
     #root { position: absolute; inset: 0; }
@@ -11,7 +11,7 @@
       display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 110px;
       --slant-bg: var(--mona-rise); color: var(--mona-on-accent);
     }
-    .f03-card-who { font-family: var(--mona-text); font-weight: 600; font-size: 48px; white-space: nowrap; }
+    .f03-card-who { font-family: var(--mona-code); font-weight: 700; font-size: 48px; white-space: nowrap; }
     .f03-card-amount { font-family: var(--mona-display); font-weight: 700; font-size: 96px; line-height: 1; white-space: nowrap; }
     #f03-browser {
       position: absolute; left: 1330px; top: 250px; width: 560px; height: 470px;
@@ -23,10 +23,10 @@
     #f03-login-button { padding: 18px 48px; font-family: var(--mona-text); font-weight: 600; font-size: 44px; white-space: nowrap; }
     #f03-login-hint { font-family: var(--mona-text); font-size: 34px; color: var(--mona-ink-3); }
     .f03-title { font-family: var(--mona-display); font-weight: 700; font-size: 52px; color: var(--mona-ink); }
-    .f03-line { font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink-2); white-space: nowrap; }
-    .f03-balance-label { font-family: var(--mona-text); font-size: 36px; color: var(--mona-ink-3); }
-    .f03-balance { position: relative; height: 70px; width: 100%; }
-    .f03-amount { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .f03-field { width: 400px; padding-bottom: 6px; border-bottom: 3px solid var(--mona-line-strong); font-family: var(--mona-text); font-size: 40px; color: var(--mona-ink-3); white-space: nowrap; }
+    .f03-send { display: inline-block; padding: 8px 46px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; }
+        .f03-balance { position: relative; height: 70px; width: 100%; }
+    .f03-amount { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink); white-space: nowrap; }
     #f03-texture { position: absolute; left: 1610px; top: 770px; transform: translateX(-50%); font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); white-space: nowrap; }
   </style>
   <div id="root" data-composition-id="f03" data-width="1920" data-height="1080">
@@ -38,24 +38,24 @@
       </div>
       <div id="f03-transfer" class="f03-view">
         <span class="f03-title">Transferir</span>
-        <span class="f03-line">A Ada · 300,00 €</span>
-        <span class="f03-balance-label">Saldo de Grace</span>
+        <span class="f03-field">Cuenta de destino</span>
+        <span class="f03-field">Importe</span>
         <div class="f03-balance">
-          <span id="f03-before" class="f03-amount">5.000,00 €</span>
-          <span id="f03-after" class="f03-amount">4.700,00 €</span>
+          <span id="f03-before" class="f03-amount"><span class="f03-send mona-slant mona-slant-rise">Enviar</span></span>
+          <span id="f03-after" class="f03-amount">Saldo actualizado</span>
         </div>
       </div>
     </div>
     <div id="f03-texture">TransferWebController · htmx</div>
     <div id="f03-card" class="f03-mover">
       <div class="f03-card mona-slant">
-        <span class="f03-card-who">Grace → Ada</span>
-        <span class="f03-card-amount">300,00 €</span>
+        <span class="f03-card-amount">Transferencia</span>
+        <span class="f03-card-who">TransferCommand</span>
       </div>
     </div>
   </div>
   <script>
-    /* timing:begin */ const T = {"total":142.074,"frames":{"1":{"start":0,"end":10.347},"2":{"start":10.697,"end":26.185},"3":{"start":26.535,"end":35.729},"4":{"start":36.079,"end":44.975},"5":{"start":45.325,"end":53.133},"6":{"start":53.483,"end":58.155},"7":{"start":58.505,"end":64.009},"8":{"start":64.359,"end":75.73},"9":{"start":76.08,"end":83.205},"10":{"start":83.555,"end":90.403},"11":{"start":90.753,"end":102.593},"12":{"start":102.943,"end":109.813},"13":{"start":110.163,"end":116.371},"14":{"start":116.721,"end":127.985},"15":{"start":128.335,"end":135.652},"16":{"start":136.002,"end":139.074}}}; /* timing:end */
+    /* timing:begin */ const T = {"total":138.213,"frames":{"1":{"start":0,"end":8.64},"2":{"start":8.99,"end":24.478},"3":{"start":24.828,"end":34.257},"4":{"start":34.607,"end":43.503},"5":{"start":43.853,"end":50.787},"6":{"start":51.137,"end":55.809},"7":{"start":56.159,"end":61.663},"8":{"start":62.013,"end":73.383},"9":{"start":73.733,"end":80.859},"10":{"start":81.209,"end":87.139},"11":{"start":87.489,"end":99.329},"12":{"start":99.679,"end":106.549},"13":{"start":106.899,"end":113.107},"14":{"start":113.457,"end":124.123},"15":{"start":124.473,"end":131.791},"16":{"start":132.141,"end":135.213}}}; /* timing:end */
     const D = T.frames[3].end - T.frames[3].start;
     const tl = gsap.timeline({ paused: true });
 
@@ -74,8 +74,7 @@
     tl.fromTo("#f03-transfer", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, 0.52 * D);
     tl.set("#f03-after", { opacity: 0 }, 0);
     tl.to("#f03-before", { opacity: 0, y: -20, duration: 0.3, ease: "power3.in" }, 0.78 * D);
-    tl.fromTo("#f03-after", { opacity: 0, y: 20, color: "#f0545c" }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.8 * D);
-    tl.to("#f03-after", { color: "#eef0f2", duration: 0.6 }, 0.8 * D + 0.8);
+    tl.fromTo("#f03-after", { opacity: 0, y: 20, color: "#1fc8b0" }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.8 * D);
     tl.fromTo("#f03-texture", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3 * D);
 
     // Sale en cuanto la voz termina de hablar de la web.

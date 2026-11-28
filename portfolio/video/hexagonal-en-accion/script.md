@@ -10,7 +10,7 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| Grace le transfiere trescientos euros a Ada. Puede hacerlo desde la web, desde la API o desde una tarea automática. Por dentro, monA Bank hace exactamente lo mismo. Veamos por qué. | Tarjeta «Grace → Ada · 300,00 €»; detrás se dibuja el contorno de un hexágono | Cuentas de demostración y la transferencia de Grace a Ada en `DomainModelRunner` |
+| Una transferencia puede llegar desde la web, desde la API o desde una tarea automática. Por dentro, monA Bank hace exactamente lo mismo. Veamos por qué. | Tarjeta «Transferencia» con `TransferCommand` debajo; detrás se dibuja el contorno de un hexágono | `TransferCommand`; la web, la API y la tarea programada como entradas |
 
 ## 1 · El hexágono
 
@@ -22,9 +22,9 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| Primera puerta: la web. Grace inicia sesión en Auth0, no en monA Bank, rellena la transferencia y htmx actualiza el saldo sin recargar la página. | Puerta «Web»: el botón inclinado «Entrar con Auth0», luego el formulario de transferencia y el saldo cambiando | `login.html` (`/oauth2/authorization/auth0`), `LinkedOidcUserService`, `TransferWebController` (panel con htmx) |
+| Primera puerta: la web. El cliente inicia sesión en Auth0, no en monA Bank, rellena la transferencia y htmx actualiza el saldo sin recargar la página. | Puerta «Web»: el botón inclinado «Entrar con Auth0», luego el formulario de transferencia y el saldo que se actualiza | `login.html` (`/oauth2/authorization/auth0`), `LinkedOidcUserService`, `TransferWebController` (panel con htmx) |
 | Segunda puerta: la API REST. La misma transferencia llega como un POST con un token de acceso de Auth0. El adaptador lo traduce al usuario de monA Bank. | Puerta «API REST»: `POST /api/transfers` · `Authorization: Bearer …` | `TransferController`, `Auth0AccessTokens` |
-| Tercera puerta: la línea de comandos. En modo demo, un adaptador abre las cuentas de Ada, Grace y Alan y repite la misma operación. | Puerta «CLI»: la línea de log `[demo] Transferir · … → … · 300.00 EUR` | `DomainModelRunner` (perfil `demo`) |
+| Tercera puerta: la línea de comandos. En modo demo, un adaptador abre unas cuentas de prueba y repite la misma operación. | Puerta «Terminal»: las líneas de log `[demo] Abrir cuenta · …` y `[demo] Transferir · … · aprobada` | `DomainModelRunner` (perfil `demo`) |
 | Las tres puertas construyen el mismo comando y llaman al mismo puerto de entrada. | Los tres caminos se juntan en un solo enchufe: `TransferCommand` → `MoneyMovementCommands` | `TransferCommand`, `MoneyMovementCommands.transfer` |
 | Hay una cuarta puerta sin nadie detrás: cada madrugada, el reloj pide la revisión de segmentos. | Puerta «Programado» con un reloj a las 03:00 | `SegmentReviewScheduler` → `SegmentReviewCommands` |
 | Y la seguridad vive en el borde. Auth0 y la política de seguridad de contenidos están en los adaptadores; la aplicación ni siquiera conoce Spring Security, y una regla lo comprueba en cada build. | Un anillo fino turquesa alrededor de las puertas, con la etiqueta «Auth0 · CSP»; el nombre de la regla aparece una vez | `ContentSecurityPolicies`, `theApplicationDoesNotDependOnSpringSecurity` |
@@ -33,8 +33,8 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| Dentro, decide el dominio. El servicio de transferencias carga las dos cuentas, y cada cuenta protege sus propias reglas. | La transferencia llega al centro: `MoneyTransferService` entre dos tarjetas `CheckingAccount` | `MoneyMovementService`, `MoneyTransferService`, `CheckingAccount` |
-| Cuando Alan intenta retirar mil euros con doscientos en la cuenta, la retirada queda rechazada y el saldo no se mueve. | La tarjeta de Alan: «Retirar 1.000,00 €» tachado en coral y el saldo «200,00 €» sin cambiar | `WithdrawalRejected`; en la demo, Alan abre con 250 €, retira 50 € y luego intenta retirar 1.000 € |
+| Dentro, decide el dominio. El servicio de transferencias carga la cuenta de origen y la de destino, y cada cuenta protege sus propias reglas. | La transferencia llega al centro: `MoneyTransferService` entre dos tarjetas `CheckingAccount`, «Origen» y «Destino», que registran `MoneyWithdrawn` y `MoneyDeposited` | `MoneyMovementService`, `MoneyTransferService`, `CheckingAccount` |
+| Si una retirada deja la cuenta por debajo de lo permitido, el dominio la rechaza y el saldo no se mueve. | Una tarjeta de cuenta: «Retirada» tachada en coral y la barra del saldo quieta | `WithdrawalRejected` («se ha rechazado una retirada porque dejaría la cuenta por debajo de lo permitido; el saldo no cambia») |
 
 ## 4 · Salidas intercambiables
 
@@ -48,7 +48,7 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| La prueba: el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad llegaron en cinco pull requests. Ninguna cambió un solo archivo del dominio ni de la aplicación. | Cinco fichas de PR entran en el anillo de adaptadores; un contador en Tektur: «Archivos del núcleo cambiados: 0» | PR #200, #201, #202, #203 y #216: el `git diff --name-only` de cada merge sobre `domain` y `application` está vacío |
+| La prueba: el proyecto ha añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación. | Cuatro fichas con los cambios («Acceso con Auth0», «Alta con Auth0», «Tokens en la API», «CSP») entran por el borde; un contador en Tektur: «Archivos del núcleo cambiados: 0» | Comprobado con el `git diff` de cada merge de esos cambios sobre `domain` y `application` (vacío); el vídeo no cita las PR |
 | Y para que siga así, veintiuna reglas de ArchUnit comprueban en cada build que todas las dependencias apuntan hacia el hexágono. | Las flechas del hexágono apuntan hacia dentro; «21 reglas · ArchUnit» | `HexagonalArchitectureTests` (21 reglas), `DomainIsolationTests` |
 
 ## 6 · Cierre
@@ -58,6 +58,9 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 | Cambia la tecnología del borde; el núcleo sigue igual. | La idea en una línea sobre el hexágono quieto; debajo, en pequeño, «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace al repositorio. Sin logo grande: el logo solo está en la esquina durante todo el vídeo | `pom.xml`, `CLAUDE.md` |
 
 ## Cambios respecto al plan
+
+- Sin datos de prueba (usuario, 28-11-2026): ni nombres de clientes de la demo ni importes; el vídeo explica los pasos y los servicios que se llaman.
+- Sin números de PR (usuario, 28-11-2026): la prueba dice que el proyecto cambió sin tocar el hexágono y nombra los cambios.
 
 - La puerta web enseña una **transferencia** en lugar de un ingreso, para que el mismo ejemplo recorra todas las puertas (la tarea T8 del plan hablaba de un ingreso con htmx; `TransferWebController` también responde con htmx).
 - El bloque de entradas no tiene un tiempo fijo: dura lo que necesiten sus seis frases.

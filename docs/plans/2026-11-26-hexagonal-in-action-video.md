@@ -20,6 +20,7 @@ Agreed with the user (2026-11-26 and 2026-11-28):
 - HyperFrames skills are installed **only in the working session** (`npx skills add heygen-com/hyperframes`), never committed; `.claude/` does not change.
 - HTML compositions are versioned in `portfolio/video/`; MP4 and audio files are **not** committed (they go to a GitHub release when #189 closes).
 - monA Bank brand style (ADR 0022, 0023): palette, logo, the A's slant, Tektur and Sora.
+- **No test data and no PR numbers on screen** (decided by the user on 2026-11-28): the video explains the steps and the services that are called, without the demo customers' names or amounts, and says the project changed without touching the hexagon by naming the changes, not the pull requests.
 - **Working documents in Spanish** (decided by the user on 2026-11-28): storylines, script, storyboard and reviews of each video are written in Spanish, because they are the user's working documents, not project documentation. The project documentation (this plan, the READMEs) stays in English.
 
 ### Out of scope
@@ -160,7 +161,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Each door shows a short real fragment (route, class, log line) and lights up the input port it uses.
   3. A beat that shows Auth0 and the CSP as a ring around the doors, never inside the hexagon (`theApplicationDoesNotDependOnSpringSecurity`).
 - **Acceptance criteria:**
-  - [x] The four adapters appear with fragments copied from the repo, Auth0 in the web and the REST doors; draft render of the scene. Frames 3-8 (`f03`…`f08`): web (Auth0 button, transfer, balance 5.000,00 → 4.700,00 € from the demo accounts), REST (`POST /api/transfers`, Auth0 token → local user), terminal (the `[demo]` trace), the three cards merging into `MoneyMovementCommands`, the clock at 03:00 and the `Auth0 · CSP` frame with the bouncing lock. Rendered as a 50 s draft; `check` without errors.
+  - [x] The four adapters appear with fragments copied from the repo, Auth0 in the web and the REST doors; draft render of the scene. Frames 3-8 (`f03`…`f08`): web (Auth0 button, transfer form, balance updated with htmx), REST (`POST /api/transfers`, Auth0 token → local user), terminal (the `[demo]` trace), the three cards merging into `MoneyMovementCommands`, the clock at 03:00 and the `Auth0 · CSP` frame with the bouncing lock. Rendered as a 50 s draft; `check` without errors.
 
 ### [x] T9 — Scene 3 · Interchangeable outputs (~10 min)
 
@@ -182,7 +183,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   1. A withdrawal rejected by `CheckingAccount` (the balance does not move) and the ArchUnit rules that keep the architecture from being broken.
   2. Closing: the one idea over the still hexagon, then the stack (Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0) and the repository link, small. No brand line and no big logo: the logo stays small in the corner for the whole video (user, 2026-11-28).
 - **Acceptance criteria:**
-  - [x] Draft render of both scenes. Frames 9-10 (zoom into the domain: Grace's 300,00 € to Ada through `MoneyTransferService`, Alan's rejected 1.000,00 € withdrawal) and 14-16 (the five PR chips on the adapter ring and the counter at 0, the arrows pointing inwards with «21 reglas · ArchUnit», the closing on the one idea with the stack and the repository link, no big logo). Rendered as drafts (41 s and 26 s); `check` without errors.
+  - [x] Draft render of both scenes. Frames 9-10 (zoom into the domain: the transfer from the source to the destination account through `MoneyTransferService`, with `MoneyWithdrawn`/`MoneyDeposited`, and a rejected withdrawal) and 14-16 (the edge changes —Auth0 sign-in, sign-up, API tokens, CSP— and the counter at 0, the arrows pointing inwards with «21 reglas · ArchUnit», the closing on the one idea with the stack and the repository link, no big logo). Rendered as drafts (41 s and 26 s); `check` without errors.
 
 ### [ ] T11 — Subtitles and full draft (~10 min) · **user review**
 

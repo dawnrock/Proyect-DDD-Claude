@@ -36,17 +36,17 @@ Estado: **aprobado por el usuario el 28-11-2026** (tarea T5 del plan), con el ci
   - el gris `#5b636b`, solo en líneas, nunca en texto.
 - **Movimiento:** cada pieza aparece cuando la voz la nombra, en la segunda mitad de su frase; entradas con `power3.out` de unos 0,5 s; nada se mueve sin motivo.
 - **Marca:** el logo horizontal, pequeño (unos 220 px de ancho) y al 70 % de opacidad, en la esquina superior izquierda durante todo el vídeo, dentro del 90 % seguro. Es la única aparición del logo: el cierre no lo repite (decisión del usuario del 28-11-2026).
-- **Sonido:** la voz manda. Un clic suave cuando se abre una puerta y un golpe seco y bajo en el rechazo de Alan. Sin música por ahora (fuera del plan; se puede añadir después).
+- **Sonido:** la voz manda. Un clic suave cuando se abre una puerta y un golpe seco y bajo en el rechazo de la retirada. Sin música por ahora (fuera del plan; se puede añadir después).
 
 ## Frame 1 — Gancho
 
 - duration: 11s
-- scene: La tarjeta «Grace → Ada · 300,00 €» entra y detrás se dibuja el contorno del hexágono.
-- voiceover: Grace le transfiere trescientos euros a Ada. Puede hacerlo desde la web, desde la API o desde una tarea automática. Por dentro, monA Bank hace exactamente lo mismo. Veamos por qué.
+- scene: La tarjeta «Transferencia» entra y detrás se dibuja el contorno del hexágono.
+- voiceover: Una transferencia puede llegar desde la web, desde la API o desde una tarea automática. Por dentro, monA Bank hace exactamente lo mismo. Veamos por qué.
 - reads: la tarjeta de la transferencia (0-3s); el contorno del hexágono (5-9s); «¿por qué?» queda en el aire (9-11s)
 - sound: entra la voz sobre silencio; un clic al posarse la tarjeta
 
-El fotograma 0 ya enseña la tarjeta (la miniatura del vídeo nunca es negra). La tarjeta es un paralelograma turquesa con «Grace → Ada» en Sora y «300,00 €» en Tektur. Con «desde la web, desde la API o desde una tarea automática», aparecen a la izquierda tres iconos pequeños con su etiqueta (un navegador, unas llaves `{}`, un reloj), donde luego estarán las puertas. Al final la tarjeta se encoge y se aparca arriba a la izquierda: viajará por todo el vídeo.
+El fotograma 0 ya enseña la tarjeta (la miniatura del vídeo nunca es negra). La tarjeta es un paralelograma turquesa con «Transferencia» en Tektur y, debajo, `TransferCommand` en mono: sin nombres de clientes ni importes (decisión del usuario del 28-11-2026: se explican los pasos y los servicios, no los datos de prueba). Con «desde la web, desde la API o desde una tarea automática», aparecen a la izquierda tres iconos pequeños con su etiqueta (un navegador, unas llaves `{}`, un reloj), donde luego estarán las puertas. Al final la tarjeta se encoge y se aparca arriba: viajará por todo el vídeo.
 
 ## Frame 2 — El hexágono
 
@@ -62,11 +62,11 @@ Etiquetas, cada una al nombrarse: «Dominio» (Tektur) con debajo `domain` (mono
 
 - duration: 10s
 - scene: A la izquierda se abre la puerta «Web»: «Entrar con Auth0», el formulario y el saldo que cambia.
-- voiceover: Primera puerta: la web. Grace inicia sesión en Auth0, no en monA Bank, rellena la transferencia y htmx actualiza el saldo sin recargar la página.
-- reads: la puerta «Web» (0-2s); el botón «Entrar con Auth0» (2-5s); el formulario y el saldo que baja (6-10s)
+- voiceover: Primera puerta: la web. El cliente inicia sesión en Auth0, no en monA Bank, rellena la transferencia y htmx actualiza el saldo sin recargar la página.
+- reads: la puerta «Web» (0-2s); el botón «Entrar con Auth0» (2-5s); el formulario y el saldo que se actualiza (6-10s)
 - sound: clic al abrirse la puerta
 
-La puerta es un paralelogramo en el anillo exterior, arriba a la izquierda. Junto a ella, una ventana de navegador pequeña y estilizada, con los colores reales de la web: el botón inclinado turquesa «Entrar con Auth0» y después el panel de transferencia con el saldo de Grace bajando de 5.000,00 € a 4.700,00 €. La tarjeta de la transferencia entra por la puerta y se detiene en el enchufe.
+La puerta es un paralelogramo en el anillo exterior, arriba a la izquierda. Junto a ella, una ventana de navegador pequeña y estilizada, con los colores reales de la web: el botón inclinado turquesa «Entrar con Auth0» y después el panel de transferencia (cuenta de destino e importe como campos vacíos) y el saldo que se actualiza sin recargar. La tarjeta de la transferencia entra por la puerta y se detiene en el enchufe.
 
 ## Frame 4 — Puerta API REST
 
@@ -76,17 +76,17 @@ La puerta es un paralelogramo en el anillo exterior, arriba a la izquierda. Junt
 - reads: la puerta «API REST» (0-2s); `POST /api/transfers` (3-6s); `Authorization: Bearer …` → «grace» (6-10s)
 - sound: clic al abrirse la puerta
 
-Código (2 líneas): `POST /api/transfers` y `Authorization: Bearer eyJ…` (el token, abreviado). Al decir «lo traduce», el token se convierte en la etiqueta «grace», con `Auth0AccessTokens` debajo en gris. Una segunda copia de la tarjeta recorre el mismo camino.
+Código (2 líneas): `POST /api/transfers` y `Bearer eyJ…` (el token, abreviado). Al decir «lo traduce», el token se convierte en la etiqueta «usuario local», con `Auth0AccessTokens` debajo en gris. Una segunda copia de la tarjeta recorre el mismo camino.
 
 ## Frame 5 — Puerta CLI
 
 - duration: 9s
 - scene: Se abre la puerta «Terminal» con la traza del modo demo.
-- voiceover: Tercera puerta: la línea de comandos. En modo demo, un adaptador abre las cuentas de Ada, Grace y Alan y repite la misma operación.
+- voiceover: Tercera puerta: la línea de comandos. En modo demo, un adaptador abre unas cuentas de prueba y repite la misma operación.
 - reads: la puerta «Terminal» (0-2s); las tres cuentas (3-6s); la línea `[demo] Transferir` (6-9s)
 - sound: clic al abrirse la puerta; un tecleo muy bajo
 
-Un terminal pequeño con dos líneas de log reales del perfil `demo`: `[demo] 3 cuentas de demostración abiertas` y `[demo] Transferir · ES… → ES… · 300.00 EUR · …` (los IBAN se recortan). Tercera copia de la tarjeta.
+Un terminal pequeño con las líneas de log reales del perfil `demo`, abreviadas sin nombres ni importes: tres `[demo] Abrir cuenta · …` y `[demo] Transferir · … → …` con `· aprobada`. Tercera copia de la tarjeta.
 
 ## Frame 6 — Un mismo puerto
 
@@ -121,22 +121,22 @@ El anillo envuelve solo el lado de las entradas. Al decir «ni siquiera conoce S
 ## Frame 9 — El núcleo decide
 
 - duration: 7s
-- scene: La transferencia llega al centro: `MoneyTransferService` entre las cuentas de Grace y Ada.
+- scene: La transferencia llega al centro: `MoneyTransferService` entre la cuenta de origen y la de destino.
 - voiceover: Dentro, decide el dominio. El servicio de transferencias carga las dos cuentas, y cada cuenta protege sus propias reglas.
 - reads: la tarjeta entra en el dominio (0-2s); las dos cuentas (2-5s); las reglas, como un borde en cada cuenta (5-7s)
 - sound: silencio bajo la voz
 
-Cámara: un acercamiento lento al centro del hexágono, sin cortar. Dos tarjetas de cuenta inclinadas, «Grace» y «Ada», con `CheckingAccount` en gris; entre ellas, `MoneyTransferService`. Los saldos cambian: Grace −300, Ada +300, en coral y turquesa.
+Cámara: un acercamiento lento al centro del hexágono, sin cortar. Dos tarjetas de cuenta inclinadas, «Origen» y «Destino», con `CheckingAccount` en gris; entre ellas, `MoneyTransferService`. La transferencia pasa de una a otra y cada cuenta registra su evento: `MoneyWithdrawn` en coral y `MoneyDeposited` en turquesa. Sin importes.
 
-## Frame 10 — El rechazo de Alan
+## Frame 10 — La retirada rechazada
 
 - duration: 9s
-- scene: La cuenta de Alan: «Retirar 1.000,00 €» tachado en coral y el saldo «200,00 €» quieto.
-- voiceover: Cuando Alan intenta retirar mil euros con doscientos en la cuenta, la retirada queda rechazada y el saldo no se mueve.
-- reads: la cuenta de Alan con 200,00 € (0-3s); la retirada de 1.000,00 € (3-6s); el tachado y el saldo quieto (6-9s)
+- scene: Una cuenta: «Retirada» tachada en coral y el saldo quieto.
+- voiceover: Si una retirada deja la cuenta por debajo de lo permitido, el dominio la rechaza y el saldo no se mueve.
+- reads: la cuenta y su saldo (0-3s); la retirada (3-6s); el tachado y el saldo quieto (6-9s)
 - sound: un golpe seco y bajo en el tachado
 
-Entra la tarjeta de Alan junto a las otras dos. El importe se tacha con el mismo estilo que los movimientos rechazados de la web; aparece `WithdrawalRejected` en gris. Después la cámara vuelve a abrirse al hexágono entero.
+Entra una tarjeta de cuenta con su saldo dibujado como una barra, sin cifras. La retirada se tacha con el mismo estilo que los movimientos rechazados de la web; aparece `WithdrawalRejected` en gris y la barra del saldo no se mueve. Después la cámara vuelve a abrirse al hexágono entero.
 
 ## Frame 11 — El repositorio intercambiable
 
@@ -171,12 +171,12 @@ Tercera salida, abajo a la derecha. Etiqueta «simulada» en gris y `FakeTaxAgen
 ## Frame 14 — La prueba
 
 - duration: 13s
-- scene: Cinco fichas de PR entran en el anillo de adaptadores y el contador marca «Archivos del núcleo cambiados: 0».
-- voiceover: La prueba: el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad llegaron en cinco pull requests. Ninguna cambió un solo archivo del dominio ni de la aplicación.
-- reads: las cinco fichas de PR (#200, #201, #202, #203, #216) se posan en el borde (2-8s); el contador a 0 (8-13s)
+- scene: Los cambios del proyecto entran por el borde (acceso con Auth0, alta con Auth0, tokens en la API, CSP) y el contador marca «Archivos del núcleo cambiados: 0».
+- voiceover: La prueba: el proyecto ha añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación.
+- reads: las cuatro fichas de cambios se posan bajo el hexágono, del lado del borde (2-8s); el contador a 0 (8-13s)
 - sound: un clic por ficha; silencio en el cero
 
-El momento grande del vídeo, a unos dos tercios. Las fichas se posan solo en el anillo de adaptadores. El contador, en Tektur grande (unos 140 px), cuenta las cinco PR y se queda clavado en 0 en el centro del hexágono.
+El momento grande del vídeo, a unos dos tercios. Las fichas nombran los cambios, nunca los números de PR (decisión del usuario del 28-11-2026); se alinean bajo el hexágono y sus líneas llegan solo al anillo de adaptadores. El contador, en Tektur grande (unos 150 px), se queda clavado en 0 en el centro del hexágono.
 
 ## Frame 15 — ArchUnit
 

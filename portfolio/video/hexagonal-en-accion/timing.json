@@ -3,118 +3,118 @@
   "voice": "Kokoro ef_dora",
   "speed": 1,
   "gapSeconds": 0.35,
-  "totalSeconds": 139.424,
+  "totalSeconds": 135.563,
   "frames": [
     {
       "frame": 1,
       "title": "Gancho",
       "start": 0,
-      "end": 10.347,
-      "words": 31
+      "end": 8.64,
+      "words": 26
     },
     {
       "frame": 2,
       "title": "El hexágono",
-      "start": 10.697,
-      "end": 26.185,
+      "start": 8.99,
+      "end": 24.478,
       "words": 44
     },
     {
       "frame": 3,
       "title": "Puerta web",
-      "start": 26.535,
-      "end": 35.729,
-      "words": 25
+      "start": 24.828,
+      "end": 34.257,
+      "words": 26
     },
     {
       "frame": 4,
       "title": "Puerta API REST",
-      "start": 36.079,
-      "end": 44.975,
+      "start": 34.607,
+      "end": 43.503,
       "words": 28
     },
     {
       "frame": 5,
       "title": "Puerta CLI",
-      "start": 45.325,
-      "end": 53.133,
-      "words": 24
+      "start": 43.853,
+      "end": 50.787,
+      "words": 21
     },
     {
       "frame": 6,
       "title": "Un mismo puerto",
-      "start": 53.483,
-      "end": 58.155,
+      "start": 51.137,
+      "end": 55.809,
       "words": 14
     },
     {
       "frame": 7,
       "title": "El reloj",
-      "start": 58.505,
-      "end": 64.009,
+      "start": 56.159,
+      "end": 61.663,
       "words": 16
     },
     {
       "frame": 8,
       "title": "La seguridad en el borde",
-      "start": 64.359,
-      "end": 75.73,
+      "start": 62.013,
+      "end": 73.383,
       "words": 34
     },
     {
       "frame": 9,
       "title": "El núcleo decide",
-      "start": 76.08,
-      "end": 83.205,
+      "start": 73.733,
+      "end": 80.859,
       "words": 19
     },
     {
       "frame": 10,
-      "title": "El rechazo de Alan",
-      "start": 83.555,
-      "end": 90.403,
+      "title": "La retirada rechazada",
+      "start": 81.209,
+      "end": 87.139,
       "words": 21
     },
     {
       "frame": 11,
       "title": "El repositorio intercambiable",
-      "start": 90.753,
-      "end": 102.593,
+      "start": 87.489,
+      "end": 99.329,
       "words": 34
     },
     {
       "frame": 12,
       "title": "El outbox",
-      "start": 102.943,
-      "end": 109.813,
+      "start": 99.679,
+      "end": 106.549,
       "words": 22
     },
     {
       "frame": 13,
       "title": "La agencia tributaria",
-      "start": 110.163,
-      "end": 116.371,
+      "start": 106.899,
+      "end": 113.107,
       "words": 18
     },
     {
       "frame": 14,
       "title": "La prueba",
-      "start": 116.721,
-      "end": 127.985,
-      "words": 36
+      "start": 113.457,
+      "end": 124.123,
+      "words": 35
     },
     {
       "frame": 15,
       "title": "ArchUnit",
-      "start": 128.335,
-      "end": 135.652,
+      "start": 124.473,
+      "end": 131.791,
       "words": 21
     },
     {
       "frame": 16,
       "title": "Cierre",
-      "start": 136.002,
-      "end": 139.074,
+      "start": 132.141,
+      "end": 135.213,
       "words": 9
     }
   ]

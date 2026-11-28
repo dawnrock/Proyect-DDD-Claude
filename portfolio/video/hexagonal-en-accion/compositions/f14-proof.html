@@ -1,19 +1,15 @@
 <template>
   <!--
-    Fotograma 14 · La prueba. Cinco fichas de PR se posan en el anillo de adaptadores, del lado de las puertas:
-    #200 (inicio de sesión web con Auth0), #201 (tokens de Auth0 en la API), #202 (alta con Auth0), #203 (modo
-    realista) y #216 (CSP). Ninguna cambió un archivo de domain ni de application (git diff de cada merge), así que el
-    contador del centro se queda en 0.
+    Fotograma 14 · La prueba. Cuatro fichas con los cambios que ha tenido el proyecto (acceso con Auth0, alta con
+    Auth0, tokens en la API y CSP) se posan bajo el hexágono, del lado del borde. Ninguno cambió un archivo de domain ni
+    de application (comprobado con el git diff de cada merge), así que el contador del centro se queda en 0. El vídeo
+    nombra los cambios, no las PR (decisión del usuario del 28-11-2026).
   -->
   <style>
     #root { position: absolute; inset: 0; }
     .f14-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
     .f14-chip { display: block; padding: 10px 34px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; }
-    #f14-pr-200 { left: 750px; top: 214px; }
-    #f14-pr-201 { left: 712px; top: 357px; }
-    #f14-pr-202 { left: 630px; top: 500px; }
-    #f14-pr-203 { left: 712px; top: 643px; }
-    #f14-pr-216 { left: 750px; top: 786px; }
+    #f14-changes { position: absolute; left: 0; right: 0; top: 828px; display: flex; justify-content: center; gap: 36px; }
     #f14-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
     #f14-label { left: 960px; top: 116px; font-family: var(--mona-text); font-weight: 600; font-size: 48px; color: var(--mona-ink); }
     #f14-zero { left: 960px; top: 506px; font-family: var(--mona-display); font-weight: 700; font-size: 150px; line-height: 1; color: var(--mona-rise); }
@@ -22,23 +18,24 @@
     <svg id="f14-svg" viewBox="0 0 1920 1080" aria-hidden="true">
       <path id="f14-domain" d="M1085 500 L1022.5 608.3 L897.5 608.3 L835 500 L897.5 391.7 L1022.5 391.7 Z" fill="#2b3035" stroke="#1fc8b0" stroke-width="5" />
     </svg>
-    <div id="f14-pr-200" class="f14-at"><span class="f14-chip mona-slant mona-slant-rise">#200</span></div>
-    <div id="f14-pr-201" class="f14-at"><span class="f14-chip mona-slant mona-slant-rise">#201</span></div>
-    <div id="f14-pr-202" class="f14-at"><span class="f14-chip mona-slant mona-slant-rise">#202</span></div>
-    <div id="f14-pr-203" class="f14-at"><span class="f14-chip mona-slant mona-slant-rise">#203</span></div>
-    <div id="f14-pr-216" class="f14-at"><span class="f14-chip mona-slant mona-slant-rise">#216</span></div>
+    <div id="f14-changes">
+      <span id="f14-auth0" class="f14-chip mona-slant mona-slant-rise">Acceso con Auth0</span>
+      <span id="f14-signup" class="f14-chip mona-slant mona-slant-rise">Alta con Auth0</span>
+      <span id="f14-tokens" class="f14-chip mona-slant mona-slant-rise">Tokens en la API</span>
+      <span id="f14-csp" class="f14-chip mona-slant mona-slant-rise">CSP</span>
+    </div>
     <div id="f14-label" class="f14-at">Archivos del núcleo cambiados</div>
     <div id="f14-zero" class="f14-at">0</div>
   </div>
   <script>
-    /* timing:begin */ const T = {"total":142.074,"frames":{"1":{"start":0,"end":10.347},"2":{"start":10.697,"end":26.185},"3":{"start":26.535,"end":35.729},"4":{"start":36.079,"end":44.975},"5":{"start":45.325,"end":53.133},"6":{"start":53.483,"end":58.155},"7":{"start":58.505,"end":64.009},"8":{"start":64.359,"end":75.73},"9":{"start":76.08,"end":83.205},"10":{"start":83.555,"end":90.403},"11":{"start":90.753,"end":102.593},"12":{"start":102.943,"end":109.813},"13":{"start":110.163,"end":116.371},"14":{"start":116.721,"end":127.985},"15":{"start":128.335,"end":135.652},"16":{"start":136.002,"end":139.074}}}; /* timing:end */
+    /* timing:begin */ const T = {"total":138.213,"frames":{"1":{"start":0,"end":8.64},"2":{"start":8.99,"end":24.478},"3":{"start":24.828,"end":34.257},"4":{"start":34.607,"end":43.503},"5":{"start":43.853,"end":50.787},"6":{"start":51.137,"end":55.809},"7":{"start":56.159,"end":61.663},"8":{"start":62.013,"end":73.383},"9":{"start":73.733,"end":80.859},"10":{"start":81.209,"end":87.139},"11":{"start":87.489,"end":99.329},"12":{"start":99.679,"end":106.549},"13":{"start":106.899,"end":113.107},"14":{"start":113.457,"end":124.123},"15":{"start":124.473,"end":131.791},"16":{"start":132.141,"end":135.213}}}; /* timing:end */
     const D = T.frames[14].end - T.frames[14].start;
     const tl = gsap.timeline({ paused: true });
 
-    // Las cinco PR se posan, una a una, solo en el anillo de adaptadores.
-    ["#f14-pr-200", "#f14-pr-201", "#f14-pr-202", "#f14-pr-203", "#f14-pr-216"].forEach((id, i) => {
-      tl.fromTo(`${id} .f14-chip`, { opacity: 0, x: -90, filter: "blur(6px)" },
-        { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, (0.14 + i * 0.08) * D);
+    // Los cambios del proyecto se posan, uno a uno, cuando la voz los nombra.
+    ["#f14-auth0", "#f14-signup", "#f14-tokens", "#f14-csp"].forEach((id, i) => {
+      tl.fromTo(id, { opacity: 0, y: 30, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, (0.2 + i * 0.1) * D);
     });
 
     // «Ninguna cambió un solo archivo del dominio ni de la aplicación»: el contador del centro, clavado en 0.
