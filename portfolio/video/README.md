@@ -42,7 +42,8 @@ HyperFrames generates a `CLAUDE.md` and an `AGENTS.md` in each project it scaffo
 
 - **Drafts** are narrated with **Kokoro**, a free local text-to-speech, only to time the edit and hear the script out loud. The draft voice never reaches a published video.
 - **The final version** uses **the user's own voice**, recorded once the script and pace are approved. Put the recording in `<slug>/audio/final.m4a` (or `.wav`, `.mp3`; ignored by git); the draft voice goes in `audio/draft.wav`.
-- Word timestamps come from Whisper or Parakeet (`/media-use`) and drive `timing.json`, which syncs scenes and subtitles.
+- `node portfolio/video/draft-voice.mjs <slug>` reads the `- voiceover:` line of each frame of `<slug>/STORYBOARD.md`, narrates it with Kokoro (the Spanish voice `ef_dora`), joins the frames with a short pause into `<slug>/audio/draft.wav` and writes `<slug>/timing.json`: the start and end of each frame, which the composition reads to sync the scenes.
+- Word timestamps for the subtitles come from Whisper or Parakeet (`/media-use`).
 - **Subtitles are always burnt in**: on a website videos usually autoplay muted.
 
 ### Recording tips

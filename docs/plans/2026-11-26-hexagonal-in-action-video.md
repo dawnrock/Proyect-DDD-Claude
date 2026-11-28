@@ -128,7 +128,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   - [ ] At least three different input adapters and three output adapters, each one with a real use case or port, and Auth0 as the way into the web and the API.
   - [ ] The user approves the storyboard.
 
-### [ ] T6 — Draft voice and timing (~10 min)
+### [x] T6 — Draft voice and timing (~10 min)
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/timing.json`
@@ -137,7 +137,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   1. Generate the narration with Kokoro, a Spanish voice, into `audio/draft.wav` (not committed).
   2. Get word timestamps with Whisper/Parakeet and derive the start and end of each block into `timing.json`, which the composition reads to sync scenes and subtitles.
 - **Acceptance criteria:**
-  - [ ] `timing.json` has the five blocks; the total length is reported to the user with the draft (no cap).
+  - [x] `timing.json` has the five blocks; the total length is reported to the user with the draft (no cap). It is finer than planned: one entry per storyboard frame (16), generated per frame by `portfolio/video/draft-voice.mjs`, so the scene times are exact without a transcription pass; total 2:20.
 
 ### [ ] T7 — Scene 1 · The hexagon (~10 min)
 
