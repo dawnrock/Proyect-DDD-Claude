@@ -1,0 +1,60 @@
+# Portfolio videos
+
+Short videos that present monA Bank in the user's portfolio website ([#189](https://github.com/dawnrock/Proyect-DDD-Claude/issues/189)): the hexagonal architecture, the move from layers to hexagonal, the product, the way of working with Claude Code and the quality figures. They tell the **realistic mode**, the one running on Render (Auth0 only, ADR 0024).
+
+Each video is a [HyperFrames](https://github.com/heygen-com/hyperframes) project: plain HTML, CSS and a paused GSAP timeline that the CLI seeks frame by frame and renders to MP4. Only the source is versioned; the MP4s and the audio are not (they go to a GitHub release when #189 closes).
+
+| Folder | Video | Issue |
+| ------ | ----- | ----- |
+| `_shared/` | Brand kit shared by every video (tokens, fonts and logos taken from `src/main/resources/static/`) | #189 |
+| `hexagonal-en-accion/` | Hexagonal architecture in action | #190 |
+
+## Set up a session
+
+The tools live outside the repository and are installed again in every new cloud session (they are not dependencies of the app or of Maven, and nothing of them is committed):
+
+```bash
+npx skills add heygen-com/hyperframes -g -y -a claude-code
+```
+
+This copies the HyperFrames skills to `~/.claude/skills/` (never into `.claude/` of the repository). The CLI runs through the skills' launcher, from the video's folder:
+
+```bash
+node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs <command>
+```
+
+The container already has Node 22, ffmpeg/ffprobe and Chromium. For the draft voice (Kokoro, below) it also needs Python 3.10+:
+
+```bash
+pip install kokoro-onnx soundfile
+```
+
+HyperFrames generates a `CLAUDE.md` and an `AGENTS.md` in each project it scaffolds; they are ignored by git, so they never change the repository's agent instructions.
+
+## Work on a video
+
+1. **Prepare the brand assets:** `node portfolio/video/render.mjs <slug> --prepare` copies the fonts and logos of `_shared/` into `<slug>/assets/brand/` (ignored by git: the originals stay in `src/main/resources/static/`).
+2. **Preview:** from `portfolio/video/<slug>/`, `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs preview`.
+3. **Check:** `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs check --json` and fix every error.
+4. **Render:** `node portfolio/video/render.mjs <slug> --draft` (fast, lower quality) or `--final`. The MP4 lands in `<slug>/renders/` and the script prints its length.
+
+## Voice and subtitles
+
+- **Drafts** are narrated with **Kokoro**, a free local text-to-speech, only to time the edit and hear the script out loud. The draft voice never reaches a published video.
+- **The final version** uses **the user's own voice**, recorded once the script and pace are approved. Put the recording in `<slug>/audio/` (ignored by git).
+- Word timestamps come from Whisper or Parakeet (`/media-use`) and drive `timing.json`, which syncs scenes and subtitles.
+- **Subtitles are always burnt in**: on a website videos usually autoplay muted.
+
+### Recording tips
+
+- A quiet room with soft furniture; the phone or microphone about a hand's width from the mouth.
+- Read the approved script calmly; one take per block is fine, pauses are trimmed afterwards.
+- Any common format works (`.m4a`, `.mp3`, `.wav`).
+
+## Rules for every video
+
+- Only what exists in the repository, as it is today: names, routes and figures are checked against the code (Grep or the Java LSP, ADR 0027).
+- The monA Bank brand (ADR 0022 and 0023): palette, logo, the A's slant, Tektur for titles and Sora for text.
+- On-screen texts and narration in Spanish; code exactly as in the repository.
+- Length: whatever the script needs, within the usual length of the kind of video (about 2-3 min for an explainer).
+- No secrets or personal data on screen.

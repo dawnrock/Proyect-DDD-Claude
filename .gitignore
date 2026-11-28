@@ -43,3 +43,12 @@ build/
 ### Schemathesis (pruebas de contrato, #107) ###
 .schemathesis/
 schemathesis-report/
+
+### Vídeos de portfolio (#189): renders, audio, marca copiada y guías que genera HyperFrames ###
+portfolio/video/**/renders/
+portfolio/video/**/audio/*.wav
+portfolio/video/**/audio/*.mp3
+portfolio/video/**/audio/*.m4a
+portfolio/video/*/assets/brand/
+portfolio/video/*/CLAUDE.md
+portfolio/video/*/AGENTS.md

@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-11-26 · **revised** 2026-11-28 (no length cap) after the Auth0 series (#196-#199), the CSP (#206), `record` (#219) and code searches with Grep and the LSP (#222)
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~130 min of work in 13 tasks, plus the user's reviews and the voice recording
 
 ## Goal
@@ -66,7 +66,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 
 ## Tasks
 
-### [ ] T1 — Base folder and session setup (~10 min)
+### [x] T1 — Base folder and session setup (~10 min)
 
 - **Layer:** build · docs
 - **Files:** `portfolio/video/README.md`, `.gitignore`
@@ -76,8 +76,8 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Write `portfolio/video/README.md`: purpose (#189), install in the session, preview, draft voice (Kokoro), final voice (user's recording), render, and where the MP4s go (release).
   3. Add to `.gitignore`: `portfolio/video/**/renders/` and `portfolio/video/**/audio/*.wav|*.mp3|*.m4a`.
 - **Acceptance criteria:**
-  - [ ] After installing the skills, `git status` only shows the README and `.gitignore`.
-  - [ ] An `.mp4` or `.wav` inside `portfolio/video/` does not show up in `git status`.
+  - [x] After installing the skills, `git status` only shows the README and `.gitignore`.
+  - [x] An `.mp4` or `.wav` inside `portfolio/video/` does not show up in `git status`.
 
 ### [ ] T2 — Shared brand kit (~10 min)
 
