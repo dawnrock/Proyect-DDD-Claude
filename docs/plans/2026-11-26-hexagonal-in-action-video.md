@@ -90,7 +90,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Acceptance criteria:**
   - [x] A test page with the kit shows the logo, Tektur and Sora correctly in Chromium (Playwright screenshot). Checked with `hyperframes snapshot`, which drives the same Chromium: logo, Tektur, Sora, JetBrains Mono and the slanted chip at 12.4°.
 
-### [ ] T3 — Reproducible render script (~10 min)
+### [x] T3 — Reproducible render script (~10 min)
 
 - **Layer:** build
 - **Files:** `portfolio/video/render.mjs`
@@ -99,7 +99,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   1. `node portfolio/video/render.mjs <slug> [--draft|--final]`: prepares the shared assets, renders with the HyperFrames CLI to `portfolio/video/<slug>/renders/` at 1920×1080, and muxes the voice from `audio/`.
   2. Reports the duration with `ffprobe` and warns when it goes over the usual length the composition declares (3 min for this video); it never cuts or fails on it.
 - **Acceptance criteria:**
-  - [ ] Rendering a 3 s placeholder composition produces an MP4 1920×1080 and prints its duration; a placeholder over the declared length prints the warning.
+  - [x] Rendering a 3 s placeholder composition produces an MP4 1920×1080 and prints its duration; a placeholder over the declared length prints the warning. Also checked: with `audio/draft.wav` the MP4 carries a video and an audio stream.
 
 ### [ ] T4 — Script in Spanish (~10 min) · **user review**
 

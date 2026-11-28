@@ -36,12 +36,12 @@ HyperFrames generates a `CLAUDE.md` and an `AGENTS.md` in each project it scaffo
 1. **Prepare the brand assets:** `node portfolio/video/render.mjs <slug> --prepare` copies the fonts and logos of `_shared/` into `<slug>/assets/brand/` (ignored by git: the originals stay in `src/main/resources/static/`).
 2. **Preview:** from `portfolio/video/<slug>/`, `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs preview`.
 3. **Check:** `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs check --json` and fix every error.
-4. **Render:** `node portfolio/video/render.mjs <slug> --draft` (fast, lower quality) or `--final`. The MP4 lands in `<slug>/renders/` and the script prints its length.
+4. **Render:** `node portfolio/video/render.mjs <slug> --draft` (fast, lower quality) or `--final`. The MP4 lands in `<slug>/renders/` with the voice of `<slug>/audio/draft.*` or `final.*` (`.wav`, `.m4a` or `.mp3`) when it exists, and the script prints its size and length. It never cuts a video: when `<slug>/video.json` declares a `usualLengthSeconds` and the video is longer, it only warns.
 
 ## Voice and subtitles
 
 - **Drafts** are narrated with **Kokoro**, a free local text-to-speech, only to time the edit and hear the script out loud. The draft voice never reaches a published video.
-- **The final version** uses **the user's own voice**, recorded once the script and pace are approved. Put the recording in `<slug>/audio/` (ignored by git).
+- **The final version** uses **the user's own voice**, recorded once the script and pace are approved. Put the recording in `<slug>/audio/final.m4a` (or `.wav`, `.mp3`; ignored by git); the draft voice goes in `audio/draft.wav`.
 - Word timestamps come from Whisper or Parakeet (`/media-use`) and drive `timing.json`, which syncs scenes and subtitles.
 - **Subtitles are always burnt in**: on a website videos usually autoplay muted.
 
