@@ -1,6 +1,6 @@
 # Guion · Arquitectura hexagonal en acción
 
-Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), elegida por el usuario el 28-11-2026; la B pasa al vídeo 2 (#191). Estado: **borrador, pendiente de la aprobación del usuario** (tarea T4 del plan).
+Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), elegida por el usuario el 28-11-2026; la B pasa al vídeo 2 (#191). Estado: **aprobado por el usuario el 28-11-2026** (tarea T4 del plan).
 
 - **La idea:** cambia la tecnología del borde; el núcleo sigue igual.
 - **Duración:** unas 400 palabras habladas → unos 2:40 a 150 palabras por minuto. Sin tope (decisión del usuario del 28-11-2026); la voz de borrador dará la duración real.

@@ -102,7 +102,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Acceptance criteria:**
   - [x] Rendering a 3 s placeholder composition produces an MP4 1920×1080 and prints its duration; a placeholder over the declared length prints the warning. Also checked: with `audio/draft.wav` the MP4 carries a video and an audio stream.
 
-### [ ] T4 — Script in Spanish (~10 min) · **user review**
+### [x] T4 — Script in Spanish (~10 min) · **user review**
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/script.md`
@@ -112,8 +112,8 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Next to each block, the on-screen text (short, readable on a phone) and the real repo elements it names (Context table). Polish it with `design:ux-copy`.
   3. Check every class, route and rule name against the repo (Grep or the `LSP` tool).
 - **Acceptance criteria:**
-  - [ ] The user approves the script (it is the gate for T5-T11).
-  - [ ] Every name it shows exists in the repo, and nothing of the local mode (login form, `POST /api/auth/token`) appears.
+  - [x] The user approves the script (it is the gate for T5-T11). Approved on 2026-11-28 (storyline A; B moved to #191).
+  - [x] Every name it shows exists in the repo, and nothing of the local mode (login form, `POST /api/auth/token`) appears.
 
 ### [ ] T5 — Storyboard (~10 min) · **user review**
 
