@@ -44,13 +44,17 @@
     --mona-text: "Sora", system-ui, sans-serif;
     --mona-code: "JetBrains Mono", monospace;
 
-    /* Type scale for 1920×1080, readable on a phone once scaled down. */
-    --mona-size-hero: 120px;
-    --mona-size-title: 72px;
-    --mona-size-subtitle: 44px;
-    --mona-size-body: 34px;
-    --mona-size-code: 30px;
-    --mona-size-caption: 40px;
+    /*
+     * Type scale for 1920×1080. On a phone the video shows at about 20 % of its size, so anything the viewer must read
+     * is 44 px or more; class names in grey are texture (34 px) and never needed to follow the video.
+     */
+    --mona-size-hero: 140px;
+    --mona-size-title: 84px;
+    --mona-size-subtitle: 56px;
+    --mona-size-body: 44px;
+    --mona-size-code: 40px;
+    --mona-size-caption: 48px;
+    --mona-size-texture: 34px;
 }
 
 /*
