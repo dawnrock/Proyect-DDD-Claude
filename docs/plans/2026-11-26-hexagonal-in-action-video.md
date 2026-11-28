@@ -79,7 +79,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   - [x] After installing the skills, `git status` only shows the README and `.gitignore`.
   - [x] An `.mp4` or `.wav` inside `portfolio/video/` does not show up in `git status`.
 
-### [ ] T2 — Shared brand kit (~10 min)
+### [x] T2 — Shared brand kit (~10 min)
 
 - **Layer:** docs
 - **Files:** `portfolio/video/_shared/brand.css`, `portfolio/video/_shared/README.md`
@@ -88,7 +88,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   1. Colour tokens and type scale of ADR 0022/0023 as CSS variables; the A's slant (≈ 12.4°) as a variable for parallelograms.
   2. Tektur and Sora: reference `src/main/resources/static/vendor/` (with their OFL licence) and the logo SVG of `static/brand/` without duplicating them. If the renderer cannot read files outside the composition folder, `render.mjs` (T3) copies them to a temporary folder before rendering; they are never committed twice.
 - **Acceptance criteria:**
-  - [ ] A test page with the kit shows the logo, Tektur and Sora correctly in Chromium (Playwright screenshot).
+  - [x] A test page with the kit shows the logo, Tektur and Sora correctly in Chromium (Playwright screenshot). Checked with `hyperframes snapshot`, which drives the same Chromium: logo, Tektur, Sora, JetBrains Mono and the slanted chip at 12.4°.
 
 ### [ ] T3 — Reproducible render script (~10 min)
 

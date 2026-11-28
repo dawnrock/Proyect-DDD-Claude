@@ -1,0 +1,75 @@
+/*
+ * monA Bank brand kit for the portfolio videos (#189, ADR 0022 and 0023).
+ * Copied with the fonts and logos to <video>/assets/brand/ by `render.mjs --prepare`; the originals live in
+ * src/main/resources/static/ and are never committed twice. Values mirror static/css/app.css.
+ */
+
+@font-face {
+    font-family: "Tektur";
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: block;
+    src: url("fonts/tektur-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Sora";
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: block;
+    src: url("fonts/sora-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+    /* Palette: the rise (turquoise) and the drop (coral) mean money in and money out; the flat grey, neutral. */
+    --mona-ground: #212529;
+    --mona-surface: #2b3035;
+    --mona-surface-hover: #343a40;
+    --mona-line: #343a40;
+    --mona-line-strong: #5b636b;
+    --mona-ink: #eef0f2;
+    --mona-ink-2: #b9c0c7;
+    --mona-ink-3: #9aa2aa;
+    --mona-flat: #8b949c;
+    --mona-drop: #f0545c;
+    --mona-rise: #1fc8b0;
+    --mona-on-accent: #14181b;
+
+    /* Slant of the A's legs (about 12.4°): horizontal offset per pixel of height, and the same as an angle. */
+    --mona-slant: 0.22;
+    --mona-slant-angle: -12.4deg;
+
+    /* Typefaces: Tektur for titles, balances and IBANs; Sora for the rest; code in JetBrains Mono (bundled). */
+    --mona-display: "Tektur", system-ui, sans-serif;
+    --mona-text: "Sora", system-ui, sans-serif;
+    --mona-code: "JetBrains Mono", monospace;
+
+    /* Type scale for 1920×1080, readable on a phone once scaled down. */
+    --mona-size-hero: 120px;
+    --mona-size-title: 72px;
+    --mona-size-subtitle: 44px;
+    --mona-size-body: 34px;
+    --mona-size-code: 30px;
+    --mona-size-caption: 40px;
+}
+
+/*
+ * A parallelogram with the A's slant, like the web's buttons and account cards (.btn-slant in app.css): the shape is a
+ * skewed ::before behind the content, so the text stays upright and GSAP can still transform the element itself.
+ */
+.mona-slant {
+    --slant-bg: var(--mona-surface);
+    position: relative;
+    isolation: isolate;
+}
+.mona-slant::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--slant-bg);
+    transform: skewX(var(--mona-slant-angle));
+}
+.mona-slant-rise { --slant-bg: var(--mona-rise); color: var(--mona-on-accent); }
+.mona-slant-drop { --slant-bg: var(--mona-drop); color: var(--mona-on-accent); }
+.mona-slant-light { --slant-bg: var(--mona-ink); color: var(--mona-on-accent); }
