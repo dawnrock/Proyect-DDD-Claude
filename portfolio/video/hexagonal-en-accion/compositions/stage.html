@@ -92,7 +92,7 @@
       const start = at(frame, options.from ?? 0);
       tl.fromTo(`#st-door-${name}`, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power3.out" }, start);
       tl.fromTo(face, { "--slant-bg": RISE, color: ON_ACCENT, x: -40 },
-        { "--slant-bg": RISE, color: ON_ACCENT, x: 0, duration: 0.6, ease: "expo.out" }, start);
+        { "--slant-bg": RISE, color: ON_ACCENT, x: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, start);
       draw(connector, start + 0.3, 0.6);
       fill(socket, start + 0.8, FLAT, RISE, 0.3);
       if (!options.keepLit) {
@@ -139,14 +139,20 @@
     draw("#st-security", at(8, 0.1), 1.4);
     appear("#st-security-label", at(8, 0.2));
 
-    // Fotogramas 9 y 10 · el núcleo decide: el borde se apaga para mirar el centro.
-    tl.to(["#st-hex-adapters", ".st-door", "#st-svg line", "#st-security", "#st-security-label", "#st-adapters"],
-      { opacity: 0.25, duration: 0.6, ease: "power2.inOut" }, at(9, 0));
-    tl.to(["#st-hex-adapters", ".st-door", "#st-svg line", "#st-security", "#st-security-label", "#st-adapters"],
-      { opacity: 1, duration: 0.6, ease: "power2.inOut" }, T.frames[11].start);
+    // Fotogramas 9 y 10 · el núcleo decide: el acercamiento (f09, f10) tapa la escena base, que se oculta mientras
+    // tanto. Solo lo que ya se ha enseñado: las salidas siguen ocultas hasta su fotograma.
+    const shown = ["#st-hex-adapters", "#st-hex-app", "#st-hex-domain", "#st-adapters", "#st-app", "#st-domain",
+      "#st-domain-pkg", "#st-door-web", "#st-door-rest", "#st-door-terminal", "#st-door-clock", "#st-c-web", "#st-c-rest",
+      "#st-c-terminal", "#st-c-clock", "#st-s-money", "#st-s-segment", "#st-s-repo", "#st-s-events", "#st-s-tax",
+      "#st-security", "#st-security-label"];
+    tl.to(shown, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, at(9, 0));
+    tl.to(shown, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, T.frames[10].end + 0.1);
 
     // Fotogramas 11 a 13 · las salidas.
     openDoor("repo", 11, "#st-c-repo", "#st-s-repo");
+    // Mientras las clavijas de f11 se turnan encima de la salida, la salida se aparta para no superponer textos.
+    tl.to("#st-door-repo", { opacity: 0, duration: 0.2 }, at(11, 0.27));
+    tl.to("#st-door-repo", { opacity: 1, duration: 0.3 }, T.frames[11].end + 0.3);
     openDoor("events", 12, "#st-c-events", "#st-s-events");
     openDoor("tax", 13, "#st-c-tax", "#st-s-tax");
 

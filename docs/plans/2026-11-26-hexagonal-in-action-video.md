@@ -162,7 +162,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Acceptance criteria:**
   - [x] The four adapters appear with fragments copied from the repo, Auth0 in the web and the REST doors; draft render of the scene. Frames 3-8 (`f03`…`f08`): web (Auth0 button, transfer, balance 5.000,00 → 4.700,00 € from the demo accounts), REST (`POST /api/transfers`, Auth0 token → local user), terminal (the `[demo]` trace), the three cards merging into `MoneyMovementCommands`, the clock at 03:00 and the `Auth0 · CSP` frame with the bouncing lock. Rendered as a 50 s draft; `check` without errors.
 
-### [ ] T9 — Scene 3 · Interchangeable outputs (~10 min)
+### [x] T9 — Scene 3 · Interchangeable outputs (~10 min)
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/` (scene 3)
@@ -171,7 +171,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   1. `CheckingAccountRepository`: the JPA adapter (PostgreSQL on Neon / H2) swaps for the in-memory double of the tests without the core noticing.
   2. `DomainEventPublisher` → outbox and relay; `IncomeVerifier` → the simulated tax agency.
 - **Acceptance criteria:**
-  - [ ] Three ports with their real adapters; the swap of the repository adapter is visible; draft render of the scene.
+  - [x] Three ports with their real adapters; the swap of the repository adapter is visible; draft render of the scene. Frames 11-13 (`f11`…`f13`): `CheckingAccountRepository` with the plugs PostgreSQL · Neon, H2 · local and En memoria · tests (`JpaCheckingAccountRepository`, `InMemoryCheckingAccountRepository`); `DomainEventPublisher` with `MoneyWithdrawn`/`MoneyDeposited` into the outbox and the relay; `IncomeVerifier` with the simulated tax agency. Rendered with frames 9-10 as a 41 s draft; `check` without errors.
 
 ### [ ] T10 — Scenes 4 and 5 · Protected domain and closing (~10 min)
 
