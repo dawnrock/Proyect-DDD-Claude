@@ -4,18 +4,19 @@
 - **Type:** feature
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
-- **Date:** 2026-11-26
+- **Date:** 2026-11-26 · **revised** 2026-11-28 after the Auth0 series (#196-#199), the CSP (#206), `record` (#219) and code searches with Grep and the LSP (#222)
 - **Status:** draft
 - **Total estimate:** ~130 min of work in 13 tasks, plus the user's reviews and the voice recording
 
 ## Goal
 
-A video of **90 s at most** for the user's portfolio website. It shows monA Bank's hexagonal architecture working: different **input and output adapters** reach the same core through its ports, each one with a **real use case or port** of the app. Viewers should come away understanding why the domain does not know the technology, and what the project gains from that. It is the first video of #189, so it also lays the shared base (folder, brand kit, render script) that the other four reuse.
+A video of **90 s at most** for the user's portfolio website. It shows monA Bank's hexagonal architecture working in its **realistic mode** (the one on Render): different **input and output adapters** reach the same core through its ports, each one with a **real use case or port** of the app. Viewers should come away understanding why the domain does not know the technology —not even the security, which lives at the edge with Auth0— and what the project gains from that. It is the first video of #189, so it also lays the shared base (folder, brand kit, render script) that the other four reuse.
 
-Agreed with the user (2026-11-26):
+Agreed with the user (2026-11-26 and 2026-11-28):
 
 - **Narrated video.** Drafts use **Kokoro** (local, free text-to-speech): it is only there to time the edit and hear the script out loud, and it never reaches the published video. The final version uses **the user's own voice**, recorded once, when script and pace are closed.
 - **Burnt-in subtitles always**, because web videos usually autoplay muted.
+- **The realistic mode is the story:** in `prod` the web, the API and the sign-up only use Auth0 (ADR 0024). The local mode (login form, `POST /api/auth/token`) only exists in development and does not appear.
 - HyperFrames skills are installed **only in the working session** (`npx skills add heygen-com/hyperframes`), never committed; `.claude/` does not change.
 - HTML compositions are versioned in `portfolio/video/`; MP4 and audio files are **not** committed (they go to a GitHub release when #189 closes).
 - monA Bank brand style (ADR 0022, 0023): palette, logo, the A's slant, Tektur and Sora.
@@ -24,6 +25,7 @@ Agreed with the user (2026-11-26):
 
 - Videos 2-5 (#191-#194) and the vertical cuts for social media.
 - Any change to the app's code (`src/`), the API or `.claude/`.
+- Screen captures of the real Auth0 login: this video draws the flow as an animation; the real screens belong to the product demo (#192, recorded on Render).
 - Publishing the GitHub release (done once, when #189 closes).
 - Background music (can be added later if the user wants it).
 
@@ -34,16 +36,20 @@ No Java changes: the work is in `portfolio/video/` and the docs. What the video 
 | Block | Real element in the repo | Where |
 | ----- | ------------------------ | ----- |
 | The hexagon | `domain.model`, `domain.service`, `application` (input ports `*Commands`/`*Queries`, output ports), adapters around | `docs/arquitectura/fase-2-hexagonal.md` |
-| Input · REST | `POST /api/auth/token` (JWT, ADR 0015) and `POST /api/transfers`; `RestExceptionHandler` → `ProblemDetail` | `adapter.in.rest`, `docs/api/openapi.yaml` |
-| Input · web | Deposit from the account detail with htmx (`DepositWebController`) | `adapter.in.web` |
+| Input · web | «Entrar con Auth0» (OIDC, Authorization Code with PKCE): `login.html` → `/oauth2/authorization/auth0`, `LinkedOidcUserService` resolves the `sub` to the local user; then a deposit from the account detail with htmx (`DepositWebController`) | `adapter.in`, `adapter.in.web`, ADR 0024 |
+| Input · REST | `POST /api/transfers` with an **Auth0 access token**: `Auth0AccessTokens` turns the token into the local user and its roles; `RestExceptionHandler` turns a domain error into a `ProblemDetail` | `adapter.in.rest`, `docs/api/openapi.yaml` |
 | Input · CLI | `DomainModelRunner` with the `demo` profile and its `[demo]` trace | `adapter.in.cli` |
 | Input · scheduler | `SegmentReviewScheduler`: "who calls the hexagon here is the clock" (`SegmentReviewCommands`) | `adapter.in.scheduler` |
+| Security at the edge | Auth0 (ADR 0024) and the Content-Security-Policy (`ContentSecurityPolicies`, ADR 0025) live in the adapters; `application` does not know Spring Security (`theApplicationDoesNotDependOnSpringSecurity`) | `adapter.in`, `HexagonalArchitectureTests` |
 | Output · persistence | `CheckingAccountRepository` → `JpaCheckingAccountRepository` (JPA + Flyway; PostgreSQL on Neon / H2) and `InMemoryCheckingAccountRepository` in the tests | `adapter.out.persistence`, `src/test/.../adapter/out/persistence` |
 | Output · events | `DomainEventPublisher` → `OutboxDomainEventPublisher` + `OutboxRelay` (ADR 0021) | `adapter.out.event` |
 | Output · tax agency | `IncomeVerifier` → `FakeTaxAgencyIncomeVerifier` (segment by verified income) | `adapter.out.taxagency` |
-| Protected domain | `CheckingAccount` rejects a withdrawal below what is allowed (`WithdrawalRejected`, R6-R8); `HexagonalArchitectureTests` (`dependenciesPointTowardsTheHexagon`, `theDomainOnlyDependsOnTheJdk`…) and `DomainIsolationTests` | `domain.model`, `src/test` |
+| Protected domain | `CheckingAccount` rejects a withdrawal below what is allowed (`WithdrawalRejected`, R6-R8); `HexagonalArchitectureTests` (`dependenciesPointTowardsTheHexagon`, `theDomainOnlyDependsOnTheJdk`, `dataCarriersAreRecords`…) and `DomainIsolationTests` | `domain.model`, `src/test` |
 
-Correction to the issue: the issue named `OutboxRelay` as the scheduler input adapter. The repo's scheduler input adapter is `SegmentReviewScheduler`; `OutboxRelay` belongs to the event output adapter, so it appears there.
+Notes:
+
+- The issue first named `OutboxRelay` as the scheduler input adapter. The repo's scheduler input adapter is `SegmentReviewScheduler`; `OutboxRelay` belongs to the event output adapter, so it appears there.
+- Names are checked with Grep and the Java LSP (`jdtls-lsp`, ADR 0027) when each task is implemented.
 
 Files:
 
@@ -101,12 +107,12 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Files:** `portfolio/video/hexagonal-en-accion/script.md`
 - **Depends on:** —
 - **What to do:**
-  1. Write the narration in Spanish, 200-220 words (≈ 85 s), in five blocks with target times: hexagon (≈ 10 s), input adapters (≈ 35 s), output adapters (≈ 25 s), protected domain (≈ 10 s), closing (≈ 5 s).
+  1. Write the narration in Spanish, 200-220 words (≈ 85 s), in five blocks with target times: hexagon (≈ 10 s), input adapters with security at the edge (≈ 35 s), output adapters (≈ 25 s), protected domain (≈ 10 s), closing (≈ 5 s).
   2. Next to each block, the on-screen text (short, readable on a phone) and the real repo elements it names (Context table). Polish it with `design:ux-copy`.
-  3. Check every class, route and rule name against the repo (`node scripts/graphify.mjs` or Grep).
+  3. Check every class, route and rule name against the repo (Grep or the `LSP` tool).
 - **Acceptance criteria:**
   - [ ] The user approves the script (it is the gate for T5-T11).
-  - [ ] Every name it shows exists in the repo.
+  - [ ] Every name it shows exists in the repo, and nothing of the local mode (login form, `POST /api/auth/token`) appears.
 
 ### [ ] T5 — Storyboard (~10 min) · **user review**
 
@@ -118,7 +124,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Optional rough sketch in Excalidraw of the key frames, shown to the user before committing (diagram agreement).
   3. `design:design-critique` over the storyboard: hierarchy, pace, legibility.
 - **Acceptance criteria:**
-  - [ ] At least three different input adapters and three output adapters, each one with a real use case or port.
+  - [ ] At least three different input adapters and three output adapters, each one with a real use case or port, and Auth0 as the way into the web and the API.
   - [ ] The user approves the storyboard.
 
 ### [ ] T6 — Draft voice and timing (~10 min)
@@ -143,16 +149,17 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Acceptance criteria:**
   - [ ] Draft render of the scene alone; key frames reviewed with Playwright (screenshots at its start, middle and end).
 
-### [ ] T8 — Scene 2 · Input adapters (~10 min)
+### [ ] T8 — Scene 2 · Input adapters and security at the edge (~10 min)
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/` (scene 2)
 - **Depends on:** T7
 - **What to do:**
-  1. Four doors into the same core, one after another: REST (token request → transfer → `ProblemDetail` for a domain error), web (deposit with htmx), CLI (`[demo]` trace), scheduler (`SegmentReviewScheduler`, "el reloj").
+  1. Four doors into the same core, one after another: web («Entrar con Auth0» → deposit with htmx), REST (Auth0 access token → transfer → `ProblemDetail` for a domain error), CLI (`[demo]` trace), scheduler (`SegmentReviewScheduler`, "el reloj").
   2. Each door shows a short real fragment (route, class, log line) and lights up the input port it uses.
+  3. A beat that shows Auth0 and the CSP as a ring around the doors, never inside the hexagon (`theApplicationDoesNotDependOnSpringSecurity`).
 - **Acceptance criteria:**
-  - [ ] The four adapters appear with fragments copied from the repo; draft render of the scene.
+  - [ ] The four adapters appear with fragments copied from the repo, Auth0 in the web and the REST doors; draft render of the scene.
 
 ### [ ] T9 — Scene 3 · Interchangeable outputs (~10 min)
 
@@ -172,7 +179,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Depends on:** T7
 - **What to do:**
   1. A withdrawal rejected by `CheckingAccount` (the balance does not move) and the ArchUnit rules that keep the architecture from being broken.
-  2. Closing: monA Bank logo, stack (Java 21 · Spring Boot 4.1 · DDD · Hexagonal) and the repository link.
+  2. Closing: monA Bank logo, stack (Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0) and the repository link.
 - **Acceptance criteria:**
   - [ ] Draft render of both scenes.
 
@@ -209,7 +216,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Depends on:** T12
 - **What to do:**
   1. Status: #190 done, next step (the next video of #189).
-  2. Decisions: the video conventions (skills only in the session, MP4/audio out of the repo, Kokoro for drafts and the user's voice for the final, burnt-in subtitles).
+  2. Decisions: the video conventions (skills only in the session, MP4/audio out of the repo, Kokoro for drafts and the user's voice for the final, burnt-in subtitles, the realistic mode as the story).
   3. Pending: the release with the MP4s when #189 closes; the base to reuse in #191-#194.
 - **Acceptance criteria:**
   - [ ] The CI check of the project status passes.
@@ -219,7 +226,8 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 **Specific:**
 
 - [ ] Composition in `portfolio/video/hexagonal-en-accion/`, rendered to an MP4 1920×1080 of 90 s or less.
-- [ ] At least three different input adapters and three output adapters appear, each with a real use case or port.
+- [ ] At least three different input adapters and three output adapters appear, each with a real use case or port, and Auth0 as the way into the web and the API.
+- [ ] Nothing of the local mode (login form, `POST /api/auth/token`) appears.
 - [ ] Narration in the user's voice and burnt-in subtitles; no draft voice in the final video.
 - [ ] monA Bank brand style; script, storyboard, draft and final video approved by the user.
 - [ ] No MP4, audio file or HyperFrames skill is committed; `.claude/` unchanged.
@@ -231,7 +239,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
 - [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
 - [ ] The phase architecture is respected: n/a (no Java changes), still verified by ArchUnit in `./mvnw verify`.
-- [ ] The domain only depends on the JDK and does not use Lombok: n/a (no domain changes).
+- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026): n/a (no domain changes), still verified by ArchUnit.
 - [ ] New tests follow `src/test/CLAUDE.md`: n/a (no Java tests).
 - [ ] No dependencies added beyond the planned ones: the HyperFrames skills, Kokoro and Whisper are session tools, not dependencies of the app or of Maven, and nothing of them is committed.
 - [ ] If the API changes: n/a.
@@ -245,5 +253,6 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Fonts and logo outside the composition folder.** If the renderer does not read them, `render.mjs` copies them at render time (T2-T3), without duplicating them in git.
 - **Kokoro in Spanish** has few voices and sounds robotic; that is fine for drafts. If it cannot be installed, the drafts are timed with silent placeholders at 150 words per minute.
 - **Render time in the cloud container**: a 90 s video at 30 fps is ~2,700 frames; the drafts can render at lower resolution or frame rate to iterate faster.
+- **Five things to tell in the input block** (four doors plus security at the edge) in ≈ 35 s is tight; T4 decides whether the scheduler door gets a single beat so Auth0 has room.
 - **The user's reviews are gates** (T4, T5, T11, T12): the work stops there until the user answers.
 - **Each cloud session starts clean:** the skills and Kokoro are installed again in each session (documented in the README).
