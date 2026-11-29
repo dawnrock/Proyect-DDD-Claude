@@ -3,7 +3,8 @@
     Escena base del vídeo 1 (#190): el hexágono, sus puertas (izquierda) y sus salidas (derecha), presentes durante
     todo el vídeo. Cada cambio de estado ocurre en el fotograma del storyboard que lo nombra; los tiempos de T salen de
     timing.json con sync-timing.mjs. Geometría: hexágonos de vértice lateral centrados en (960, 500) con radios 125
-    (dominio), 230 (aplicación) y 330 (adaptadores).
+    (dominio), 230 (aplicación) y 330 (adaptadores). Los enchufes de los puertos están en los vértices del hexágono de la
+    aplicación: entradas a la izquierda, salidas a la derecha.
   -->
   <style>
     #root { position: absolute; inset: 0; }
@@ -33,18 +34,18 @@
       <path id="st-hex-adapters" d="M1290 500 L1125 785.8 L795 785.8 L630 500 L795 214.2 L1125 214.2 Z" fill="none" stroke="#5b636b" stroke-width="3" />
       <path id="st-hex-app" d="M1190 500 L1075 699.2 L845 699.2 L730 500 L845 300.8 L1075 300.8 Z" fill="#262a2e" stroke="#5b636b" stroke-width="3" />
       <path id="st-hex-domain" d="M1085 500 L1022.5 608.3 L897.5 608.3 L835 500 L897.5 391.7 L1022.5 391.7 Z" fill="#2b3035" stroke="#8b949c" stroke-width="3" />
-      <line id="st-c-web" x1="600" y1="290" x2="769.9" y2="430.8" stroke="#5b636b" stroke-width="4" />
-      <line id="st-c-rest" x1="600" y1="420" x2="769.9" y2="430.8" stroke="#5b636b" stroke-width="4" />
-      <line id="st-c-terminal" x1="600" y1="550" x2="769.9" y2="430.8" stroke="#5b636b" stroke-width="4" />
-      <line id="st-c-clock" x1="600" y1="700" x2="787.5" y2="599.6" stroke="#5b636b" stroke-width="4" />
-      <line id="st-c-repo" x1="1355" y1="360" x2="1141.2" y2="415.5" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-web" x1="600" y1="290" x2="730" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-rest" x1="600" y1="420" x2="730" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-terminal" x1="600" y1="550" x2="730" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-clock" x1="600" y1="700" x2="845" y2="699.2" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-repo" x1="1355" y1="360" x2="1075" y2="300.8" stroke="#5b636b" stroke-width="4" />
       <line id="st-c-events" x1="1355" y1="500" x2="1190" y2="500" stroke="#5b636b" stroke-width="4" />
-      <line id="st-c-tax" x1="1355" y1="640" x2="1141.2" y2="584.5" stroke="#5b636b" stroke-width="4" />
-      <circle id="st-s-money" cx="769.9" cy="430.8" r="13" fill="#8b949c" />
-      <circle id="st-s-segment" cx="787.5" cy="599.6" r="13" fill="#8b949c" />
-      <circle id="st-s-repo" cx="1141.2" cy="415.5" r="13" fill="#8b949c" />
+      <line id="st-c-tax" x1="1355" y1="640" x2="1075" y2="699.2" stroke="#5b636b" stroke-width="4" />
+      <circle id="st-s-money" cx="730" cy="500" r="13" fill="#8b949c" />
+      <circle id="st-s-segment" cx="845" cy="699.2" r="13" fill="#8b949c" />
+      <circle id="st-s-repo" cx="1075" cy="300.8" r="13" fill="#8b949c" />
       <circle id="st-s-events" cx="1190" cy="500" r="13" fill="#8b949c" />
-      <circle id="st-s-tax" cx="1141.2" cy="584.5" r="13" fill="#8b949c" />
+      <circle id="st-s-tax" cx="1075" cy="699.2" r="13" fill="#8b949c" />
       <rect id="st-security" x="215" y="212" width="410" height="560" fill="none" stroke="#1fc8b0" stroke-width="4" stroke-dasharray="14 10" />
     </svg>
     <div id="st-adapters" class="st-label">Adaptadores</div>
@@ -162,6 +163,9 @@
 
     // Fotograma 15 · todo apunta hacia dentro: las líneas se iluminan a la vez.
     tl.to("#st-svg line", { stroke: RISE, duration: 0.5 }, at(15, 0.15));
+    // Las flechas de f15 salen de las esquinas y cruzan las etiquetas de los anillos: se atenúan mientras tanto.
+    tl.to(["#st-adapters", "#st-app"], { opacity: 0.15, duration: 0.3 }, at(15, 0.05));
+    tl.to(["#st-adapters", "#st-app"], { opacity: 1, duration: 0.4 }, T.frames[15].end + 0.2);
     tl.to("#st-svg line", { stroke: "#5b636b", duration: 0.5 }, T.frames[15].end + 0.2);
 
     window.__timelines["stage"] = tl;

@@ -44,9 +44,9 @@
     const tl = gsap.timeline({ paused: true });
 
     // La misma transferencia llega por la API: entra por la puerta hasta el puerto de entrada.
-    tl.fromTo("#f04-card", { xPercent: -50, yPercent: -50, x: 110, y: 420, scale: 0.5, opacity: 0 },
+    tl.fromTo("#f04-card", { xPercent: -50, yPercent: -50, x: 110, y: 420, scale: 0.34, opacity: 0 },
       { opacity: 1, duration: 0.3 }, 0.15 * D);
-    tl.to("#f04-card", { x: 770, y: 431, scale: 0.45, duration: 1.1, ease: "power2.inOut" }, 0.15 * D + 0.1);
+    tl.to("#f04-card", { x: 700, y: 500, scale: 0.3, duration: 1.1, ease: "power2.inOut" }, 0.15 * D + 0.1);
     tl.to("#f04-card", { opacity: 0, duration: 0.2 }, 0.15 * D + 1.2);
 
     // La petición y su token; el adaptador lo traduce al usuario de monA Bank.

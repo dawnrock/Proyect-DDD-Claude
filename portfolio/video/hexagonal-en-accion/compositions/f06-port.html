@@ -34,13 +34,13 @@
 
     // Las tres tarjetas salen de sus puertas a la vez y se encuentran en el enchufe de entrada.
     [["#f06-card-web", 290], ["#f06-card-rest", 420], ["#f06-card-terminal", 550]].forEach(([id, y]) => {
-      tl.fromTo(id, { xPercent: -50, yPercent: -50, x: 420, y, scale: 0.45, opacity: 0 },
+      tl.fromTo(id, { xPercent: -50, yPercent: -50, x: 420, y, scale: 0.3, opacity: 0 },
         { opacity: 1, duration: 0.25 }, 0);
-      tl.to(id, { x: 650, y: 431, duration: 0.9, ease: "power3.inOut" }, 0.08 * D);
+      tl.to(id, { x: 690, y: 500, duration: 0.9, ease: "power3.inOut" }, 0.08 * D);
     });
     // Se funden en una sola: el mismo comando.
     tl.to(["#f06-card-rest", "#f06-card-terminal"], { opacity: 0, duration: 0.25 }, 0.08 * D + 0.9);
-    tl.to("#f06-card-web", { scale: 0.55, duration: 0.35, ease: "back.out(1.4)" }, 0.08 * D + 0.9);
+    tl.to("#f06-card-web", { scale: 0.36, duration: 0.35, ease: "back.out(1.4)" }, 0.08 * D + 0.9);
 
     tl.fromTo("#f06-title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.15 * D);
     tl.fromTo("#f06-command", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.35 * D);
