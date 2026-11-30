@@ -32,7 +32,7 @@
     <div id="f12-deposited" class="f12-mover"><span class="f12-event">MoneyDeposited</span></div>
   </div>
   <script>
-    /* timing:begin */ const T = {"total":148.25,"frames":{"1":{"start":0,"end":10.049},"2":{"start":10.399,"end":26.749},"3":{"start":27.099,"end":37.323},"4":{"start":37.673,"end":46.909},"5":{"start":47.259,"end":54.956},"6":{"start":55.306,"end":60.149},"7":{"start":60.499,"end":65.941},"8":{"start":66.291,"end":78.112},"9":{"start":78.462,"end":86.402},"10":{"start":86.752,"end":92.53},"11":{"start":92.88,"end":106.09},"12":{"start":106.44,"end":112.838},"13":{"start":113.188,"end":118.383},"14":{"start":118.733,"end":132.634},"15":{"start":132.984,"end":140.708},"16":{"start":141.058,"end":145.25}}}; /* timing:end */
+    /* timing:begin */ const T = {"total":156.25,"frames":{"1":{"start":0,"end":10.049},"2":{"start":10.399,"end":26.749},"3":{"start":27.099,"end":37.323},"4":{"start":37.673,"end":46.909},"5":{"start":47.259,"end":54.956},"6":{"start":55.306,"end":60.149},"7":{"start":60.499,"end":65.941},"8":{"start":66.291,"end":78.112},"9":{"start":78.462,"end":86.402},"10":{"start":86.752,"end":92.53},"11":{"start":92.88,"end":106.09},"12":{"start":106.44,"end":112.838},"13":{"start":113.188,"end":118.383},"14":{"start":118.733,"end":132.634},"15":{"start":132.984,"end":140.708},"16":{"start":141.058,"end":145.25}}}; /* timing:end */
     const D = T.frames[12].end - T.frames[12].start;
     const tl = gsap.timeline({ paused: true });
 
@@ -44,7 +44,7 @@
     [["#f12-withdrawn", 470, 0], ["#f12-deposited", 530, 0.25]].forEach(([id, y, delay]) => {
       tl.fromTo(id, { xPercent: -50, yPercent: -50, x: 960, y, opacity: 0, scale: 0.8 },
         { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 0.18 * D + delay);
-      tl.to(id, { x: 1800, y: 500, scale: 0.6, duration: 1.1, ease: "power2.inOut" }, 0.18 * D + delay + 0.35);
+      tl.to(id, { x: 1800, y: 500, scale: 0.85, duration: 1.1, ease: "power2.inOut" }, 0.18 * D + delay + 0.35);
       tl.to(id, { opacity: 0, duration: 0.2 }, 0.18 * D + delay + 1.35);
     });
     tl.fromTo(["#f12-table", "#f12-table-label"], { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.25 * D);

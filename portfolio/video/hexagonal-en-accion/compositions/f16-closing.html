@@ -1,8 +1,8 @@
 <template>
   <!--
-    Fotograma 16 · Cierre. Sin eslogan ni logo grande (decisión del usuario del 28-11-2026): la idea, palabra a
-    palabra, sobre el hexágono quieto y entero; debajo, en pequeño, el stack y el enlace al repositorio. El logo sigue
-    solo en su esquina (escena base). Se mantiene hasta el final del vídeo.
+    Fotograma 16 · Cierre (decisiones del usuario del 28 y 30-11-2026). La idea, palabra a palabra con la voz, sobre el
+    hexágono entero, mientras la música rompe. Cuando acaba la frase, todo se funde al fondo y aparece el logo de
+    monA Bank en el centro, que se desvanece con la música hasta el final del vídeo. Sin eslogan, sin stack ni enlace.
   -->
   <style>
     #root { position: absolute; inset: 0; }
@@ -12,26 +12,32 @@
     #f16-line-2 { left: 960px; top: 176px; }
     .f16-word { display: inline-block; margin: 0 0.12em; }
     .f16-accent { color: var(--mona-rise); }
-    #f16-stack { left: 960px; top: 852px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
-    #f16-link { left: 960px; top: 910px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    #f16-backdrop { position: absolute; inset: 0; background: var(--mona-ground); }
+    #f16-logo-place { left: 960px; top: 520px; }
+    #f16-logo { display: block; width: 640px; }
   </style>
   <div id="root" data-composition-id="f16" data-width="1920" data-height="1080">
     <div id="f16-line-1" class="f16-at f16-idea"><span class="f16-word">Fuera</span><span class="f16-word">pueden</span><span class="f16-word">cambiar</span><span class="f16-word">las</span><span class="f16-word">tecnologías,</span></div>
     <div id="f16-line-2" class="f16-at f16-idea"><span class="f16-word">pero</span><span class="f16-word">dentro</span><span class="f16-word">el</span><span class="f16-word">núcleo</span><span class="f16-word">sigue</span><span class="f16-word f16-accent">igual.</span></div>
-    <div id="f16-stack" class="f16-at">Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0</div>
-    <div id="f16-link" class="f16-at">github.com/dawnrock/Proyect-DDD-Claude</div>
+    <div id="f16-backdrop"></div>
+    <div id="f16-logo-place" class="f16-at" data-hold="true"><img id="f16-logo" src="assets/brand/logo-stacked.svg" alt="monA Bank" /></div>
   </div>
   <script>
-    /* timing:begin */ const T = {"total":148.25,"frames":{"1":{"start":0,"end":10.049},"2":{"start":10.399,"end":26.749},"3":{"start":27.099,"end":37.323},"4":{"start":37.673,"end":46.909},"5":{"start":47.259,"end":54.956},"6":{"start":55.306,"end":60.149},"7":{"start":60.499,"end":65.941},"8":{"start":66.291,"end":78.112},"9":{"start":78.462,"end":86.402},"10":{"start":86.752,"end":92.53},"11":{"start":92.88,"end":106.09},"12":{"start":106.44,"end":112.838},"13":{"start":113.188,"end":118.383},"14":{"start":118.733,"end":132.634},"15":{"start":132.984,"end":140.708},"16":{"start":141.058,"end":145.25}}}; /* timing:end */
+    /* timing:begin */ const T = {"total":156.25,"frames":{"1":{"start":0,"end":10.049},"2":{"start":10.399,"end":26.749},"3":{"start":27.099,"end":37.323},"4":{"start":37.673,"end":46.909},"5":{"start":47.259,"end":54.956},"6":{"start":55.306,"end":60.149},"7":{"start":60.499,"end":65.941},"8":{"start":66.291,"end":78.112},"9":{"start":78.462,"end":86.402},"10":{"start":86.752,"end":92.53},"11":{"start":92.88,"end":106.09},"12":{"start":106.44,"end":112.838},"13":{"start":113.188,"end":118.383},"14":{"start":118.733,"end":132.634},"15":{"start":132.984,"end":140.708},"16":{"start":141.058,"end":145.25}}}; /* timing:end */
     const D = T.frames[16].end - T.frames[16].start;
+    const slot = T.total - T.frames[16].start;
     const tl = gsap.timeline({ paused: true });
 
-    // La idea, palabra a palabra con la voz; después queda quieta.
+    // La idea, palabra a palabra con la voz.
     tl.fromTo(".f16-word", { opacity: 0, filter: "blur(6px)" },
       { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: D / 12 }, 0.05);
-    // El stack y el enlace, en pequeño, cuando la idea ya se ha dicho.
-    tl.fromTo("#f16-stack", { opacity: 0 }, { opacity: 1, duration: 0.5 }, D + 0.3);
-    tl.fromTo("#f16-link", { opacity: 0 }, { opacity: 1, duration: 0.5 }, D + 0.6);
+
+    // Acabada la frase, todo se funde al fondo (también el logo de la esquina) y aparece el logo en el centro.
+    tl.fromTo("#f16-backdrop", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.inOut" }, D + 1.2);
+    tl.to([".f16-idea"], { opacity: 0, filter: "blur(6px)", duration: 0.8, ease: "power2.in" }, D + 1.2);
+    tl.fromTo("#f16-logo", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 1.6, ease: "power2.out" }, D + 2.2);
+    // El logo se desvanece con la música hasta el último fotograma.
+    tl.to("#f16-logo", { opacity: 0, duration: 2.5, ease: "power2.inOut" }, slot - 2.6);
 
     window.__timelines["f16"] = tl;
   </script>

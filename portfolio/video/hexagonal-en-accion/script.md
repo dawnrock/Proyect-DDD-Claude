@@ -55,12 +55,13 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual. | La idea en dos líneas sobre el hexágono quieto; debajo, en pequeño, «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace al repositorio. Sin logo grande: el logo solo está en la esquina durante todo el vídeo | `pom.xml`, `CLAUDE.md` |
+| Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual. | La idea en dos líneas sobre el hexágono mientras la música rompe; acabada la frase, todo se funde al fondo y aparece el logo de monA Bank en el centro, que se desvanece con la música. Sin stack ni enlace | `pom.xml`, `CLAUDE.md` |
 
 ## Cambios respecto al plan
 
 - Sin datos de prueba (usuario, 28-11-2026): ni nombres de clientes de la demo ni importes; el vídeo explica los pasos y los servicios que se llaman.
 - Sin números de PR (usuario, 28-11-2026): la prueba dice que el proyecto cambió sin tocar el hexágono y nombra los cambios.
+- Música (usuario, 30-11-2026): «Awards Epic Cinematic», de MusicDream (Pixabay). Entra en «Un mismo puerto» y su golpe, tras un silencio de 1,6 s, cae al empezar la frase final. El cierre dura 11 s más para que la música respire y termina con el logo de monA Bank desvaneciéndose, sin stack ni enlace.
 - Narración final (usuario, 30-11-2026): grabada por bloques; cambian las frases 13, 14 y 16 (la 14 presenta la seguridad como «otro ejemplo de la abstracción de la arquitectura»), y la idea final pasa a ser «Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual.»
 
 - La puerta web enseña una **transferencia** en lugar de un ingreso, para que el mismo ejemplo recorra todas las puertas (la tarea T8 del plan hablaba de un ingreso con htmx; `TransferWebController` también responde con htmx).

@@ -36,7 +36,7 @@ Estado: **aprobado por el usuario el 28-11-2026** (tarea T5 del plan), con el ci
   - el gris `#5b636b`, solo en líneas, nunca en texto.
 - **Movimiento:** cada pieza aparece cuando la voz la nombra, en la segunda mitad de su frase; entradas con `power3.out` de unos 0,5 s; nada se mueve sin motivo.
 - **Marca:** el logo horizontal, pequeño (unos 220 px de ancho) y al 70 % de opacidad, en la esquina superior izquierda durante todo el vídeo, dentro del 90 % seguro. Es la única aparición del logo: el cierre no lo repite (decisión del usuario del 28-11-2026).
-- **Sonido:** la voz manda. Un clic suave cuando se abre una puerta y un golpe seco y bajo en el rechazo de la retirada. Sin música por ahora (fuera del plan; se puede añadir después).
+- **Sonido:** la voz manda. Música de fondo «Awards Epic Cinematic» (MusicDream, Pixabay): entra en «Un mismo puerto», va baja y se aparta cuando hablas, y su golpe cae al empezar la frase final.
 
 ## Frame 1 — Gancho
 
@@ -191,9 +191,9 @@ Flechas finas desde cada adaptador hacia el centro, dibujándose a la vez. Una f
 ## Frame 16 — Cierre
 
 - duration: 8s
-- scene: La idea en una línea sobre el hexágono quieto; debajo, en pequeño, el stack y el enlace al repositorio.
+- scene: La idea en dos líneas mientras la música rompe; después, fundido al fondo y el logo de monA Bank que se desvanece.
 - voiceover: Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual.
-- reads: la idea (0-4s); «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace (4-8s); se mantiene 3 s
-- sound: silencio final
+- reads: la idea, palabra a palabra con la voz (0-4s); fundido al fondo (5-7s); el logo de monA Bank, que se desvanece con la música hasta el final (7-15s)
+- sound: el golpe de la música entra con la frase (tras el silencio del tema); después la música sola hasta desvanecerse
 
-Sin eslogan ni logo grande: se enseña una arquitectura, no un producto. El hexágono se queda quieto y entero, con todas sus puertas y salidas; la idea aparece en Tektur sobre él. Debajo, en pequeño, el stack en Sora y el enlace al repositorio en mono. El logo sigue solo en su esquina.
+Sin eslogan, sin stack ni enlace (usuario, 28 y 30-11-2026). La idea aparece en Tektur sobre el hexágono entero mientras la música rompe. Al acabar la frase, todo se funde al fondo y aparece el logo de monA Bank en el centro, que se desvanece con la música. El cierre dura 11 s más que la frase (`sync-timing.mjs --hold 11`).

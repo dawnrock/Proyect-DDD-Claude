@@ -107,7 +107,7 @@ if (voice && existsSync(music)) {
   // empezar el último fotograma, sube a primer plano. La mezcla se normaliza a −18 LUFS.
   const timing = JSON.parse(readFileSync(join(videoDir, 'timing.json'), 'utf8'));
   const drop = timing.frames.at(-1).start;
-  const gain = `0.2+0.45*min(max((t-${drop})/0.25\\,0)\\,1)`;
+  const gain = `0.22+0.38*min(max((t-${drop})/0.2\\,0)\\,1)`;
   const graph = [
     '[1:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,asplit=2[voice][key]',
     `[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume='${gain}':eval=frame[bed]`,
