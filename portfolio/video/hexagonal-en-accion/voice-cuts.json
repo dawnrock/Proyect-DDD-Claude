@@ -1,0 +1,22 @@
+{
+  "take": "take.m4a",
+  "note": "Toma única del usuario (30-11-2026), 177 s. Cortes por los silencios (silencedetect a −30 dB). Los bloques 5, 9 y 13 se repitieron: se usa la última versión (los intentos fallidos están en 50,30–55,02, 93,56–99,23 y 141,07–143,28 s). El corte entre los bloques 1 y 2 cae en una pausa corta (10,88–11,52 s).",
+  "frames": [
+    { "frame": 1, "start": 0.84, "end": 10.88 },
+    { "frame": 2, "start": 11.52, "end": 28.83 },
+    { "frame": 3, "start": 30.01, "end": 39.07 },
+    { "frame": 4, "start": 40.09, "end": 48.98 },
+    { "frame": 5, "start": 58.14, "end": 64.77 },
+    { "frame": 6, "start": 67.67, "end": 71.56 },
+    { "frame": 7, "start": 73.57, "end": 79.5 },
+    { "frame": 8, "start": 81.32, "end": 91.74 },
+    { "frame": 9, "start": 100.49, "end": 108.03 },
+    { "frame": 10, "start": 109.98, "end": 115.16 },
+    { "frame": 11, "start": 117.16, "end": 131.35 },
+    { "frame": 12, "start": 132.88, "end": 139.38 },
+    { "frame": 13, "start": 145.59, "end": 151.25 },
+    { "frame": 14, "start": 152.92, "end": 162.1 },
+    { "frame": 15, "start": 163.6, "end": 171.1 },
+    { "frame": 16, "start": 172.67, "end": 175.64 }
+  ]
+}

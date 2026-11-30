@@ -44,7 +44,8 @@ HyperFrames generates a `CLAUDE.md` and an `AGENTS.md` in each project it scaffo
 - **Drafts** are narrated with **Kokoro**, a free local text-to-speech, only to time the edit and hear the script out loud. The draft voice never reaches a published video.
 - **The final version** uses **the user's own voice**, recorded once the script and pace are approved. Put the recording in `<slug>/audio/final.m4a` (or `.wav`, `.mp3`; ignored by git); the draft voice goes in `audio/draft.wav`.
 - `node portfolio/video/draft-voice.mjs <slug>` reads the `- voiceover:` line of each frame of `<slug>/STORYBOARD.md`, narrates it with Kokoro (the Spanish voice `ef_dora`), joins the frames with a short pause into `<slug>/audio/draft.wav` and writes `<slug>/timing.json`: the start and end of each frame, which the composition reads to sync the scenes.
-- Word timestamps for the subtitles come from Whisper or Parakeet (`/media-use`).
+- `node portfolio/video/final-voice.mjs <slug>` builds the final voice from the user's single take (`<slug>/audio/take.*`, ignored by git): `<slug>/voice-cuts.json` lists where each frame's block starts and ends in the take (found with `silencedetect`, repeated blocks left out); the script cuts, cleans (mono, 80 Hz high-pass, light denoise, short fades), joins and normalises the blocks to `<slug>/audio/final.wav` and rewrites `timing.json`.
+- `node portfolio/video/captions.mjs <slug> [--voice draft|final] [--skip <frames>]` writes the burnt-in subtitles from the storyboard text, `timing.json` and the pauses of the voice, with no transcription (Whisper needs huggingface.co, which this environment's network does not allow).
 - **Subtitles are always burnt in**: on a website videos usually autoplay muted.
 
 ### Recording tips
