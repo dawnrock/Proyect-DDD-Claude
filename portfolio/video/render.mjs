@@ -109,10 +109,10 @@ if (voice && existsSync(music)) {
   const drop = timing.frames.at(-1).start;
   const gain = `0.2+0.45*min(max((t-${drop})/0.25\\,0)\\,1)`;
   const graph = [
-    '[1:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice][key]',
+    '[1:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,asplit=2[voice][key]',
     `[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume='${gain}':eval=frame[bed]`,
     '[bed][key]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=400[ducked]',
-    '[voice][ducked]amix=inputs=2:normalize=0,loudnorm=I=-18:TP=-1.5:LRA=11[mix]',
+    '[voice][ducked]amix=inputs=2:normalize=0:duration=shortest,loudnorm=I=-18:TP=-1.5:LRA=11[mix]',
   ].join(';');
   run('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', voice, '-i', music, '-filter_complex', graph,
     '-map', '0:v', '-map', '[mix]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
