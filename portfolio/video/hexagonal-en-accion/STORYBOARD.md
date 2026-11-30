@@ -36,7 +36,7 @@ Estado: **aprobado por el usuario el 28-11-2026** (tarea T5 del plan), con el ci
   - el gris `#5b636b`, solo en líneas, nunca en texto.
 - **Movimiento:** cada pieza aparece cuando la voz la nombra, en la segunda mitad de su frase; entradas con `power3.out` de unos 0,5 s; nada se mueve sin motivo.
 - **Marca:** el logo horizontal, pequeño (unos 220 px de ancho) y al 70 % de opacidad, en la esquina superior izquierda durante todo el vídeo, dentro del 90 % seguro. Es la única aparición del logo: el cierre no lo repite (decisión del usuario del 28-11-2026).
-- **Sonido:** la voz manda. Música de fondo «Awards Epic Cinematic» (MusicDream, Pixabay): entra en «Un mismo puerto», va baja y se aparta cuando hablas, y su golpe cae al empezar la frase final.
+- **Sonido:** la voz manda. Música de fondo «Epic Hip Hop» (Rockot, Pixabay) de principio a fin: nivelada y baja bajo la voz, con el bajón del tema en las salidas, la prueba y ArchUnit, y su segundo golpe al empezar la frase final.
 
 ## Frame 1 — Gancho
 

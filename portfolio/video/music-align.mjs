@@ -47,9 +47,18 @@ const filters = [
   `atrim=start=${skip}`, 'asetpts=PTS-STARTPTS', `afade=t=in:d=${fadeIn}`, `adelay=${Math.round(lead * 1000)}:all=1`,
   `apad`, `atrim=end=${total}`, `afade=t=out:st=${(total - fadeOut).toFixed(3)}:d=${fadeOut}`,
 ];
+// Antes del golpe, la música se nivela (loudnorm con un rango de sonoridad estrecho) para que sus partes tranquilas se oigan
+// bajo la voz; el golpe y lo que sigue quedan como están, así el contraste se mantiene.
+const split = Math.max(0, dropAt - 0.5);
+const graph = [
+  `[0:a]${filters.join(',')},asplit=2[a][b]`,
+  `[a]atrim=end=${split},asetpts=PTS-STARTPTS,loudnorm=I=-16:LRA=3:TP=-2[pre]`,
+  `[b]atrim=start=${split},asetpts=PTS-STARTPTS[post]`,
+  '[pre][post]concat=n=2:v=0:a=1[music]',
+].join(';');
 const output = join(videoDir, 'audio', 'music.wav');
-const result = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', source, '-af', filters.join(','), '-ar', '48000', '-ac', '2',
-  output], { encoding: 'utf8' });
+const result = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', source, '-filter_complex', graph, '-map', '[music]',
+  '-ar', '48000', '-ac', '2', output], { encoding: 'utf8' });
 if (result.status !== 0) fail(`ffmpeg terminó con el código ${result.status}\n${result.stderr}`);
 console.log(`music-align: ${output} · entra en ${lead.toFixed(2)} s · golpe del tema (${settings.music.drop} s) en `
   + `${dropAt} s · vídeo de ${total} s`);

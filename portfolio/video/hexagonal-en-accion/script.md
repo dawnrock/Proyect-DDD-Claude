@@ -61,7 +61,7 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 
 - Sin datos de prueba (usuario, 28-11-2026): ni nombres de clientes de la demo ni importes; el vídeo explica los pasos y los servicios que se llaman.
 - Sin números de PR (usuario, 28-11-2026): la prueba dice que el proyecto cambió sin tocar el hexágono y nombra los cambios.
-- Música (usuario, 30-11-2026): «Awards Epic Cinematic», de MusicDream (Pixabay). Entra en «Un mismo puerto» y su golpe, tras un silencio de 1,6 s, cae al empezar la frase final. El cierre dura 11 s más para que la música respire y termina con el logo de monA Bank desvaneciéndose, sin stack ni enlace.
+- Música (usuario, 30-11-2026): «Epic Hip Hop», de Rockot (Pixabay), de principio a fin. El vídeo arranca justo después del primer golpe del tema, el bajón acompaña las salidas, la prueba y ArchUnit, y el segundo golpe cae al empezar la frase final. Antes del golpe la música va nivelada y unos 11-13 dB por debajo de la voz. El cierre dura 11 s más y termina con el logo de monA Bank desvaneciéndose, sin stack ni enlace.
 - Narración final (usuario, 30-11-2026): grabada por bloques; cambian las frases 13, 14 y 16 (la 14 presenta la seguridad como «otro ejemplo de la abstracción de la arquitectura»), y la idea final pasa a ser «Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual.»
 
 - La puerta web enseña una **transferencia** en lugar de un ingreso, para que el mismo ejemplo recorra todas las puertas (la tarea T8 del plan hablaba de un ingreso con htmx; `TransferWebController` también responde con htmx).
