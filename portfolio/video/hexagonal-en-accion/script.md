@@ -2,7 +2,7 @@
 
 Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), elegida por el usuario el 28-11-2026; la B pasa al vídeo 2 (#191). Estado: **aprobado por el usuario el 28-11-2026** (tarea T4 del plan).
 
-- **La idea:** cambia la tecnología del borde; el núcleo sigue igual.
+- **La idea:** fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual.
 - **Duración:** unas 400 palabras habladas → unos 2:40 a 150 palabras por minuto. Sin tope (decisión del usuario del 28-11-2026); la voz de borrador dará la duración real.
 - **Regla:** el texto en pantalla nunca repite la narración palabra por palabra; etiqueta lo que se dibuja.
 
@@ -33,7 +33,7 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| Dentro, decide el dominio. El servicio de transferencias carga la cuenta de origen y la de destino, y cada cuenta protege sus propias reglas. | La transferencia llega al centro: `MoneyTransferService` entre dos tarjetas `CheckingAccount`, «Origen» y «Destino», que registran `MoneyWithdrawn` y `MoneyDeposited` | `MoneyMovementService`, `MoneyTransferService`, `CheckingAccount` |
+| Dentro, decide el dominio. El servicio de transferencias carga las dos cuentas, y cada cuenta protege sus propias reglas. | La transferencia llega al centro: `MoneyTransferService` entre dos tarjetas `CheckingAccount`, «Origen» y «Destino», que registran `MoneyWithdrawn` y `MoneyDeposited` | `MoneyMovementService`, `MoneyTransferService`, `CheckingAccount` |
 | Si una retirada deja la cuenta por debajo de lo permitido, el dominio la rechaza y el saldo no se mueve. | Una tarjeta de cuenta: «Retirada» tachada en coral y la barra del saldo quieta | `WithdrawalRejected` («se ha rechazado una retirada porque dejaría la cuenta por debajo de lo permitido; el saldo no cambia») |
 
 ## 4 · Salidas intercambiables
@@ -42,25 +42,26 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 | --------- | ----------- | --------------- |
 | Para guardar, el dominio solo conoce un puerto. En producción lo implementa JPA sobre PostgreSQL, en Neon; en local, H2; y en los tests, un doble en memoria. El núcleo no nota la diferencia. | El enchufe de salida `CheckingAccountRepository`; tres clavijas se turnan: «PostgreSQL · Neon», «H2», «En memoria» | `JpaCheckingAccountRepository` (JPA + Flyway), `InMemoryCheckingAccountRepository` |
 | Los eventos del dominio salen por otro puerto a una tabla outbox, en la misma transacción, y un relay los entrega después. | Enchufe `DomainEventPublisher` → «outbox» → relay | `OutboxDomainEventPublisher`, `OutboxRelay` (ADR 0021) |
-| Y para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria, aquí simulada. | Enchufe `IncomeVerifier` → «Agencia tributaria (simulada)» | `IncomeVerifier`, `FakeTaxAgencyIncomeVerifier` |
+| Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada. | Enchufe `IncomeVerifier` → «Agencia tributaria (simulada)» | `IncomeVerifier`, `FakeTaxAgencyIncomeVerifier` |
 
 ## 5 · La prueba
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| La prueba: el proyecto ha añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación. | Cuatro fichas con los cambios («Acceso con Auth0», «Alta con Auth0», «Tokens en la API», «CSP») entran por el borde; un contador en Tektur: «Archivos del núcleo cambiados: 0» | Comprobado con el `git diff` de cada merge de esos cambios sobre `domain` y `application` (vacío); el vídeo no cita las PR |
+| Otro ejemplo de la abstracción de la arquitectura es la seguridad. Hemos añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación. | Cuatro fichas con los cambios («Acceso con Auth0», «Alta con Auth0», «Tokens en la API», «CSP») entran por el borde; un contador en Tektur: «Archivos del núcleo cambiados: 0» | Comprobado con el `git diff` de cada merge de esos cambios sobre `domain` y `application` (vacío); el vídeo no cita las PR |
 | Y para que siga así, veintiuna reglas de ArchUnit comprueban en cada build que todas las dependencias apuntan hacia el hexágono. | Las flechas del hexágono apuntan hacia dentro; «21 reglas · ArchUnit» | `HexagonalArchitectureTests` (21 reglas), `DomainIsolationTests` |
 
 ## 6 · Cierre
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
-| Cambia la tecnología del borde; el núcleo sigue igual. | La idea en una línea sobre el hexágono quieto; debajo, en pequeño, «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace al repositorio. Sin logo grande: el logo solo está en la esquina durante todo el vídeo | `pom.xml`, `CLAUDE.md` |
+| Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual. | La idea en dos líneas sobre el hexágono quieto; debajo, en pequeño, «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace al repositorio. Sin logo grande: el logo solo está en la esquina durante todo el vídeo | `pom.xml`, `CLAUDE.md` |
 
 ## Cambios respecto al plan
 
 - Sin datos de prueba (usuario, 28-11-2026): ni nombres de clientes de la demo ni importes; el vídeo explica los pasos y los servicios que se llaman.
 - Sin números de PR (usuario, 28-11-2026): la prueba dice que el proyecto cambió sin tocar el hexágono y nombra los cambios.
+- Narración final (usuario, 30-11-2026): grabada por bloques; cambian las frases 13, 14 y 16 (la 14 presenta la seguridad como «otro ejemplo de la abstracción de la arquitectura»), y la idea final pasa a ser «Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual.»
 
 - La puerta web enseña una **transferencia** en lugar de un ingreso, para que el mismo ejemplo recorra todas las puertas (la tarea T8 del plan hablaba de un ingreso con htmx; `TransferWebController` también responde con htmx).
 - El bloque de entradas no tiene un tiempo fijo: dura lo que necesiten sus seis frases.

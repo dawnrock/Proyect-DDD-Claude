@@ -1,7 +1,7 @@
 ---
 format: 1920x1080
 duration: 160s
-message: Cambia la tecnología del borde; el núcleo sigue igual.
+message: Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual.
 arc: Gancho → El hexágono → Tres puertas, un puerto → El núcleo decide → Salidas intercambiables → La prueba → Cierre
 audience: reclutadores y equipos técnicos que visitan el portfolio del autor
 mode: collaborative
@@ -162,7 +162,7 @@ Los eventos son fichas pequeñas con nombres reales (`MoneyWithdrawn`, `MoneyDep
 
 - duration: 7s
 - scene: El enchufe `IncomeVerifier` → «Agencia tributaria (simulada)».
-- voiceover: Y para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria, aquí simulada.
+- voiceover: Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada.
 - reads: el enchufe (0-3s); la agencia simulada (3-7s)
 - sound: silencio bajo la voz
 
@@ -172,7 +172,7 @@ Tercera salida, abajo a la derecha. Etiqueta «simulada» en gris y `FakeTaxAgen
 
 - duration: 13s
 - scene: Los cambios del proyecto entran por el borde (acceso con Auth0, alta con Auth0, tokens en la API, CSP) y el contador marca «Archivos del núcleo cambiados: 0».
-- voiceover: La prueba: el proyecto ha añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación.
+- voiceover: Otro ejemplo de la abstracción de la arquitectura es la seguridad. Hemos añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación.
 - reads: las cuatro fichas de cambios se posan bajo el hexágono, del lado del borde (2-8s); el contador a 0 (8-13s)
 - sound: un clic por ficha; silencio en el cero
 
@@ -192,7 +192,7 @@ Flechas finas desde cada adaptador hacia el centro, dibujándose a la vez. Una f
 
 - duration: 8s
 - scene: La idea en una línea sobre el hexágono quieto; debajo, en pequeño, el stack y el enlace al repositorio.
-- voiceover: Cambia la tecnología del borde; el núcleo sigue igual.
+- voiceover: Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual.
 - reads: la idea (0-4s); «Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0» y el enlace (4-8s); se mantiene 3 s
 - sound: silencio final
 

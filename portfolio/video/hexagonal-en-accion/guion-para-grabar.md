@@ -56,11 +56,11 @@ Los eventos del dominio salen por otro puerto a una tabla outbox, en la misma tr
 
 ## 13 · La agencia tributaria
 
-Y para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria, aquí simulada.
+Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada.
 
 ## 14 · La prueba
 
-La prueba: el proyecto ha añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación.
+Otro ejemplo de la abstracción de la arquitectura es la seguridad. Hemos añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación.
 
 ## 15 · ArchUnit
 
@@ -68,4 +68,4 @@ Y para que siga así, veintiuna reglas de ArchUnit comprueban en cada build que 
 
 ## 16 · Cierre
 
-Cambia la tecnología del borde; el núcleo sigue igual.
+Fuera pueden cambiar las tecnologías, pero dentro el núcleo sigue igual.

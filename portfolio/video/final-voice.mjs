@@ -9,8 +9,8 @@
 //  1. corta cada bloque con un margen corto y lo limpia: mono, sin graves por debajo de 90 Hz ni agudos por encima
 //     de 12 kHz, reducción de ruido, puerta suave en las pausas y fundidos de 30 ms (la «limpieza B» que eligió el
 //     usuario el 30-11-2026);
-//  2. une los bloques con la misma pausa que la voz de borrador y normaliza el volumen (−19 LUFS por defecto; el
-//     usuario lo pidió algo más bajo que los −16 habituales);
+//  2. normaliza cada bloque y, tras unirlos con la misma pausa que la voz de borrador, la pista entera (−19 LUFS por
+//     defecto; el usuario lo pidió algo más bajo que los −16 habituales): los bloques grabados por separado suenan igual;
 //  3. escribe <vídeo>/audio/final.wav y <vídeo>/timing.json con el inicio y el final de cada fotograma.
 // Las grabaciones van en <vídeo>/audio/, fuera de git; voice-cuts.json sí se versiona (solo nombres y tiempos).
 //
@@ -95,7 +95,8 @@ try {
     const clip = join(work, `frame-${entry.frame}.wav`);
     const fadeOut = Math.max(0, to - from - 0.03);
     run('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-to', String(to), '-i', take, '-ac', '1', '-ar',
-      String(sampleRate), '-af', `${cleanup},afade=t=in:d=0.03,afade=t=out:st=${fadeOut}:d=0.03`, '-c:a', 'pcm_s16le', clip]);
+      String(sampleRate), '-af', `${cleanup},loudnorm=I=${loudness}:TP=-2:LRA=7,afade=t=in:d=0.03,afade=t=out:st=${fadeOut}:d=0.03`,
+      '-c:a', 'pcm_s16le', clip]);
     const length = durationOf(clip);
     frames.push({ frame: entry.frame, title: titles[entry.frame] ?? '', start: Number(at.toFixed(3)),
       end: Number((at + length).toFixed(3)) });

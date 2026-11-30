@@ -16,19 +16,19 @@
     #f16-link { left: 960px; top: 910px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
   </style>
   <div id="root" data-composition-id="f16" data-width="1920" data-height="1080">
-    <div id="f16-line-1" class="f16-at f16-idea"><span class="f16-word">Cambia</span><span class="f16-word">la</span><span class="f16-word">tecnología</span><span class="f16-word">del</span><span class="f16-word">borde;</span></div>
-    <div id="f16-line-2" class="f16-at f16-idea"><span class="f16-word">el</span><span class="f16-word">núcleo</span><span class="f16-word">sigue</span><span class="f16-word f16-accent">igual.</span></div>
+    <div id="f16-line-1" class="f16-at f16-idea"><span class="f16-word">Fuera</span><span class="f16-word">pueden</span><span class="f16-word">cambiar</span><span class="f16-word">las</span><span class="f16-word">tecnologías,</span></div>
+    <div id="f16-line-2" class="f16-at f16-idea"><span class="f16-word">pero</span><span class="f16-word">dentro</span><span class="f16-word">el</span><span class="f16-word">núcleo</span><span class="f16-word">sigue</span><span class="f16-word f16-accent">igual.</span></div>
     <div id="f16-stack" class="f16-at">Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0</div>
     <div id="f16-link" class="f16-at">github.com/dawnrock/Proyect-DDD-Claude</div>
   </div>
   <script>
-    /* timing:begin */ const T = {"total":142.98,"frames":{"1":{"start":0,"end":10.28},"2":{"start":10.63,"end":28.18},"3":{"start":28.53,"end":37.83},"4":{"start":38.18,"end":47.31},"5":{"start":47.66,"end":54.53},"6":{"start":54.88,"end":59.01},"7":{"start":59.36,"end":65.53},"8":{"start":65.88,"end":76.54},"9":{"start":76.89,"end":84.67},"10":{"start":85.02,"end":90.44},"11":{"start":90.79,"end":105.22},"12":{"start":105.57,"end":112.31},"13":{"start":112.66,"end":118.56},"14":{"start":118.91,"end":128.33},"15":{"start":128.68,"end":136.42},"16":{"start":136.77,"end":139.98}}}; /* timing:end */
+    /* timing:begin */ const T = {"total":148.25,"frames":{"1":{"start":0,"end":10.049},"2":{"start":10.399,"end":26.749},"3":{"start":27.099,"end":37.323},"4":{"start":37.673,"end":46.909},"5":{"start":47.259,"end":54.956},"6":{"start":55.306,"end":60.149},"7":{"start":60.499,"end":65.941},"8":{"start":66.291,"end":78.112},"9":{"start":78.462,"end":86.402},"10":{"start":86.752,"end":92.53},"11":{"start":92.88,"end":106.09},"12":{"start":106.44,"end":112.838},"13":{"start":113.188,"end":118.383},"14":{"start":118.733,"end":132.634},"15":{"start":132.984,"end":140.708},"16":{"start":141.058,"end":145.25}}}; /* timing:end */
     const D = T.frames[16].end - T.frames[16].start;
     const tl = gsap.timeline({ paused: true });
 
     // La idea, palabra a palabra con la voz; después queda quieta.
     tl.fromTo(".f16-word", { opacity: 0, filter: "blur(6px)" },
-      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: D / 10 }, 0.05);
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: D / 12 }, 0.05);
     // El stack y el enlace, en pequeño, cuando la idea ya se ha dicho.
     tl.fromTo("#f16-stack", { opacity: 0 }, { opacity: 1, duration: 0.5 }, D + 0.3);
     tl.fromTo("#f16-link", { opacity: 0 }, { opacity: 1, duration: 0.5 }, D + 0.6);
