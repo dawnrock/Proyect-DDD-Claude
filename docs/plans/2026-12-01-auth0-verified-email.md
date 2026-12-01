@@ -45,7 +45,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
 - **Acceptance criteria:**
   - [x] The new tests fail first and pass; the rest stay green.
 
-### [ ] T2 — The registration refuses an unverified e-mail and uses Auth0's (~10 min)
+### [x] T2 — The registration refuses an unverified e-mail and uses Auth0's (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `UnverifiedEmailException.java`, `CustomerRegistration.java`, `CustomerRegistrationExternalIdentityTests.java`, `i18n/messages*.properties`, `ErrorCatalogueTests.java`
@@ -54,7 +54,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
   1. Tests first: an unverified pending identity → `UnverifiedEmailException`, no sign-up slot reserved, no customer, user or link; a verified one with another e-mail in the command → the customer is stored with Auth0's e-mail.
   2. `UnverifiedEmailException` (Translatable, code `error.identity.unverified-email`) and the check in `registerWithExternalIdentity`, next to the expiry check (it does not count for the limits); the command is rebuilt with `pending.email()`.
 - **Acceptance criteria:**
-  - [ ] Tests green after red; the new key exists in Spanish and English and `ErrorCatalogueTests` has its sample.
+  - [x] Tests green after red; the new key exists in Spanish and English and `ErrorCatalogueTests` has its sample.
 
 ### [ ] T3 — The wizard tells the customer to confirm the e-mail (~10 min)
 

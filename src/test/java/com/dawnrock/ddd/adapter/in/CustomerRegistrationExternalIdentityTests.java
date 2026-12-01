@@ -13,6 +13,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -25,6 +26,7 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
 import com.dawnrock.ddd.adapter.out.persistence.PersistenceTestAdapters;
 import com.dawnrock.ddd.application.AccountSummary;
+import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.SignUpCommand;
 import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
 import com.dawnrock.ddd.domain.model.DuplicateCustomerException;
@@ -48,6 +50,7 @@ class CustomerRegistrationExternalIdentityTests {
     private InMemoryExternalIdentities identities;
     private CustomerRegistration registration;
     private SignUpLimit limit;
+    private ApplicationServicesFixture fixture;
 
     @BeforeEach
     void setUp() {
@@ -63,7 +66,7 @@ class CustomerRegistrationExternalIdentityTests {
 
     private CustomerRegistration registrationWith(SignUpLimitProperties limits, ExternalIdentities externalIdentities) {
         limit = new SignUpLimit(limits, NOW_CLOCK);
-        ApplicationServicesFixture fixture = ApplicationServicesFixture.builder().accounts(accounts).build();
+        fixture = ApplicationServicesFixture.builder().accounts(accounts).build();
         return new CustomerRegistration(fixture.accountOpeningService(), fixture.queryService(), users, encoder, limit,
                 externalIdentities, NOW_CLOCK, new AuthProperties(true));
     }
@@ -83,6 +86,39 @@ class CustomerRegistrationExternalIdentityTests {
 
     private static PendingIdentity freshPending() {
         return pending("auth0|margaret", NOW_CLOCK.instant());
+    }
+
+    @Nested
+    @DisplayName("El correo del cliente es el que Auth0 ha verificado (#233)")
+    class VerifiedEmail {
+
+        @Test
+        @DisplayName("Una identidad con el correo sin verificar se rechaza sin abrir nada ni tocar el límite de altas")
+        void anUnverifiedEmailIsRejectedWithoutTouchingTheLimits() {
+            registration = registrationWith(new SignUpLimitProperties(1, 1, Duration.ofHours(1), 1));
+            PendingIdentity unverified = new PendingIdentity(ExternalIdentities.AUTH0, "auth0|margaret",
+                    "margaret@example.com", false, NOW_CLOCK.instant());
+
+            assertThatExceptionOfType(UnverifiedEmailException.class)
+                    .isThrownBy(() -> registration.registerWithExternalIdentity(signUp().build(), unverified, IP))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("error.identity.unverified-email"));
+
+            assertThat(accounts.findAll()).isEmpty();
+            assertThat(users.userExists("margaret")).isFalse();
+            assertThat(identities.usernameOf(ExternalIdentities.AUTH0, "auth0|margaret")).isEmpty();
+            assertThat(limit.lockedFor(IP)).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Aunque el formulario traiga otro correo, el cliente queda con el verificado de Auth0")
+        void theCustomerKeepsAuth0sVerifiedEmailWhateverTheFormSends() {
+            SignUpCommand otherEmail = signUp().email("otro@example.com").build();
+
+            AccountSummary summary = registration.registerWithExternalIdentity(otherEmail, freshPending(), IP);
+
+            assertThat(fixture.queryService().findAccount(Caller.administrator("admin"), summary.id()).holderEmail())
+                    .isEqualTo("margaret@example.com");
+        }
     }
 
     @Test
