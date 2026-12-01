@@ -17,7 +17,8 @@ public record AccountNumber(String value) {
         Objects.requireNonNull(value, "El número de cuenta es obligatorio");
         value = value.replace(" ", "").toUpperCase();
         if (!SPANISH_IBAN.matcher(value).matches()) {
-            throw new IllegalArgumentException("El número de cuenta %s no es un IBAN español válido".formatted(value));
+            throw new InvalidValueException("error.account-number.invalid",
+                    "El número de cuenta {0} no es un IBAN español válido", value);
         }
     }
 

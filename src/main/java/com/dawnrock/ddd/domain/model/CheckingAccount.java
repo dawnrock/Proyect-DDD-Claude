@@ -188,11 +188,12 @@ public class CheckingAccount {
     public void reassignAccountNumber(AccountNumber newAccountNumber) {
         Objects.requireNonNull(newAccountNumber, "El número de cuenta es obligatorio");
         if (!newAccountNumber.isMonABank()) {
-            throw new IllegalArgumentException(
-                    "El número de cuenta %s no es de monA Bank".formatted(newAccountNumber));
+            throw new InvalidValueException("error.account-number.not-mona-bank",
+                    "El número de cuenta {0} no es de monA Bank", newAccountNumber.toString());
         }
         if (newAccountNumber.equals(accountNumber)) {
-            throw new IllegalArgumentException("La cuenta ya tiene el número %s".formatted(accountNumber));
+            throw new InvalidValueException("error.account-number.unchanged", "La cuenta ya tiene el número {0}",
+                    accountNumber.toString());
         }
         this.accountNumber = newAccountNumber;
     }
@@ -242,7 +243,8 @@ public class CheckingAccount {
 
         Objects.requireNonNull(amount, "El importe de la operación es obligatorio");
         if (!amount.isPositive()) {
-            throw new IllegalArgumentException("El importe de la operación debe ser positivo: " + amount);
+            throw new InvalidValueException("error.amount.not-positive",
+                    "El importe de la operación debe ser positivo: {0}", amount.toString());
         }
     }
 

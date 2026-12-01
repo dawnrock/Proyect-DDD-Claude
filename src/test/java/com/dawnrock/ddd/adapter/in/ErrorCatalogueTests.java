@@ -17,11 +17,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
+import com.dawnrock.ddd.domain.model.AccountHolder;
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CurrencyMismatchException;
+import com.dawnrock.ddd.domain.model.Customer;
+import com.dawnrock.ddd.domain.model.CustomerSegment;
 import com.dawnrock.ddd.domain.model.DuplicateAccountNumberException;
 import com.dawnrock.ddd.domain.model.DuplicateCustomerException;
+import com.dawnrock.ddd.domain.model.EmailAddress;
 import com.dawnrock.ddd.domain.model.InsufficientInitialDepositException;
+import com.dawnrock.ddd.domain.model.InvalidValueException;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.SameAccountTransferException;
 import com.dawnrock.ddd.domain.model.TaxId;
@@ -53,7 +58,29 @@ class ErrorCatalogueTests {
                 new DuplicateAccountNumberException(account),
                 new DuplicateCustomerException(new TaxId("12345678Z")),
                 new InsufficientInitialDepositException(MonetaryAmount.euros("10.00"), MonetaryAmount.euros("50.00")),
-                new SameAccountTransferException(account));
+                new SameAccountTransferException(account),
+                new InvalidValueException("validation.tax-id.format", "El documento debe ser un DNI o un NIE"),
+                rejection(() -> new TaxId("12345678A")),
+                rejection(() -> new EmailAddress("no-es-un-correo")),
+                rejection(() -> new AccountNumber("XX00")),
+                new InvalidValueException("error.account-number.not-mona-bank",
+                        "El número de cuenta {0} no es de monA Bank", account.toString()),
+                new InvalidValueException("error.account-number.unchanged", "La cuenta ya tiene el número {0}",
+                        account.toString()),
+                new InvalidValueException("error.amount.not-positive",
+                        "El importe de la operación debe ser positivo: {0}", "0.00 EUR"),
+                rejection(() -> Customer.register(" ", new TaxId("12345678Z"), new EmailAddress("ada@example.com"))),
+                rejection(() -> AccountHolder.register(" ", new TaxId("12345678Z"), CustomerSegment.RETAIL)));
+    }
+
+    /** La excepción que lanza el dominio al rechazar un valor. */
+    private static RuntimeException rejection(Runnable action) {
+        try {
+            action.run();
+        } catch (InvalidValueException e) {
+            return e;
+        }
+        throw new AssertionError("El dominio no rechazó el valor");
     }
 
     @ParameterizedTest

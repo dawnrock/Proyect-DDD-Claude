@@ -123,7 +123,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   - [x] `ErrorCatalogueTests` green: for each sample, the Spanish bundle formatted with its arguments equals `getMessage()`, and the English key exists.
   - [x] Domain tests check codes. Their existing message assertions are unchanged and green.
 
-### [ ] T3 — `InvalidValueException` for values the domain rejects (~10 min)
+### [x] T3 — `InvalidValueException` for values the domain rejects (~10 min)
 
 - **Layer:** domain
 - **Files:** `domain/model/InvalidValueException.java`, `TaxId.java`, `EmailAddress.java`, `AccountNumber.java`, `CheckingAccount.java`, `Customer.java`, `AccountHolder.java`, the bundles, `ErrorCatalogueTests`, the domain tests
@@ -141,8 +141,8 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
      `requireNonNull` and the rebuild checks are not touched.
   3. Add the keys and the samples.
 - **Acceptance criteria:**
-  - [ ] Each rejection throws `InvalidValueException` with its code, and is still an `IllegalArgumentException`.
-  - [ ] REST still answers 400, with the same Spanish text (T1 green).
+  - [x] Each rejection throws `InvalidValueException` with its code, and is still an `IllegalArgumentException`.
+  - [x] REST still answers 400, with the same Spanish text (T1 green).
 
 ### [ ] T4 — ArchUnit: D4 amended (~5 min)
 
