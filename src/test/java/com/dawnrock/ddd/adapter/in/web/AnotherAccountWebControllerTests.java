@@ -196,6 +196,17 @@ class AnotherAccountWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, el aviso de la cuenta nueva sale en inglés (#225)")
+        void inEnglishTheNewAccountNoticeComesInEnglish() throws Exception {
+            when(commands.openAnotherAccount(any(Caller.class), any(OpenAnotherAccountCommand.class)))
+                    .thenReturn(account(SECOND, "ES6499990001810000000002"));
+
+            mvc.perform(post("/accounts/another").param("initialDeposit", "75.50").param("currency", "EUR")
+                            .header("Accept-Language", "en"))
+                    .andExpect(flash().attribute("message", "New account opened. Your IBAN is ES6499990001810000000002"));
+        }
+
+        @Test
         @DisplayName("Con un depósito válido abre la cuenta y redirige a ella con su IBAN")
         void withAValidDepositItOpensTheAccountAndRedirectsToItWithItsIban() throws Exception {
             when(commands.openAnotherAccount(any(Caller.class), any(OpenAnotherAccountCommand.class)))

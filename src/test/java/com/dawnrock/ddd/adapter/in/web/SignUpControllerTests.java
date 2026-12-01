@@ -407,6 +407,16 @@ class SignUpControllerTests {
         }
 
         @Test
+        @DisplayName("En inglés, la bienvenida sale en inglés (#225)")
+        void inEnglishTheWelcomeComesInEnglish() throws Exception {
+            when(registration.register(any(SignUpCommand.class), eq("clave-secreta-1"), any()))
+                    .thenReturn(openedAccount(UUID.randomUUID()));
+
+            mvc.perform(validStep3(post("/signup/account")).session(sessionAfterStep2()).header("Accept-Language", "en"))
+                    .andExpect(flash().attribute("message", "Welcome to monA Bank. Your IBAN is ES2199990001220000000001"));
+        }
+
+        @Test
         @DisplayName("Con todo correcto da de alta con los datos de los tres pasos y redirige a la cuenta con la bienvenida")
         void withEverythingRightItSignsUpAndRedirectsToTheAccountWithTheWelcome() throws Exception {
             UUID id = UUID.randomUUID();

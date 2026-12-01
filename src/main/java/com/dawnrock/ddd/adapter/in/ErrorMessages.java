@@ -46,6 +46,11 @@ public class ErrorMessages {
         return text(locale(), code, arguments);
     }
 
+    /** Un texto fijo por su clave, o {@code fallback} si la clave no existe (un código desconocido se muestra tal cual). */
+    public String textOrElse(String code, String fallback) {
+        return messages.getMessage(code, null, fallback, locale());
+    }
+
     /** Un texto fijo en un idioma dado (ver {@link #of(Throwable, Locale)}). */
     public String text(Locale locale, String code, Object... arguments) {
         return messages.getMessage(code, arguments, locale);

@@ -3,15 +3,35 @@ package com.dawnrock.ddd.adapter.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.ResourceBundleMessageSource;
+
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 
 class WebFormatTests {
 
-    private final WebFormat fmt = new WebFormat();
+    private final WebFormat fmt = new WebFormat(new ErrorMessages(bundles()));
+
+    @AfterEach
+    void resetLocale() {
+        LocaleContextHolder.resetLocaleContext();
+    }
+
+    /** Igual que {@code spring.messages.*} de {@code application.properties}. */
+    private static ResourceBundleMessageSource bundles() {
+        ResourceBundleMessageSource source = new ResourceBundleMessageSource();
+        source.setBasename("i18n/messages");
+        source.setDefaultEncoding("UTF-8");
+        source.setFallbackToSystemLocale(false);
+        return source;
+    }
 
     @ParameterizedTest(name = "{0} {1} → {2}")
     @CsvSource(delimiter = '|', value = {
@@ -48,6 +68,17 @@ class WebFormatTests {
     @CsvSource({"RETAIL, Minorista", "HIGH_NET_WORTH, Alto patrimonio", "OTHER, OTHER"})
     @DisplayName("El segmento se muestra con su etiqueta en español y un código desconocido se muestra tal cual")
     void theSegmentIsShownWithItsSpanishLabel(String segment, String expected) {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
+        assertThat(fmt.segment(segment)).isEqualTo(expected);
+    }
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource({"RETAIL, Retail", "HIGH_NET_WORTH, High net worth", "OTHER, OTHER"})
+    @DisplayName("En inglés, el segmento se muestra con su etiqueta en inglés (#225)")
+    void inEnglishTheSegmentIsShownWithItsEnglishLabel(String segment, String expected) {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+
         assertThat(fmt.segment(segment)).isEqualTo(expected);
     }
 

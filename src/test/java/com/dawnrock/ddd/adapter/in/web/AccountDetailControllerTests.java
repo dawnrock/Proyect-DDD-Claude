@@ -86,6 +86,8 @@ class AccountDetailControllerTests extends AccountWebTestSupport {
 
             mvc.perform(get("/accounts/" + ACCOUNT_ID))
                     .andExpect(content().string(matchesPattern("(?s).*<a [^>]*href=\"/\"><svg [^>]*><use href=\"[^\"]*#arrow-left\"></use></svg>Mis cuentas</a>.*")));
+            mvc.perform(get("/accounts/" + ACCOUNT_ID).header("Accept-Language", "en"))
+                    .andExpect(content().string(matchesPattern("(?s).*<svg [^>]*><use href=\"[^\"]*#arrow-left\"></use></svg>My accounts</a>.*")));
         }
 
         @Test

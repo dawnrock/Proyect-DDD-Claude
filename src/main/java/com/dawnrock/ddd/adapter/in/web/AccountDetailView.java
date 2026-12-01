@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.application.AccountDetails;
 import com.dawnrock.ddd.application.AccountSummary;
 import com.dawnrock.ddd.application.Caller;
@@ -43,6 +44,8 @@ class AccountDetailView {
     private static final List<String> FORMS = List.of("depositForm", "withdrawalForm", "transferForm");
 
     private final CheckingAccountQueries queries;
+
+    private final ErrorMessages messages;
 
     /**
      * Resultado de una operación correcta (#125). A htmx se le responde el panel con el aviso en el modelo y los
@@ -112,10 +115,10 @@ class AccountDetailView {
      * Texto del enlace de vuelta al inicio: «Cuentas» para el administrador, «Mis cuentas» para un usuario con varias
      * cuentas y ninguno con una sola (su inicio es este mismo detalle).
      */
-    private static String backLabel(Caller caller, List<AccountSummary> own) {
+    private String backLabel(Caller caller, List<AccountSummary> own) {
         if (caller.admin()) {
-            return "Cuentas";
+            return messages.text("accounts.list.all");
         }
-        return own.size() > 1 ? "Mis cuentas" : null;
+        return own.size() > 1 ? messages.text("accounts.list.mine") : null;
     }
 }

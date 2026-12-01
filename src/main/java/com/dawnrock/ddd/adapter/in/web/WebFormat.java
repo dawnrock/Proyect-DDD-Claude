@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
-import com.dawnrock.ddd.adapter.in.SegmentLabels;
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 
 /**
  * Formatos de la web, usables desde las plantillas como {@code ${@fmt.money(...)}}: importes en formato español
@@ -21,6 +21,12 @@ import com.dawnrock.ddd.adapter.in.SegmentLabels;
 public class WebFormat {
 
     private static final Locale SPANISH = Locale.of("es", "ES");
+
+    private final ErrorMessages messages;
+
+    public WebFormat(ErrorMessages messages) {
+        this.messages = messages;
+    }
     private static final String MINUS = "−";
     private static final String NBSP = "\u00A0";
     /** Caracteres del IBAN que quedan a la vista en cada extremo al abreviarlo. */
@@ -52,9 +58,12 @@ public class WebFormat {
                 + accountNumber.substring(accountNumber.length() - VISIBLE_IBAN_CHARACTERS);
     }
 
-    /** Etiqueta en español del segmento; si el código es desconocido se muestra tal cual. Único sitio de la web. */
+    /**
+     * Etiqueta del segmento en el idioma de la petición ({@code segment.<CODE>}, #225); si el código es desconocido se
+     * muestra tal cual. Único sitio de la web.
+     */
     public String segment(String segment) {
-        return SegmentLabels.of(segment);
+        return messages.textOrElse("segment." + segment, segment);
     }
 
     /** Iniciales de las dos primeras palabras del titular: {@code Grace Hopper} → {@code GH}. */

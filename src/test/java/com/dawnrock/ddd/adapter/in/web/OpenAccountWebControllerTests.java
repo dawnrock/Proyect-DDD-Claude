@@ -91,6 +91,15 @@ class OpenAccountWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, el aviso y el segmento salen en inglés (#225)")
+        void inEnglishTheNoticeAndTheSegmentComeInEnglish() throws Exception {
+            when(commands.openAccount(any(Caller.class), any())).thenReturn(abierta("RETAIL"));
+
+            mvc.perform(altaValida().header("Accept-Language", "en"))
+                    .andExpect(flash().attribute("message", "Account ES1234567890123456789012 opened as Retail"));
+        }
+
+        @Test
         @DisplayName("El mensaje muestra el IBAN generado completo y el segmento Minorista")
         void theMessageShowsTheGeneratedIbanAndTheRetailSegment() throws Exception {
             when(commands.openAccount(any(Caller.class), any())).thenReturn(abierta("RETAIL"));
