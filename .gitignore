@@ -50,6 +50,8 @@ portfolio/video/**/audio/*.wav
 portfolio/video/**/audio/*.mp3
 portfolio/video/**/audio/*.m4a
 portfolio/video/**/audio/**/*.ogg
+portfolio/video/**/audio/**/*.wav
+portfolio/video/**/audio/heygen/
 portfolio/video/*/assets/brand/
 portfolio/video/*/CLAUDE.md
 portfolio/video/*/AGENTS.md
