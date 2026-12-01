@@ -166,7 +166,7 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [x] `TemplatesLangTests` green; `/login` in English renders `lang="en"` and in Spanish `lang="es"`.
 
-### [ ] T7 — Language selector: header and doors screen (~10 min)
+### [x] T7 — Language selector: header and doors screen (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in.web (templates)
@@ -188,7 +188,7 @@ Technical decisions of this plan:
      - It passes `TemplatesCspTests` and the accessibility tests.
 - **Acceptance criteria:**
   - [ ] The selector shows on the doors screen, login form, sign-up and account pages: codes below `md`, full names from `md` up, checked at 375 px and 1024 px in T9.
-  - [ ] It works without JavaScript (a plain link) and with `hx-boost` (no full reload, same page).
+  - [x] It works without JavaScript (a plain link) and with `hx-boost` (no full reload, same page).
 
 ### [ ] T8 — OpenAPI: `Accept-Language` (~10 min)
 
