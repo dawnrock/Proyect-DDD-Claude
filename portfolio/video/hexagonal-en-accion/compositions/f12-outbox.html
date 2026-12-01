@@ -1,0 +1,61 @@
+<template>
+  <!--
+    Fotograma 12 · El outbox. La escena base abre la salida «Eventos» (DomainEventPublisher). Aquí, dos eventos reales
+    de la transferencia (MoneyWithdrawn, MoneyDeposited) salen del dominio por ese puerto y entran en la tabla outbox, en
+    la misma transacción que las cuentas; después el relay los entrega.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f12-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .f12-mover { position: absolute; left: 0; top: 0; }
+    .f12-event { display: block; padding: 8px 26px; background: var(--mona-surface); border: 3px solid var(--mona-rise);
+      font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-ink); white-space: nowrap; }
+    #f12-table { left: 1800px; top: 500px; }
+    #f12-table-label { left: 1800px; top: 600px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    #f12-relay { left: 1800px; top: 330px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-rise); }
+    #f12-port { left: 1530px; top: 196px; font-family: var(--mona-code); font-size: var(--mona-size-code); color: var(--mona-ink-2); }
+    .f12-texture { left: 1560px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+  </style>
+  <div id="root" data-composition-id="f12" data-width="1920" data-height="1080">
+    <div id="f12-port" class="f12-at">DomainEventPublisher</div>
+    <svg id="f12-table" class="f12-at" width="150" height="120" viewBox="0 0 150 120" aria-hidden="true">
+      <rect x="4" y="4" width="142" height="112" fill="#2b3035" stroke="#b9c0c7" stroke-width="5" />
+      <line x1="4" y1="34" x2="146" y2="34" stroke="#b9c0c7" stroke-width="5" />
+      <line x1="4" y1="62" x2="146" y2="62" stroke="#5b636b" stroke-width="3" />
+      <line x1="4" y1="90" x2="146" y2="90" stroke="#5b636b" stroke-width="3" />
+    </svg>
+    <div id="f12-table-label" class="f12-at">outbox</div>
+    <div id="f12-relay" class="f12-at">relay ↑</div>
+    <div id="f12-texture-1" class="f12-at f12-texture">OutboxDomainEventPublisher</div>
+    <div id="f12-texture-2" class="f12-at f12-texture">OutboxRelay</div>
+    <div id="f12-withdrawn" class="f12-mover"><span class="f12-event">MoneyWithdrawn</span></div>
+    <div id="f12-deposited" class="f12-mover"><span class="f12-event">MoneyDeposited</span></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    const D = T.frames[12].end - T.frames[12].start;
+    const tl = gsap.timeline({ paused: true });
+
+    tl.set("#f12-texture-1", { top: 790 }, 0);
+    tl.set("#f12-texture-2", { top: 836 }, 0);
+    tl.fromTo("#f12-port", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, 0.1 * D);
+
+    // Los eventos salen del dominio por el puerto y entran en la tabla outbox.
+    [["#f12-withdrawn", 470, 0], ["#f12-deposited", 530, 0.25]].forEach(([id, y, delay]) => {
+      tl.fromTo(id, { xPercent: -50, yPercent: -50, x: 960, y, opacity: 0, scale: 0.8 },
+        { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 0.18 * D + delay);
+      tl.to(id, { x: 1800, y: 500, scale: 0.85, duration: 1.1, ease: "power2.inOut" }, 0.18 * D + delay + 0.35);
+      tl.to(id, { opacity: 0, duration: 0.2 }, 0.18 * D + delay + 1.35);
+    });
+    tl.fromTo(["#f12-table", "#f12-table-label"], { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.25 * D);
+
+    // «y un relay los entrega después».
+    tl.fromTo("#f12-relay", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.75 * D);
+    tl.fromTo(["#f12-texture-1", "#f12-texture-2"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.2 }, 0.4 * D);
+
+    tl.to(["#f12-port", "#f12-table", "#f12-table-label", "#f12-relay", "#f12-texture-1", "#f12-texture-2"],
+      { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D);
+
+    window.__timelines["f12"] = tl;
+  </script>
+</template>

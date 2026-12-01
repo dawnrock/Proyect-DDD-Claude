@@ -1,0 +1,85 @@
+<template>
+  <!--
+    Fotograma 3 · Puerta web. La tarjeta aparcada baja hasta la puerta «Web» y sigue hasta el puerto de entrada; a la
+    derecha, una ventana estilizada con los colores de la web real: «Entrar con Auth0» y luego la transferencia, con el
+    saldo que se actualiza sin recargar la página.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f03-mover { position: absolute; left: 0; top: 0; }
+    .f03-card {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 110px;
+      --slant-bg: var(--mona-rise); color: var(--mona-on-accent);
+    }
+    .f03-card-who { font-family: var(--mona-code); font-weight: 700; font-size: 48px; white-space: nowrap; }
+    .f03-card-amount { font-family: var(--mona-display); font-weight: 700; font-size: 96px; line-height: 1; white-space: nowrap; }
+    #f03-browser {
+      position: absolute; left: 1330px; top: 250px; width: 560px; height: 470px;
+      background: var(--mona-ground); border: 3px solid var(--mona-line-strong);
+    }
+    #f03-bar { height: 46px; border-bottom: 3px solid var(--mona-line-strong); display: flex; align-items: center; gap: 12px; padding-left: 18px; }
+    .f03-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--mona-line-strong); }
+    .f03-view { position: absolute; left: 0; right: 0; top: 49px; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+    #f03-login-button { padding: 18px 48px; font-family: var(--mona-text); font-weight: 600; font-size: 44px; white-space: nowrap; }
+    #f03-login-hint { font-family: var(--mona-text); font-size: 34px; color: var(--mona-ink-3); }
+    .f03-title { font-family: var(--mona-display); font-weight: 700; font-size: 52px; color: var(--mona-ink); }
+    .f03-field { width: 400px; padding-bottom: 6px; border-bottom: 3px solid var(--mona-line-strong); font-family: var(--mona-text); font-size: 40px; color: var(--mona-ink-3); white-space: nowrap; }
+    .f03-send { display: inline-block; padding: 8px 46px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; }
+        .f03-balance { position: relative; height: 70px; width: 100%; }
+    .f03-amount { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink); white-space: nowrap; }
+    #f03-texture { position: absolute; left: 1610px; top: 770px; transform: translateX(-50%); font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="f03" data-width="1920" data-height="1080">
+    <div id="f03-browser">
+      <div id="f03-bar"><span class="f03-dot"></span><span class="f03-dot"></span><span class="f03-dot"></span></div>
+      <div id="f03-login" class="f03-view">
+        <span id="f03-login-button" class="mona-slant mona-slant-rise">Entrar con Auth0</span>
+        <span id="f03-login-hint">inicia sesión en Auth0</span>
+      </div>
+      <div id="f03-transfer" class="f03-view">
+        <span class="f03-title">Transferir</span>
+        <span class="f03-field">Cuenta de destino</span>
+        <span class="f03-field">Importe</span>
+        <div class="f03-balance">
+          <span id="f03-before" class="f03-amount"><span class="f03-send mona-slant mona-slant-rise">Enviar</span></span>
+          <span id="f03-after" class="f03-amount">Saldo actualizado</span>
+        </div>
+      </div>
+    </div>
+    <div id="f03-texture">TransferWebController · htmx</div>
+    <div id="f03-card" class="f03-mover">
+      <div class="f03-card mona-slant">
+        <span class="f03-card-amount">Transferencia</span>
+        <span class="f03-card-who">TransferCommand</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    const D = T.frames[3].end - T.frames[3].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // La tarjeta aparcada baja a la puerta «Web» y entra hasta el puerto de entrada.
+    tl.set("#f03-card", { xPercent: -50, yPercent: -50, x: 960, y: 112, scale: 0.6, opacity: 1 }, 0);
+    tl.to("#f03-card .f03-card-who", { opacity: 0, duration: 0.25 }, 0.05 * D);
+    tl.to("#f03-card", { x: 300, y: 290, scale: 0.5, duration: 0.9, ease: "power2.inOut" }, 0.05 * D);
+    tl.to("#f03-card", { x: 700, y: 500, scale: 0.3, duration: 0.7, ease: "power3.in" }, 0.05 * D + 1.1);
+    tl.to("#f03-card", { opacity: 0, duration: 0.2 }, 0.05 * D + 1.7);
+
+    // La ventana: primero «Entrar con Auth0», luego la transferencia y el saldo que baja.
+    tl.fromTo("#f03-browser", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, 0.08 * D);
+    tl.fromTo("#f03-login", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2 * D);
+    tl.fromTo("#f03-login-button", { scale: 1 }, { scale: 0.94, duration: 0.12, yoyo: true, repeat: 1 }, 0.42 * D);
+    tl.to("#f03-login", { opacity: 0, filter: "blur(6px)", duration: 0.2 }, 0.5 * D);
+    tl.fromTo("#f03-transfer", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, 0.52 * D);
+    tl.set("#f03-after", { opacity: 0 }, 0);
+    tl.to("#f03-before", { opacity: 0, y: -20, duration: 0.3, ease: "power3.in" }, 0.78 * D);
+    tl.fromTo("#f03-after", { opacity: 0, y: 20, color: "#1fc8b0" }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.8 * D);
+    tl.fromTo("#f03-texture", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3 * D);
+
+    // Sale en cuanto la voz termina de hablar de la web.
+    tl.to(["#f03-browser", "#f03-texture"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D - 0.1);
+
+    window.__timelines["f03"] = tl;
+  </script>
+</template>

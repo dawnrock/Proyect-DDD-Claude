@@ -1,0 +1,58 @@
+<template>
+  <!--
+    Fotograma 10 · La retirada rechazada. Sigue el acercamiento al dominio. Una cuenta, con su saldo dibujado como una
+    barra (sin cifras); una retirada que la dejaría por debajo de lo permitido se tacha en coral como en la web
+    (WithdrawalRejected) y la barra no se mueve. Al final, el acercamiento se deshace y vuelve el hexágono entero.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #f10-backdrop { position: absolute; inset: 0; background: var(--mona-ground); opacity: 0.94; }
+    #f10-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    .f10-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    #f10-title { left: 960px; top: 232px; font-family: var(--mona-display); font-weight: 700; font-size: 52px; color: var(--mona-ink); }
+    #f10-account-place { left: 960px; top: 400px; }
+    .f10-account { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 70px; }
+    .f10-name { font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink-2); }
+    .f10-balance-label { font-family: var(--mona-text); font-size: 36px; color: var(--mona-ink-3); }
+    .f10-bar { display: block; width: 260px; height: 22px; margin-top: 6px; background: var(--mona-ink-2); }
+    #f10-withdrawal { left: 960px; top: 560px; font-family: var(--mona-text); font-weight: 600; font-size: 48px; color: var(--mona-ink); }
+    #f10-strike { position: absolute; left: -4%; right: -4%; top: 52%; height: 6px; background: var(--mona-drop); transform-origin: left center; }
+    #f10-texture { left: 960px; top: 660px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+  </style>
+  <div id="root" data-composition-id="f10" data-width="1920" data-height="1080">
+    <div id="f10-backdrop"></div>
+    <svg id="f10-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+      <path id="f10-hex" d="M1340 500 L1150 829.1 L770 829.1 L580 500 L770 170.9 L1150 170.9 Z" fill="#2b3035" stroke="#8b949c" stroke-width="3" />
+    </svg>
+    <div id="f10-title" class="f10-at">Dominio</div>
+    <div id="f10-account-place" class="f10-at">
+      <div class="f10-account mona-slant">
+        <span class="f10-name">Cuenta</span>
+        <span class="f10-balance-label">saldo</span><span id="f10-balance" class="f10-bar"></span>
+      </div>
+    </div>
+    <div id="f10-withdrawal" class="f10-at"><span id="f10-withdrawal-text">Retirada</span><span id="f10-strike"></span></div>
+    <div id="f10-texture" class="f10-at">WithdrawalRejected</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    const D = T.frames[10].end - T.frames[10].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // «Si una retirada deja la cuenta por debajo de lo permitido…»
+    tl.fromTo("#f10-account-place .f10-account", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.05 * D);
+    tl.fromTo("#f10-withdrawal-text", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.4 * D);
+    // «…el dominio la rechaza y el saldo no se mueve».
+    tl.fromTo("#f10-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 0.62 * D);
+    tl.to("#f10-withdrawal-text", { color: "#f0545c", duration: 0.2 }, 0.62 * D);
+    tl.fromTo("#f10-texture", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.66 * D);
+    tl.fromTo("#f10-balance", { scale: 1 }, { scale: 1.06, duration: 0.15, yoyo: true, repeat: 1 }, 0.85 * D);
+
+    // Se deshace el acercamiento: vuelve el hexágono entero para las salidas.
+    tl.to(["#f10-account-place", "#f10-withdrawal", "#f10-texture", "#f10-title"], { opacity: 0, filter: "blur(6px)", duration: 0.2, ease: "power3.in" }, D - 0.35);
+    tl.to("#f10-hex", { scale: 0.33, svgOrigin: "960 500", duration: 0.5, ease: "power2.inOut" }, D - 0.2);
+    tl.to(["#f10-hex", "#f10-backdrop"], { opacity: 0, duration: 0.25 }, D + 0.05);
+
+    window.__timelines["f10"] = tl;
+  </script>
+</template>

@@ -229,6 +229,48 @@ class SignUpLimitTests {
     }
 
     @Nested
+    @DisplayName("Con IPv6, las direcciones de un mismo /64 cuentan como una sola IP (#234)")
+    class Ipv6 {
+
+        private static final String SAME_64_PREFIX = "2001:db8:1:2::";
+        private static final String OTHER_64 = "2001:db8:1:3::1";
+
+        @Test
+        @DisplayName("3 altas desde direcciones del /64 bloquean la cuarta desde otra dirección suya, pero no desde otro /64")
+        void threeSignUpsFromTheSlash64LockTheFourthFromAnyOfItsAddresses() {
+            for (int i = 1; i <= 3; i++) {
+                assertThat(limit.tryReserve(SAME_64_PREFIX + i)).isEmpty();
+            }
+
+            assertThat(limit.tryReserve(SAME_64_PREFIX + "5")).isPresent();
+            assertThat(limit.tryReserve(OTHER_64)).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Los fallos desde direcciones del mismo /64 suman en el mismo contador")
+        void failuresFromAddressesOfTheSameSlash64AddUp() {
+            limit.recordFailure(SAME_64_PREFIX + "1");
+            limit.recordFailure(SAME_64_PREFIX + "2");
+
+            assertThat(limit.lockedFor(SAME_64_PREFIX + "3")).isPresent();
+            assertThat(limit.lockedFor(OTHER_64)).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Devolver una reserva libera el hueco del /64, aunque llegue desde otra dirección suya")
+        void releasingAReservationFreesTheSlotOfTheSlash64() {
+            for (int i = 1; i <= 3; i++) {
+                limit.tryReserve(SAME_64_PREFIX + i);
+            }
+            assertThat(limit.lockedFor(SAME_64_PREFIX + "4")).isPresent();
+
+            limit.release(SAME_64_PREFIX + "9");
+
+            assertThat(limit.tryReserve(SAME_64_PREFIX + "4")).isEmpty();
+        }
+    }
+
+    @Nested
     @DisplayName("Configuración")
     class Configuration {
 

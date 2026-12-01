@@ -18,7 +18,8 @@ import java.util.Optional;
  * El límite global acota la memoria que ocupan las altas aunque alguien use muchas IP; mientras está lleno, nadie puede
  * darse de alta. Además, tras {@link SignUpLimitProperties#maxFailuresPerIp()} altas fallidas que revelan un usuario o
  * un documento existentes ({@link #recordFailure}), esa IP no puede intentar más altas dentro de la ventana (#139): así
- * no se puede sondear sin límite qué usuarios o documentos existen.
+ * no se puede sondear sin límite qué usuarios o documentos existen. La IP cuenta por su {@linkplain LimitKeys clave}:
+ * una IPv6, por su prefijo /64 (#234).
  *
  * <p>Cada alta se <em>reserva</em> al empezar ({@link #tryReserve}), en la misma operación atómica que mira los dos
  * límites, para que una ráfaga de peticiones simultáneas no pase de ellos. Si el alta falla, {@link #release} devuelve
@@ -47,12 +48,13 @@ public class SignUpLimit {
 
     /** Tiempo que le falta a esa IP para poder darse de alta; vacío si puede. */
     public synchronized Optional<Duration> lockedFor(String ip) {
+        String key = LimitKeys.of(ip);
         Instant now = clock.instant();
         dropExpired(total, now);
         return longest(
-                remainingFor(byIp, ip, properties.maxPerIp(), now),
+                remainingFor(byIp, key, properties.maxPerIp(), now),
                 remaining(total, properties.maxTotal(), now),
-                remainingFor(failuresByIp, ip, properties.maxFailuresPerIp(), now));
+                remainingFor(failuresByIp, key, properties.maxFailuresPerIp(), now));
     }
 
     /**
@@ -65,7 +67,7 @@ public class SignUpLimit {
             return locked;
         }
         Instant now = clock.instant();
-        byIp.computeIfAbsent(ip, ignored -> new ArrayDeque<>()).addLast(now);
+        byIp.computeIfAbsent(LimitKeys.of(ip), ignored -> new ArrayDeque<>()).addLast(now);
         total.addLast(now);
         pruneNowAndThen(now);
         return Optional.empty();
@@ -77,7 +79,7 @@ public class SignUpLimit {
      */
     public synchronized void recordFailure(String ip) {
         Instant now = clock.instant();
-        Deque<Instant> recent = failuresByIp.computeIfAbsent(ip, ignored -> new ArrayDeque<>());
+        Deque<Instant> recent = failuresByIp.computeIfAbsent(LimitKeys.of(ip), ignored -> new ArrayDeque<>());
         dropExpired(recent, now);
         recent.addLast(now);
         while (recent.size() > properties.maxFailuresPerIp()) {
@@ -88,13 +90,14 @@ public class SignUpLimit {
 
     /** El alta falló: se devuelve su reserva de la IP y del total. */
     public synchronized void release(String ip) {
-        Deque<Instant> recent = byIp.get(ip);
+        String key = LimitKeys.of(ip);
+        Deque<Instant> recent = byIp.get(key);
         if (recent == null || recent.isEmpty()) {
             return;
         }
         recent.pollLast();
         if (recent.isEmpty()) {
-            byIp.remove(ip);
+            byIp.remove(key);
         }
         total.pollLast();
     }

@@ -1,0 +1,50 @@
+<template>
+  <!--
+    Fotograma 14 · La prueba. Cuatro fichas con los cambios que ha tenido el proyecto (acceso con Auth0, alta con
+    Auth0, tokens en la API y CSP) se posan bajo el hexágono, del lado del borde. Ninguno cambió un archivo de domain ni
+    de application (comprobado con el git diff de cada merge), así que el contador del centro se queda en 0. El vídeo
+    nombra los cambios, no las PR (decisión del usuario del 28-11-2026).
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f14-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .f14-chip { display: block; padding: 10px 34px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; }
+    #f14-changes { position: absolute; left: 0; right: 0; top: 828px; display: flex; justify-content: center; gap: 36px; }
+    #f14-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    #f14-label { left: 960px; top: 116px; font-family: var(--mona-text); font-weight: 600; font-size: 48px; color: var(--mona-ink); }
+    #f14-zero { left: 960px; top: 506px; font-family: var(--mona-display); font-weight: 700; font-size: 150px; line-height: 1; color: var(--mona-rise); }
+  </style>
+  <div id="root" data-composition-id="f14" data-width="1920" data-height="1080">
+    <svg id="f14-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+      <path id="f14-domain" d="M1085 500 L1022.5 608.3 L897.5 608.3 L835 500 L897.5 391.7 L1022.5 391.7 Z" fill="#2b3035" stroke="#1fc8b0" stroke-width="5" />
+    </svg>
+    <div id="f14-changes">
+      <span id="f14-auth0" class="f14-chip mona-slant mona-slant-rise">Acceso con Auth0</span>
+      <span id="f14-signup" class="f14-chip mona-slant mona-slant-rise">Alta con Auth0</span>
+      <span id="f14-tokens" class="f14-chip mona-slant mona-slant-rise">Tokens en la API</span>
+      <span id="f14-csp" class="f14-chip mona-slant mona-slant-rise">CSP</span>
+    </div>
+    <div id="f14-label" class="f14-at">Archivos del núcleo cambiados</div>
+    <div id="f14-zero" class="f14-at">0</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    const D = T.frames[14].end - T.frames[14].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // Los cambios del proyecto se posan, uno a uno, cuando la voz los nombra.
+    ["#f14-auth0", "#f14-signup", "#f14-tokens", "#f14-csp"].forEach((id, i) => {
+      tl.fromTo(id, { opacity: 0, y: 30, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, (0.2 + i * 0.1) * D);
+    });
+
+    // «Ninguna cambió un solo archivo del dominio ni de la aplicación»: el contador del centro, clavado en 0.
+    tl.fromTo("#f14-domain", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.6 * D);
+    tl.fromTo("#f14-label", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.62 * D);
+    tl.fromTo("#f14-zero", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 0.72 * D);
+
+    tl.to(["#f14-label", "#f14-zero", "#f14-domain", ".f14-chip"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.05);
+
+    window.__timelines["f14"] = tl;
+  </script>
+</template>

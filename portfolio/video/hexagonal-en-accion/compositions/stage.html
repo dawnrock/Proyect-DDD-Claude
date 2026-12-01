@@ -1,0 +1,176 @@
+<template>
+  <!--
+    Escena base del vídeo 1 (#190): el hexágono, sus puertas (izquierda) y sus salidas (derecha), presentes durante
+    todo el vídeo. Cada cambio de estado ocurre en el fotograma del storyboard que lo nombra; los tiempos de T salen de
+    timing.json con sync-timing.mjs. Geometría: hexágonos de vértice lateral centrados en (960, 500) con radios 125
+    (dominio), 230 (aplicación) y 330 (adaptadores). Los enchufes de los puertos están en los vértices del hexágono de la
+    aplicación: entradas a la izquierda, salidas a la derecha.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #st-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    .st-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    #st-domain { left: 960px; top: 482px; font-family: var(--mona-display); font-weight: 700; font-size: 52px; color: var(--mona-ink); }
+    #st-domain-pkg { left: 960px; top: 540px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    #st-app { left: 960px; top: 346px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    #st-adapters { left: 960px; top: 256px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-3); }
+    #st-security-label { left: 420px; top: 178px; font-family: var(--mona-display); font-weight: 600; font-size: 44px; color: var(--mona-rise); }
+    .st-door { position: absolute; transform: translate(-50%, -50%); }
+    .st-door-face {
+      display: block; padding: 16px 44px; white-space: nowrap;
+      font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink);
+    }
+    #st-door-web { left: 420px; top: 290px; }
+    #st-door-rest { left: 420px; top: 420px; }
+    #st-door-terminal { left: 420px; top: 550px; }
+    #st-door-clock { left: 420px; top: 700px; }
+    #st-door-repo { left: 1530px; top: 360px; }
+    #st-door-events { left: 1530px; top: 500px; }
+    #st-door-tax { left: 1530px; top: 640px; }
+    #st-logo { position: absolute; left: 64px; top: 52px; width: 220px; opacity: 0.7; }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1920" data-height="1080">
+    <svg id="st-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path id="st-hex-adapters" d="M1290 500 L1125 785.8 L795 785.8 L630 500 L795 214.2 L1125 214.2 Z" fill="none" stroke="#5b636b" stroke-width="3" />
+      <path id="st-hex-app" d="M1190 500 L1075 699.2 L845 699.2 L730 500 L845 300.8 L1075 300.8 Z" fill="#262a2e" stroke="#5b636b" stroke-width="3" />
+      <path id="st-hex-domain" d="M1085 500 L1022.5 608.3 L897.5 608.3 L835 500 L897.5 391.7 L1022.5 391.7 Z" fill="#2b3035" stroke="#8b949c" stroke-width="3" />
+      <line id="st-c-web" x1="600" y1="290" x2="730" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-rest" x1="600" y1="420" x2="730" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-terminal" x1="600" y1="550" x2="730" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-clock" x1="600" y1="700" x2="845" y2="699.2" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-repo" x1="1355" y1="360" x2="1075" y2="300.8" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-events" x1="1355" y1="500" x2="1190" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-tax" x1="1355" y1="640" x2="1075" y2="699.2" stroke="#5b636b" stroke-width="4" />
+      <circle id="st-s-money" cx="730" cy="500" r="13" fill="#8b949c" />
+      <circle id="st-s-segment" cx="845" cy="699.2" r="13" fill="#8b949c" />
+      <circle id="st-s-repo" cx="1075" cy="300.8" r="13" fill="#8b949c" />
+      <circle id="st-s-events" cx="1190" cy="500" r="13" fill="#8b949c" />
+      <circle id="st-s-tax" cx="1075" cy="699.2" r="13" fill="#8b949c" />
+      <rect id="st-security" x="215" y="212" width="410" height="560" fill="none" stroke="#1fc8b0" stroke-width="4" stroke-dasharray="14 10" />
+    </svg>
+    <div id="st-adapters" class="st-label">Adaptadores</div>
+    <div id="st-app" class="st-label">Aplicación</div>
+    <div id="st-domain" class="st-label">Dominio</div>
+    <div id="st-domain-pkg" class="st-label">domain</div>
+    <div id="st-security-label" class="st-label">Auth0 · CSP</div>
+    <div id="st-door-web" class="st-door"><span class="st-door-face mona-slant">Web</span></div>
+    <div id="st-door-rest" class="st-door"><span class="st-door-face mona-slant">API REST</span></div>
+    <div id="st-door-terminal" class="st-door"><span class="st-door-face mona-slant">Terminal</span></div>
+    <div id="st-door-clock" class="st-door"><span class="st-door-face mona-slant">Programado</span></div>
+    <div id="st-door-repo" class="st-door"><span class="st-door-face mona-slant">Base de datos</span></div>
+    <div id="st-door-events" class="st-door"><span class="st-door-face mona-slant">Eventos</span></div>
+    <div id="st-door-tax" class="st-door"><span class="st-door-face mona-slant">Agencia tributaria</span></div>
+    <img id="st-logo" src="assets/brand/logo-horizontal.svg" alt="monA Bank" />
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    // Un instante dentro de un fotograma: f = 0 al empezar su frase, f = 1 al terminarla.
+    const at = (n, f) => T.frames[n].start + f * (T.frames[n].end - T.frames[n].start);
+    const RISE = "#1fc8b0";
+    const FLAT = "#8b949c";
+    const SURFACE = "#2b3035";
+    const INK = "#eef0f2";
+    const ON_ACCENT = "#14181b";
+
+    const tl = gsap.timeline({ paused: true });
+
+    // Una línea o un contorno que se dibuja de principio a fin.
+    function draw(selector, time, duration) {
+      const el = document.querySelector(selector);
+      const length = el.getTotalLength();
+      tl.fromTo(el, { strokeDasharray: length, strokeDashoffset: length, opacity: 1 },
+        { strokeDashoffset: 0, duration, ease: "power2.inOut" }, time);
+    }
+    function appear(selector, time, duration = 0.5) {
+      tl.fromTo(selector, { opacity: 0 }, { opacity: 1, duration, ease: "power3.out" }, time);
+    }
+    function fill(selector, time, from, to, duration = 0.4) {
+      tl.fromTo(selector, { fill: from }, { fill: to, duration, ease: "power2.inOut" }, time);
+    }
+    // Una puerta que se abre: aparece, se ilumina mientras se habla de ella y vuelve a neutra al acabar su fotograma.
+    function openDoor(name, frame, connector, socket, options = {}) {
+      const face = `#st-door-${name} .st-door-face`;
+      const start = at(frame, options.from ?? 0);
+      tl.fromTo(`#st-door-${name}`, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power3.out" }, start);
+      tl.fromTo(face, { "--slant-bg": RISE, color: ON_ACCENT, x: -40 },
+        { "--slant-bg": RISE, color: ON_ACCENT, x: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, start);
+      draw(connector, start + 0.3, 0.6);
+      fill(socket, start + 0.8, FLAT, RISE, 0.3);
+      if (!options.keepLit) {
+        tl.to(face, { "--slant-bg": SURFACE, color: INK, duration: 0.4, ease: "power2.inOut" }, T.frames[frame].end + 0.2);
+        tl.to(socket, { fill: FLAT, duration: 0.4 }, T.frames[frame].end + 0.2);
+      }
+    }
+
+    // Estado inicial: solo el logo en su esquina; lo demás aparece cuando la voz lo nombra.
+    tl.fromTo("#st-logo", { opacity: 0 }, { opacity: 0.7, duration: 0.6 }, 0);
+    tl.set(["#st-hex-app", "#st-hex-domain", ".st-label", ".st-door", "#st-svg line", "#st-svg circle", "#st-security"],
+      { opacity: 0 }, 0);
+
+    // Fotograma 1 · el contorno del hexágono se dibuja detrás de la tarjeta.
+    draw("#st-hex-adapters", at(1, 0.45), 2.2);
+
+    // Fotograma 2 · el hexágono crece anillo a anillo.
+    appear("#st-hex-domain", at(2, 0.18), 0.6);
+    tl.fromTo("#st-hex-domain", { scale: 0.6, svgOrigin: "960 500" }, { scale: 1, duration: 0.8, ease: "expo.out" }, at(2, 0.18));
+    appear("#st-domain", at(2, 0.2));
+    appear("#st-domain-pkg", at(2, 0.24));
+    appear("#st-hex-app", at(2, 0.42), 0.6);
+    tl.fromTo("#st-hex-app", { scale: 0.75, svgOrigin: "960 500" }, { scale: 1, duration: 0.8, ease: "expo.out" }, at(2, 0.42));
+    appear("#st-app", at(2, 0.45));
+    appear(["#st-s-money", "#st-s-segment"], at(2, 0.62), 0.3);
+    appear(["#st-s-repo", "#st-s-events", "#st-s-tax"], at(2, 0.66), 0.3);
+    appear("#st-adapters", at(2, 0.86));
+
+    // Fotogramas 3 a 5 · tres puertas que llegan al mismo puerto de entrada.
+    openDoor("web", 3, "#st-c-web", "#st-s-money");
+    openDoor("rest", 4, "#st-c-rest", "#st-s-money");
+    openDoor("terminal", 5, "#st-c-terminal", "#st-s-money");
+
+    // Fotograma 6 · las tres líneas se iluminan a la vez: un mismo puerto.
+    tl.to(["#st-c-web", "#st-c-rest", "#st-c-terminal"], { stroke: RISE, duration: 0.4 }, at(6, 0.1));
+    fill("#st-s-money", at(6, 0.1), FLAT, RISE, 0.4);
+    tl.to(["#st-c-web", "#st-c-rest", "#st-c-terminal"], { stroke: "#5b636b", duration: 0.4 }, T.frames[6].end + 0.2);
+    tl.to("#st-s-money", { fill: FLAT, duration: 0.4 }, T.frames[6].end + 0.2);
+
+    // Fotograma 7 · la cuarta puerta, sin nadie detrás.
+    openDoor("clock", 7, "#st-c-clock", "#st-s-segment");
+
+    // Fotograma 8 · la seguridad rodea las puertas, nunca el núcleo.
+    draw("#st-security", at(8, 0.1), 1.4);
+    appear("#st-security-label", at(8, 0.2));
+
+    // Fotogramas 9 y 10 · el núcleo decide: el acercamiento (f09, f10) tapa la escena base, que se oculta mientras
+    // tanto. Solo lo que ya se ha enseñado: las salidas siguen ocultas hasta su fotograma.
+    const shown = ["#st-hex-adapters", "#st-hex-app", "#st-hex-domain", "#st-adapters", "#st-app", "#st-domain",
+      "#st-domain-pkg", "#st-door-web", "#st-door-rest", "#st-door-terminal", "#st-door-clock", "#st-c-web", "#st-c-rest",
+      "#st-c-terminal", "#st-c-clock", "#st-s-money", "#st-s-segment", "#st-s-repo", "#st-s-events", "#st-s-tax",
+      "#st-security", "#st-security-label"];
+    tl.to(shown, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, at(9, 0));
+    tl.to(shown, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, T.frames[10].end + 0.1);
+
+    // Fotogramas 11 a 13 · las salidas.
+    openDoor("repo", 11, "#st-c-repo", "#st-s-repo");
+    // Mientras las clavijas de f11 se turnan encima de la salida, la salida se aparta para no superponer textos.
+    tl.to("#st-door-repo", { opacity: 0, duration: 0.2 }, at(11, 0.27));
+    tl.to("#st-door-repo", { opacity: 1, duration: 0.3 }, T.frames[11].end + 0.3);
+    openDoor("events", 12, "#st-c-events", "#st-s-events");
+    openDoor("tax", 13, "#st-c-tax", "#st-s-tax");
+
+    // Fotograma 14 · el contador de f14 ocupa el dominio: su etiqueta se aparta mientras tanto.
+    tl.to(["#st-domain", "#st-domain-pkg"], { opacity: 0, duration: 0.2 }, at(14, 0.58));
+    tl.to(["#st-domain", "#st-domain-pkg"], { opacity: 1, duration: 0.3 }, T.frames[14].end + 0.3);
+
+    // Fotograma 15 · todo apunta hacia dentro: las líneas se iluminan a la vez.
+    tl.to("#st-svg line", { stroke: RISE, duration: 0.5 }, at(15, 0.15));
+    // Las flechas de f15 salen de las esquinas y cruzan las etiquetas de los anillos: se atenúan mientras tanto.
+    tl.to(["#st-adapters", "#st-app"], { opacity: 0.15, duration: 0.3 }, at(15, 0.05));
+    tl.to(["#st-adapters", "#st-app"], { opacity: 1, duration: 0.4 }, T.frames[15].end + 0.2);
+    tl.to("#st-svg line", { stroke: "#5b636b", duration: 0.5 }, T.frames[15].end + 0.2);
+
+    // Fotograma 16 · la idea final ocupa la parte de arriba: la etiqueta del marco de seguridad se aparta.
+    tl.to("#st-security-label", { opacity: 0, duration: 0.3 }, at(16, 0));
+
+    window.__timelines["stage"] = tl;
+  </script>
+</template>

@@ -29,6 +29,7 @@ The application is public on Render and the demo user names (`admin`, `ada`, `gr
   - **No DNS lookups:** entries are checked to be IP literals first, because `IpAddressMatcher` would resolve a host name through DNS.
   - **`native` stays** so that Tomcat still applies `X-Forwarded-Proto`. Its result, the Cloudflare edge as the connection address and the client left in the header, is what the resolver reads.
   - **Not `RemoteIpValve`'s `trusted-proxies`:** it takes a single regular expression, and 22 CIDR ranges, IPv6 included, are error-prone that way.
+- **IPv6 counts by its /64 (#234):** the per-IP and user + IP counters key on `LimitKeys.of(ip)`: an IPv4 address as is (also written as an IPv4-mapped IPv6 address), an IPv6 address reduced to its /64 prefix, because a client usually owns a whole /64 and could rotate addresses inside it. Logs keep the full address. Like a NAT for IPv4, a /64 shared by several people shares the quota.
 - **Lock warnings:** when a lock starts, a warning goes to the log with the user (line breaks removed) and the IP.
 - **Contract tests:** they start the application with very high thresholds. Schemathesis sends invented credentials and would otherwise lock its own IP.
 
