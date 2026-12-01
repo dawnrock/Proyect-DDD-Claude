@@ -156,7 +156,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] The rule is green, and red with a value object in an adapter.
 
-### [ ] T5 — `application`: not found and not allowed with code (~10 min)
+### [x] T5 — `application`: not found and not allowed with code (~10 min)
 
 - **Layer:** application
 - **Files:** `NotFoundException`, `AccountNotFoundException`, `TargetAccountNotFoundException`, `OperationNotAllowedException`, `ForbiddenOperationException`, `NotACustomerException`, `AccountOpeningService` (call sites of `ForbiddenOperationException`), the bundles, `ErrorCatalogueTests`
@@ -167,7 +167,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   3. Give the others their codes: `error.account.not-found`, `error.target-account.not-found`, `error.not-a-customer`.
   4. Add the keys and the samples.
 - **Acceptance criteria:**
-  - [ ] Codes checked in the application tests; Spanish texts unchanged (T1 green).
+  - [x] Codes checked in the application tests; Spanish texts unchanged (T1 green).
 
 ### [ ] T6 — `application`: command validation with codes (~10 min)
 

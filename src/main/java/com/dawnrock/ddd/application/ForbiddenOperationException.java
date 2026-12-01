@@ -1,9 +1,21 @@
 package com.dawnrock.ddd.application;
 
 /** Un usuario sin rol de administrador intenta una operación reservada (abrir cuentas). La presentación da 403. */
-public class ForbiddenOperationException extends OperationNotAllowedException {
+public final class ForbiddenOperationException extends OperationNotAllowedException {
 
-    public ForbiddenOperationException(String operation) {
-        super("Solo un administrador puede %s".formatted(operation));
+    private ForbiddenOperationException(String code, String spanishText) {
+        super(code, spanishText);
+    }
+
+    /** Abrir cuentas a cualquier titular es solo de administradores. */
+    public static ForbiddenOperationException openAccounts() {
+        return new ForbiddenOperationException("error.forbidden.open-accounts",
+                "Solo un administrador puede abrir cuentas");
+    }
+
+    /** Dar a una cuenta un IBAN nuevo es solo de administradores. */
+    public static ForbiddenOperationException regenerateAccountNumber() {
+        return new ForbiddenOperationException("error.forbidden.regenerate-account-number",
+                "Solo un administrador puede generar un nuevo número de cuenta");
     }
 }

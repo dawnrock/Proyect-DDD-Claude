@@ -46,7 +46,7 @@ public class AccountOpeningService implements AccountOpeningCommands {
 
     private AccountSummary open(Caller caller, OpenAccountCommand command, AccountChanges changes) {
         if (!caller.admin()) {
-            throw new ForbiddenOperationException("abrir cuentas");
+            throw ForbiddenOperationException.openAccounts();
         }
         TaxId taxId = new TaxId(command.holderTaxId());
         return directory.findByTaxId(taxId)
@@ -129,7 +129,7 @@ public class AccountOpeningService implements AccountOpeningCommands {
     @Override
     public AccountSummary regenerateAccountNumber(Caller caller, UUID id) {
         if (!caller.admin()) {
-            throw new ForbiddenOperationException("generar un nuevo número de cuenta");
+            throw ForbiddenOperationException.regenerateAccountNumber();
         }
         return accountUnit.execute(changes -> opener.reassignNumber(id, changes));
     }

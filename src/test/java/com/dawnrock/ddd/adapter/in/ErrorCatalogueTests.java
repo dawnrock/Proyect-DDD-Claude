@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.Currency;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +18,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
+import com.dawnrock.ddd.application.AccountNotFoundException;
+import com.dawnrock.ddd.application.ForbiddenOperationException;
+import com.dawnrock.ddd.application.NotACustomerException;
+import com.dawnrock.ddd.application.TargetAccountNotFoundException;
 import com.dawnrock.ddd.domain.model.AccountHolder;
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CurrencyMismatchException;
@@ -70,7 +75,12 @@ class ErrorCatalogueTests {
                 new InvalidValueException("error.amount.not-positive",
                         "El importe de la operación debe ser positivo: {0}", "0.00 EUR"),
                 rejection(() -> Customer.register(" ", new TaxId("12345678Z"), new EmailAddress("ada@example.com"))),
-                rejection(() -> AccountHolder.register(" ", new TaxId("12345678Z"), CustomerSegment.RETAIL)));
+                rejection(() -> AccountHolder.register(" ", new TaxId("12345678Z"), CustomerSegment.RETAIL)),
+                new AccountNotFoundException(UUID.fromString("11111111-2222-3333-4444-555555555555")),
+                new TargetAccountNotFoundException(account.toString()),
+                ForbiddenOperationException.openAccounts(),
+                ForbiddenOperationException.regenerateAccountNumber(),
+                new NotACustomerException("ada"));
     }
 
     /** La excepción que lanza el dominio al rechazar un valor. */

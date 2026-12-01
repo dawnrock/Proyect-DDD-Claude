@@ -8,6 +8,6 @@ package com.dawnrock.ddd.application;
 public class TargetAccountNotFoundException extends NotFoundException {
 
     public TargetAccountNotFoundException(String accountNumber) {
-        super("No existe ninguna cuenta con el número %s".formatted(accountNumber));
+        super("error.target-account.not-found", "No existe ninguna cuenta con el número {0}", accountNumber);
     }
 }

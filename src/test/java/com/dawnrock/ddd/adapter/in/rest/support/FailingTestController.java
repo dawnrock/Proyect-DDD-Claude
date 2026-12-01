@@ -33,7 +33,7 @@ public class FailingTestController {
 
     static class SampleNotFoundException extends NotFoundException {
         SampleNotFoundException() {
-            super("No existe el recurso de prueba 42");
+            super("test.not-found", "No existe el recurso de prueba 42");
         }
     }
 
@@ -49,7 +49,7 @@ public class FailingTestController {
 
     @GetMapping("/forbidden")
     public void forbidden() {
-        throw new com.dawnrock.ddd.application.ForbiddenOperationException("abrir cuentas");
+        throw com.dawnrock.ddd.application.ForbiddenOperationException.openAccounts();
     }
 
     @GetMapping("/invalid-argument")
