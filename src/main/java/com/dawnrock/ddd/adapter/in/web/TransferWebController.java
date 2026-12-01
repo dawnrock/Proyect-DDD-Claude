@@ -54,12 +54,10 @@ public class TransferWebController {
                 String target = fmt.maskedIban(transfer.targetAccountNumber());
                 if (transfer.rejected()) {
                     return detailView.notice(id, htmx, AccountDetailView.REJECTION,
-                            ("Transferencia de %s a %s rechazada: el saldo resultante no está permitido "
-                                    + "para la cuenta de origen").formatted(amount, target),
-                            caller, model, redirect);
+                            messages.text("notice.transfer.rejected", amount, target), caller, model, redirect);
                 }
                 return detailView.notice(id, htmx, AccountDetailView.MESSAGE,
-                        "Transferencia de %s a %s aprobada".formatted(amount, target), caller, model, redirect);
+                        messages.text("notice.transfer.approved", amount, target), caller, model, redirect);
             } catch (TargetAccountNotFoundException e) {
                 // El IBAN de destino lo ha escrito el usuario: se avisa en el formulario, no con la página 404.
                 // Va antes que cualquier NotFoundException: una cuenta de origen inexistente o ajena sí es 404.

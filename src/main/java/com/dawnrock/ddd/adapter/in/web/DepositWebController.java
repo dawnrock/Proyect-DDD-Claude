@@ -49,7 +49,7 @@ public class DepositWebController {
             try {
                 TransactionSummary deposit = movements.deposit(caller, command);
                 return detailView.notice(id, htmx, AccountDetailView.MESSAGE,
-                        "Ingreso de %s aprobado".formatted(fmt.money(deposit.amount(), deposit.currency())),
+                        messages.text("notice.deposit.approved", fmt.money(deposit.amount(), deposit.currency())),
                         caller, model, redirect);
             } catch (DomainException e) {
                 result.reject("domain", messages.of(e));
