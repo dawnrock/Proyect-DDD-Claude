@@ -139,6 +139,32 @@ class DddLabApplicationTests {
 	}
 
 	@Nested
+	@DisplayName("Idioma de la web con la aplicación entera (#223)")
+	class Language {
+
+		@Test
+		@DisplayName("?lang=en guarda el idioma en la cookie, las páginas siguientes salen en inglés y sin cookie, en español")
+		void langStoresTheLanguageInTheCookieAndTheNextPagesFollowIt() throws Exception {
+			HttpClient browser = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+
+			HttpResponse<String> chosen = browser.send(page("/login?lang=en"), HttpResponse.BodyHandlers.ofString());
+			assertThat(chosen.statusCode()).isEqualTo(200);
+			assertThat(chosen.body()).contains("<html lang=\"en\"").doesNotContain(">Sign out<");
+			assertThat(chosen.headers().allValues("Set-Cookie")).anyMatch(cookie -> cookie.startsWith("lang=en;"));
+
+			HttpResponse<String> next = browser.send(page("/login?form"), HttpResponse.BodyHandlers.ofString());
+			assertThat(next.body()).contains("<html lang=\"en\"").contains("aria-label=\"Language\"");
+
+			HttpResponse<String> fresh = http.send(page("/login?form"), HttpResponse.BodyHandlers.ofString());
+			assertThat(fresh.body()).contains("<html lang=\"es\"").contains("aria-label=\"Idioma\"");
+		}
+
+		private HttpRequest page(String path) {
+			return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build();
+		}
+	}
+
+	@Nested
 	@DisplayName("Abrir, consultar y listar cuentas con el servicio real (#5)")
 	class Accounts {
 
