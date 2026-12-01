@@ -33,7 +33,10 @@ Technical decisions of this plan:
 
 - **One `LocaleResolver` for the whole `DispatcherServlet`**, because REST and web share it. Order: a supported `lang` cookie → the best supported match of `Accept-Language` (`Locale.lookup`) → `es`. A browser that has chosen a language on the web keeps it when it calls the API with the same cookie. API clients send no cookie, so for them `Accept-Language` decides. An unsupported or malformed value (`?lang=xx`, `Accept-Language: ***`) falls back silently, never a 400 or 500 (Schemathesis will fuzz the header).
 - **It lives in the root of `adapter.in`**, the support package shared by the inbound adapters (`HexagonalArchitectureTests` already leaves it out of the rings). It is not in `config`, because it is about how requests come in, not about wiring the hexagon. As a `WebMvcConfigurer` it is also picked up by every `@WebMvcTest`.
-- **The selector** is a set of plain links `href="?lang=en"`: a relative URL with only a query keeps the current path, works without JavaScript and with `hx-boost`, and needs no inline script (CSP, ADR 0025). Every page template already includes `fragments/layout :: header`, so it shows on every screen, including login and sign-up.
+- **The selector** is a set of plain links `href="?lang=en"`, small, in the top-right corner:
+  - **Navigation:** a relative URL with only a query keeps the current path. It works without JavaScript, and with `hx-boost` htmx swaps the page in place, so the change feels instant without a full reload. It needs no inline script (CSP, ADR 0025).
+  - **Reusable fragment:** `fragments/language :: selector`. The header includes it, and so does the login «doors» screen. That screen has no header (`login.html:17` only includes it with the form), yet it is the first screen a non-Spanish speaker sees.
+  - **Responsive (user's decision, 2026-12-01):** on mobile it shows the codes (`ES · EN`); from the `md` breakpoint up (tablet and desktop), the full names (`Español · English`). Screen readers always hear the full name in its own language.
 - **Bundles in `src/main/resources/i18n/`**, UTF-8 (`spring.messages.encoding`), `fallback-to-system-locale=false` so a server running with an English default locale still falls back to `messages.properties` (Spanish). Keys: `area.concept.detail` in lower kebab case (`layout.logout`, `language.en`). The name of each language is written in that language (`language.en=English` in every bundle).
 - **Bean Validation:** `message = "{key}"` must resolve from the bundles in the request's locale. Spring Boot's `ValidationAutoConfiguration` already builds the validator with a `MessageSource`-aware interpolator, so T5 first proves it with a test and only adds configuration if the test fails.
 
@@ -43,7 +46,8 @@ Technical decisions of this plan:
 | docs | `docs/adr/0029-internationalization.md`, `docs/adr/README.md`, `CLAUDE.md` | new ADR; the convention «domain error messages in Spanish» becomes «Spanish is the default bundle» |
 | resources | `src/main/resources/i18n/messages.properties`, `messages_en.properties`, `application.properties` | bundles and `spring.messages.*` |
 | `adapter.in` | `SupportedLocales.java`, `LocaleConfiguration.java` (new) | supported locales, `LocaleResolver`, `LocaleChangeInterceptor` |
-| templates | all 16 templates with `<html lang="es">`, `fragments/layout.html` | `th:lang`, language selector, `#{layout.logout}` |
+| templates | all 16 templates with `<html lang="es">` | `th:lang` |
+| templates | `fragments/language.html` (new), `fragments/layout.html`, `login.html` | language selector in the header and on the doors screen, `#{layout.logout}` |
 | tests | `MessageBundlesTests`, `LocaleResolutionTests`, `ValidationMessagesTests`, `LanguageSelectorTests`, `TemplatesLangTests`, `DddLabApplicationTests` | new / extended |
 | docs | `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md` | `Accept-Language` parameter, 2.4.0 |
 
@@ -162,24 +166,29 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [ ] `TemplatesLangTests` green; `/login` in English renders `lang="en"` and in Spanish `lang="es"`.
 
-### [ ] T7 — Language selector in the header (~10 min)
+### [ ] T7 — Language selector: header and doors screen (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in.web (templates)
-- **Files:** `src/main/resources/templates/fragments/layout.html`, `src/main/resources/static/css/app.css` (if it needs a style), `src/test/java/com/dawnrock/ddd/adapter/in/web/LanguageSelectorTests.java`
+- **Files:** `src/main/resources/templates/fragments/language.html` (new), `src/main/resources/templates/fragments/layout.html`, `src/main/resources/templates/login.html`, `src/main/resources/static/css/app.css`, `src/test/java/com/dawnrock/ddd/adapter/in/web/LanguageSelectorTests.java`
 - **Depends on:** T0
 - **What to do:**
-  1. In the header, outside the `th:if` of the logout form, so it shows signed in or not, a `<nav aria-label="#{layout.language}">` with one link per language:
-     - Each link has `href="?lang=xx"`, `hreflang`, `lang` and `#{language.xx}`.
-     - The current language's link has `aria-current="true"`.
-     - It uses the brand's classes (ADR 0023).
-  2. «Cerrar sesión» → `#{layout.logout}`.
-  3. MockMvc tests on `/login` and on a signed-in page:
-     - The selector is there with the two links.
-     - With `Accept-Language: en` the current one is English and the logout button says «Sign out».
+  1. Fragment `fragments/language :: selector`: a small `<nav class="language-selector" aria-label="#{layout.language}">` with one link per supported language, separated by `·`. Each link has:
+     - `href="?lang=xx"`, `hreflang="xx"`, `lang="xx"` and `aria-label="#{language.xx}"`, so screen readers always read the full name in its own language.
+     - Inside, two `aria-hidden` spans: the code `XX`, visible only on mobile (`d-md-none`), and the full name `#{language.xx}`, visible from `md` up (`d-none d-md-inline`).
+     - The current language's link has `aria-current="true"` and is highlighted.
+     - Small text with the brand's tokens (ADR 0023); its own class in `app.css`.
+  2. Include it in the header, outside the `th:if` of the logout form, so it shows signed in or not.
+  3. Include it on `login.html` in the top-right corner when there is no header (the doors screen).
+  4. «Cerrar sesión» → `#{layout.logout}`.
+  5. MockMvc tests:
+     - **Doors screen and signed-in page:** the selector is there, with two links that each have a code and a name.
+     - **`Accept-Language: en`:** the current one is English and the logout button says «Sign out».
+     - **Doors screen:** it has exactly one selector, not two, also when the form shows the header.
      - It passes `TemplatesCspTests` and the accessibility tests.
 - **Acceptance criteria:**
-  - [ ] The selector shows on login, sign-up and account pages; it works without JavaScript (a plain link) and with `hx-boost`.
+  - [ ] The selector shows on the doors screen, login form, sign-up and account pages: codes below `md`, full names from `md` up, checked at 375 px and 1024 px in T9.
+  - [ ] It works without JavaScript (a plain link) and with `hx-boost` (no full reload, same page).
 
 ### [ ] T8 — OpenAPI: `Accept-Language` (~10 min)
 
@@ -208,7 +217,9 @@ Technical decisions of this plan:
      - `GET /login?lang=en` → `lang="en"`, «Sign out» absent (not signed in), the `lang` cookie set.
      - The next request with only the cookie → English.
      - `GET /login` with no cookie → Spanish.
-  2. `./mvnw spring-boot:run`, then switch the language on login and on an account page in the browser (with and without JavaScript).
+  2. `./mvnw spring-boot:run`, then switch the language on the doors screen and on an account page in the browser:
+     - With and without JavaScript.
+     - At 375 px (codes) and 1024 px (names).
   3. Project status:
      - Status and next step (#224).
      - The decision on resolution order and bundles in `decisiones.md`.
@@ -222,6 +233,7 @@ Technical decisions of this plan:
 **Specific:**
 
 - [ ] `GET /login?lang=en` sets the `lang` cookie and the following pages are served in English (`<html lang="en">`, header texts).
+- [ ] The language selector is on every screen, the doors screen included: codes on mobile, full names on tablet and desktop.
 - [ ] A REST request with `Accept-Language: en` resolves `en`; with `fr`, a malformed value or no header, `es`.
 - [ ] `MessageBundlesTests` fails when a bundle is missing a key.
 - [ ] ADR 0029 written and `CLAUDE.md` updated with the user's approval.
