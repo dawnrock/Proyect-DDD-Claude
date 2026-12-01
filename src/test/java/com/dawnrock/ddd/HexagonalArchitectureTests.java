@@ -29,7 +29,7 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 
-import com.dawnrock.ddd.domain.model.DomainException;
+import com.dawnrock.ddd.domain.model.Translatable;
 
 /**
  * Arquitectura hexagonal de la fase 2 (#22, Lab 27.10): todas las dependencias apuntan hacia el hexágono. Sustituye a
@@ -249,15 +249,16 @@ class HexagonalArchitectureTests {
     }
 
     /**
-     * D4: los adaptadores de entrada trabajan con commands y vistas; del dominio solo conocen {@code DomainException} y
-     * sus subclases, para traducirlas a HTTP o a mensajes. Incluye el soporte de seguridad de la raíz de
-     * {@code adapter.in}.
+     * D4: los adaptadores de entrada trabajan con commands y vistas; del dominio solo conocen sus errores, para
+     * traducirlos a HTTP o a mensajes: {@code DomainException} y sus subclases, {@code InvalidValueException} y la
+     * interfaz {@code Translatable} que comparten (ampliada en #224, ADR 0029). Nunca agregados, entidades ni objetos de
+     * valor. Incluye el soporte de seguridad de la raíz de {@code adapter.in}.
      */
     @ArchTest
-    static void inputAdaptersOnlyKnowTheDomainExceptions(JavaClasses classes) {
+    static void inputAdaptersOnlyKnowTheDomainErrors(JavaClasses classes) {
         noClasses()
                 .that().resideInAPackage("..adapter.in..")
-                .should().dependOnClassesThat(resideInAPackage("..domain..").and(not(assignableTo(DomainException.class))))
+                .should().dependOnClassesThat(resideInAPackage("..domain..").and(not(assignableTo(Translatable.class))))
                 .check(classes);
     }
 

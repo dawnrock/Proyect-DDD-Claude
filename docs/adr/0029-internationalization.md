@@ -29,6 +29,11 @@ The domain must stay free of Spring (`DomainIsolationTests`), so it cannot use a
   - A business exception carries a **code and its arguments**.
   - The inbound adapter turns them into text with the `MessageSource` and the request's locale, as an extension of D4.
   - `getMessage()` keeps a Spanish text for the logs.
+  - **`domain.model.Translatable`** is a JDK-only interface: `messageCode()` and `messageArguments()`. `DomainException` implements it.
+  - **`domain.model.InvalidValueException`** is a value the domain rejects and that the user can cause: a mistyped document, an invalid IBAN, a non-positive amount. It extends `IllegalArgumentException` (a 400 in the API, not a broken business rule) and implements `Translatable`.
+  - **D4 amended (#224, approved by the user on 2026-12-01).** The inbound adapters may know the domain's error types: `DomainException` and its subclasses, `InvalidValueException`, and `Translatable`. They still may not know aggregates, entities, value objects or services. ArchUnit `inputAdaptersOnlyKnowTheDomainErrors` allows exactly the domain types assignable to `Translatable`.
+    - This keeps the hexagonal rule, since dependencies still point inwards, and the intent of D4: the adapters never handle the model.
+    - The rejected alternative: making value rejections a `DomainException`. It would have turned those 400s into 422s, an incompatible API change.
 - **Message bundles:**
   - **Files:** `src/main/resources/i18n/messages.properties` is Spanish; `messages_<language>.properties` holds each other language.
   - **Encoding:** UTF-8 (`spring.messages.encoding`).

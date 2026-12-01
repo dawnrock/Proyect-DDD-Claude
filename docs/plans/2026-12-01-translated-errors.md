@@ -144,17 +144,17 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   - [x] Each rejection throws `InvalidValueException` with its code, and is still an `IllegalArgumentException`.
   - [x] REST still answers 400, with the same Spanish text (T1 green).
 
-### [ ] T4 — ArchUnit: D4 amended (~5 min)
+### [x] T4 — ArchUnit: D4 amended (~5 min)
 
 - **Layer:** tests · docs
 - **Files:** `src/test/java/com/dawnrock/ddd/HexagonalArchitectureTests.java`, `docs/adr/0029-internationalization.md`
 - **Depends on:** T3
 - **What to do:**
-  1. `inputAdaptersOnlyKnowTheDomainExceptions` allows `DomainException` and its subclasses, `InvalidValueException` and `Translatable`.
+  1. `inputAdaptersOnlyKnowTheDomainExceptions` (renamed `inputAdaptersOnlyKnowTheDomainErrors`) allows `DomainException` and its subclasses, `InvalidValueException` and `Translatable`.
   2. Validate the rule by breaking it: use a value object in `adapter.in.rest`, see it red, and revert.
   3. Record the amendment in ADR 0029.
 - **Acceptance criteria:**
-  - [ ] The rule is green, and red with a value object in an adapter.
+  - [x] The rule is green, and red with a value object in an adapter.
 
 ### [ ] T5 — `application`: not found and not allowed with code (~10 min)
 
