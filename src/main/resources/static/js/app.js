@@ -88,6 +88,16 @@
         event.detail.headers.Accept = 'text/html';
     });
 
+    // Idioma de la página (#223, ADR 0029): al navegar, htmx solo cambia el <body>, así que el lang de <html> se quedaría
+    // con el idioma anterior tras usar el selector y el lector de pantalla leería el texto nuevo con la voz del viejo. Se
+    // copia el de la página que llega, si trae una completa.
+    document.addEventListener('htmx:beforeSwap', (event) => {
+        const lang = /<html\b[^>]*\blang="([^"]+)"/i.exec(event.detail.xhr.responseText)?.[1];
+        if (lang) {
+            document.documentElement.lang = lang;
+        }
+    });
+
     // htmx no pinta las respuestas de error. Si el servidor devuelve una página de error (las propias 403 y 404, o la de
     // Spring para el resto), sustituye al contenido de la página, como haría el navegador sin JavaScript al navegar a
     // ella, en vez de dejar el clic sin respuesta (#125, ampliado a todos los errores con la navegación de #126).

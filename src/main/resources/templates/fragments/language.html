@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Selector de idioma (#223, ADR 0029): enlaces normales a ?lang=xx, que guardan el idioma en una cookie. Sin JavaScript
+     recargan la página; con hx-boost, htmx la cambia en su sitio. En el móvil se ven las siglas y desde md (tablet y
+     ordenador), el nombre del idioma escrito en ese idioma; el lector de pantalla siempre lee el nombre (aria-label). La
+     lista es la de SupportedLocales (lo comprueba LanguageSelectorTests). */-->
+<nav th:fragment="selector" class="language-selector" th:aria-label="#{layout.language}">
+    <th:block th:each="language, iteration : ${ {'es', 'en'} }">
+        <span class="language-separator" th:unless="${iteration.first}" aria-hidden="true">·</span>
+        <a class="language-link" th:href="|?lang=${language}|" th:hreflang="${language}" th:lang="${language}"
+           th:aria-label="${#messages.msg('language.' + language)}"
+           th:aria-current="${language == #locale.language} ? 'true' : null"><span class="d-md-none" aria-hidden="true" th:text="${#strings.toUpperCase(language)}">ES</span><span class="d-none d-md-inline" aria-hidden="true" th:text="${#messages.msg('language.' + language)}">Español</span></a>
+    </th:block>
+</nav>
+</body>
+</html>

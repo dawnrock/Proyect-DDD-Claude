@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
 <!--/* Fragmentos comunes. Cada página lleva data-bs-theme="dark" en <html> (tema oscuro de Bootstrap, ADR 0016). */-->
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
@@ -31,11 +31,16 @@
         <a class="navbar-brand d-inline-flex align-items-center" th:href="@{/}">
             <img th:src="@{/brand/monabank-horizontal.svg}" class="brand-logo" alt="monA Bank">
         </a>
-        <!--/* Sin hx-boost: con Auth0, cerrar la sesión termina en el dominio de Auth0, que htmx no puede navegar. */-->
-        <form class="d-flex align-items-center gap-3 m-0 small text-body-secondary" th:if="${currentUser != null}" th:action="@{/logout}" method="post" hx-boost="false">
-            <span class="d-inline-flex align-items-center gap-1"><svg th:replace="~{fragments/icons :: icon('user-round')}"></svg><span th:text="${currentUser}">usuario</span></span>
-            <button class="btn btn-link btn-sm p-0 d-inline-flex align-items-center gap-1" type="submit"><svg th:replace="~{fragments/icons :: icon('log-out')}"></svg>Cerrar sesión</button>
-        </form>
+        <!--/* El selector de idioma (#223) se ve con sesión o sin ella. En un móvil estrecho, con un usuario largo, este bloque
+             baja a otra línea: ms-auto lo deja a la derecha. */-->
+        <div class="d-flex align-items-center gap-3 ms-auto">
+            <nav th:replace="~{fragments/language :: selector}"></nav>
+            <!--/* Sin hx-boost: con Auth0, cerrar la sesión termina en el dominio de Auth0, que htmx no puede navegar. */-->
+            <form class="d-flex align-items-center gap-3 m-0 small text-body-secondary" th:if="${currentUser != null}" th:action="@{/logout}" method="post" hx-boost="false">
+                <span class="d-inline-flex align-items-center gap-1"><svg th:replace="~{fragments/icons :: icon('user-round')}"></svg><span th:text="${currentUser}">usuario</span></span>
+                <button class="btn btn-link btn-sm p-0 d-inline-flex align-items-center gap-1" type="submit"><svg th:replace="~{fragments/icons :: icon('log-out')}"></svg><span th:text="#{layout.logout}">Cerrar sesión</span></button>
+            </form>
+        </div>
     </nav>
 </header>
 </body>
