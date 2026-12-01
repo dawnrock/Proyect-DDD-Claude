@@ -6,11 +6,11 @@
 //  - o de una grabación por bloque: `"take"` en el propio fotograma, sin `start`/`end`; el principio y el final se
 //    recortan solos donde empieza y acaba la voz.
 // El script:
-//  1. corta cada bloque con margen (0,15 s delante y 0,35 s detrás de la voz), sin tocar la voz (solo mono, 4 dB de
-//     holgura y sin graves por debajo de 80 Hz), y funde el ruido de fondo de esos márgenes: entra mientras empieza la
-//     voz y se apaga del todo tras la última palabra, para que las uniones no suenen;
-//  2. lleva cada bloque a la misma sonoridad (−19 LUFS por defecto, algo más baja que los −16 habituales, a petición del
-//     usuario) con una ganancia fija, los une con la misma pausa que la voz de borrador y limita los picos a −2 dBFS;
+//  1. corta cada bloque con margen (0,15 s delante y 0,35 s detrás de la voz), sin tocar la voz (solo la pasa a mono), y
+//     funde el ruido de fondo de esos márgenes: entra mientras empieza la voz y se apaga del
+//     todo tras la última palabra, para que las uniones no suenen;
+//  2. lleva cada bloque a la misma sonoridad con una ganancia fija, sin compresor ni limitador: −19 LUFS por defecto, o
+//     menos si hace falta para que ningún pico real pase de −1 dBTP; y los une con la misma pausa que la voz de borrador;
 //  3. escribe <vídeo>/audio/final.wav y <vídeo>/timing.json con el inicio y el final de cada fotograma.
 // Las grabaciones van en <vídeo>/audio/, fuera de git; voice-cuts.json sí se versiona (solo nombres y tiempos).
 //
@@ -26,8 +26,12 @@ const videosDir = dirname(fileURLToPath(import.meta.url));
 const sampleRate = 48000;
 // Sin limpieza de la voz (revisado el 01-12-2026): las grabaciones están bien y los pitidos salían en las uniones, del
 // ruido de fondo del micro (con tonos de 0,9, 1,1 y 1,6 kHz) que había al principio y al final de cada pista y se
-// cortaba de golpe. Solo 4 dB de holgura (algunas tomas llegan por encima de 0 dBFS) y un filtro de graves.
-const cleanup = 'volume=-4dB,highpass=f=80';
+// cortaba de golpe. Ningún filtro sobre la voz: ni siquiera el de graves, que en el bloque 05 convertía un golpe de
+// graves en un pico 6 dB más alto. Todo se procesa en coma flotante, así que los picos de las tomas que pasan de 0 dBFS
+// no se recortan en ningún paso.
+// Pico real máximo de la voz final. Sin limitador: el limitador que había (−2 dBFS) aplastaba de 2 a 7 dB los picos de
+// las tomas más fuertes (08 y 14 llegan a +4,3 dBFS) y era la distorsión que se oía.
+const maxTruePeak = -1;
 // Voz: tramos de 10 ms a menos de 38 dB por debajo de los tramos fuertes del bloque, de 50 ms seguidos o más.
 const speechBelowLoud = 38;
 const minSpeechSeconds = 0.05;
@@ -49,11 +53,15 @@ function option(args, name, fallback) {
   return index >= 0 && args[index + 1] ? Number.parseFloat(args[index + 1]) : fallback;
 }
 
-/** Sonoridad integrada (LUFS) de un archivo. */
+/** Sonoridad integrada (LUFS) y pico real (dBTP) de un archivo. */
 function loudnessOf(file) {
-  const { stderr } = run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128', '-f', 'null', '-']);
+  const { stderr } = run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null',
+    '-']);
   const summary = stderr.slice(stderr.lastIndexOf('Summary'));
-  return Number.parseFloat(summary.match(/I:\s+(-?[\d.]+) LUFS/)[1]);
+  return {
+    integrated: Number.parseFloat(summary.match(/I:\s+(-?[\d.]+) LUFS/)[1]),
+    truePeak: Number.parseFloat(summary.match(/Peak:\s+(-?[\d.]+|-inf) dBFS/)[1]),
+  };
 }
 
 const durationOf = (file) =>
@@ -117,6 +125,7 @@ try {
     '-c:a', 'pcm_f32le', silence]);
   const parts = [];
   const frames = [];
+  const blocks = [];
   let at = 0;
   for (const entry of cuts.frames) {
     const take = join(videoDir, 'audio', entry.take ?? cuts.take);
@@ -132,28 +141,33 @@ try {
     const tailStart = Math.min(to - from, bounds.end - from + 0.08);
     const fadeOut = Math.max(0.02, to - from - tailStart);
     run('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-to', String(to), '-i', take, '-ac', '1', '-ar',
-      String(sampleRate), '-af', `${cleanup},afade=t=in:d=${fadeIn.toFixed(3)}:curve=qsin,`
+      String(sampleRate), '-af', `afade=t=in:d=${fadeIn.toFixed(3)}:curve=qsin,`
         + `afade=t=out:st=${tailStart.toFixed(3)}:d=${fadeOut.toFixed(3)}:curve=qsin`, '-c:a', 'pcm_f32le', cleaned]);
-    // Cada bloque a la misma sonoridad con una ganancia fija (sin compresión), en coma flotante para no saturar.
-    const measured = loudnessOf(cleaned);
-    run('ffmpeg', ['-v', 'error', '-y', '-i', cleaned, '-af', `volume=${(loudness - measured).toFixed(2)}dB`, '-c:a',
-      'pcm_f32le', clip]);
+    blocks.push({ entry, bounds, cleaned, clip, ...loudnessOf(cleaned) });
+  }
+  // Una sola sonoridad para todos los bloques: la pedida, o la que deja el pico real más alto en −1 dBTP.
+  const target = Math.min(loudness, ...blocks.map((b) => maxTruePeak - b.truePeak + b.integrated));
+  for (const { entry, bounds, cleaned, clip, integrated, truePeak } of blocks) {
+    const gainDb = target - integrated;
+    run('ffmpeg', ['-v', 'error', '-y', '-i', cleaned, '-af', `volume=${gainDb.toFixed(2)}dB`, '-c:a', 'pcm_f32le',
+      clip]);
     const length = durationOf(clip);
     frames.push({ frame: entry.frame, title: titles[entry.frame] ?? '', start: Number(at.toFixed(3)),
       end: Number((at + length).toFixed(3)) });
     at += length + gap;
     parts.push(clip, silence);
     console.log(`final-voice: fotograma ${entry.frame} · ${length.toFixed(2)} s · ${entry.take ?? cuts.take} `
-      + `${bounds.start.toFixed(2)}–${bounds.end.toFixed(2)} s`);
+      + `${bounds.start.toFixed(2)}–${bounds.end.toFixed(2)} s · ganancia ${gainDb.toFixed(1)} dB · pico `
+      + `${(truePeak + gainDb).toFixed(1)} dBTP`);
   }
+  console.log(`final-voice: sonoridad común ${target.toFixed(1)} LUFS`);
   const list = join(work, 'list.txt');
   writeFileSync(list, parts.map((p) => `file '${p}'`).join('\n'));
   const joined = join(work, 'joined.wav');
   run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c:a', 'pcm_f32le', joined]);
-  // Solo un limitador para los picos (−2 dBFS); la sonoridad ya la fija cada bloque.
+  // Sin limitador: las ganancias ya dejan los picos por debajo de −1 dBTP. 24 bits para no perder resolución.
   const output = join(videoDir, 'audio', 'final.wav');
-  run('ffmpeg', ['-v', 'error', '-y', '-i', joined, '-af', 'alimiter=limit=0.79:attack=5:release=60:level=false', '-ar',
-    String(sampleRate), '-c:a', 'pcm_s16le', output]);
+  run('ffmpeg', ['-v', 'error', '-y', '-i', joined, '-ar', String(sampleRate), '-c:a', 'pcm_s24le', output]);
 
   const total = Number(durationOf(output).toFixed(3));
   const timing = { source: 'final', voice: 'usuario', gapSeconds: gap, totalSeconds: total, frames };
