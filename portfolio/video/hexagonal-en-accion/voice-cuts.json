@@ -1,0 +1,69 @@
+{
+  "note": "Narración final del usuario grabada por bloques (30-11-2026), un archivo .ogg por fotograma en audio/blocks/ (fuera de git). El principio y el final de cada uno se recortan solos. Sustituye a la toma única anterior (take.m4a).",
+  "frames": [
+    {
+      "frame": 1,
+      "take": "blocks/01.ogg"
+    },
+    {
+      "frame": 2,
+      "take": "blocks/02.ogg"
+    },
+    {
+      "frame": 3,
+      "take": "blocks/03.ogg"
+    },
+    {
+      "frame": 4,
+      "take": "blocks/04.ogg"
+    },
+    {
+      "frame": 5,
+      "take": "blocks/05.ogg"
+    },
+    {
+      "frame": 6,
+      "take": "blocks/06.ogg"
+    },
+    {
+      "frame": 7,
+      "take": "blocks/07.ogg"
+    },
+    {
+      "frame": 8,
+      "take": "blocks/08.ogg"
+    },
+    {
+      "frame": 9,
+      "take": "blocks/09.ogg"
+    },
+    {
+      "frame": 10,
+      "take": "blocks/10.ogg"
+    },
+    {
+      "frame": 11,
+      "take": "blocks/11.ogg"
+    },
+    {
+      "frame": 12,
+      "take": "blocks/12.ogg"
+    },
+    {
+      "frame": 13,
+      "take": "blocks/13.ogg"
+    },
+    {
+      "frame": 14,
+      "take": "blocks/14.ogg"
+    },
+    {
+      "frame": 15,
+      "take": "blocks/15.ogg"
+    },
+    {
+      "frame": 16,
+      "take": "blocks/16.ogg"
+    }
+  ]
+}

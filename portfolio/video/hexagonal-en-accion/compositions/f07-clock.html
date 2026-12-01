@@ -1,0 +1,40 @@
+<template>
+  <!--
+    Fotograma 7 · El reloj. La cuarta puerta, «Programado», la abre la escena base; aquí, a la derecha, el reloj llega
+    a las 03:00 (SegmentReviewScheduler, «0 0 3 * * *») y pide la revisión de segmentos por su propio puerto.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #f07-panel { position: absolute; left: 1330px; top: 270px; width: 560px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    #f07-clock { width: 230px; height: 230px; }
+    #f07-time { font-family: var(--mona-display); font-weight: 700; font-size: 84px; color: var(--mona-ink); }
+    .f07-code { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="f07" data-width="1920" data-height="1080">
+    <div id="f07-panel">
+      <svg id="f07-clock" viewBox="0 0 230 230" aria-hidden="true">
+        <circle cx="115" cy="115" r="104" fill="none" stroke="#b9c0c7" stroke-width="8" />
+        <line id="f07-hour" x1="115" y1="115" x2="115" y2="60" stroke="#eef0f2" stroke-width="12" stroke-linecap="round" />
+        <line id="f07-minute" x1="115" y1="115" x2="115" y2="34" stroke="#1fc8b0" stroke-width="8" stroke-linecap="round" />
+      </svg>
+      <div id="f07-time">03:00</div>
+      <div class="f07-code">SegmentReviewScheduler</div>
+      <div class="f07-code">→ SegmentReviewCommands</div>
+    </div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    const D = T.frames[7].end - T.frames[7].start;
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#f07-panel", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, 0.05 * D);
+    // Las agujas avanzan hasta las tres en punto: la hora gira de las 12 a las 3, el minutero da tres vueltas.
+    tl.fromTo("#f07-hour", { rotation: 0, svgOrigin: "115 115" }, { rotation: 90, duration: 0.45 * D, ease: "power2.inOut" }, 0.1 * D);
+    tl.fromTo("#f07-minute", { rotation: 0, svgOrigin: "115 115" }, { rotation: 1080, duration: 0.45 * D, ease: "power2.inOut" }, 0.1 * D);
+    tl.fromTo("#f07-time", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.55 * D);
+
+    tl.to("#f07-panel", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D);
+
+    window.__timelines["f07"] = tl;
+  </script>
+</template>

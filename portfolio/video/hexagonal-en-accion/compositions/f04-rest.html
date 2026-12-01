@@ -1,0 +1,62 @@
+<template>
+  <!--
+    Fotograma 4 · Puerta API REST. Otra copia de la tarjeta entra por «API REST» hasta el mismo puerto; a la derecha,
+    la petición real (POST /api/transfers con un token de acceso de Auth0, abreviado) y cómo el adaptador lo traduce al
+    usuario local (Auth0AccessTokens).
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f04-mover { position: absolute; left: 0; top: 0; }
+    .f04-card {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 110px;
+      --slant-bg: var(--mona-rise); color: var(--mona-on-accent);
+    }
+    .f04-card-amount { font-family: var(--mona-display); font-weight: 700; font-size: 96px; line-height: 1; white-space: nowrap; }
+    #f04-code {
+      position: absolute; left: 1330px; top: 280px; width: 560px; padding: 30px 32px;
+      background: #14181b; border: 3px solid var(--mona-line-strong);
+      font-family: var(--mona-code); font-size: var(--mona-size-code); line-height: 1.5; color: var(--mona-ink); white-space: nowrap;
+    }
+    .f04-verb { color: var(--mona-rise); font-weight: 700; }
+    .f04-dim { color: var(--mona-ink-3); }
+    #f04-arrow { position: absolute; left: 1610px; top: 470px; transform: translateX(-50%); font-family: var(--mona-text); font-size: 64px; color: var(--mona-ink-3); }
+    #f04-user { position: absolute; left: 1610px; top: 590px; transform: translateX(-50%); }
+    .f04-user { display: block; padding: 16px 52px; font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink); white-space: nowrap; }
+    #f04-texture { position: absolute; left: 1610px; top: 700px; transform: translateX(-50%); font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="f04" data-width="1920" data-height="1080">
+    <div id="f04-code">
+      <div><span class="f04-verb">POST</span> /api/transfers</div>
+      <div><span class="f04-dim">Bearer</span> eyJhbGciOi…</div>
+    </div>
+    <div id="f04-arrow">↓</div>
+    <div id="f04-user"><span class="f04-user mona-slant">usuario local</span></div>
+    <div id="f04-texture">Auth0AccessTokens</div>
+    <div id="f04-card" class="f04-mover">
+      <div class="f04-card mona-slant">
+        <span class="f04-card-amount">Transferencia</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    const D = T.frames[4].end - T.frames[4].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // La misma transferencia llega por la API: entra por la puerta hasta el puerto de entrada.
+    tl.fromTo("#f04-card", { xPercent: -50, yPercent: -50, x: 110, y: 420, scale: 0.34, opacity: 0 },
+      { opacity: 1, duration: 0.3 }, 0.15 * D);
+    tl.to("#f04-card", { x: 700, y: 500, scale: 0.3, duration: 1.1, ease: "power2.inOut" }, 0.15 * D + 0.1);
+    tl.to("#f04-card", { opacity: 0, duration: 0.2 }, 0.15 * D + 1.2);
+
+    // La petición y su token; el adaptador lo traduce al usuario de monA Bank.
+    tl.fromTo("#f04-code", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, 0.18 * D);
+    tl.fromTo("#f04-arrow", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.7 * D);
+    tl.fromTo("#f04-user .f04-user", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3 }, 0.74 * D);
+    tl.fromTo("#f04-texture", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.78 * D);
+
+    tl.to(["#f04-code", "#f04-arrow", "#f04-user", "#f04-texture"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D - 0.1);
+
+    window.__timelines["f04"] = tl;
+  </script>
+</template>

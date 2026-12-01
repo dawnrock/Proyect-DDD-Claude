@@ -1,0 +1,76 @@
+<template>
+  <!--
+    Fotograma 1 · Gancho. La tarjeta «Transferencia» (TransferCommand) se ve desde el primer fotograma (la miniatura nunca es
+    negra); con «desde la web, desde la API o desde una tarea automática» aparecen tres iconos donde luego estarán las
+    puertas, y al final la tarjeta se aparca arriba, encima del hexágono.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f01-place { position: absolute; transform: translate(-50%, -50%); }
+    #f01-card-place { left: 960px; top: 500px; }
+    .f01-card {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 110px;
+      --slant-bg: var(--mona-rise); color: var(--mona-on-accent);
+    }
+    .f01-card-who { font-family: var(--mona-code); font-weight: 700; font-size: 48px; white-space: nowrap; }
+    .f01-card-amount { font-family: var(--mona-display); font-weight: 700; font-size: 96px; line-height: 1; white-space: nowrap; }
+    .f01-icon { display: flex; align-items: center; gap: 22px; }
+    .f01-icon-label { font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink-2); white-space: nowrap; }
+    #f01-icon-web { left: 400px; top: 290px; }
+    #f01-icon-api { left: 400px; top: 420px; }
+    #f01-icon-clock { left: 400px; top: 700px; }
+    .f01-glyph { width: 76px; height: 64px; }
+    .f01-braces { font-family: var(--mona-code); font-size: 52px; font-weight: 700; color: var(--mona-ink-2); width: 76px; text-align: center; white-space: nowrap; letter-spacing: -0.1em; }
+  </style>
+  <div id="root" data-composition-id="f01" data-width="1920" data-height="1080">
+    <div id="f01-icon-web" class="f01-place">
+      <div class="f01-icon">
+        <svg class="f01-glyph" viewBox="0 0 76 64" aria-hidden="true">
+          <rect x="3" y="5" width="70" height="54" fill="none" stroke="#b9c0c7" stroke-width="5" />
+          <line x1="3" y1="19" x2="73" y2="19" stroke="#b9c0c7" stroke-width="5" />
+          <circle cx="13" cy="12" r="2.5" fill="#b9c0c7" /><circle cx="22" cy="12" r="2.5" fill="#b9c0c7" />
+        </svg>
+        <span class="f01-icon-label">Web</span>
+      </div>
+    </div>
+    <div id="f01-icon-api" class="f01-place">
+      <div class="f01-icon"><span class="f01-braces">{ }</span><span class="f01-icon-label">API</span></div>
+    </div>
+    <div id="f01-icon-clock" class="f01-place">
+      <div class="f01-icon">
+        <svg class="f01-glyph" viewBox="0 0 76 64" aria-hidden="true">
+          <circle cx="38" cy="32" r="27" fill="none" stroke="#b9c0c7" stroke-width="5" />
+          <line x1="38" y1="32" x2="38" y2="15" stroke="#b9c0c7" stroke-width="5" />
+          <line x1="38" y1="32" x2="51" y2="38" stroke="#b9c0c7" stroke-width="5" />
+        </svg>
+        <span class="f01-icon-label">Tarea automática</span>
+      </div>
+    </div>
+    <div id="f01-card-place" class="f01-place">
+      <div id="f01-card" class="f01-card mona-slant">
+        <span class="f01-card-amount">Transferencia</span>
+        <span class="f01-card-who">TransferCommand</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    const D = T.frames[1].end - T.frames[1].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // La tarjeta ya está en el primer fotograma y se asienta sin moverse de sitio.
+    tl.fromTo("#f01-card", { scale: 1.06 }, { scale: 1, duration: 0.8, ease: "expo.out" }, 0);
+
+    // «desde la web, desde la API o desde una tarea automática»: un icono por cada una.
+    [["#f01-icon-web", 0.22], ["#f01-icon-api", 0.3], ["#f01-icon-clock", 0.38]].forEach(([id, f]) => {
+      tl.fromTo(`${id} .f01-icon`, { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }, f * D);
+    });
+
+    // «Veamos por qué»: la tarjeta se encoge y se aparca arriba, encima del hexágono; los iconos dejan sitio a las puertas.
+    tl.to("#f01-card", { scale: 0.6, y: -388, duration: 0.9, ease: "power2.inOut" }, 0.8 * D);
+    tl.to(".f01-icon", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, 0.86 * D);
+
+    window.__timelines["f01"] = tl;
+  </script>
+</template>

@@ -1,0 +1,12 @@
+{
+  "files": {
+    "brand.css": "portfolio/video/_shared/brand.css",
+    "fonts/tektur-latin-wght-normal.woff2": "src/main/resources/static/vendor/tektur/tektur-latin-wght-normal.woff2",
+    "fonts/tektur-OFL.txt": "src/main/resources/static/vendor/tektur/OFL.txt",
+    "fonts/sora-latin-wght-normal.woff2": "src/main/resources/static/vendor/sora/sora-latin-wght-normal.woff2",
+    "fonts/sora-OFL.txt": "src/main/resources/static/vendor/sora/OFL.txt",
+    "logo-horizontal.svg": "src/main/resources/static/brand/monabank-horizontal.svg",
+    "logo-stacked.svg": "src/main/resources/static/brand/monabank-stacked.svg",
+    "symbol.svg": "src/main/resources/static/brand/favicon.svg"
+  }
+}

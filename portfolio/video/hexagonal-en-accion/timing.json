@@ -1,0 +1,120 @@
+{
+  "source": "final",
+  "voice": "usuario",
+  "gapSeconds": 0.35,
+  "totalSeconds": 133.287,
+  "frames": [
+    {
+      "frame": 1,
+      "title": "Gancho",
+      "start": 0,
+      "end": 8.856,
+      "voiceEnd": 8.53
+    },
+    {
+      "frame": 2,
+      "title": "El hexágono",
+      "start": 9.206,
+      "end": 25.26,
+      "voiceEnd": 25.256
+    },
+    {
+      "frame": 3,
+      "title": "Puerta web",
+      "start": 25.61,
+      "end": 35.262,
+      "voiceEnd": 35.25
+    },
+    {
+      "frame": 4,
+      "title": "Puerta API REST",
+      "start": 35.612,
+      "end": 44.367,
+      "voiceEnd": 44.362
+    },
+    {
+      "frame": 5,
+      "title": "Puerta CLI",
+      "start": 44.717,
+      "end": 51.442,
+      "voiceEnd": 51.347
+    },
+    {
+      "frame": 6,
+      "title": "Un mismo puerto",
+      "start": 51.792,
+      "end": 55.895,
+      "voiceEnd": 55.892
+    },
+    {
+      "frame": 7,
+      "title": "El reloj",
+      "start": 56.245,
+      "end": 61.323,
+      "voiceEnd": 61.225
+    },
+    {
+      "frame": 8,
+      "title": "La seguridad en el borde",
+      "start": 61.673,
+      "end": 72.191,
+      "voiceEnd": 72.183
+    },
+    {
+      "frame": 9,
+      "title": "El núcleo decide",
+      "start": 72.541,
+      "end": 79.238,
+      "voiceEnd": 79.231
+    },
+    {
+      "frame": 10,
+      "title": "La retirada rechazada",
+      "start": 79.588,
+      "end": 84.787,
+      "voiceEnd": 84.728
+    },
+    {
+      "frame": 11,
+      "title": "El repositorio intercambiable",
+      "start": 85.137,
+      "end": 97.191,
+      "voiceEnd": 97.097
+    },
+    {
+      "frame": 12,
+      "title": "El outbox",
+      "start": 97.541,
+      "end": 103.888,
+      "voiceEnd": 103.841
+    },
+    {
+      "frame": 13,
+      "title": "La agencia tributaria",
+      "start": 104.238,
+      "end": 109.053,
+      "voiceEnd": 108.978
+    },
+    {
+      "frame": 14,
+      "title": "La prueba",
+      "start": 109.403,
+      "end": 122.06,
+      "voiceEnd": 122.003
+    },
+    {
+      "frame": 15,
+      "title": "ArchUnit",
+      "start": 122.41,
+      "end": 128.661,
+      "voiceEnd": 128.58
+    },
+    {
+      "frame": 16,
+      "title": "Cierre",
+      "start": 129.011,
+      "end": 132.937,
+      "voiceEnd": 132.701
+    }
+  ]
+}

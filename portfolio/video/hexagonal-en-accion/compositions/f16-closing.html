@@ -1,0 +1,44 @@
+<template>
+  <!--
+    Fotograma 16 · Cierre (decisiones del usuario del 28 y 30-11-2026). La idea, palabra a palabra con la voz, sobre el
+    hexágono entero, mientras la música rompe. Cuando acaba la frase, todo se funde al fondo y aparece el logo de
+    monA Bank en el centro, que se desvanece con la música hasta el final del vídeo. Sin eslogan, sin stack ni enlace.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f16-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .f16-idea { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    #f16-line-1 { left: 960px; top: 104px; }
+    #f16-line-2 { left: 960px; top: 176px; }
+    .f16-word { display: inline-block; margin: 0 0.12em; }
+    .f16-accent { color: var(--mona-rise); }
+    #f16-backdrop { position: absolute; inset: 0; background: var(--mona-ground); }
+    #f16-logo-place { left: 960px; top: 520px; }
+    #f16-logo { display: block; width: 640px; }
+  </style>
+  <div id="root" data-composition-id="f16" data-width="1920" data-height="1080">
+    <div id="f16-line-1" class="f16-at f16-idea"><span class="f16-word">Fuera</span><span class="f16-word">pueden</span><span class="f16-word">cambiar</span><span class="f16-word">las</span><span class="f16-word">tecnologías,</span></div>
+    <div id="f16-line-2" class="f16-at f16-idea"><span class="f16-word">pero</span><span class="f16-word">dentro</span><span class="f16-word">el</span><span class="f16-word">núcleo</span><span class="f16-word">sigue</span><span class="f16-word f16-accent">igual.</span></div>
+    <div id="f16-backdrop"></div>
+    <div id="f16-logo-place" class="f16-at" data-hold="true"><img id="f16-logo" src="assets/brand/logo-stacked.svg" alt="monA Bank" /></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
+    const D = T.frames[16].end - T.frames[16].start;
+    const slot = T.total - T.frames[16].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // La idea, palabra a palabra con la voz.
+    tl.fromTo(".f16-word", { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: D / 12 }, 0.05);
+
+    // Acabada la frase, todo se funde al fondo (también el logo de la esquina) y aparece el logo en el centro.
+    tl.fromTo("#f16-backdrop", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.inOut" }, D + 1.2);
+    tl.to([".f16-idea"], { opacity: 0, filter: "blur(6px)", duration: 0.8, ease: "power2.in" }, D + 1.2);
+    tl.fromTo("#f16-logo", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 1.6, ease: "power2.out" }, D + 2.2);
+    // El logo se desvanece con la música hasta el último fotograma.
+    tl.to("#f16-logo", { opacity: 0, duration: 2.5, ease: "power2.inOut" }, slot - 2.6);
+
+    window.__timelines["f16"] = tl;
+  </script>
+</template>
