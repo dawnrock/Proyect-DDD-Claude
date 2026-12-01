@@ -5,8 +5,8 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-01
-- **Status:** in progress
-- **Total estimate:** ~90 min (10 tasks)
+- **Status:** done
+- **Total estimate:** ~100 min (11 tasks)
 
 ## Goal
 
@@ -187,7 +187,7 @@ Technical decisions of this plan:
      - **Doors screen:** it has exactly one selector, not two, also when the form shows the header.
      - It passes `TemplatesCspTests` and the accessibility tests.
 - **Acceptance criteria:**
-  - [ ] The selector shows on the doors screen, login form, sign-up and account pages: codes below `md`, full names from `md` up, checked at 375 px and 1024 px in T9.
+  - [x] The selector shows on the doors screen, login form, sign-up and account pages: codes below `md`, full names from `md` up, checked at 375 px and 1024 px in T9.
   - [x] It works without JavaScript (a plain link) and with `hx-boost` (no full reload, same page).
 
 ### [x] T8 — OpenAPI: `Accept-Language` (~10 min)
@@ -206,7 +206,7 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [x] Lint with no errors; `node scripts/contract-test.mjs` passes, with Schemathesis fuzzing the header without 500s.
 
-### [ ] T9 — Integration and project status (~10 min)
+### [x] T9 — Integration and project status (~10 min)
 
 - **Side:** both
 - **Layer:** tests · docs
@@ -226,32 +226,49 @@ Technical decisions of this plan:
      - In `pendientes.md`: the native-speaker review for #226, and the selector on a page rendered by a POST (a validation error) reloading with GET.
      - A row in `historial.md`.
 - **Acceptance criteria:**
-  - [ ] `./mvnw verify` green; the manual check done and noted in the PR.
+  - [x] `./mvnw verify` green; the manual check done and noted in the PR.
+
+### [x] T10 — Fixes from the manual check and the review (~10 min)
+
+- **Side:** both
+- **Layer:** adapter.in.web (templates, JS) · docs
+- **Files:** `src/main/resources/static/js/app.js`, `src/main/resources/templates/fragments/layout.html`, `docs/contracts/internationalization.md`, `docs/adr/0029-internationalization.md`
+- **Depends on:** T9
+- **What to do:**
+  1. **`<html lang>` after an htmx navigation.** The Playwright check of T9 showed that with `hx-boost` the `<html lang>` kept the previous language: htmx only swaps the `<body>`. `app.js` now copies the `lang` of the incoming page (`htmx:beforeSwap`).
+  2. **Header on a narrow phone.** At 375 px, with a long username and Spanish, the header wraps. The selector and the logout form share a container with `ms-auto`, so the wrapped block stays on the right.
+  3. **`revisor-ddd` review:** nothing blocking. The contract and the ADR now document four things:
+     - the `public` members;
+     - the `app.js` step;
+     - the selector's list repeating `SupportedLocales`;
+     - the cookie without `Secure`.
+- **Acceptance criteria:**
+  - [x] With and without JavaScript, at 375 px and 1024 px, switching the language changes the texts and `<html lang>`, and there is no horizontal scroll.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] `GET /login?lang=en` sets the `lang` cookie and the following pages are served in English (`<html lang="en">`, header texts).
-- [ ] The language selector is on every screen, the doors screen included: codes on mobile, full names on tablet and desktop.
-- [ ] A REST request with `Accept-Language: en` resolves `en`; with `fr`, a malformed value or no header, `es`.
-- [ ] `MessageBundlesTests` fails when a bundle is missing a key.
-- [ ] ADR 0029 written and `CLAUDE.md` updated with the user's approval.
-- [ ] The internal messages (`requireNonNull`, configuration, logs) are untouched.
+- [x] `GET /login?lang=en` sets the `lang` cookie and the following pages are served in English (`<html lang="en">`, header texts).
+- [x] The language selector is on every screen, the doors screen included: codes on mobile, full names on tablet and desktop.
+- [x] A REST request with `Accept-Language: en` resolves `en`; with `fr`, a malformed value or no header, `es`.
+- [x] `MessageBundlesTests` fails when a bundle is missing a key.
+- [x] ADR 0029 written and `CLAUDE.md` updated with the user's approval.
+- [x] The internal messages (`requireNonNull`, configuration, logs) are untouched.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: `docs/api/openapi.yaml` reflects it with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
-- [ ] Any new business term is in `docs/dominio/glosario.md` (n/a: i18n adds no business terms).
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: `docs/api/openapi.yaml` reflects it with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
+- [x] Any new business term is in `docs/dominio/glosario.md` (n/a: i18n adds no business terms).
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
