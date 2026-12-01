@@ -258,17 +258,17 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] The field errors show in the chosen language; the accessibility tests of #145 stay green.
 
-### [ ] T12 — Web: errors shown by the controllers (~10 min)
+### [x] T12 — Web: errors shown by the controllers (~10 min)
 
 - **Layer:** adapter.in.web
-- **Files:** `DepositWebController`, `WithdrawalWebController`, `TransferWebController`, `OpenAccountWebController`, `AnotherAccountWebController`, `SignUpController`, `IdentityLinkController`
+- **Files:** `DepositWebController`, `WithdrawalWebController`, `TransferWebController`, `OpenAccountWebController`, `AnotherAccountWebController`, `SignUpController`, `IdentityLinkController`; `ProgrammaticSignIn` becomes a static utility (it holds no state), which keeps `SignUpController` under PMD's coupling limit once it gets `ErrorMessages`; `RestExceptionHandler` shares the new `error.login.bad-credentials` key
 - **Depends on:** T8, T11
 - **What to do:**
   1. `result.reject(…, e.getMessage())`, `backToData(…, e.getMessage())`, the flash `signUpError` and the `linkError` messages use `ErrorMessages`.
   2. So do the fixed texts: too many sign-ups with its minutes, too many attempts, wrong credentials, user already linked.
   3. Tests in English, one per controller family.
 - **Acceptance criteria:**
-  - [ ] A domain error on the web is shown in English with `?lang=en`, and as today in Spanish.
+  - [x] A domain error on the web is shown in English with `?lang=en`, and as today in Spanish.
 
 ### [ ] T13 — Guard: no `getMessage()` shown to the user (~5 min)
 

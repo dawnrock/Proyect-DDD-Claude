@@ -138,6 +138,21 @@ class DepositWebControllerTests extends AccountWebTestSupport {
                     .andExpect(content().string(containsString("75.50")));
         }
 
+        @Test
+        @DisplayName("En inglés, el error del dominio y el del command salen en inglés (#224)")
+        void inEnglishTheDomainAndCommandErrorsComeInEnglish() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
+            when(movements.deposit(any(Caller.class), any()))
+                    .thenThrow(new CurrencyMismatchException(Currency.getInstance("EUR"), Currency.getInstance("USD")));
+
+            mvc.perform(ingresoDe("75.50", "USD").header("Accept-Language", "en"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("The operation expected amounts in EUR, but received USD")));
+            mvc.perform(ingresoDe("10.00", "XYZ").header("Accept-Language", "en"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Currency XYZ is not a valid ISO 4217 code")));
+        }
+
         @ParameterizedTest
         @CsvSource({"0.001, EUR, El importe debe ser positivo", "10.00, XYZ, XYZ no es un c"})
         @DisplayName("Un importe que redondea a cero o una divisa inexistente vuelven al detalle con el error del command")

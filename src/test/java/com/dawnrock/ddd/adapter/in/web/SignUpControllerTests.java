@@ -572,6 +572,19 @@ class SignUpControllerTests {
     class LimiteDeAltas {
 
         @Test
+        @DisplayName("En inglés, el aviso del límite sale en inglés, con un minuto en singular (#224)")
+        void inEnglishTheLimitNoticeComesInEnglish() throws Exception {
+            when(registration.register(any(SignUpCommand.class), any(), any()))
+                    .thenThrow(new TooManySignUpsException(Duration.ofSeconds(40)));
+            MockHttpSession session = sessionAfterStep2();
+
+            mvc.perform(validStep3(post("/signup/account")).session(session).header("Accept-Language", "en"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString(
+                            "Too many customer sign-ups right now. Try again in 1 minute.")));
+        }
+
+        @Test
         @DisplayName("Superado el límite, el paso 3 se queda con el aviso y los minutos que faltan, sin iniciar sesión")
         void overTheLimitStep3StaysWithTheNotice() throws Exception {
             when(registration.register(any(SignUpCommand.class), any(), any()))

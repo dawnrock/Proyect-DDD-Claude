@@ -112,7 +112,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .body(problems.fixed(HttpStatus.UNAUTHORIZED, UNAUTHENTICATED_TITLE, "problem.bad-credentials.detail",
+                .body(problems.fixed(HttpStatus.UNAUTHORIZED, UNAUTHENTICATED_TITLE, "error.login.bad-credentials",
                         "auth.bad-credentials"));
     }
 
