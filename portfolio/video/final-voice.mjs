@@ -6,14 +6,15 @@
 //  - o de una grabación por bloque: `"take"` en el propio fotograma, sin `start`/`end`; el principio y el final se
 //    recortan solos donde empieza y acaba la voz.
 // El script:
-//  1. corta cada bloque con margen (0,2 s delante y 0,45 s detrás de la voz) y lo limpia: holgura de 4 dB, mono, sin
-//     graves por debajo de 80 Hz ni agudos por encima de 12 kHz, reducción de ruido suave y fundidos cortos;
+//  1. corta cada bloque con margen (0,15 s delante y 0,35 s detrás de la voz), sin tocar la voz (solo mono, 4 dB de
+//     holgura y sin graves por debajo de 80 Hz), y funde el ruido de fondo de esos márgenes: entra mientras empieza la
+//     voz y se apaga del todo tras la última palabra, para que las uniones no suenen;
 //  2. lleva cada bloque a la misma sonoridad (−19 LUFS por defecto, algo más baja que los −16 habituales, a petición del
 //     usuario) con una ganancia fija, los une con la misma pausa que la voz de borrador y limita los picos a −2 dBFS;
 //  3. escribe <vídeo>/audio/final.wav y <vídeo>/timing.json con el inicio y el final de cada fotograma.
 // Las grabaciones van en <vídeo>/audio/, fuera de git; voice-cuts.json sí se versiona (solo nombres y tiempos).
 //
-//   node portfolio/video/final-voice.mjs <vídeo> [--gap 0.35] [--pad-start 0.2] [--pad-end 0.45] [--loudness -19]
+//   node portfolio/video/final-voice.mjs <vídeo> [--gap 0.35] [--pad-start 0.15] [--pad-end 0.35] [--loudness -19]
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,11 +24,13 @@ import { fileURLToPath } from 'node:url';
 
 const videosDir = dirname(fileURLToPath(import.meta.url));
 const sampleRate = 48000;
-// Limpieza (revisada el 01-12-2026 tras oír pitidos, distorsión y finales cortados): 4 dB de holgura antes de nada
-// (algunas grabaciones llegan por encima de 0 dBFS; adeclip repara antes los picos recortados al grabar), filtros de
-// graves y agudos, y una reducción de ruido suave. Sin
-// puerta de ruido, que se comía los finales de palabra, y sin normalización dinámica, que subía el ruido de las pausas.
-const cleanup = 'adeclip,volume=-4dB,highpass=f=80,lowpass=f=12000,afftdn=nr=12:nf=-50:tn=1';
+// Sin limpieza de la voz (revisado el 01-12-2026): las grabaciones están bien y los pitidos salían en las uniones, del
+// ruido de fondo del micro (con tonos de 0,9, 1,1 y 1,6 kHz) que había al principio y al final de cada pista y se
+// cortaba de golpe. Solo 4 dB de holgura (algunas tomas llegan por encima de 0 dBFS) y un filtro de graves.
+const cleanup = 'volume=-4dB,highpass=f=80';
+// Voz: tramos de 10 ms a menos de 38 dB por debajo de los tramos fuertes del bloque, de 50 ms seguidos o más.
+const speechBelowLoud = 38;
+const minSpeechSeconds = 0.05;
 
 function fail(message) {
   console.error(`final-voice: ${message}`);
@@ -56,34 +59,52 @@ function loudnessOf(file) {
 const durationOf = (file) =>
   Number.parseFloat(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).stdout.trim());
 
-/** Dónde empieza y acaba la voz en una grabación de un solo bloque (silencios de 0,3 s o más a −35 dB). */
+/** Muestras de un archivo, en mono a 48 kHz. */
+function samplesOf(file) {
+  const result = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le',
+    '-'], { maxBuffer: 1 << 30 });
+  if (result.status !== 0) fail(`no se pudo leer ${file}\n${result.stderr}`);
+  return new Float32Array(result.stdout.buffer, result.stdout.byteOffset, result.stdout.length / 4);
+}
+
+/**
+ * Dónde empieza y acaba la voz en una grabación de un solo bloque. El umbral es relativo a la propia grabación (no un
+ * nivel fijo), así que capta los finales suaves sin confundir el ruido de fondo con voz.
+ */
 function speechBounds(file) {
-  const length = durationOf(file);
-  const { stderr } = run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'silencedetect=noise=-35dB:d=0.3',
-    '-f', 'null', '-']);
-  const silences = [];
-  let open = null;
-  for (const line of stderr.split('\n')) {
-    const s = line.match(/silence_start: ([\d.]+)/);
-    const e = line.match(/silence_end: ([\d.]+)/);
-    if (s) open = Number.parseFloat(s[1]);
-    if (e && open !== null) { silences.push([open, Number.parseFloat(e[1])]); open = null; }
+  const samples = samplesOf(file);
+  const hop = sampleRate / 100;
+  const levels = [];
+  for (let i = 0; i + hop <= samples.length; i += hop) {
+    let sum = 0;
+    for (let j = i; j < i + hop; j += 1) sum += samples[j] * samples[j];
+    levels.push(10 * Math.log10(sum / hop + 1e-20));
   }
-  if (open !== null) silences.push([open, length]);
-  const leading = silences.find(([from]) => from < 0.05);
-  const trailing = silences.find(([, to]) => to > length - 0.05);
-  return { start: leading ? leading[1] : 0, end: trailing ? trailing[0] : length };
+  const loud = [...levels].sort((a, b) => a - b)[Math.floor(levels.length * 0.95)];
+  const voiced = levels.map((level) => level > loud - speechBelowLoud);
+  const minRun = Math.round(minSpeechSeconds * 100);
+  let first = -1;
+  let last = -1;
+  for (let i = 0; i < voiced.length;) {
+    if (!voiced[i]) { i += 1; continue; }
+    let j = i;
+    while (j < voiced.length && voiced[j]) j += 1;
+    if (j - i >= minRun) { if (first < 0) first = i; last = j; }
+    i = j;
+  }
+  if (first < 0) fail(`no se encuentra voz en ${file}`);
+  return { start: first / 100, end: last / 100 };
 }
 
 const [slug, ...rest] = process.argv.slice(2);
-if (!slug) fail('uso: node portfolio/video/final-voice.mjs <vídeo> [--gap 0.35] [--pad-start 0.2] [--pad-end 0.45] [--loudness -19]');
+if (!slug) fail('uso: node portfolio/video/final-voice.mjs <vídeo> [--gap 0.35] [--pad-start 0.15] [--pad-end 0.35] [--loudness -19]');
 const videoDir = join(videosDir, slug);
 const cutsFile = join(videoDir, 'voice-cuts.json');
 if (!existsSync(cutsFile)) fail(`no existe ${cutsFile}`);
 const cuts = JSON.parse(readFileSync(cutsFile, 'utf8'));
 const gap = option(rest, '--gap', 0.35);
-const padStart = option(rest, '--pad-start', 0.2);
-const padEnd = option(rest, '--pad-end', 0.45);
+const padStart = option(rest, '--pad-start', 0.15);
+const padEnd = option(rest, '--pad-end', 0.35);
 const loudness = option(rest, '--loudness', -19);
 
 const titles = Object.fromEntries(
@@ -101,15 +122,18 @@ try {
     const take = join(videoDir, 'audio', entry.take ?? cuts.take);
     if (!existsSync(take)) fail(`no está la grabación ${take} del fotograma ${entry.frame}`);
     const bounds = entry.start === undefined ? speechBounds(take) : { start: entry.start, end: entry.end };
-    // Margen generoso: la cola de una palabra puede seguir 0,3 s por debajo del umbral de detección.
+    // Margen: la cola de una palabra sigue sonando un poco tras el último tramo de voz.
     const from = Math.max(0, bounds.start - padStart);
     const to = Math.min(durationOf(take), bounds.end + padEnd);
     const cleaned = join(work, `frame-${entry.frame}-clean.wav`);
     const clip = join(work, `frame-${entry.frame}.wav`);
-    const fadeOut = Math.max(0, to - from - 0.15);
+    // El ruido de fondo entra con la voz y se apaga del todo tras la última palabra (0,08 s intactos y un fundido largo).
+    const fadeIn = Math.max(0.02, bounds.start - from);
+    const tailStart = Math.min(to - from, bounds.end - from + 0.08);
+    const fadeOut = Math.max(0.02, to - from - tailStart);
     run('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-to', String(to), '-i', take, '-ac', '1', '-ar',
-      String(sampleRate), '-af', `${cleanup},afade=t=in:d=0.06,afade=t=out:st=${fadeOut}:d=0.15`, '-c:a', 'pcm_f32le',
-      cleaned]);
+      String(sampleRate), '-af', `${cleanup},afade=t=in:d=${fadeIn.toFixed(3)}:curve=qsin,`
+        + `afade=t=out:st=${tailStart.toFixed(3)}:d=${fadeOut.toFixed(3)}:curve=qsin`, '-c:a', 'pcm_f32le', cleaned]);
     // Cada bloque a la misma sonoridad con una ganancia fija (sin compresión), en coma flotante para no saturar.
     const measured = loudnessOf(cleaned);
     run('ffmpeg', ['-v', 'error', '-y', '-i', cleaned, '-af', `volume=${(loudness - measured).toFixed(2)}dB`, '-c:a',
