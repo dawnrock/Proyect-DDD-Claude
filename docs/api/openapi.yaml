@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Proyect-DDD-Claude · Checking accounts API
-  version: 2.4.0
+  version: 2.5.0
   description: |
     Versioned with SemVer (ADR 0014); the changes are in `docs/api/CHANGELOG.md`.
 
@@ -131,6 +131,7 @@ paths:
                 title: No autenticado
                 status: 401
                 detail: Usuario o contraseña incorrectos
+                code: auth.bad-credentials
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '429':
@@ -550,7 +551,7 @@ components:
       description: |
         Preferred language of the response texts (ADR 0029). Supported: `es` (default) and `en`. The best supported match wins; an unsupported or malformed value falls back to `es`, never to an error. A browser that chose a language on the web carries it in the `lang` cookie, which takes precedence.
 
-        The response bodies do not depend on it yet: from #224, error texts (`ProblemDetail`) follow it.
+        The titles and details of the errors (`ProblemDetail`) follow it; their `code` does not change (#224).
       schema:
         type: string
       examples:
@@ -820,9 +821,20 @@ components:
           type: integer
         detail:
           type: string
+          description: Human-readable explanation, in the language of `Accept-Language` (Spanish by default).
         instance:
           type: string
           format: uri-reference
+        code:
+          type: string
+          description: |
+            Stable code of the error, meant for clients: decide with it, not with the texts, which follow
+            `Accept-Language` (ADR 0029). Business and value errors use the exception's code (`error.*`,
+            `validation.*`, the keys of the message bundles); the API's own errors use fixed ones:
+            `request.invalid-fields`, `request.malformed`, `request.invalid-argument`, `media-type.unsupported`,
+            `auth.bad-credentials`, `auth.unauthenticated`, `auth.invalid-token`, `auth.unlinked-identity`,
+            `auth.unavailable`.
+          examples: [error.initial-deposit.insufficient]
     ValidationProblemDetail:
       description: 400 error. If it comes from body validation, `errors` carries one message per invalid field.
       allOf:
@@ -872,6 +884,7 @@ components:
             title: Demasiados intentos
             status: 429
             detail: Demasiados intentos fallidos de inicio de sesión. Vuelve a intentarlo más tarde.
+            code: error.login.too-many-attempts
     TooManySignUps:
       description: |
         Too many customer sign-ups in the last hour, from this IP or from all of them together, or too many failed ones
@@ -893,6 +906,7 @@ components:
             title: Demasiadas altas
             status: 429
             detail: 'Demasiadas altas de clientes en este momento: inténtalo de nuevo más tarde'
+            code: error.sign-up.too-many
     Unauthorized:
       description: |
         Not authenticated, with a `WWW-Authenticate` header that asks for a Bearer token: no token, an invalid or
@@ -915,6 +929,7 @@ components:
                 title: No autenticado
                 status: 401
                 detail: 'Hace falta autenticarse para usar la API: pide un token en POST /api/auth/token y envíalo como Bearer'
+                code: auth.unauthenticated
             missingTokenRealisticMode:
               summary: No token (realistic mode, only Auth0)
               value:
@@ -922,6 +937,7 @@ components:
                 title: No autenticado
                 status: 401
                 detail: 'Hace falta autenticarse para usar la API: inicia sesión con Auth0 y envía su token de acceso como Bearer'
+                code: auth.unauthenticated
             invalidToken:
               summary: Invalid or expired token
               value:
@@ -929,6 +945,7 @@ components:
                 title: No autenticado
                 status: 401
                 detail: El token no es válido o ha caducado
+                code: auth.invalid-token
             unlinkedAuth0Identity:
               summary: Auth0 identity not linked to any user
               value:
@@ -936,6 +953,7 @@ components:
                 title: No autenticado
                 status: 401
                 detail: 'La identidad de Auth0 no está vinculada a ningún usuario: entra una vez en la web con Auth0 para vincularla'
+                code: auth.unlinked-identity
     Forbidden:
       description: Access denied.
       content:
@@ -947,6 +965,7 @@ components:
             title: Acceso denegado
             status: 403
             detail: Solo un administrador puede abrir cuentas
+            code: error.forbidden.open-accounts
     BadRequest:
       description: Invalid request.
       content:
@@ -961,6 +980,7 @@ components:
                 title: Petición no válida
                 status: 400
                 detail: El número de cuenta ES00 no es un IBAN español válido
+                code: error.account-number.invalid
             validation:
               summary: Body that fails validation
               value:
@@ -968,6 +988,7 @@ components:
                 title: Petición no válida
                 status: 400
                 detail: La petición tiene 1 campo(s) no válido(s)
+                code: request.invalid-fields
                 errors:
                   holderName: must not be blank
     NotFound:
@@ -981,6 +1002,7 @@ components:
             title: Recurso inexistente
             status: 404
             detail: No existe la cuenta 9f1c…
+            code: error.account.not-found
     UnprocessableContent:
       description: A business rule is violated.
       content:
@@ -995,6 +1017,7 @@ components:
                 title: Regla de negocio incumplida
                 status: 422
                 detail: El depósito inicial de 10.00 EUR no alcanza el mínimo exigido de 50.00 EUR
+                code: error.initial-deposit.insufficient
             currencyMismatch:
               summary: A currency other than the account's
               value:
@@ -1002,6 +1025,7 @@ components:
                 title: Regla de negocio incumplida
                 status: 422
                 detail: La operación esperaba importes en EUR, pero ha recibido USD
+                code: error.currency.mismatch
             sameAccount:
               summary: A transfer to the same account (R17)
               value:
@@ -1009,6 +1033,7 @@ components:
                 title: Regla de negocio incumplida
                 status: 422
                 detail: 'No se puede transferir a la misma cuenta: ES8099990001450000000001'
+                code: error.transfer.same-account
             duplicateDocument:
               summary: Signing up with a document that already belongs to a customer (R30)
               value:
@@ -1016,6 +1041,7 @@ components:
                 title: Regla de negocio incumplida
                 status: 422
                 detail: 'Ya eres cliente de monA Bank: ya hay un cliente con el documento 12345678Z. Entra con tu usuario'
+                code: error.customer.duplicate
     UnsupportedMediaType:
       description: The request body is not JSON.
       content:
@@ -1027,3 +1053,4 @@ components:
             title: Tipo de contenido no admitido
             status: 415
             detail: 'El tipo de contenido text/plain no está admitido: envía application/json'
+            code: media-type.unsupported

@@ -281,7 +281,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] Green; red with a `getMessage()` in a controller.
 
-### [ ] T14 — OpenAPI: `code` in errors (~10 min)
+### [x] T14 — OpenAPI: `code` in errors (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md`
@@ -293,7 +293,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   4. `AcceptLanguage` now says the error texts follow it.
   5. Bump 2.4.0 → **2.5.0**, add the CHANGELOG entry, then check: Redocly lint, `check-contract-version.mjs` with oasdiff, and `node scripts/contract-test.mjs`.
 - **Acceptance criteria:**
-  - [ ] Lint without errors; oasdiff gives no breaking change; Schemathesis green.
+  - [x] Lint without errors; oasdiff gives no breaking change; Schemathesis green.
 
 ### [ ] T15 — Integration and project status (~10 min)
 
