@@ -9,6 +9,7 @@ import com.dawnrock.ddd.domain.model.Customer;
 import com.dawnrock.ddd.domain.model.CustomerRepository;
 import com.dawnrock.ddd.domain.model.DomainEventPublisher;
 import com.dawnrock.ddd.domain.model.EmailAddress;
+import com.dawnrock.ddd.domain.model.InvalidValueException;
 import com.dawnrock.ddd.domain.model.TaxId;
 
 /**
@@ -71,13 +72,16 @@ public class AccountOpeningService implements AccountOpeningCommands {
     /** Un cliente nuevo desde el alta del administrador: nombre, correo y usuario son obligatorios. */
     private static Customer newCustomer(TaxId taxId, OpenAccountCommand command) {
         if (command.holderName().isBlank()) {
-            throw new IllegalArgumentException("El nombre del titular es obligatorio para un cliente nuevo");
+            throw new InvalidValueException("error.new-customer.name-required",
+                    "El nombre del titular es obligatorio para un cliente nuevo");
         }
         if (command.holderEmail().isBlank()) {
-            throw new IllegalArgumentException("El correo del titular es obligatorio para un cliente nuevo");
+            throw new InvalidValueException("error.new-customer.email-required",
+                    "El correo del titular es obligatorio para un cliente nuevo");
         }
         if (command.ownerUsername().isEmpty()) {
-            throw new IllegalArgumentException("El usuario del titular es obligatorio para un cliente nuevo");
+            throw new InvalidValueException("error.new-customer.username-required",
+                    "El usuario del titular es obligatorio para un cliente nuevo");
         }
         return Customer.register(command.holderName(), taxId, new EmailAddress(command.holderEmail()));
     }
@@ -94,8 +98,9 @@ public class AccountOpeningService implements AccountOpeningCommands {
                 || new EmailAddress(command.holderEmail()).equals(customer.email());
         boolean usernameMatches = command.ownerUsername().isEmpty() || command.ownerUsername().equals(username);
         if (!nameMatches || !emailMatches || !usernameMatches) {
-            throw new IllegalArgumentException(("El documento %s ya es de un cliente: deja en blanco nombre, correo y "
-                    + "usuario, o indica los suyos").formatted(customer.taxId()));
+            throw new InvalidValueException("error.customer.data-mismatch",
+                    "El documento {0} ya es de un cliente: deja en blanco nombre, correo y usuario, o indica los suyos",
+                    customer.taxId().toString());
         }
         return username;
     }

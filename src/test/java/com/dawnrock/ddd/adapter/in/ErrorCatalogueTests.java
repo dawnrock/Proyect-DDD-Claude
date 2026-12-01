@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,9 +20,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
 import com.dawnrock.ddd.application.AccountNotFoundException;
+import com.dawnrock.ddd.application.DepositCommand;
 import com.dawnrock.ddd.application.ForbiddenOperationException;
 import com.dawnrock.ddd.application.NotACustomerException;
+import com.dawnrock.ddd.application.OpenAccountCommand;
+import com.dawnrock.ddd.application.SignUpCommand;
 import com.dawnrock.ddd.application.TargetAccountNotFoundException;
+import com.dawnrock.ddd.application.TransferCommand;
 import com.dawnrock.ddd.domain.model.AccountHolder;
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CurrencyMismatchException;
@@ -56,6 +61,9 @@ class ErrorCatalogueTests {
         MESSAGES.setFallbackToSystemLocale(false);
     }
 
+    private static final UUID ID = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    private static final BigDecimal TEN = new BigDecimal("10.00");
+
     static Stream<RuntimeException> samples() {
         AccountNumber account = new AccountNumber("ES9121000418450200051332");
         return Stream.of(
@@ -76,11 +84,35 @@ class ErrorCatalogueTests {
                         "El importe de la operación debe ser positivo: {0}", "0.00 EUR"),
                 rejection(() -> Customer.register(" ", new TaxId("12345678Z"), new EmailAddress("ada@example.com"))),
                 rejection(() -> AccountHolder.register(" ", new TaxId("12345678Z"), CustomerSegment.RETAIL)),
-                new AccountNotFoundException(UUID.fromString("11111111-2222-3333-4444-555555555555")),
+                new AccountNotFoundException(ID),
                 new TargetAccountNotFoundException(account.toString()),
                 ForbiddenOperationException.openAccounts(),
                 ForbiddenOperationException.regenerateAccountNumber(),
-                new NotACustomerException("ada"));
+                new NotACustomerException("ada"),
+                rejection(() -> DepositCommand.of(ID, new BigDecimal("0.00"))),
+                rejection(() -> DepositCommand.of(ID, new BigDecimal("1000000000.00"))),
+                rejection(() -> OpenAccountCommand.forHolder("12345678Z", new BigDecimal("0.00"))),
+                rejection(() -> OpenAccountCommand.forHolder("12345678Z", new BigDecimal("1000000000.00"))),
+                rejection(() -> new DepositCommand(ID, TEN, "XXZ")),
+                rejection(() -> OpenAccountCommand.forHolder("123", TEN)),
+                rejection(() -> SignUpCommand.of("Ada", "12345678Z", "no-es-correo", "ada", TEN)),
+                rejection(() -> SignUpCommand.of("Ada", "12345678Z", "ada@example.com", "Ada!", TEN)),
+                rejection(() -> SignUpCommand.of(" ", "12345678Z", "ada@example.com", "ada", TEN)),
+                rejection(() -> OpenAccountCommand.of("Ada", "12345678Z", "ada@example.com", TEN, "Ada!")),
+                rejection(() -> TransferCommand.of(ID, "FR76", TEN)),
+                new InvalidValueException("error.new-customer.name-required",
+                        "El nombre del titular es obligatorio para un cliente nuevo"),
+                new InvalidValueException("error.new-customer.email-required",
+                        "El correo del titular es obligatorio para un cliente nuevo"),
+                new InvalidValueException("error.new-customer.username-required",
+                        "El usuario del titular es obligatorio para un cliente nuevo"),
+                new InvalidValueException("error.customer.data-mismatch",
+                        "El documento {0} ya es de un cliente: deja en blanco nombre, correo y usuario, o indica los suyos",
+                        "12345678Z"),
+                new InvalidValueException("error.username.taken-by-customer", "El usuario {0} ya es de otro cliente",
+                        "ada"),
+                new InvalidValueException("error.customer.without-username",
+                        "El cliente {0} no tiene usuario asignado: no se le puede abrir otra cuenta", "12345678Z"));
     }
 
     /** La excepción que lanza el dominio al rechazar un valor. */

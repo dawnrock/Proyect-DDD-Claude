@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
 
+import com.dawnrock.ddd.domain.model.InvalidValueException;
+
 /**
  * Orden de transferir un importe de una cuenta de origen a una de destino. Contratos:
  * {@code docs/contracts/money-transfers.md} y {@code docs/contracts/login-roles.md}.
@@ -24,8 +26,8 @@ public record TransferCommand(UUID sourceAccountId, String targetAccountNumber, 
         Objects.requireNonNull(amount, "amount");
         currency = Objects.requireNonNullElse(currency, CommandValidation.DEFAULT_CURRENCY);
         if (!targetAccountNumber.replace(" ", "").toUpperCase().matches("ES\\d{22}")) {
-            throw new IllegalArgumentException(
-                    "El número de cuenta de destino debe ser ES seguido de 22 dígitos: " + targetAccountNumber);
+            throw new InvalidValueException("error.target-account-number.invalid",
+                    "El número de cuenta de destino debe ser ES seguido de 22 dígitos: {0}", targetAccountNumber);
         }
         CommandValidation.requireValidMovement(amount, currency);
     }

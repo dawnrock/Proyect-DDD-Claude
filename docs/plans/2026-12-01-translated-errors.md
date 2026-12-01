@@ -169,7 +169,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] Codes checked in the application tests; Spanish texts unchanged (T1 green).
 
-### [ ] T6 — `application`: command validation with codes (~10 min)
+### [x] T6 — `application`: command validation with codes (~10 min)
 
 - **Layer:** application
 - **Files:** `CommandValidation`, `OpenAccountCommand`, `SignUpCommand`, `TransferCommand`, `AccountOpeningService`, `CustomerDirectory`, the bundles, `ErrorCatalogueTests`
@@ -185,8 +185,8 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
      - a customer without a username.
   5. Add the keys and the samples.
 - **Acceptance criteria:**
-  - [ ] The application tests check codes; T1 green.
-  - [ ] The adapters still compile with the renamed constants. Their annotations change in T10 and T11; for now they use `"{" + CODE + "}"`.
+  - [x] The application tests check codes; T1 green.
+  - [x] The adapters still compile with the renamed constants. Their annotations change in T10 and T11; for now they use `"{" + CODE + "}"`.
 
 ### [ ] T7 — `adapter.in`: user-facing exceptions with code (~10 min)
 

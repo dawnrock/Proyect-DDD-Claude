@@ -24,7 +24,7 @@ import lombok.Setter;
 public class OpenAccountForm {
 
     @NotBlank(message = "El documento del titular es obligatorio")
-    @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = OpenAccountCommand.TAX_ID_MESSAGE)
+    @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = "{" + OpenAccountCommand.TAX_ID_CODE + "}")
     private String holderTaxId;
 
     /** Obligatorio solo para un cliente nuevo; para uno existente, en blanco o igual al suyo. */
@@ -36,7 +36,7 @@ public class OpenAccountForm {
 
     /** Usuario (cliente) que verá y operará la cuenta; obligatorio solo para un cliente nuevo. */
     @Pattern(regexp = "^$|" + OpenAccountCommand.USERNAME_PATTERN,
-            message = OpenAccountCommand.OWNER_USERNAME_MESSAGE)
+            message = "{" + OpenAccountCommand.OWNER_USERNAME_CODE + "}")
     private String ownerUsername;
 
     @NotNull(message = "El depósito inicial es obligatorio")

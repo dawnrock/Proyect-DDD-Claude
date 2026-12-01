@@ -54,7 +54,7 @@ public class SignUpForm {
 
     @NotBlank(groups = PersonalData.class, message = "El documento es obligatorio")
     @Pattern(groups = PersonalData.class, regexp = OpenAccountCommand.TAX_ID_PATTERN,
-            message = OpenAccountCommand.TAX_ID_MESSAGE)
+            message = "{" + OpenAccountCommand.TAX_ID_CODE + "}")
     private String taxId;
 
     @NotBlank(groups = PersonalData.class, message = "El correo electrónico es obligatorio")
@@ -65,7 +65,7 @@ public class SignUpForm {
     /** Usuario con el que entrará; mismo formato que el command. */
     @NotBlank(groups = {Access.class, ExternalAccess.class}, message = "El usuario es obligatorio")
     @Pattern(groups = {Access.class, ExternalAccess.class}, regexp = OpenAccountCommand.USERNAME_PATTERN,
-            message = OpenAccountCommand.USERNAME_MESSAGE)
+            message = "{" + OpenAccountCommand.USERNAME_CODE + "}")
     private String username;
 
     /** Solo vive en la sesión del servidor entre los pasos 2 y 3; ninguna plantilla la pinta. */

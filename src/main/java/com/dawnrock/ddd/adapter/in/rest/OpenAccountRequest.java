@@ -23,7 +23,7 @@ import com.dawnrock.ddd.application.SignUpCommand;
  */
 public record OpenAccountRequest(
         @NotBlank(message = "El documento del titular es obligatorio")
-        @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = OpenAccountCommand.TAX_ID_MESSAGE)
+        @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = "{" + OpenAccountCommand.TAX_ID_CODE + "}")
         String holderTaxId,
 
         /** Obligatorio solo para un cliente nuevo; para uno existente, en blanco o igual al suyo. */
@@ -42,6 +42,6 @@ public record OpenAccountRequest(
 
         /** Usuario (cliente) que verá y operará la cuenta; obligatorio solo para un cliente nuevo. */
         @Pattern(regexp = "^$|" + OpenAccountCommand.USERNAME_PATTERN,
-                message = OpenAccountCommand.USERNAME_MESSAGE)
+                message = "{" + OpenAccountCommand.USERNAME_CODE + "}")
         String ownerUsername) {
 }

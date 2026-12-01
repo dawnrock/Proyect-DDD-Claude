@@ -67,7 +67,7 @@ class SignUpCommandTests {
     void theUsernameIsRequiredAndMustHaveTheUsernameFormat(String username) {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> validCommand().username(username).build())
-                .withMessage(OpenAccountCommand.USERNAME_MESSAGE);
+                .withMessage("El usuario debe tener de 3 a 30 caracteres: minúsculas sin tildes ni ñ, dígitos, puntos, guiones bajos o guiones");
     }
 
     @ParameterizedTest
@@ -105,7 +105,7 @@ class SignUpCommandTests {
                 b -> b.fullName("Ada Lovelace"), b -> b.taxId("12345678Z"), b -> b.email("ada@example.com"),
                 b -> b.username("ada"), b -> b.currency("EUR"));
         List<String> messages = List.of("El nombre y apellidos son obligatorios", "El documento debe ser un DNI o un NIE",
-                "El correo electrónico no es válido", OpenAccountCommand.USERNAME_MESSAGE,
+                "El correo electrónico no es válido", "El usuario debe tener de 3 a 30 caracteres: minúsculas sin tildes ni ñ, dígitos, puntos, guiones bajos o guiones",
                 "La divisa eur no es un código ISO 4217 válido", "El depósito inicial debe ser positivo");
 
         for (int i = 0; i < messages.size(); i++) {
