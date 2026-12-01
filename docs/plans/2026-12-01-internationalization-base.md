@@ -86,7 +86,7 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [x] ADR in the index; the `CLAUDE.md` change shown to the user and approved before the commit.
 
-### [ ] T2 — Bundles guard test (~10 min)
+### [x] T2 — Bundles guard test (~10 min)
 
 - **Side:** back
 - **Layer:** tests
@@ -100,7 +100,7 @@ Technical decisions of this plan:
      - A non-ASCII character survives (`language.es=Español`).
   2. Break it on purpose (remove a key from `messages_en`), see it fail with the key's name, and revert.
 - **Acceptance criteria:**
-  - [ ] `./mvnw test -Dtest=MessageBundlesTests` green, and red naming the key when one is missing.
+  - [x] `./mvnw test -Dtest=MessageBundlesTests` green, and red naming the key when one is missing.
 
 ### [ ] T3 — Locale resolution (~10 min)
 
