@@ -188,7 +188,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   - [x] The application tests check codes; T1 green.
   - [x] The adapters still compile with the renamed constants. Their annotations change in T10 and T11; for now they use `"{" + CODE + "}"`.
 
-### [ ] T7 — `adapter.in`: user-facing exceptions with code (~10 min)
+### [x] T7 — `adapter.in`: user-facing exceptions with code (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `UsernameTakenException`, `TooManySignUpsException`, `TooManyLoginAttemptsException`, `IdentityAlreadyLinkedException`, `PendingIdentityExpiredException`, `CustomerRegistration` (minimum password length), the bundles, `ErrorCatalogueTests`
@@ -197,7 +197,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   1. They implement `Translatable` (or throw `InvalidValueException`) with codes under `error.*`.
   2. Add the keys and the samples.
 - **Acceptance criteria:**
-  - [ ] Codes checked in their tests; T1 green.
+  - [x] Codes checked in their tests; T1 green.
 
 ### [ ] T8 — `ErrorMessages`, the only translator (~10 min)
 

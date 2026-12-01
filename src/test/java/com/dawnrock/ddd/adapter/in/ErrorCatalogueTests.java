@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Currency;
 import java.util.Locale;
 import java.util.Properties;
@@ -112,7 +113,14 @@ class ErrorCatalogueTests {
                 new InvalidValueException("error.username.taken-by-customer", "El usuario {0} ya es de otro cliente",
                         "ada"),
                 new InvalidValueException("error.customer.without-username",
-                        "El cliente {0} no tiene usuario asignado: no se le puede abrir otra cuenta", "12345678Z"));
+                        "El cliente {0} no tiene usuario asignado: no se le puede abrir otra cuenta", "12345678Z"),
+                new UsernameTakenException("ada"),
+                new TooManySignUpsException(Duration.ofMinutes(5)),
+                new TooManyLoginAttemptsException(Duration.ofMinutes(5)),
+                new IdentityAlreadyLinkedException("auth0", "ada"),
+                new PendingIdentityExpiredException("auth0"),
+                new InvalidValueException("error.password.too-short", "La contraseña debe tener al menos {0} caracteres",
+                        CustomerRegistration.MINIMUM_PASSWORD_LENGTH));
     }
 
     /** La excepción que lanza el dominio al rechazar un valor. */

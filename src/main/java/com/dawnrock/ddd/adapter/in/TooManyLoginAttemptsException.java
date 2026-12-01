@@ -1,14 +1,17 @@
 package com.dawnrock.ddd.adapter.in;
 
 import java.time.Duration;
+import java.util.List;
 
 import org.springframework.security.core.AuthenticationException;
+
+import com.dawnrock.ddd.domain.model.Translatable;
 
 /**
  * Inicio de sesión rechazado por demasiados intentos fallidos (#130, ADR 0017). El mensaje es el mismo exista o no el
  * usuario, para no revelarlo; {@link #retryAfter()} es lo que le queda al bloqueo.
  */
-public class TooManyLoginAttemptsException extends AuthenticationException {
+public class TooManyLoginAttemptsException extends AuthenticationException implements Translatable {
 
     private final transient Duration retryAfter;
 
@@ -19,5 +22,15 @@ public class TooManyLoginAttemptsException extends AuthenticationException {
 
     public Duration retryAfter() {
         return retryAfter;
+    }
+
+    @Override
+    public String messageCode() {
+        return "error.login.too-many-attempts";
+    }
+
+    @Override
+    public List<Object> messageArguments() {
+        return List.of();
     }
 }
