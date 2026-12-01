@@ -270,16 +270,16 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] A domain error on the web is shown in English with `?lang=en`, and as today in Spanish.
 
-### [ ] T13 — Guard: no `getMessage()` shown to the user (~5 min)
+### [x] T13 — Guard: no `getMessage()` shown to the user (~5 min)
 
 - **Layer:** tests
-- **Files:** `src/test/java/com/dawnrock/ddd/adapter/in/UserFacingErrorsTests.java` (ArchUnit or a source scan)
+- **Files:** `src/test/java/com/dawnrock/ddd/HexagonalArchitectureTests.java` (rule `webAndApiNeverShowAnExceptionMessage`; the ArchUnit rules live there, per `src/test/CLAUDE.md`)
 - **Depends on:** T9, T10, T12
 - **What to do:**
   1. A rule: no class in `adapter.in.web` or `adapter.in.rest` calls `Throwable.getMessage()`, except where justified by a comment (ArchUnit `callMethod`).
   2. Validate it by breaking it.
 - **Acceptance criteria:**
-  - [ ] Green; red with a `getMessage()` in a controller.
+  - [x] Green; red with a `getMessage()` in a controller.
 
 ### [ ] T14 — OpenAPI: `code` in errors (~10 min)
 

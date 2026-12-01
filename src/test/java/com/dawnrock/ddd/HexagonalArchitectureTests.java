@@ -9,6 +9,9 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.equivalentTo
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleNameEndingWith;
+import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
+import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
@@ -259,6 +262,22 @@ class HexagonalArchitectureTests {
         noClasses()
                 .that().resideInAPackage("..adapter.in..")
                 .should().dependOnClassesThat(resideInAPackage("..domain..").and(not(assignableTo(Translatable.class))))
+                .check(classes);
+    }
+
+    /**
+     * #224, ADR 0029: la API y la web nunca enseñan el {@code getMessage()} de una excepción, que está en español y no
+     * se traduce; lo traduce {@code ErrorMessages}. Única excepción: {@code ApiSecurityConfig}, que lo pasa a otra
+     * excepción al envolverla y no se lo enseña a nadie.
+     */
+    @ArchTest
+    static void webAndApiNeverShowAnExceptionMessage(JavaClasses classes) {
+        noClasses()
+                .that().resideInAnyPackage("..adapter.in.web..", "..adapter.in.rest..")
+                .and().doNotHaveSimpleName("ApiSecurityConfig")
+                .should().callMethodWhere(target(name("getMessage"))
+                        .and(target(owner(assignableTo(Throwable.class)))))
+                .because("el texto de un error para el usuario lo traduce ErrorMessages (ADR 0029)")
                 .check(classes);
     }
 
