@@ -31,7 +31,7 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
 
 ## Tasks
 
-### [ ] T1 — The limit key of an address (~10 min)
+### [x] T1 — The limit key of an address (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `adapter/in/LimitKeys.java`, `LimitKeysTests.java`
@@ -40,7 +40,7 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
   1. Test first (parameterized): an IPv4 stays as is; two IPv6 addresses of the same /64 give the same key, of different /64 different keys; compressed and expanded forms of one address give the same key; `::ffff:203.0.113.5` gives `203.0.113.5`; a non-literal value (a host name, garbage) comes back unchanged and is never resolved.
   2. Implement with `InetAddress.getByName` only for values that pass `ClientIpResolver.isIpLiteral`.
 - **Acceptance criteria:**
-  - [ ] `LimitKeysTests` green; red first because the class does not exist.
+  - [x] `LimitKeysTests` green; red first because the class does not exist.
 
 ### [ ] T2 — Login attempts count IPv6 by /64 (~5 min)
 
