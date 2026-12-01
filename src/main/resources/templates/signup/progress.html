@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
 <body>
 <!--/* Barra de progreso del alta: step es 1, 2 o 3. El ancho lo da su clase en app.css, no un style en línea (CSP, #206). */-->
 <nav th:fragment="progress(step)" class="mb-4" aria-label="Progreso del alta">

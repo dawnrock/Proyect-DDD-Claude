@@ -153,7 +153,7 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [x] The same constraint gives the message of each locale; no `ValidationMessages.properties` in the repository.
 
-### [ ] T6 — `<html lang>` from the locale (~5 min)
+### [x] T6 — `<html lang>` from the locale (~5 min)
 
 - **Side:** web
 - **Layer:** adapter.in.web (templates)
@@ -164,7 +164,7 @@ Technical decisions of this plan:
   2. A test that reads every template under `templates/` and fails if an `<html>` has no `th:lang`, in the style of `TemplatesCspTests`.
   3. A MockMvc check on `/login` with `Accept-Language: en` → `<html lang="en"`. It works with Spring's default resolver, so it does not wait for T3.
 - **Acceptance criteria:**
-  - [ ] `TemplatesLangTests` green; `/login` in English renders `lang="en"` and in Spanish `lang="es"`.
+  - [x] `TemplatesLangTests` green; `/login` in English renders `lang="en"` and in Spanish `lang="es"`.
 
 ### [ ] T7 — Language selector: header and doors screen (~10 min)
 

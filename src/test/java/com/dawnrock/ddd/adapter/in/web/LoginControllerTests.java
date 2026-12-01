@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -27,6 +29,15 @@ class LoginControllerTests {
 
     @Autowired
     private MockMvc mvc;
+
+    @ParameterizedTest
+    @CsvSource({"en-GB, en", "es-ES, es", "fr, es"})
+    @DisplayName("El <html> del login declara el idioma de la petición, y el español si no está soportado (#223)")
+    void theLoginDeclaresTheLanguageOfTheRequest(String acceptLanguage, String lang) throws Exception {
+        mvc.perform(get("/login").header("Accept-Language", acceptLanguage))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<html lang=\"" + lang + "\"")));
+    }
 
     @Test
     @DisplayName("Con ?blocked, el login muestra el formulario y el aviso de bloqueo con los minutos configurados (#130)")
