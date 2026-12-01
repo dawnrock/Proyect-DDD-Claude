@@ -35,5 +35,5 @@ The public customer sign-up (`/signup` on the web, `POST /api/customers` on the 
 - **The global cap can be used against everyone:** someone with many IPs can fill it and stop legitimate sign-ups for up to an hour. Accepted: it is what keeps the memory bounded, and login and operations keep working.
 - **Shared IPs:** a family or office behind one IP (NAT) shares the quota of 3 sign-ups and of 10 revealing failures.
 - **In memory:** the counters reset on restart and are not shared between instances.
-- **IPv6:** the per-IP counter keys on the full address, so a client with a /64 can rotate addresses (same gap as the login limit, #133 review); the global cap still bounds it.
+- **IPv6 (#234):** the per-IP counters (sign-ups and revealing failures) key on the /64 prefix of an IPv6 address (`LimitKeys`, ADR 0017), so rotating addresses inside a /64 no longer gets past them. A /64 shared by several people shares the quota, like a NAT.
 - The full-context test and the contract tests raise the three limits: all their sign-ups come from `127.0.0.1`.

@@ -64,7 +64,7 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
 - **Acceptance criteria:**
   - [x] The new tests fail before the change and pass after it; the existing tests stay green.
 
-### [ ] T4 — Docs (~10 min)
+### [x] T4 — Docs (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/adr/0017-login-attempt-limit.md`, `docs/adr/0018-sign-up-limit.md`, `docs/ia/pendientes.md`, `docs/ia/decisiones.md`
@@ -74,7 +74,7 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
   2. Remove the IPv6 notes of `pendientes.md` (login limit and sign-up limit) and adjust the probing-counter note.
   3. One line in `decisiones.md`.
 - **Acceptance criteria:**
-  - [ ] No document says any more that a /64 can rotate addresses past the limits.
+  - [x] No document says any more that a /64 can rotate addresses past the limits.
 
 ## Global acceptance criteria
 
