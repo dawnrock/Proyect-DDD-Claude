@@ -13,9 +13,11 @@
 //     menos si hace falta para que ningún pico real pase de −1 dBTP; y los une con la misma pausa que la voz de borrador;
 //  3. escribe <vídeo>/audio/final.wav y <vídeo>/timing.json con el inicio y el final de cada fotograma, y dónde acaba
 //     la última palabra de cada uno (`voiceEnd`, antes del fundido; music-drop.mjs lo usa para el golpe de la música).
-// Las grabaciones van en <vídeo>/audio/, fuera de git; voice-cuts.json sí se versiona (solo nombres y tiempos).
+// Las grabaciones van en <vídeo>/audio/, fuera de git; voice-cuts.json sí se versiona (solo nombres y tiempos). Con
+// --cuts se usa otro archivo de cortes del vídeo, por ejemplo voice-cuts-heygen.json para la voz clonada en HeyGen.
 //
 //   node portfolio/video/final-voice.mjs <vídeo> [--gap 0.35] [--pad-start 0.15] [--pad-end 0.35] [--loudness -19]
+//     [--cuts voice-cuts.json]
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -120,7 +122,8 @@ function speechBounds(file) {
 const [slug, ...rest] = process.argv.slice(2);
 if (!slug) fail('uso: node portfolio/video/final-voice.mjs <vídeo> [--gap 0.35] [--pad-start 0.15] [--pad-end 0.35] [--loudness -19]');
 const videoDir = join(videosDir, slug);
-const cutsFile = join(videoDir, 'voice-cuts.json');
+const cutsIndex = rest.indexOf('--cuts');
+const cutsFile = join(videoDir, cutsIndex >= 0 && rest[cutsIndex + 1] ? rest[cutsIndex + 1] : 'voice-cuts.json');
 if (!existsSync(cutsFile)) fail(`no existe ${cutsFile}`);
 const cuts = JSON.parse(readFileSync(cutsFile, 'utf8'));
 const gap = option(rest, '--gap', 0.35);

@@ -1,0 +1,69 @@
+{
+  "note": "Narración generada el 01-12-2026 con la voz clonada del usuario en HeyGen (voz instantánea «Manu Alba», modelo elegido por el plan Free), en una sola llamada con el guion de guion-para-grabar.md y las marcas de tiempo de cada palabra; audio/heygen/full.wav se corta en un archivo por fotograma (audio/heygen/NN.wav, fuera de git) a mitad de la pausa entre bloques. Para que se pronunciaran bien, en el texto enviado Auth0, htmx, JPA y H2 iban escritos como se dicen («Auth Zero», «hache te eme equis», «jota pe a», «hache dos»). La narración grabada por el usuario sigue en voice-cuts.json.",
+  "frames": [
+    {
+      "frame": 1,
+      "take": "heygen/01.wav"
+    },
+    {
+      "frame": 2,
+      "take": "heygen/02.wav"
+    },
+    {
+      "frame": 3,
+      "take": "heygen/03.wav"
+    },
+    {
+      "frame": 4,
+      "take": "heygen/04.wav"
+    },
+    {
+      "frame": 5,
+      "take": "heygen/05.wav"
+    },
+    {
+      "frame": 6,
+      "take": "heygen/06.wav"
+    },
+    {
+      "frame": 7,
+      "take": "heygen/07.wav"
+    },
+    {
+      "frame": 8,
+      "take": "heygen/08.wav"
+    },
+    {
+      "frame": 9,
+      "take": "heygen/09.wav"
+    },
+    {
+      "frame": 10,
+      "take": "heygen/10.wav"
+    },
+    {
+      "frame": 11,
+      "take": "heygen/11.wav"
+    },
+    {
+      "frame": 12,
+      "take": "heygen/12.wav"
+    },
+    {
+      "frame": 13,
+      "take": "heygen/13.wav"
+    },
+    {
+      "frame": 14,
+      "take": "heygen/14.wav"
+    },
+    {
+      "frame": 15,
+      "take": "heygen/15.wav"
+    },
+    {
+      "frame": 16,
+      "take": "heygen/16.wav"
+    }
+  ]
+}
