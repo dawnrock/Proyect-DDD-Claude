@@ -199,10 +199,10 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] Codes checked in their tests; T1 green.
 
-### [ ] T8 — `ErrorMessages`, the only translator (~10 min)
+### [x] T8 — `ErrorMessages`, the only translator (~10 min)
 
 - **Layer:** adapter.in
-- **Files:** `adapter/in/ErrorMessages.java`, `src/test/java/com/dawnrock/ddd/adapter/in/ErrorMessagesTests.java`
+- **Files:** `adapter/in/ErrorMessages.java`, `adapter/in/LocaleConfiguration.java` (its bean, so `@WebMvcTest`s get it), `src/test/java/com/dawnrock/ddd/adapter/in/ErrorMessagesTests.java`
 - **Depends on:** T2, T3
 - **What to do:**
   1. TDD with a `StaticMessageSource` or the real bundles:
@@ -213,7 +213,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
      - numeric arguments are formatted per locale.
   2. Add `String of(Throwable)` (with `LocaleContextHolder`) and `String text(String code, Object... arguments)`, for the fixed keys of the handlers and controllers.
 - **Acceptance criteria:**
-  - [ ] `ErrorMessagesTests` green; no other class calls `messageSource.getMessage` for errors.
+  - [x] `ErrorMessagesTests` green; no other class calls `messageSource.getMessage` for errors.
 
 ### [ ] T9 — REST: translated `ProblemDetail`s with `code` (~10 min)
 

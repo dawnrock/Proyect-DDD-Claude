@@ -1,0 +1,44 @@
+package com.dawnrock.ddd.adapter.in;
+
+import java.util.Locale;
+
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import com.dawnrock.ddd.domain.model.Translatable;
+
+/**
+ * Único traductor de los errores que ve el usuario (#224, ADR 0029), compartido por la API y la web: convierte el
+ * código y los datos de un error {@link Translatable} en texto con el idioma de la petición
+ * ({@link LocaleContextHolder}, que fija {@link LocaleConfiguration}). Si falta la clave, o el error no es traducible,
+ * se muestra su {@code getMessage()}, el texto en español: nunca una clave en bruto.
+ *
+ * <p>Es un bean de {@link LocaleConfiguration} (no un {@code @Component}) para que lo tengan también los
+ * {@code @WebMvcTest}, que cargan los {@code WebMvcConfigurer} pero no los componentes.
+ */
+public class ErrorMessages {
+
+    private final MessageSource messages;
+
+    public ErrorMessages(MessageSource messages) {
+        this.messages = messages;
+    }
+
+    /** El texto de un error para el usuario, en el idioma de la petición. */
+    public String of(Throwable error) {
+        if (error instanceof Translatable translatable) {
+            return messages.getMessage(translatable.messageCode(), translatable.messageArguments().toArray(),
+                    error.getMessage(), locale());
+        }
+        return error.getMessage();
+    }
+
+    /** Un texto fijo de los adaptadores (títulos, avisos), por su clave y con sus datos, en el idioma de la petición. */
+    public String text(String code, Object... arguments) {
+        return messages.getMessage(code, arguments, locale());
+    }
+
+    private static Locale locale() {
+        return LocaleContextHolder.getLocale();
+    }
+}

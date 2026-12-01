@@ -6,6 +6,7 @@ import java.util.Locale;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.i18n.LocaleContext;
@@ -42,6 +43,12 @@ public class LocaleConfiguration implements WebMvcConfigurer {
         resolver.setRejectInvalidCookies(false);
         resolver.setDefaultLocaleFunction(request -> SupportedLocales.bestMatch(request.getHeader("Accept-Language")));
         return resolver;
+    }
+
+    /** El traductor de errores de la API y de la web, con los ficheros de mensajes de la aplicación. */
+    @Bean
+    public ErrorMessages errorMessages(MessageSource messageSource) {
+        return new ErrorMessages(messageSource);
     }
 
     @Override
