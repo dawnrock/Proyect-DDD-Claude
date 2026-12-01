@@ -30,6 +30,7 @@ import com.dawnrock.ddd.application.TargetAccountNotFoundException;
 import com.dawnrock.ddd.application.TransferCommand;
 import com.dawnrock.ddd.domain.model.AccountHolder;
 import com.dawnrock.ddd.domain.model.AccountNumber;
+import com.dawnrock.ddd.domain.model.CheckingAccount;
 import com.dawnrock.ddd.domain.model.CurrencyMismatchException;
 import com.dawnrock.ddd.domain.model.Customer;
 import com.dawnrock.ddd.domain.model.CustomerSegment;
@@ -41,6 +42,7 @@ import com.dawnrock.ddd.domain.model.InvalidValueException;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.SameAccountTransferException;
 import com.dawnrock.ddd.domain.model.TaxId;
+import com.dawnrock.ddd.domain.model.TestCheckingAccounts;
 import com.dawnrock.ddd.domain.model.Translatable;
 
 /**
@@ -77,12 +79,9 @@ class ErrorCatalogueTests {
                 rejection(() -> new TaxId("12345678A")),
                 rejection(() -> new EmailAddress("no-es-un-correo")),
                 rejection(() -> new AccountNumber("XX00")),
-                new InvalidValueException("error.account-number.not-mona-bank",
-                        "El número de cuenta {0} no es de monA Bank", account.toString()),
-                new InvalidValueException("error.account-number.unchanged", "La cuenta ya tiene el número {0}",
-                        account.toString()),
-                new InvalidValueException("error.amount.not-positive",
-                        "El importe de la operación debe ser positivo: {0}", "0.00 EUR"),
+                rejection(() -> monABankAccount().reassignAccountNumber(account)),
+                rejection(() -> monABankAccount().reassignAccountNumber(MONA_BANK)),
+                rejection(() -> monABankAccount().deposit(MonetaryAmount.euros("0.00"))),
                 rejection(() -> Customer.register(" ", new TaxId("12345678Z"), new EmailAddress("ada@example.com"))),
                 rejection(() -> AccountHolder.register(" ", new TaxId("12345678Z"), CustomerSegment.RETAIL)),
                 new AccountNotFoundException(ID),
@@ -121,6 +120,15 @@ class ErrorCatalogueTests {
                 new PendingIdentityExpiredException("auth0"),
                 new InvalidValueException("error.password.too-short", "La contraseña debe tener al menos {0} caracteres",
                         CustomerRegistration.MINIMUM_PASSWORD_LENGTH));
+    }
+
+    private static final AccountNumber MONA_BANK = new AccountNumber("ES8099990001450000000001");
+
+    /** Una cuenta de monA Bank, para provocar los rechazos de sus operaciones. */
+    private static CheckingAccount monABankAccount() {
+        return TestCheckingAccounts.open(MONA_BANK,
+                AccountHolder.register("Ada Lovelace", new TaxId("12345678Z"), CustomerSegment.RETAIL),
+                MonetaryAmount.euros("100.00"));
     }
 
     /** La excepción que lanza el dominio al rechazar un valor. */

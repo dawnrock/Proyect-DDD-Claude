@@ -6,7 +6,7 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-01
 - **Status:** in progress
-- **Total estimate:** ~140 min (15 tasks)
+- **Total estimate:** ~150 min (16 tasks)
 
 ## Goal
 
@@ -61,7 +61,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   - the user-facing exceptions of `adapter.in`.
 - **Values the domain rejects stay 400.** They become **`domain.model.InvalidValueException extends IllegalArgumentException implements Translatable`**, not a `DomainException`. A `DomainException` would turn them into 422 and break the contract. The `catch (IllegalArgumentException e)` blocks of the adapters keep working.
 - **D4 is amended:** the inbound adapters may know `DomainException` and its subclasses, `InvalidValueException` and `Translatable`, and nothing else of the domain (ArchUnit rule, ADR 0029).
-- **`adapter.in.ErrorMessages`** (`@Component`, root of `adapter.in`) is the only translator:
+- **`adapter.in.ErrorMessages`** (a bean of `LocaleConfiguration`, root of `adapter.in`, so `@WebMvcTest`s get it) is the only translator:
   - `String of(Throwable e)` uses `LocaleContextHolder`.
   - For a `Translatable`, it calls `messageSource.getMessage(code, arguments, e.getMessage(), locale)`. If a key is missing, the Spanish text still shows.
   - Any other exception keeps its `getMessage()`.
@@ -306,6 +306,18 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   3. Project status and the pending items: the leftovers for #225, and apostrophes in `MessageFormat` for the Catalan of #226.
 - **Acceptance criteria:**
   - [ ] `./mvnw verify` green; the manual check noted in the PR.
+
+### [x] T16 — Fixes from the review (~10 min)
+
+- **Layer:** domain · application · tests · docs
+- **Files:** `DomainException`, `InvalidValueException`, `NotFoundException`, `OperationNotAllowedException`, `ErrorCatalogueTests`, `DomainExceptionCodesTests`, `docs/arquitectura/fase-2-hexagonal.md`, this plan
+- **Depends on:** T15
+- **What to do** (from `revisor-ddd`):
+  1. A `null` argument no longer makes the error's constructor fail (`List.of` → an unmodifiable `Arrays.asList`).
+  2. `ErrorCatalogueTests` throws the real domain rejections of `CheckingAccount`: a number that is not monA Bank's, the same number, and a non-positive amount. Before, it used hand-copied texts.
+  3. The phase-2 architecture document states the D4 amendment, and this plan's context line on `ErrorMessages` now matches the code.
+- **Acceptance criteria:**
+  - [x] `./mvnw verify` green; a `null` argument is accepted (test).
 
 ## Global acceptance criteria
 

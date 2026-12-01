@@ -63,6 +63,15 @@ class DomainExceptionCodesTests {
     }
 
     @Test
+    @DisplayName("Un dato null no impide crear el error (#224, revisión)")
+    void aNullArgumentDoesNotPreventCreatingTheError() {
+        var error = new InvalidValueException("error.test", "Valor {0}", (Object) null);
+
+        assertThat(error.messageArguments()).containsExactly((Object) null);
+        assertThat(error).hasMessage("Valor null");
+    }
+
+    @Test
     @DisplayName("Los datos de la excepción no se pueden cambiar")
     void theArgumentsCannotBeChanged() {
         var error = new SameAccountTransferException(ACCOUNT);
