@@ -1,5 +1,5 @@
 {
-  "note": "Narración generada el 01-12-2026 con la voz clonada del usuario en HeyGen (voz instantánea «Manu Alba», modelo elegido por el plan Free), en una sola llamada con el guion de guion-para-grabar.md y las marcas de tiempo de cada palabra; audio/heygen/full.wav se corta en un archivo por fotograma (audio/heygen/NN.wav, fuera de git) a mitad de la pausa entre bloques. Para que se pronunciaran bien, en el texto enviado Auth0, htmx, JPA y H2 iban escritos como se dicen («Auth Zero», «hache te eme equis», «jota pe a», «hache dos»). La narración grabada por el usuario sigue en voice-cuts.json.",
+  "note": "Narración generada el 01-12-2026 con la voz clonada del usuario en HeyGen, en una sola llamada con el guion de guion-para-grabar.md y las marcas de tiempo de cada palabra; audio/heygen/full.wav se corta en un archivo por fotograma (audio/heygen/NN.wav, fuera de git) a mitad de la pausa entre bloques. Voz actual: «final», el clon que el usuario rehízo desde la web de HeyGen y asignó a su avatar (la primera prueba, con la voz «Manu Alba», quedó en audio/heygen/v1/). Para que se pronunciaran bien, en el texto enviado Auth0, htmx, JPA y H2 iban escritos como se dicen («Auth Zero», «hache te eme equis», «jota pe a», «hache dos»). La narración grabada por el usuario sigue en voice-cuts.json.",
   "frames": [
     {
       "frame": 1,
