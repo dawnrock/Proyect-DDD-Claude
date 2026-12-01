@@ -141,7 +141,7 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [x] The four cases green; a malformed `Accept-Language` answers 200 with `es`, not 400 or 500.
 
-### [ ] T5 — Bean Validation messages from the bundles (~10 min)
+### [x] T5 — Bean Validation messages from the bundles (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in (tests; config only if needed)
@@ -151,7 +151,7 @@ Technical decisions of this plan:
   1. Test with the application's `Validator` (Spring Boot's), a test-only record with `@NotBlank(message = "{validation.required}")` and `LocaleContextHolder` set to `es` and to `en`. It expects the Spanish and the English text.
   2. If it fails, define `LocalValidatorFactoryBean` with `setValidationMessageSource(messageSource)` and record why in the ADR.
 - **Acceptance criteria:**
-  - [ ] The same constraint gives the message of each locale; no `ValidationMessages.properties` in the repository.
+  - [x] The same constraint gives the message of each locale; no `ValidationMessages.properties` in the repository.
 
 ### [ ] T6 — `<html lang>` from the locale (~5 min)
 
