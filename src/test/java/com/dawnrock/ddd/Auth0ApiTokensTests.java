@@ -24,7 +24,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.dawnrock.ddd.adapter.in.ExternalIdentities;
-import com.dawnrock.ddd.adapter.in.rest.Auth0AccessTokens;
 import com.dawnrock.ddd.adapter.in.rest.Auth0ApiTokensConfig;
 import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.Caller;
@@ -117,7 +116,7 @@ class Auth0ApiTokensTests {
         mvc.perform(get("/api/accounts")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + TestAuth0Tenant.accessToken("auth0|nadie")))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.detail").value(Auth0AccessTokens.UNLINKED_DETAIL));
+                .andExpect(jsonPath("$.detail").value("La identidad de Auth0 no está vinculada a ningún usuario: entra una vez en la web con Auth0 para vincularla"));
         String otherApi = TestAuth0Tenant.accessToken(ADA, TestAuth0Tenant.ISSUER, "https://otra-api.example",
                 Instant.now().plusSeconds(600));
         mvc.perform(get("/api/accounts").header(HttpHeaders.AUTHORIZATION, "Bearer " + otherApi))

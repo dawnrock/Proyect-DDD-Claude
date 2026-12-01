@@ -9,6 +9,9 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.equivalentTo
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleNameEndingWith;
+import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
+import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
@@ -29,7 +32,7 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 
-import com.dawnrock.ddd.domain.model.DomainException;
+import com.dawnrock.ddd.domain.model.Translatable;
 
 /**
  * Arquitectura hexagonal de la fase 2 (#22, Lab 27.10): todas las dependencias apuntan hacia el hexágono. Sustituye a
@@ -249,15 +252,32 @@ class HexagonalArchitectureTests {
     }
 
     /**
-     * D4: los adaptadores de entrada trabajan con commands y vistas; del dominio solo conocen {@code DomainException} y
-     * sus subclases, para traducirlas a HTTP o a mensajes. Incluye el soporte de seguridad de la raíz de
-     * {@code adapter.in}.
+     * D4: los adaptadores de entrada trabajan con commands y vistas; del dominio solo conocen sus errores, para
+     * traducirlos a HTTP o a mensajes: {@code DomainException} y sus subclases, {@code InvalidValueException} y la
+     * interfaz {@code Translatable} que comparten (ampliada en #224, ADR 0029). Nunca agregados, entidades ni objetos de
+     * valor. Incluye el soporte de seguridad de la raíz de {@code adapter.in}.
      */
     @ArchTest
-    static void inputAdaptersOnlyKnowTheDomainExceptions(JavaClasses classes) {
+    static void inputAdaptersOnlyKnowTheDomainErrors(JavaClasses classes) {
         noClasses()
                 .that().resideInAPackage("..adapter.in..")
-                .should().dependOnClassesThat(resideInAPackage("..domain..").and(not(assignableTo(DomainException.class))))
+                .should().dependOnClassesThat(resideInAPackage("..domain..").and(not(assignableTo(Translatable.class))))
+                .check(classes);
+    }
+
+    /**
+     * #224, ADR 0029: la API y la web nunca enseñan el {@code getMessage()} de una excepción, que está en español y no
+     * se traduce; lo traduce {@code ErrorMessages}. Única excepción: {@code ApiSecurityConfig}, que lo pasa a otra
+     * excepción al envolverla y no se lo enseña a nadie.
+     */
+    @ArchTest
+    static void webAndApiNeverShowAnExceptionMessage(JavaClasses classes) {
+        noClasses()
+                .that().resideInAnyPackage("..adapter.in.web..", "..adapter.in.rest..")
+                .and().doNotHaveSimpleName("ApiSecurityConfig")
+                .should().callMethodWhere(target(name("getMessage"))
+                        .and(target(owner(assignableTo(Throwable.class)))))
+                .because("el texto de un error para el usuario lo traduce ErrorMessages (ADR 0029)")
                 .check(classes);
     }
 

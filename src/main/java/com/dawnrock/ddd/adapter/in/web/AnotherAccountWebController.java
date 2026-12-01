@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.AccountSummary;
 import com.dawnrock.ddd.application.Caller;
@@ -33,6 +34,8 @@ public class AnotherAccountWebController {
     private final AccountOpeningCommands commands;
 
     private final AccountDetailView detailView;
+
+    private final ErrorMessages messages;
 
     @GetMapping("/accounts/another")
     public String anotherAccountForm(Model model, Authentication authentication) {
@@ -60,7 +63,7 @@ public class AnotherAccountWebController {
                         "Nueva cuenta abierta. Tu IBAN es " + account.accountNumber());
                 return AccountDetailView.redirectToDetail(account.id());
             } catch (DomainException e) {
-                result.reject("domain", e.getMessage());
+                result.reject("domain", messages.of(e));
             }
         }
         model.addAttribute("currencies", AccountDetailView.CURRENCIES);
@@ -68,11 +71,11 @@ public class AnotherAccountWebController {
     }
 
     /** El command, o {@code null} con el error en el formulario si lo rechaza (red de seguridad de la validación). */
-    private static OpenAnotherAccountCommand toCommand(AnotherAccountForm form, BindingResult result) {
+    private OpenAnotherAccountCommand toCommand(AnotherAccountForm form, BindingResult result) {
         try {
             return new OpenAnotherAccountCommand(form.getInitialDeposit(), form.getCurrency());
         } catch (IllegalArgumentException e) {
-            result.reject("invalid", e.getMessage());
+            result.reject("invalid", messages.of(e));
             return null;
         }
     }

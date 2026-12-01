@@ -18,10 +18,10 @@ import lombok.Setter;
 @Setter
 public class MovementForm {
 
-    @NotNull(message = "El importe es obligatorio")
-    @Positive(message = "El importe debe ser positivo")
+    @NotNull(message = "{validation.amount.required}")
+    @Positive(message = "{validation.amount.positive}")
     private BigDecimal amount;
 
-    @Pattern(regexp = "[A-Z]{3}", message = "La divisa debe ser un código de tres letras mayúsculas")
+    @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.format}")
     private String currency = "EUR";
 }

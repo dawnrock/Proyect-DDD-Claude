@@ -22,26 +22,26 @@ import com.dawnrock.ddd.application.SignUpCommand;
  * {@code docs/contracts/customer-sign-up.md}). {@code currency} es opcional ({@code EUR}).
  */
 public record OpenAccountRequest(
-        @NotBlank(message = "El documento del titular es obligatorio")
-        @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = OpenAccountCommand.TAX_ID_MESSAGE)
+        @NotBlank(message = "{validation.holder-tax-id.required}")
+        @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = "{" + OpenAccountCommand.TAX_ID_CODE + "}")
         String holderTaxId,
 
         /** Obligatorio solo para un cliente nuevo; para uno existente, en blanco o igual al suyo. */
         String holderName,
 
-        @Pattern(regexp = "^$|" + SignUpCommand.EMAIL_PATTERN, message = "El correo electrónico no es válido")
+        @Pattern(regexp = "^$|" + SignUpCommand.EMAIL_PATTERN, message = "{validation.email.format}")
         String holderEmail,
 
-        @NotNull(message = "El depósito inicial es obligatorio")
-        @DecimalMin(value = "0.005", message = "El depósito inicial debe ser positivo")
-        @DecimalMax(value = "999999999.99", message = "El depósito inicial no puede superar 999999999.99")
+        @NotNull(message = "{validation.initial-deposit.required}")
+        @DecimalMin(value = "0.005", message = "{validation.initial-deposit.positive}")
+        @DecimalMax(value = "999999999.99", message = "{validation.initial-deposit.max}")
         BigDecimal initialDeposit,
 
-        @Pattern(regexp = "[A-Z]{3}", message = "La divisa debe ser un código ISO 4217 de tres letras mayúsculas")
+        @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.iso-format}")
         String currency,
 
         /** Usuario (cliente) que verá y operará la cuenta; obligatorio solo para un cliente nuevo. */
         @Pattern(regexp = "^$|" + OpenAccountCommand.USERNAME_PATTERN,
-                message = OpenAccountCommand.USERNAME_MESSAGE)
+                message = "{" + OpenAccountCommand.USERNAME_CODE + "}")
         String ownerUsername) {
 }

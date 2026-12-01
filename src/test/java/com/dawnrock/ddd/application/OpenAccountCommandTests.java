@@ -104,7 +104,7 @@ class OpenAccountCommandTests {
         assertThat(validCommand().holderEmail("   ").build().holderEmail()).isEqualTo("   ");
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> validCommand().ownerUsername("   ").build())
-                .withMessage(OpenAccountCommand.OWNER_USERNAME_MESSAGE);
+                .withMessage("El usuario del titular debe tener de 3 a 30 caracteres: minúsculas sin tildes ni ñ, dígitos, puntos, guiones bajos o guiones");
     }
 
     @Test
@@ -116,7 +116,7 @@ class OpenAccountCommandTests {
                 b -> b.holderTaxId("12345678Z"), b -> b.holderEmail("ada@example.com"), b -> b.ownerUsername("ada"),
                 b -> b.currency("EUR"));
         List<String> messages = List.of("El documento debe ser un DNI o un NIE", "El correo electrónico no es válido",
-                OpenAccountCommand.OWNER_USERNAME_MESSAGE, "La divisa eur no es un código ISO 4217 válido",
+                "El usuario del titular debe tener de 3 a 30 caracteres: minúsculas sin tildes ni ñ, dígitos, puntos, guiones bajos o guiones", "La divisa eur no es un código ISO 4217 válido",
                 "El depósito inicial debe ser positivo");
 
         for (int i = 0; i < messages.size(); i++) {

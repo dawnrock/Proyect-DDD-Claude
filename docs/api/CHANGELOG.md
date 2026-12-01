@@ -2,6 +2,26 @@
 
 Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](../adr/0014-contract-versioning.md) (major for an incompatible change as `oasdiff breaking` reports it, minor for a compatible addition, patch for documentation only). The CI checks the bump on every pull request.
 
+## 2.5.0 · 2026-12-01 (#224)
+
+Compatible addition ([ADR 0029](../adr/0029-internationalization.md)).
+
+- **New optional property `code` in every error (`ProblemDetail`)**, stable and meant for clients.
+  - Business and value errors carry the exception's code, for example `error.initial-deposit.insufficient` or `validation.tax-id.format`.
+  - The API's own errors carry fixed codes: `request.*`, `media-type.unsupported` and `auth.*`.
+- **`title`, `detail` and the per-field `errors` follow `Accept-Language`.** Spanish is the default, and English is supported. Without the header, the texts are the same as before.
+- **No status code changes.**
+
+## 2.4.0 · 2026-12-01 (#223)
+
+Compatible addition ([ADR 0029](../adr/0029-internationalization.md)).
+
+- **New optional header `Accept-Language`** (`components.parameters.AcceptLanguage`) on every operation: the preferred language of the response texts.
+  - Supported languages: `es`, the default, and `en`.
+  - The best supported match wins. An unsupported or malformed value falls back to `es` and never fails the request.
+  - The web's `lang` cookie, when present, takes precedence.
+- **No response changes yet.** From #224, the error texts (`ProblemDetail`) follow this header.
+
 ## 2.3.1 · 2026-11-27 (#199)
 
 Documentation only ([ADR 0024](../adr/0024-oauth2-oidc-auth0.md)).

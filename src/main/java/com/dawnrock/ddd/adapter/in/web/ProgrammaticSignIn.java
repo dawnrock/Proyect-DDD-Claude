@@ -13,17 +13,22 @@ import org.springframework.security.web.context.SecurityContextRepository;
 
 /**
  * Inicio de sesión programático del alta clásica (#103): deja al cliente recién dado de alta con la sesión iniciada. No
- * es un bean: lo usa {@link SignUpController}.
+ * es un bean: lo usa {@link SignUpController}. No guarda estado (el repositorio de la sesión tampoco), así que es una
+ * utilidad estática.
  */
 final class ProgrammaticSignIn {
 
-    private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
+    private static final SecurityContextRepository SECURITY_CONTEXT_REPOSITORY =
+            new HttpSessionSecurityContextRepository();
+
+    private ProgrammaticSignIn() {
+    }
 
     /**
      * Autentica al usuario (rol {@code USER}) y guarda el contexto en la sesión, porque Spring Security 7 no lo hace
      * solo con una autenticación programática. Cambia el identificador de sesión contra la fijación de sesión.
      */
-    void signIn(String username, HttpServletRequest request, HttpServletResponse response) {
+    static void signIn(String username, HttpServletRequest request, HttpServletResponse response) {
         if (request.getSession(false) != null) {
             request.changeSessionId();
         }
@@ -32,6 +37,6 @@ final class ProgrammaticSignIn {
         SecurityContext context = SecurityContextHolder.getContextHolderStrategy().createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.getContextHolderStrategy().setContext(context);
-        securityContextRepository.saveContext(context, request, response);
+        SECURITY_CONTEXT_REPOSITORY.saveContext(context, request, response);
     }
 }

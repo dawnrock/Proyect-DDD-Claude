@@ -16,7 +16,7 @@ public record EmailAddress(String value) {
         Objects.requireNonNull(value, "El correo electrónico es obligatorio");
         value = value.trim().toLowerCase(Locale.ROOT);
         if (!FORMAT.matcher(value).matches()) {
-            throw new IllegalArgumentException("El correo electrónico no es válido");
+            throw new InvalidValueException("validation.email.format", "El correo electrónico no es válido");
         }
     }
 

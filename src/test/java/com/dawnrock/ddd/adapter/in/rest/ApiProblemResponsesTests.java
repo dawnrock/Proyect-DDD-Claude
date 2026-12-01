@@ -27,7 +27,7 @@ class ApiProblemResponsesTests {
         MockHttpServletResponse response = new MockHttpServletResponse();
         String detail = "El token \"abc\\def\" no vale";
 
-        ApiSecurityConfig.writeProblem(response, HttpStatus.UNAUTHORIZED, "No autenticado", detail);
+        ApiErrorResponses.writeProblem(response, HttpStatus.UNAUTHORIZED, "No autenticado", detail, "auth.invalid-token");
 
         JsonNode body = JSON.readTree(response.getContentAsString());
         assertThat(response.getStatus()).isEqualTo(401);

@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.dawnrock.ddd.domain.model.Customer;
 import com.dawnrock.ddd.domain.model.CustomerRepository;
 import com.dawnrock.ddd.domain.model.DuplicateCustomerException;
+import com.dawnrock.ddd.domain.model.InvalidValueException;
 import com.dawnrock.ddd.domain.model.TaxId;
 
 /**
@@ -38,7 +39,8 @@ final class CustomerDirectory {
     /** Guarda el cliente nuevo con su usuario, que tiene que estar libre (R30). */
     void register(Customer customer, String username) {
         if (usernames.isTaken(username)) {
-            throw new IllegalArgumentException("El usuario %s ya es de otro cliente".formatted(username));
+            throw new InvalidValueException("error.username.taken-by-customer", "El usuario {0} ya es de otro cliente",
+                    username);
         }
         customers.save(customer);
         customerOwnership.assign(customer.taxId(), username);
@@ -47,8 +49,9 @@ final class CustomerDirectory {
     /** El usuario de un cliente existente, que lo tiene que tener para abrirle otra cuenta. */
     String usernameOf(Customer customer) {
         return customerOwnership.usernameOf(customer.taxId()).orElseThrow(() ->
-                new IllegalArgumentException("El cliente %s no tiene usuario asignado: no se le puede abrir otra cuenta"
-                        .formatted(customer.taxId())));
+                new InvalidValueException("error.customer.without-username",
+                        "El cliente {0} no tiene usuario asignado: no se le puede abrir otra cuenta",
+                        customer.taxId().toString()));
     }
 
     /** El cliente de quien lo pide; un administrador, aunque su usuario coincida con el de un cliente, no lo es. */

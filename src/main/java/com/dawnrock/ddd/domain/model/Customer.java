@@ -38,7 +38,7 @@ public class Customer {
     private static Customer create(UUID id, String fullName, TaxId taxId, EmailAddress email) {
         Objects.requireNonNull(fullName, "El nombre del cliente es obligatorio");
         if (fullName.isBlank()) {
-            throw new IllegalArgumentException("El nombre del cliente no puede estar vacío");
+            throw new InvalidValueException("error.customer.name-blank", "El nombre del cliente no puede estar vacío");
         }
         return new Customer(id, fullName.strip(),
                 Objects.requireNonNull(taxId, "El documento del cliente es obligatorio"),

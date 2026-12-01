@@ -1,6 +1,5 @@
 package com.dawnrock.ddd.adapter.in.rest;
 
-import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -98,8 +97,9 @@ class ApiAuth0UnavailableTests {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(header().doesNotExist(HttpHeaders.WWW_AUTHENTICATE))
                 .andExpect(jsonPath("$.status").value(503))
-                .andExpect(jsonPath("$.title").value(ApiSecurityConfig.UNAVAILABLE_TITLE))
-                .andExpect(jsonPath("$.detail").value(not(ApiSecurityConfig.MISSING_TOKEN_DETAIL)));
+                .andExpect(jsonPath("$.title").value("Servicio no disponible"))
+                .andExpect(jsonPath("$.detail").value(
+                        "No se puede comprobar el token de Auth0 en este momento: inténtalo de nuevo en unos minutos"));
         verifyNoInteractions(queries);
     }
 

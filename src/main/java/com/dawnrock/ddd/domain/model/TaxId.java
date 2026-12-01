@@ -20,11 +20,11 @@ public record TaxId(String value) {
         Objects.requireNonNull(value, "El NIF es obligatorio");
         value = value.replace(" ", "").toUpperCase(Locale.ROOT);
         if (!DOCUMENT.matcher(value).matches()) {
-            throw new IllegalArgumentException("El documento debe ser un DNI o un NIE");
+            throw new InvalidValueException("validation.tax-id.format", "El documento debe ser un DNI o un NIE");
         }
         if (value.charAt(CONTROL_LETTER_POSITION) != controlLetter(value)) {
-            throw new IllegalArgumentException(
-                    "La letra de control del documento %s no es correcta".formatted(value));
+            throw new InvalidValueException("error.tax-id.control-letter",
+                    "La letra de control del documento {0} no es correcta", value);
         }
     }
 

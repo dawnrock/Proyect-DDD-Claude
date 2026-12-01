@@ -14,11 +14,11 @@ import jakarta.validation.constraints.Pattern;
  * ({@code EUR} por defecto).
  */
 public record MovementRequest(
-        @NotNull(message = "El importe es obligatorio")
-        @DecimalMin(value = "0.005", message = "El importe debe ser positivo")
-        @DecimalMax(value = "999999999.99", message = "El importe no puede superar 999999999.99")
+        @NotNull(message = "{validation.amount.required}")
+        @DecimalMin(value = "0.005", message = "{validation.amount.positive}")
+        @DecimalMax(value = "999999999.99", message = "{validation.amount.max}")
         BigDecimal amount,
 
-        @Pattern(regexp = "[A-Z]{3}", message = "La divisa debe ser un código ISO 4217 de tres letras mayúsculas")
+        @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.iso-format}")
         String currency) {
 }

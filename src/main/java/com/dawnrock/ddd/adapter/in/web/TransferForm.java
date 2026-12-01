@@ -20,16 +20,16 @@ import lombok.Setter;
 @Setter
 public class TransferForm {
 
-    @NotBlank(message = "Escribe el número de cuenta de destino")
+    @NotBlank(message = "{validation.target-account-number.missing}")
     @Pattern(regexp = "^ *[Ee][Ss]( *\\d){22} *$",
-            message = "El número de cuenta de destino debe ser ES seguido de 22 dígitos")
+            message = "{validation.target-account-number.format}")
     private String targetAccountNumber;
 
-    @NotNull(message = "El importe es obligatorio")
-    @Positive(message = "El importe debe ser positivo")
+    @NotNull(message = "{validation.amount.required}")
+    @Positive(message = "{validation.amount.positive}")
     private BigDecimal amount;
 
-    @Pattern(regexp = "[A-Z]{3}", message = "La divisa debe ser un código de tres letras mayúsculas")
+    @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.format}")
     private String currency = "EUR";
 
     /** Una divisa vacía cuenta como ausente: se aplica el euro por defecto. */

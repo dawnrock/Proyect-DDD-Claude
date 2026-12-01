@@ -26,6 +26,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.dawnrock.ddd.adapter.in.ClientIpResolver;
 import com.dawnrock.ddd.adapter.in.CustomerRegistration;
 import com.dawnrock.ddd.adapter.in.Durations;
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.adapter.in.IdentityAlreadyLinkedException;
 import com.dawnrock.ddd.adapter.in.PendingIdentity;
 import com.dawnrock.ddd.adapter.in.PendingIdentityExpiredException;
@@ -82,18 +83,19 @@ public class SignUpController {
 
     private final PendingIdentitySession pendingIdentities;
 
-    private final ProgrammaticSignIn signIn = new ProgrammaticSignIn();
-
     /**
      * Si hay alta con contraseña: solo con la autenticación local ({@code app.auth.local}, #199). Se lee el valor y no
      * {@code AuthProperties}, igual que las condiciones de {@code TokenController} y {@code CustomerController}.
      */
     private final boolean localSignUp;
 
+    private final ErrorMessages messages;
+
     public SignUpController(CustomerRegistration registration, ClientIpResolver clientIpResolver,
                             SignUpLimit signUpLimit, SmartValidator validator, ObjectProvider<Clock> clock,
-                            @Value("${app.auth.local:true}") boolean localSignUp) {
+                            @Value("${app.auth.local:true}") boolean localSignUp, ErrorMessages messages) {
         this.localSignUp = localSignUp;
+        this.messages = messages;
         this.registration = registration;
         this.clientIpResolver = clientIpResolver;
         this.signUpLimit = signUpLimit;
@@ -193,7 +195,8 @@ public class SignUpController {
             // En modo Auth0 no hay contraseña local: si el navegador manda una, no se guarda
             form.clearPassword();
         } else if (!result.hasErrors() && passwordsDiffer(form)) {
-            result.rejectValue("passwordRepetition", "mismatch", "Las contraseñas no coinciden");
+            // El código es la clave del mensaje: Thymeleaf lo muestra en el idioma de la petición (#224)
+            result.rejectValue("passwordRepetition", "validation.password.mismatch", "Las contraseñas no coinciden");
         }
         if (result.hasErrors()) {
             form.resetAccess();
@@ -241,7 +244,7 @@ public class SignUpController {
         try {
             command = toCommand(form);
         } catch (IllegalArgumentException e) {
-            return backToData(form, redirect, e.getMessage(), false);
+            return backToData(form, redirect, messages.of(e), false);
         }
         return register(form, command, result, redirect, request, response, session, status);
     }
@@ -261,7 +264,7 @@ public class SignUpController {
                     clientIpResolver.resolve(request));
             String username = form.getUsername();
             status.setComplete();
-            signIn.signIn(username, request, response);
+            ProgrammaticSignIn.signIn(username, request, response);
             redirect.addFlashAttribute("message",
                     "Te damos la bienvenida a monA Bank. Tu IBAN es " + account.accountNumber());
             return "redirect:/accounts/" + account.id();
@@ -269,13 +272,13 @@ public class SignUpController {
             result.reject("tooManySignUps", tooManySignUps(e.retryAfter()));
             return ACCOUNT_VIEW;
         } catch (DuplicateCustomerException e) {
-            return backToData(form, redirect, e.getMessage(), true);
+            return backToData(form, redirect, messages.of(e), true);
         } catch (UsernameTakenException e) {
             form.resetAccess();
-            redirect.addFlashAttribute("signUpError", e.getMessage());
+            redirect.addFlashAttribute("signUpError", messages.of(e));
             return "redirect:/signup/access";
         } catch (IllegalArgumentException e) {
-            return backToData(form, redirect, e.getMessage(), false);
+            return backToData(form, redirect, messages.of(e), false);
         } catch (PendingIdentityExpiredException e) {
             // La identidad pendiente caducó durante el alta: no se creó nada
             pendingIdentities.remove(session);
@@ -285,7 +288,7 @@ public class SignUpController {
             status.setComplete();
             return goToAuth0(session);
         } catch (DomainException e) {
-            result.reject("domain", e.getMessage());
+            result.reject("domain", messages.of(e));
             return ACCOUNT_VIEW;
         }
     }
@@ -351,11 +354,12 @@ public class SignUpController {
                 .isPresent();
     }
 
-    /** Aviso del límite de altas (#131, ADR 0018) con los minutos que faltan, redondeados hacia arriba. */
-    static String tooManySignUps(Duration retryAfter) {
-        long minutes = Durations.minutesRoundedUp(retryAfter);
-        return "Demasiadas altas de clientes en este momento. Inténtalo de nuevo dentro de %d %s."
-                .formatted(minutes, minutes == 1 ? "minuto" : "minutos");
+    /**
+     * Aviso del límite de altas (#131, ADR 0018) con los minutos que faltan, redondeados hacia arriba, en el idioma de
+     * la petición (el singular y el plural, en el fichero de mensajes).
+     */
+    private String tooManySignUps(Duration retryAfter) {
+        return messages.text("error.sign-up.too-many-minutes", Durations.minutesRoundedUp(retryAfter));
     }
 
     /** Vuelve al paso 1 con el mensaje (PRG); el paso 1 pinta el enlace para entrar si el cliente ya existe. */

@@ -31,17 +31,25 @@ public record OpenAccountCommand(String holderName, String holderTaxId, String h
     /** {@link #USERNAME_PATTERN} en palabras, con todos los caracteres que admite (#152). */
     public static final String USERNAME_FORMAT =
             "de 3 a 30 caracteres: minúsculas sin tildes ni ñ, dígitos, puntos, guiones bajos o guiones";
-    /** Mensaje de un usuario mal formado en el alta. */
-    public static final String USERNAME_MESSAGE = "El usuario debe tener " + USERNAME_FORMAT;
-    /** Mensaje de un usuario del titular mal formado en la apertura del administrador. */
-    public static final String OWNER_USERNAME_MESSAGE = "El usuario del titular debe tener " + USERNAME_FORMAT;
+    /**
+     * Código de un usuario mal formado en el alta (ADR 0029). Lo comparten el command y la anotación de Bean Validation
+     * de los adaptadores ({@code message = "{" + USERNAME_CODE + "}"}).
+     */
+    public static final String USERNAME_CODE = "validation.username.format";
+    /** Código de un usuario del titular mal formado en la apertura del administrador. */
+    public static final String OWNER_USERNAME_CODE = "validation.owner-username.format";
     /**
      * Formato de un DNI (8 dígitos y una letra) o un NIE (X, Y o Z, 7 dígitos y una letra), con espacios alrededor o
      * entre medias; lo normaliza {@code TaxId}, que además comprueba la letra de control.
      */
     public static final String TAX_ID_PATTERN = "^ *[XYZxyz0-9]\\d{7} *[A-Za-z] *$";
-    /** Mensaje de un documento mal formado; lo comparten los commands, la API REST y la web. */
-    public static final String TAX_ID_MESSAGE = "El documento debe ser un DNI o un NIE";
+    /** Código de un documento mal formado; lo comparten los commands, {@code TaxId}, la API REST y la web. */
+    public static final String TAX_ID_CODE = "validation.tax-id.format";
+
+    /** Textos en español de los códigos, para {@code getMessage()} (los logs); los mismos que {@code messages.properties}. */
+    static final String USERNAME_TEXT = "El usuario debe tener " + USERNAME_FORMAT;
+    static final String OWNER_USERNAME_TEXT = "El usuario del titular debe tener " + USERNAME_FORMAT;
+    static final String TAX_ID_TEXT = "El documento debe ser un DNI o un NIE";
 
     public OpenAccountCommand {
         holderName = Objects.requireNonNullElse(holderName, "");
@@ -50,10 +58,11 @@ public record OpenAccountCommand(String holderName, String holderTaxId, String h
         Objects.requireNonNull(initialDeposit, "initialDeposit");
         ownerUsername = Objects.requireNonNullElse(ownerUsername, "");
         currency = Objects.requireNonNullElse(currency, CommandValidation.DEFAULT_CURRENCY);
-        CommandValidation.requireMatching(holderTaxId, TAX_ID_PATTERN, TAX_ID_MESSAGE);
+        CommandValidation.requireMatching(holderTaxId, TAX_ID_PATTERN, TAX_ID_CODE, TAX_ID_TEXT);
         CommandValidation.requireMatchingUnlessBlank(holderEmail, SignUpCommand.EMAIL_PATTERN,
-                SignUpCommand.EMAIL_MESSAGE);
-        CommandValidation.requireMatchingIfPresent(ownerUsername, USERNAME_PATTERN, OWNER_USERNAME_MESSAGE);
+                SignUpCommand.EMAIL_CODE, SignUpCommand.EMAIL_TEXT);
+        CommandValidation.requireMatchingIfPresent(ownerUsername, USERNAME_PATTERN, OWNER_USERNAME_CODE,
+                OWNER_USERNAME_TEXT);
         CommandValidation.requireIsoCurrency(currency);
         CommandValidation.requireValidInitialDeposit(initialDeposit, currency);
     }

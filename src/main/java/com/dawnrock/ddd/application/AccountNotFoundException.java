@@ -6,6 +6,6 @@ import java.util.UUID;
 public class AccountNotFoundException extends NotFoundException {
 
     public AccountNotFoundException(UUID id) {
-        super("No existe la cuenta %s".formatted(id));
+        super("error.account.not-found", "No existe la cuenta {0}", id.toString());
     }
 }
