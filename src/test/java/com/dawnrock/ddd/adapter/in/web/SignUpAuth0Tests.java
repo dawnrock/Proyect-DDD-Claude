@@ -209,14 +209,25 @@ class SignUpAuth0Tests {
         }
 
         @Test
-        @DisplayName("El correo de Auth0 es editable y solo informativo: el campo explica que se puede cambiar")
-        void theEmailIsEditableAndOnlyInformative() throws Exception {
+        @DisplayName("El correo es el verificado de Auth0 y no se puede cambiar: el campo es de solo lectura (#233)")
+        void theEmailIsAuth0sVerifiedOneAndReadOnly() throws Exception {
             String html = mvc.perform(get("/signup?auth0").session(session))
                     .andReturn().getResponse().getContentAsString();
 
-            assertThat(FieldTags.tag(html, "email")).doesNotContain("readonly").doesNotContain("disabled")
+            assertThat(FieldTags.tag(html, "email")).contains("readonly")
                     .containsPattern("aria-describedby=\"email-help\"");
-            assertThat(html).containsPattern("<p [^>]*id=\"email-help\"[^>]*>[^<]*(cambiar|cambiarlo)[^<]*</p>");
+            assertThat(html).containsPattern("<p [^>]*id=\"email-help\"[^>]*>[^<]*verificado[^<]*</p>");
+        }
+
+        @Test
+        @DisplayName("Aunque se envíe otro correo en el paso 1, el formulario se queda con el de Auth0 (#233)")
+        void postingAnotherEmailKeepsAuth0s() throws Exception {
+            startAuth0Wizard();
+
+            mvc.perform(post("/signup").session(session).param("fullName", "Ada Lovelace").param("taxId", "12345678Z")
+                    .param("email", "otra@example.com")).andExpect(redirectedUrl("/signup/access"));
+
+            assertThat(formInSession().getEmail()).isEqualTo("ada@example.com");
         }
 
         @Test

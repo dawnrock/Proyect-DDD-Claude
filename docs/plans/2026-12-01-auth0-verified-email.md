@@ -67,7 +67,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
 - **Acceptance criteria:**
   - [x] MockMvc tests green after red. The Auth0-only failures (expired, unverified, already linked) moved from `register` to `registerWithAuth0`, so `register` stays under PMD's cyclomatic-complexity limit.
 
-### [ ] T4 — The e-mail is fixed in Auth0 mode (~5 min)
+### [x] T4 — The e-mail is fixed in Auth0 mode (~5 min)
 
 - **Layer:** adapter.in.web
 - **Files:** `SignUpForm.java`, `SignUpController.java`, `templates/signup/data.html`, `SignUpAuth0Tests.java`
@@ -76,7 +76,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
   1. Test first: in Auth0 mode the e-mail input is read-only with the new help text, and posting another e-mail does not change the one stored (it is Auth0's).
   2. Read-only input and help text («Es el correo verificado de tu cuenta de Auth0»); the controller keeps Auth0's e-mail in the form whatever is posted.
 - **Acceptance criteria:**
-  - [ ] Tests green after red; the classic wizard is unchanged (its tests stay green).
+  - [x] Tests green after red; the classic wizard is unchanged (its tests stay green).
 
 ### [ ] T5 — Docs (~10 min)
 

@@ -157,6 +157,10 @@ public class SignUpController {
         if (pendingMissing(form, session)) {
             return LINK_EXPIRED;
         }
+        if (form.isExternalIdentity()) {
+            // En modo Auth0 el correo es el verificado de Auth0 y no se cambia, envíe lo que envíe el navegador (#233)
+            form.setEmail(pendingIdentities.current(session).email());
+        }
         if (warnIfLimitReached(request, model)) {
             form.resetProgress();
             return DATA_VIEW;
