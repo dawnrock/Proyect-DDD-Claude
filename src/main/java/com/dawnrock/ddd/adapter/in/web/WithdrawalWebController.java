@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.MoneyMovementCommands;
 import com.dawnrock.ddd.application.TransactionSummary;
@@ -36,6 +37,8 @@ public class WithdrawalWebController {
 
     private final AccountDetailView detailView;
 
+    private final ErrorMessages messages;
+
     @PostMapping("/accounts/{id}/withdrawals")
     public String withdraw(@PathVariable UUID id, @Valid @ModelAttribute("withdrawalForm") MovementForm form,
                            BindingResult result, Model model, RedirectAttributes redirect, Authentication authentication,
@@ -54,18 +57,18 @@ public class WithdrawalWebController {
                 return detailView.notice(id, htmx, AccountDetailView.MESSAGE,
                         "Retirada de %s aprobada".formatted(amount), caller, model, redirect);
             } catch (DomainException e) {
-                result.reject("domain", e.getMessage());
+                result.reject("domain", messages.of(e));
             }
         }
         return detailView.render(id, caller, model, htmx);
     }
 
     /** El command, o {@code null} con el error en el formulario si lo rechaza (red de seguridad de la validación). */
-    private static WithdrawCommand toCommand(UUID id, MovementForm form, BindingResult result) {
+    private WithdrawCommand toCommand(UUID id, MovementForm form, BindingResult result) {
         try {
             return new WithdrawCommand(id, form.getAmount(), form.getCurrency());
         } catch (IllegalArgumentException e) {
-            result.reject("invalid", e.getMessage());
+            result.reject("invalid", messages.of(e));
             return null;
         }
     }

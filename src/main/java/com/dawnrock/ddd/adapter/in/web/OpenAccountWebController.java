@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.AccountSummary;
 import com.dawnrock.ddd.application.OpenAccountCommand;
@@ -33,6 +34,8 @@ public class OpenAccountWebController {
 
     private final WebFormat fmt;
 
+    private final ErrorMessages messages;
+
     @GetMapping("/accounts/new")
     public String newAccountForm(Model model) {
         model.addAttribute("form", new OpenAccountForm());
@@ -51,7 +54,7 @@ public class OpenAccountWebController {
                         .formatted(account.accountNumber(), fmt.segment(account.segment())));
                 return "redirect:/";
             } catch (DomainException | IllegalArgumentException e) {
-                result.reject("domain", e.getMessage());
+                result.reject("domain", messages.of(e));
             }
         }
         model.addAttribute("currencies", AccountDetailView.CURRENCIES);
@@ -62,13 +65,13 @@ public class OpenAccountWebController {
      * Construye el command, o deja el error en el formulario y devuelve {@code null} si lo rechaza (por ejemplo,
      * una divisa con formato válido pero que no existe): es la red de seguridad de la validación del formulario.
      */
-    private static OpenAccountCommand toCommand(OpenAccountForm form, BindingResult result) {
+    private OpenAccountCommand toCommand(OpenAccountForm form, BindingResult result) {
         try {
             // Los campos del titular que falten quedan vacíos y la divisa que falte es EUR: lo hace el command
             return new OpenAccountCommand(form.getHolderName(), form.getHolderTaxId(), form.getHolderEmail(),
                     form.getInitialDeposit(), form.getOwnerUsername(), form.getCurrency());
         } catch (IllegalArgumentException e) {
-            result.reject("invalid", e.getMessage());
+            result.reject("invalid", messages.of(e));
             return null;
         }
     }

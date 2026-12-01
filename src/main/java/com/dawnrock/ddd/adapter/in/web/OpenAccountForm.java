@@ -23,27 +23,27 @@ import lombok.Setter;
 @Setter
 public class OpenAccountForm {
 
-    @NotBlank(message = "El documento del titular es obligatorio")
-    @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = OpenAccountCommand.TAX_ID_MESSAGE)
+    @NotBlank(message = "{validation.holder-tax-id.required}")
+    @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = "{" + OpenAccountCommand.TAX_ID_CODE + "}")
     private String holderTaxId;
 
     /** Obligatorio solo para un cliente nuevo; para uno existente, en blanco o igual al suyo. */
     private String holderName;
 
     /** Obligatorio solo para un cliente nuevo. */
-    @Pattern(regexp = "^$|" + SignUpCommand.EMAIL_PATTERN, message = "El correo electrónico no es válido")
+    @Pattern(regexp = "^$|" + SignUpCommand.EMAIL_PATTERN, message = "{validation.email.format}")
     private String holderEmail;
 
     /** Usuario (cliente) que verá y operará la cuenta; obligatorio solo para un cliente nuevo. */
     @Pattern(regexp = "^$|" + OpenAccountCommand.USERNAME_PATTERN,
-            message = OpenAccountCommand.OWNER_USERNAME_MESSAGE)
+            message = "{" + OpenAccountCommand.OWNER_USERNAME_CODE + "}")
     private String ownerUsername;
 
-    @NotNull(message = "El depósito inicial es obligatorio")
-    @Positive(message = "El depósito inicial debe ser positivo")
+    @NotNull(message = "{validation.initial-deposit.required}")
+    @Positive(message = "{validation.initial-deposit.positive}")
     private BigDecimal initialDeposit;
 
-    @Pattern(regexp = "[A-Z]{3}", message = "La divisa debe ser un código de tres letras mayúsculas")
+    @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.format}")
     private String currency = "EUR";
 
     /** Como en el alta (#152): el usuario del titular se envía en minúsculas y sin espacios alrededor. */

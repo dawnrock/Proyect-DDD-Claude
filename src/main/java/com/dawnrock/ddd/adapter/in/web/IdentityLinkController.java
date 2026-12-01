@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import com.dawnrock.ddd.adapter.in.ClientIpResolver;
 import com.dawnrock.ddd.adapter.in.Durations;
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.adapter.in.ExternalIdentityLinking;
 import com.dawnrock.ddd.adapter.in.IdentityAlreadyLinkedException;
 import com.dawnrock.ddd.adapter.in.LoginAttemptsProperties;
@@ -48,8 +49,12 @@ public class IdentityLinkController {
     /** Minutos del bloqueo por demasiados intentos, los mismos que dice el login: al menos 1. */
     private final long lockoutMinutes;
 
+    private final ErrorMessages messages;
+
     public IdentityLinkController(ExternalIdentityLinking linking, ClientIpResolver clientIpResolver,
-                                  ObjectProvider<Clock> clock, LoginAttemptsProperties loginAttempts) {
+                                  ObjectProvider<Clock> clock, LoginAttemptsProperties loginAttempts,
+                                  ErrorMessages messages) {
+        this.messages = messages;
         Duration lockout = loginAttempts.lockout();
         long minutes = Durations.minutesRoundedUp(lockout);
         this.linking = linking;
@@ -87,16 +92,15 @@ public class IdentityLinkController {
         try {
             linking.link(pending, form.getUsername(), form.getPassword(), clientIpResolver.resolve(request));
         } catch (TooManyLoginAttemptsException e) {
-            model.addAttribute("linkError",
-                    "Demasiados intentos fallidos. Vuelve a intentarlo dentro de %d minutos.".formatted(lockoutMinutes));
+            model.addAttribute("linkError", messages.text("error.login.too-many-attempts-minutes", lockoutMinutes));
             return VIEW;
         } catch (AuthenticationException e) {
             // Contraseña errónea o cuenta deshabilitada, bloqueada o caducada: el mismo aviso, como el login, para no
             // revelar el estado de una cuenta a quien no sabe su contraseña
-            model.addAttribute("linkError", "Usuario o contraseña incorrectos");
+            model.addAttribute("linkError", messages.text("error.login.bad-credentials"));
             return VIEW;
         } catch (IdentityAlreadyLinkedException e) {
-            model.addAttribute("linkError", "Ese usuario ya está vinculado a otra cuenta de Auth0");
+            model.addAttribute("linkError", messages.text("error.link.username-already-linked"));
             return VIEW;
         } catch (PendingIdentityExpiredException e) {
             // La identidad pendiente caducó mientras el cliente escribía

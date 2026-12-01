@@ -159,6 +159,29 @@ class DddLabApplicationTests {
 			assertThat(fresh.body()).contains("<html lang=\"es\"").contains("aria-label=\"Idioma\"");
 		}
 
+		@Test
+		@DisplayName("Un error de la API sale en el idioma de Accept-Language, con su código, y en español sin cabecera (#224)")
+		void anApiErrorFollowsAcceptLanguage() throws Exception {
+			String body = """
+					{"holderName": "Nadie Nadie", "holderTaxId": "00000000T", "holderEmail": "nadie@example.com",
+					 "initialDeposit": 10.00, "ownerUsername": "nadie"}""";
+
+			HttpResponse<String> english = http.send(withApiCredentials(
+					HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/accounts")), "/api/accounts")
+					.header("Content-Type", "application/json").header("Accept-Language", "en")
+					.POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+			assertThat(english.statusCode()).isEqualTo(422);
+			assertThat(english.body()).contains("\"title\":\"Business rule violated\"")
+					.contains("The initial deposit of 10.00 EUR does not reach the required minimum of 50.00 EUR")
+					.contains("\"code\":\"error.initial-deposit.insufficient\"");
+
+			HttpResponse<String> spanish = post("/api/accounts", "application/json", body);
+			assertThat(spanish.statusCode()).isEqualTo(422);
+			assertThat(spanish.body()).contains("\"title\":\"Regla de negocio incumplida\"")
+					.contains("El depósito inicial de 10.00 EUR no alcanza el mínimo exigido de 50.00 EUR")
+					.contains("\"code\":\"error.initial-deposit.insufficient\"");
+		}
+
 		private HttpRequest page(String path) {
 			return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build();
 		}

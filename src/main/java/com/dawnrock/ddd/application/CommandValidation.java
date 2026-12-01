@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
 
+import com.dawnrock.ddd.domain.model.InvalidValueException;
+
 /** Comprobaciones de formato que comparten los commands antes de llegar al dominio. */
 final class CommandValidation {
 
@@ -15,6 +17,11 @@ final class CommandValidation {
 
     /** Divisa de un command que no la indica (#219: el valor por defecto que antes daba Immutables). */
     static final String DEFAULT_CURRENCY = "EUR";
+
+    private static final AmountRules MOVEMENT = new AmountRules("El importe", "validation.amount.positive",
+            "validation.amount.max");
+    private static final AmountRules INITIAL_DEPOSIT = new AmountRules("El depósito inicial",
+            "validation.initial-deposit.positive", "validation.initial-deposit.max");
 
     private CommandValidation() {
     }
@@ -28,10 +35,13 @@ final class CommandValidation {
         }
     }
 
-    /** Exige que {@code value} cumpla {@code pattern}; si no, lo rechaza con {@code message}. */
-    static void requireMatching(String value, String pattern, String message) {
+    /**
+     * Exige que {@code value} cumpla {@code pattern}; si no, lo rechaza con el código {@code code} (sin datos: las claves
+     * {@code validation.*} las comparte la anotación de Bean Validation) y su texto en español.
+     */
+    static void requireMatching(String value, String pattern, String code, String spanishText) {
         if (!value.matches(pattern)) {
-            throw new IllegalArgumentException(message);
+            throw new InvalidValueException(code, spanishText);
         }
     }
 
@@ -39,23 +49,23 @@ final class CommandValidation {
      * Como {@link #requireMatching}, para un campo opcional: vacío (su valor por defecto, no indicado) se acepta sin
      * mirar el patrón; en blanco sí se comprueba.
      */
-    static void requireMatchingIfPresent(String value, String pattern, String message) {
+    static void requireMatchingIfPresent(String value, String pattern, String code, String spanishText) {
         if (!value.isEmpty()) {
-            requireMatching(value, pattern, message);
+            requireMatching(value, pattern, code, spanishText);
         }
     }
 
     /** Como {@link #requireMatchingIfPresent}, pero un valor en blanco también cuenta como no indicado. */
-    static void requireMatchingUnlessBlank(String value, String pattern, String message) {
+    static void requireMatchingUnlessBlank(String value, String pattern, String code, String spanishText) {
         if (!value.isBlank()) {
-            requireMatching(value, pattern, message);
+            requireMatching(value, pattern, code, spanishText);
         }
     }
 
-    /** Exige que {@code value} no esté vacío ni en blanco; si lo está, lo rechaza con {@code message}. */
-    static void requireNotBlank(String value, String message) {
+    /** Exige que {@code value} no esté vacío ni en blanco; si lo está, lo rechaza con {@code code}. */
+    static void requireNotBlank(String value, String code, String spanishText) {
         if (value.isBlank()) {
-            throw new IllegalArgumentException(message);
+            throw new InvalidValueException(code, spanishText);
         }
     }
 
@@ -64,7 +74,8 @@ final class CommandValidation {
      */
     static void requireIsoCurrency(String code) {
         if (!isIsoCurrency(code)) {
-            throw new IllegalArgumentException("La divisa %s no es un código ISO 4217 válido".formatted(code));
+            throw new InvalidValueException("error.currency.invalid", "La divisa {0} no es un código ISO 4217 válido",
+                    code);
         }
     }
 
@@ -75,7 +86,7 @@ final class CommandValidation {
      */
     static void requireValidMovement(BigDecimal amount, String currency) {
         requireIsoCurrency(currency);
-        requireValidAmount(amount, currency, "El importe");
+        requireValidAmount(amount, currency, MOVEMENT);
     }
 
     /**
@@ -83,17 +94,25 @@ final class CommandValidation {
      * válido: cada command la comprueba antes con {@link #requireIsoCurrency}.
      */
     static void requireValidInitialDeposit(BigDecimal amount, String currency) {
-        requireValidAmount(amount, currency, "El depósito inicial");
+        requireValidAmount(amount, currency, INITIAL_DEPOSIT);
     }
 
-    private static void requireValidAmount(BigDecimal amount, String currency, String subject) {
+    private static void requireValidAmount(BigDecimal amount, String currency, AmountRules rules) {
         int digits = Currency.getInstance(currency).getDefaultFractionDigits();
         BigDecimal rounded = amount.setScale(digits, RoundingMode.HALF_UP);
         if (rounded.signum() <= 0) {
-            throw new IllegalArgumentException(subject + " debe ser positivo");
+            throw new InvalidValueException(rules.positiveCode(), rules.subject() + " debe ser positivo");
         }
         if (amount.compareTo(MAX_AMOUNT) > 0) {
-            throw new IllegalArgumentException(subject + " no puede superar " + MAX_AMOUNT.toPlainString());
+            throw new InvalidValueException(rules.maxCode(),
+                    rules.subject() + " no puede superar " + MAX_AMOUNT.toPlainString());
         }
+    }
+
+    /**
+     * Los códigos de las reglas de un importe y el sujeto de su texto en español. Un código por sujeto: el texto no se
+     * compone con trozos de frase, que no se traducen (ADR 0029).
+     */
+    private record AmountRules(String subject, String positiveCode, String maxCode) {
     }
 }

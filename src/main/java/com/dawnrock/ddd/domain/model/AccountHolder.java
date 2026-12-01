@@ -73,7 +73,7 @@ public class AccountHolder {
     private static String requireName(String fullName) {
         Objects.requireNonNull(fullName, "El nombre del titular es obligatorio");
         if (fullName.isBlank()) {
-            throw new IllegalArgumentException("El nombre del titular no puede estar vacío");
+            throw new InvalidValueException("error.holder.name-blank", "El nombre del titular no puede estar vacío");
         }
         return fullName;
     }

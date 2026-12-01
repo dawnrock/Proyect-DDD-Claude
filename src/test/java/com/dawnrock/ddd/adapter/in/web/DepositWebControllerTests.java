@@ -97,6 +97,20 @@ class DepositWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, los errores de los campos salen en inglés (#224)")
+        void inEnglishTheFieldErrorsComeInEnglish() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
+
+            mvc.perform(post("/accounts/" + ACCOUNT_ID + "/deposits").param("currency", "eur")
+                            .header("Accept-Language", "en"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("The amount is required")))
+                    .andExpect(content().string(containsString("The currency must be a three-letter upper-case code")));
+
+            verify(movements, never()).deposit(any(Caller.class), any());
+        }
+
+        @Test
         @DisplayName("Un importe ausente vuelve al detalle con el error del campo")
         void aMissingAmountReturnsToTheDetailsWithTheFieldError() throws Exception {
             when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
@@ -122,6 +136,21 @@ class DepositWebControllerTests extends AccountWebTestSupport {
                     .andExpect(model().attributeHasNoErrors("withdrawalForm"))
                     .andExpect(content().string(containsString(error.getMessage())))
                     .andExpect(content().string(containsString("75.50")));
+        }
+
+        @Test
+        @DisplayName("En inglés, el error del dominio y el del command salen en inglés (#224)")
+        void inEnglishTheDomainAndCommandErrorsComeInEnglish() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
+            when(movements.deposit(any(Caller.class), any()))
+                    .thenThrow(new CurrencyMismatchException(Currency.getInstance("EUR"), Currency.getInstance("USD")));
+
+            mvc.perform(ingresoDe("75.50", "USD").header("Accept-Language", "en"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("The operation expected amounts in EUR, but received USD")));
+            mvc.perform(ingresoDe("10.00", "XYZ").header("Accept-Language", "en"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Currency XYZ is not a valid ISO 4217 code")));
         }
 
         @ParameterizedTest

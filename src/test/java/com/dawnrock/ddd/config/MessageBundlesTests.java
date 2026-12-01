@@ -32,6 +32,7 @@ class MessageBundlesTests {
 
     private static final Path BUNDLES = Path.of("src/main/resources/i18n");
     private static final Path DEFAULT_BUNDLE = BUNDLES.resolve("messages.properties");
+    private static final Pattern POSITIONAL = Pattern.compile("\\{\\d+}");
     private static final Pattern TRANSLATION = Pattern.compile("messages_([a-z]{2})\\.properties");
 
     static Stream<Path> translations() throws IOException {
@@ -79,6 +80,18 @@ class MessageBundlesTests {
         assertThat(matcher.matches()).isTrue();
 
         assertThat(SupportedLocales.all()).extracting(Locale::getLanguage).contains(matcher.group(1));
+    }
+
+    @ParameterizedTest
+    @MethodSource("bundles")
+    @DisplayName("Las validaciones no llevan datos {0}: las comparte Bean Validation, que no los rellena (#224)")
+    void validationTextsCarryNoPositionalData(Path bundle) throws IOException {
+        Properties messages = load(bundle);
+
+        assertThat(messages.stringPropertyNames())
+                .as("claves validation.* con {0}, {1}… en %s", bundle.getFileName())
+                .filteredOn(key -> key.startsWith("validation.") && POSITIONAL.matcher(messages.getProperty(key)).find())
+                .isEmpty();
     }
 
     @Test

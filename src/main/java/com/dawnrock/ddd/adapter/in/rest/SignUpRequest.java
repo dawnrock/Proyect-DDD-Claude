@@ -20,33 +20,32 @@ import com.dawnrock.ddd.adapter.in.CustomerRegistration;
  * el dominio y responde 400. {@code currency} es opcional ({@code EUR}).
  */
 public record SignUpRequest(
-        @NotBlank(message = "El nombre y apellidos son obligatorios")
+        @NotBlank(message = "{validation.full-name.required}")
         String fullName,
 
-        @NotBlank(message = "El documento es obligatorio")
-        @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = OpenAccountCommand.TAX_ID_MESSAGE)
+        @NotBlank(message = "{validation.tax-id.required}")
+        @Pattern(regexp = OpenAccountCommand.TAX_ID_PATTERN, message = "{" + OpenAccountCommand.TAX_ID_CODE + "}")
         String taxId,
 
-        @NotBlank(message = "El correo electrónico es obligatorio")
-        @Pattern(regexp = SignUpCommand.EMAIL_PATTERN, message = "El correo electrónico no es válido")
+        @NotBlank(message = "{validation.email.required}")
+        @Pattern(regexp = SignUpCommand.EMAIL_PATTERN, message = "{validation.email.format}")
         String email,
 
-        @NotBlank(message = "El usuario es obligatorio")
+        @NotBlank(message = "{validation.username.required}")
         @Pattern(regexp = OpenAccountCommand.USERNAME_PATTERN,
-                message = OpenAccountCommand.USERNAME_MESSAGE)
+                message = "{" + OpenAccountCommand.USERNAME_CODE + "}")
         String username,
 
-        @NotBlank(message = "La contraseña es obligatoria")
+        @NotBlank(message = "{validation.password.required}")
         @Size(min = CustomerRegistration.MINIMUM_PASSWORD_LENGTH,
-                message = "La contraseña debe tener al menos " + CustomerRegistration.MINIMUM_PASSWORD_LENGTH
-                        + " caracteres")
+                message = "{validation.password.min-length}")
         String password,
 
-        @NotNull(message = "El depósito inicial es obligatorio")
-        @DecimalMin(value = "0.005", message = "El depósito inicial debe ser positivo")
-        @DecimalMax(value = "999999999.99", message = "El depósito inicial no puede superar 999999999.99")
+        @NotNull(message = "{validation.initial-deposit.required}")
+        @DecimalMin(value = "0.005", message = "{validation.initial-deposit.positive}")
+        @DecimalMax(value = "999999999.99", message = "{validation.initial-deposit.max}")
         BigDecimal initialDeposit,
 
-        @Pattern(regexp = "[A-Z]{3}", message = "La divisa debe ser un código ISO 4217 de tres letras mayúsculas")
+        @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.iso-format}")
         String currency) {
 }

@@ -152,7 +152,7 @@ class SignUpControllerTests {
                     .andExpect(status().isOk())
                     .andExpect(view().name("signup/data"))
                     .andExpect(content().string(containsString(
-                            com.dawnrock.ddd.application.OpenAccountCommand.TAX_ID_MESSAGE)))
+                            "El documento debe ser un DNI o un NIE")))
                     .andExpect(content().string(containsString("El correo electrónico no es válido")));
         }
 
@@ -236,6 +236,24 @@ class SignUpControllerTests {
                     .andExpect(content().string(containsString("name=\"passwordRepetition\"")))
                     .andExpect(content().string(containsString("Paso 2 de 3")))
                     .andExpect(content().string(containsString("href=\"/signup\"")));
+        }
+
+        @Test
+        @DisplayName("En inglés, los errores del paso 2 salen en inglés, también el de las contraseñas distintas (#224)")
+        void inEnglishTheStep2ErrorsComeInEnglish() throws Exception {
+            MockHttpSession session = sessionAfterStep1();
+
+            mvc.perform(post("/signup/access").session(session).header("Accept-Language", "en")
+                            .param("username", "Ab").param("password", "corta").param("passwordRepetition", "corta"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("The username must have 3 to 30 characters")))
+                    .andExpect(content().string(containsString("The password must have at least 8 characters")));
+
+            mvc.perform(post("/signup/access").session(session).header("Accept-Language", "en")
+                            .param("username", "margaret").param("password", "clave-secreta-1")
+                            .param("passwordRepetition", "otra-clave-22"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("The passwords do not match")));
         }
 
         @Test
@@ -552,6 +570,19 @@ class SignUpControllerTests {
     @Nested
     @DisplayName("Límite de altas (#131, ADR 0018)")
     class LimiteDeAltas {
+
+        @Test
+        @DisplayName("En inglés, el aviso del límite sale en inglés, con un minuto en singular (#224)")
+        void inEnglishTheLimitNoticeComesInEnglish() throws Exception {
+            when(registration.register(any(SignUpCommand.class), any(), any()))
+                    .thenThrow(new TooManySignUpsException(Duration.ofSeconds(40)));
+            MockHttpSession session = sessionAfterStep2();
+
+            mvc.perform(validStep3(post("/signup/account")).session(session).header("Accept-Language", "en"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString(
+                            "Too many customer sign-ups right now. Try again in 1 minute.")));
+        }
 
         @Test
         @DisplayName("Superado el límite, el paso 3 se queda con el aviso y los minutos que faltan, sin iniciar sesión")

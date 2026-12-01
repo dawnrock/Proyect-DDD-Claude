@@ -15,6 +15,7 @@ import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.CheckingAccountQueries;
 import com.dawnrock.ddd.application.SignUpCommand;
 import com.dawnrock.ddd.domain.model.DuplicateCustomerException;
+import com.dawnrock.ddd.domain.model.InvalidValueException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -132,8 +133,8 @@ public class CustomerRegistration {
 
     private static void checkPassword(String rawPassword) {
         if (rawPassword == null || rawPassword.length() < MINIMUM_PASSWORD_LENGTH) {
-            throw new IllegalArgumentException(
-                    "La contraseña debe tener al menos %d caracteres".formatted(MINIMUM_PASSWORD_LENGTH));
+            throw new InvalidValueException("error.password.too-short", "La contraseña debe tener al menos {0} caracteres",
+                    MINIMUM_PASSWORD_LENGTH);
         }
     }
 

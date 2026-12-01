@@ -104,7 +104,7 @@ class AccountDetailControllerTests extends AccountWebTestSupport {
         @Test
         @DisplayName("Una operación que el servicio prohíbe por el rol (403) se muestra con la página 403")
         void anOperationForbiddenByTheRoleIsShownWithThe403Page() throws Exception {
-            when(movements.deposit(any(Caller.class), any())).thenThrow(new ForbiddenOperationException("abrir cuentas"));
+            when(movements.deposit(any(Caller.class), any())).thenThrow(ForbiddenOperationException.openAccounts());
 
             mvc.perform(post("/accounts/" + ACCOUNT_ID + "/deposits").param("amount", "10.00").param("currency", "EUR"))
                     .andExpect(status().isForbidden())

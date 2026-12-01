@@ -347,7 +347,7 @@ class AccountControllerTests {
         @Test
         @DisplayName("Si el servicio lanza ForbiddenOperationException la respuesta es 403 Acceso denegado")
         void whenTheServiceThrowsForbiddenOperationExceptionTheResponseIs403() throws Exception {
-            given(commands.openAccount(any(Caller.class), any())).willThrow(new ForbiddenOperationException("abrir cuentas"));
+            given(commands.openAccount(any(Caller.class), any())).willThrow(ForbiddenOperationException.openAccounts());
 
             mvc.perform(post("/api/accounts").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
                     .andExpect(status().isForbidden())
@@ -731,7 +731,7 @@ class AccountControllerTests {
         @DisplayName("Si el puerto lanza ForbiddenOperationException la respuesta es 403")
         void whenThePortThrowsForbiddenOperationExceptionTheResponseIs403() throws Exception {
             given(commands.regenerateAccountNumber(any(Caller.class), any()))
-                    .willThrow(new ForbiddenOperationException("generar un nuevo número de cuenta"));
+                    .willThrow(ForbiddenOperationException.regenerateAccountNumber());
 
             mvc.perform(post("/api/accounts/{id}/account-number", ID))
                     .andExpect(status().isForbidden())

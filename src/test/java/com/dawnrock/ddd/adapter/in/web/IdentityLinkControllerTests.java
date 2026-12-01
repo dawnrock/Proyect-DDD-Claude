@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -196,6 +197,24 @@ class IdentityLinkControllerTests {
                 .andExpect(redirectedUrl("/login?link-expired"));
 
         assertThat(session.getAttribute(PendingIdentity.SESSION_ATTRIBUTE)).isNull();
+    }
+
+    @Test
+    @DisplayName("En inglés, los avisos del vínculo salen en inglés (#224)")
+    void inEnglishTheLinkNoticesComeInEnglish() throws Exception {
+        when(linking.link(any(), anyString(), anyString(), anyString())).thenThrow(new BadCredentialsException("x"));
+        mvc.perform(submit("ada", "mala-clave").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString("Wrong username or password")));
+
+        doThrow(new TooManyLoginAttemptsException(Duration.ofMinutes(30)))
+                .when(linking).link(any(), anyString(), anyString(), anyString());
+        mvc.perform(submit("ada", "x").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString("Too many failed attempts. Try again in 30 minutes.")));
+
+        doThrow(new IdentityAlreadyLinkedException("auth0", "ada"))
+                .when(linking).link(any(), anyString(), anyString(), anyString());
+        mvc.perform(submit("ada", "x").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString("That user is already linked to another Auth0 account")));
     }
 
     @Test

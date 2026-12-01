@@ -18,10 +18,10 @@ import lombok.Setter;
 @Setter
 public class AnotherAccountForm {
 
-    @NotNull(message = "El depósito inicial es obligatorio")
-    @Positive(message = "El depósito inicial debe ser positivo")
+    @NotNull(message = "{validation.initial-deposit.required}")
+    @Positive(message = "{validation.initial-deposit.positive}")
     private BigDecimal initialDeposit;
 
-    @Pattern(regexp = "[A-Z]{3}", message = "La divisa debe ser un código de tres letras mayúsculas")
+    @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.format}")
     private String currency = "EUR";
 }

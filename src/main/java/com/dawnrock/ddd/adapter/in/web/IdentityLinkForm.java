@@ -15,10 +15,10 @@ import lombok.Setter;
 @Setter
 public class IdentityLinkForm {
 
-    @NotBlank(message = "El usuario es obligatorio")
+    @NotBlank(message = "{validation.username.required}")
     private String username;
 
-    @NotBlank(message = "La contraseña es obligatoria")
+    @NotBlank(message = "{validation.password.required}")
     private String password;
 
     /** El usuario se guarda en minúsculas y sin espacios alrededor, como en el alta (#152). */

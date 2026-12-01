@@ -15,19 +15,19 @@ import jakarta.validation.constraints.Pattern;
  * (422). {@code currency} es opcional ({@code EUR} por defecto).
  */
 public record TransferRequest(
-        @NotNull(message = "La cuenta de origen es obligatoria")
+        @NotNull(message = "{validation.source-account.required}")
         UUID sourceAccountId,
 
-        @NotBlank(message = "El número de la cuenta de destino es obligatorio")
+        @NotBlank(message = "{validation.target-account-number.required}")
         @Pattern(regexp = "^ *[Ee][Ss]( *\\d){22} *$",
-                message = "El número de cuenta de destino debe ser un IBAN español: ES y 22 dígitos")
+                message = "{validation.target-account-number.iban}")
         String targetAccountNumber,
 
-        @NotNull(message = "El importe es obligatorio")
-        @DecimalMin(value = "0.005", message = "El importe debe ser positivo")
-        @DecimalMax(value = "999999999.99", message = "El importe no puede superar 999999999.99")
+        @NotNull(message = "{validation.amount.required}")
+        @DecimalMin(value = "0.005", message = "{validation.amount.positive}")
+        @DecimalMax(value = "999999999.99", message = "{validation.amount.max}")
         BigDecimal amount,
 
-        @Pattern(regexp = "[A-Z]{3}", message = "La divisa debe ser un código ISO 4217 de tres letras mayúsculas")
+        @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.iso-format}")
         String currency) {
 }

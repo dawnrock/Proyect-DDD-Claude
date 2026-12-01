@@ -49,42 +49,42 @@ public class SignUpForm {
     public interface AccountData {
     }
 
-    @NotBlank(groups = PersonalData.class, message = "El nombre y apellidos son obligatorios")
+    @NotBlank(groups = PersonalData.class, message = "{validation.full-name.required}")
     private String fullName;
 
-    @NotBlank(groups = PersonalData.class, message = "El documento es obligatorio")
+    @NotBlank(groups = PersonalData.class, message = "{validation.tax-id.required}")
     @Pattern(groups = PersonalData.class, regexp = OpenAccountCommand.TAX_ID_PATTERN,
-            message = OpenAccountCommand.TAX_ID_MESSAGE)
+            message = "{" + OpenAccountCommand.TAX_ID_CODE + "}")
     private String taxId;
 
-    @NotBlank(groups = PersonalData.class, message = "El correo electrónico es obligatorio")
+    @NotBlank(groups = PersonalData.class, message = "{validation.email.required}")
     @Pattern(groups = PersonalData.class, regexp = SignUpCommand.EMAIL_PATTERN,
-            message = "El correo electrónico no es válido")
+            message = "{validation.email.format}")
     private String email;
 
     /** Usuario con el que entrará; mismo formato que el command. */
-    @NotBlank(groups = {Access.class, ExternalAccess.class}, message = "El usuario es obligatorio")
+    @NotBlank(groups = {Access.class, ExternalAccess.class}, message = "{validation.username.required}")
     @Pattern(groups = {Access.class, ExternalAccess.class}, regexp = OpenAccountCommand.USERNAME_PATTERN,
-            message = OpenAccountCommand.USERNAME_MESSAGE)
+            message = "{" + OpenAccountCommand.USERNAME_CODE + "}")
     private String username;
 
     /** Solo vive en la sesión del servidor entre los pasos 2 y 3; ninguna plantilla la pinta. */
-    @NotBlank(groups = LocalPassword.class, message = "La contraseña es obligatoria")
+    @NotBlank(groups = LocalPassword.class, message = "{validation.password.required}")
     @Size(groups = LocalPassword.class, min = CustomerRegistration.MINIMUM_PASSWORD_LENGTH,
-            message = "La contraseña debe tener al menos " + CustomerRegistration.MINIMUM_PASSWORD_LENGTH + " caracteres")
+            message = "{validation.password.min-length}")
     private String password;
 
     private String passwordRepetition;
 
-    @NotNull(groups = AccountData.class, message = "El depósito inicial es obligatorio")
-    @Positive(groups = AccountData.class, message = "El depósito inicial debe ser positivo")
+    @NotNull(groups = AccountData.class, message = "{validation.initial-deposit.required}")
+    @Positive(groups = AccountData.class, message = "{validation.initial-deposit.positive}")
     private BigDecimal initialDeposit;
 
     @Pattern(groups = AccountData.class, regexp = "[A-Z]{3}",
-            message = "La divisa debe ser un código de tres letras mayúsculas")
+            message = "{validation.currency.format}")
     private String currency = "EUR";
 
-    @AssertTrue(groups = AccountData.class, message = "Debes aceptar las condiciones")
+    @AssertTrue(groups = AccountData.class, message = "{validation.terms.accepted}")
     private boolean conditionsAccepted;
 
     /** Alta con una identidad de Auth0, sin contraseña local (#198). Sin setter: solo {@link #startExternalIdentity}. */

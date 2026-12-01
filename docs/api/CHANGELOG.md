@@ -2,6 +2,16 @@
 
 Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](../adr/0014-contract-versioning.md) (major for an incompatible change as `oasdiff breaking` reports it, minor for a compatible addition, patch for documentation only). The CI checks the bump on every pull request.
 
+## 2.5.0 · 2026-12-01 (#224)
+
+Compatible addition ([ADR 0029](../adr/0029-internationalization.md)).
+
+- **New optional property `code` in every error (`ProblemDetail`)**, stable and meant for clients.
+  - Business and value errors carry the exception's code, for example `error.initial-deposit.insufficient` or `validation.tax-id.format`.
+  - The API's own errors carry fixed codes: `request.*`, `media-type.unsupported` and `auth.*`.
+- **`title`, `detail` and the per-field `errors` follow `Accept-Language`.** Spanish is the default, and English is supported. Without the header, the texts are the same as before.
+- **No status code changes.**
+
 ## 2.4.0 · 2026-12-01 (#223)
 
 Compatible addition ([ADR 0029](../adr/0029-internationalization.md)).
