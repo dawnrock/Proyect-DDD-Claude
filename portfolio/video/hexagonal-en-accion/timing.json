@@ -2,103 +2,103 @@
   "source": "final",
   "voice": "usuario",
   "gapSeconds": 0.35,
-  "totalSeconds": 145.6,
+  "totalSeconds": 151.433,
   "frames": [
     {
       "frame": 1,
       "title": "Gancho",
       "start": 0,
-      "end": 10.049
+      "end": 10.459
     },
     {
       "frame": 2,
       "title": "El hexágono",
-      "start": 10.399,
-      "end": 26.749
+      "start": 10.809,
+      "end": 27.569
     },
     {
       "frame": 3,
       "title": "Puerta web",
-      "start": 27.099,
-      "end": 37.323
+      "start": 27.919,
+      "end": 38.553
     },
     {
       "frame": 4,
       "title": "Puerta API REST",
-      "start": 37.673,
-      "end": 46.909
+      "start": 38.903,
+      "end": 48.549
     },
     {
       "frame": 5,
       "title": "Puerta CLI",
-      "start": 47.259,
-      "end": 54.956
+      "start": 48.899,
+      "end": 56.676
     },
     {
       "frame": 6,
       "title": "Un mismo puerto",
-      "start": 55.306,
-      "end": 60.149
+      "start": 57.026,
+      "end": 62.279
     },
     {
       "frame": 7,
       "title": "El reloj",
-      "start": 60.499,
-      "end": 65.941
+      "start": 62.629,
+      "end": 68.481
     },
     {
       "frame": 8,
       "title": "La seguridad en el borde",
-      "start": 66.291,
-      "end": 78.112
+      "start": 68.831,
+      "end": 81.062
     },
     {
       "frame": 9,
       "title": "El núcleo decide",
-      "start": 78.462,
-      "end": 86.402
+      "start": 81.412,
+      "end": 89.722
     },
     {
       "frame": 10,
       "title": "La retirada rechazada",
-      "start": 86.752,
-      "end": 92.53
+      "start": 90.072,
+      "end": 96.26
     },
     {
       "frame": 11,
       "title": "El repositorio intercambiable",
-      "start": 92.88,
-      "end": 106.09
+      "start": 96.61,
+      "end": 110.229
     },
     {
       "frame": 12,
       "title": "El outbox",
-      "start": 106.44,
-      "end": 112.838
+      "start": 110.579,
+      "end": 117.354
     },
     {
       "frame": 13,
       "title": "La agencia tributaria",
-      "start": 113.188,
-      "end": 118.383
+      "start": 117.704,
+      "end": 123.309
     },
     {
       "frame": 14,
       "title": "La prueba",
-      "start": 118.733,
-      "end": 132.634
+      "start": 123.659,
+      "end": 137.852
     },
     {
       "frame": 15,
       "title": "ArchUnit",
-      "start": 132.984,
-      "end": 140.708
+      "start": 138.202,
+      "end": 146.229
     },
     {
       "frame": 16,
       "title": "Cierre",
-      "start": 141.058,
-      "end": 145.25
+      "start": 146.579,
+      "end": 151.083
     }
   ]
 }

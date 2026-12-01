@@ -3,665 +3,665 @@
     "frame": 1,
     "text": "Una transferencia puede llegar",
     "start": 0.15,
-    "end": 2.006,
+    "end": 2.063,
     "id": "cap-001"
   },
   {
     "frame": 1,
     "text": "desde la web,",
-    "start": 2.006,
-    "end": 2.823,
+    "start": 2.063,
+    "end": 2.903,
     "id": "cap-002"
   },
   {
     "frame": 1,
     "text": "desde la API",
-    "start": 2.823,
-    "end": 3.779,
+    "start": 2.903,
+    "end": 3.861,
     "id": "cap-003"
   },
   {
     "frame": 1,
     "text": "o desde una tarea automática.",
-    "start": 3.779,
-    "end": 6.17,
+    "start": 3.861,
+    "end": 6.258,
     "id": "cap-004"
   },
   {
     "frame": 1,
     "text": "Por dentro,",
-    "start": 6.17,
-    "end": 6.567,
+    "start": 6.258,
+    "end": 6.835,
     "id": "cap-005"
   },
   {
     "frame": 1,
     "text": "monA Bank hace exactamente lo mismo.",
-    "start": 6.567,
-    "end": 9.164,
+    "start": 6.835,
+    "end": 9.248,
     "id": "cap-006"
   },
   {
     "frame": 1,
     "text": "Veamos por qué.",
-    "start": 9.164,
-    "end": 10.049,
+    "start": 9.248,
+    "end": 10.459,
     "id": "cap-007"
   },
   {
     "frame": 2,
     "text": "monA Bank sigue la arquitectura hexagonal.",
-    "start": 10.399,
-    "end": 12.774,
+    "start": 10.809,
+    "end": 13.267,
     "id": "cap-008"
   },
   {
     "frame": 2,
     "text": "En el centro,",
-    "start": 12.774,
-    "end": 14.428,
+    "start": 13.267,
+    "end": 14.927,
     "id": "cap-009"
   },
   {
     "frame": 2,
     "text": "el dominio:",
-    "start": 14.428,
-    "end": 14.522,
+    "start": 14.927,
+    "end": 15.035,
     "id": "cap-010"
   },
   {
     "frame": 2,
     "text": "las cuentas corrientes y sus reglas.",
-    "start": 14.522,
-    "end": 16.811,
+    "start": 15.035,
+    "end": 17.306,
     "id": "cap-011"
   },
   {
     "frame": 2,
     "text": "Alrededor,",
-    "start": 16.811,
-    "end": 17.437,
+    "start": 17.306,
+    "end": 19.499,
     "id": "cap-012"
   },
   {
     "frame": 2,
     "text": "la aplicación,",
-    "start": 17.437,
-    "end": 18.961,
+    "start": 19.499,
+    "end": 18.97,
     "id": "cap-013"
   },
   {
     "frame": 2,
     "text": "con sus puertos:",
-    "start": 18.961,
-    "end": 19.279,
+    "start": 18.97,
+    "end": 19.774,
     "id": "cap-014"
   },
   {
     "frame": 2,
     "text": "contratos que dicen qué",
-    "start": 19.279,
-    "end": 20.623,
+    "start": 19.774,
+    "end": 21.118,
     "id": "cap-015"
   },
   {
     "frame": 2,
     "text": "se le puede pedir al sistema",
-    "start": 20.623,
-    "end": 22.169,
+    "start": 21.118,
+    "end": 22.664,
     "id": "cap-016"
   },
   {
     "frame": 2,
     "text": "y qué necesita para responder.",
-    "start": 22.169,
-    "end": 23.917,
+    "start": 22.664,
+    "end": 24.411,
     "id": "cap-017"
   },
   {
     "frame": 2,
     "text": "Y fuera,",
-    "start": 23.917,
-    "end": 25.496,
+    "start": 24.411,
+    "end": 25.993,
     "id": "cap-018"
   },
   {
     "frame": 2,
     "text": "los adaptadores:",
-    "start": 25.496,
-    "end": 25.825,
+    "start": 25.993,
+    "end": 27.359,
     "id": "cap-019"
   },
   {
     "frame": 2,
     "text": "la tecnología.",
-    "start": 25.825,
-    "end": 26.749,
+    "start": 27.359,
+    "end": 27.569,
     "id": "cap-020"
   },
   {
     "frame": 3,
     "text": "Primera puerta:",
-    "start": 27.099,
-    "end": 28.135,
+    "start": 27.919,
+    "end": 29.039,
     "id": "cap-021"
   },
   {
     "frame": 3,
     "text": "la web.",
-    "start": 28.135,
-    "end": 29.013,
+    "start": 29.039,
+    "end": 29.918,
     "id": "cap-022"
   },
   {
     "frame": 3,
     "text": "El cliente inicia sesión en Auth0,",
-    "start": 29.013,
-    "end": 31.552,
+    "start": 29.918,
+    "end": 32.454,
     "id": "cap-023"
   },
   {
     "frame": 3,
     "text": "no en monA Bank,",
-    "start": 31.552,
-    "end": 32.798,
+    "start": 32.454,
+    "end": 33.653,
     "id": "cap-024"
   },
   {
     "frame": 3,
     "text": "rellena la transferencia y htmx actualiza",
-    "start": 32.798,
-    "end": 35.384,
+    "start": 33.653,
+    "end": 36.453,
     "id": "cap-025"
   },
   {
     "frame": 3,
     "text": "el saldo sin recargar la página.",
-    "start": 35.384,
-    "end": 37.323,
+    "start": 36.453,
+    "end": 38.553,
     "id": "cap-026"
   },
   {
     "frame": 4,
     "text": "Segunda puerta:",
-    "start": 37.673,
-    "end": 38.823,
+    "start": 38.903,
+    "end": 40.138,
     "id": "cap-027"
   },
   {
     "frame": 4,
     "text": "la API REST.",
-    "start": 38.823,
-    "end": 39.808,
+    "start": 40.138,
+    "end": 41.11,
     "id": "cap-028"
   },
   {
     "frame": 4,
     "text": "La misma transferencia llega como",
-    "start": 39.808,
-    "end": 41.921,
+    "start": 41.11,
+    "end": 43.229,
     "id": "cap-029"
   },
   {
     "frame": 4,
     "text": "un POST con un token",
-    "start": 41.921,
-    "end": 43.087,
+    "start": 43.229,
+    "end": 44.398,
     "id": "cap-030"
   },
   {
     "frame": 4,
     "text": "de acceso de Auth0.",
-    "start": 43.087,
-    "end": 44.252,
+    "start": 44.398,
+    "end": 45.567,
     "id": "cap-031"
   },
   {
     "frame": 4,
     "text": "El adaptador lo traduce",
-    "start": 44.252,
-    "end": 45.581,
+    "start": 45.567,
+    "end": 47.058,
     "id": "cap-032"
   },
   {
     "frame": 4,
     "text": "al usuario de monA Bank.",
-    "start": 45.581,
-    "end": 46.909,
+    "start": 47.058,
+    "end": 48.549,
     "id": "cap-033"
   },
   {
     "frame": 5,
     "text": "Tercera puerta:",
-    "start": 47.259,
-    "end": 48.37,
+    "start": 48.899,
+    "end": 50.095,
     "id": "cap-034"
   },
   {
     "frame": 5,
     "text": "la línea de comandos.",
-    "start": 48.37,
-    "end": 49.922,
+    "start": 50.095,
+    "end": 51.647,
     "id": "cap-035"
   },
   {
     "frame": 5,
     "text": "En modo demo,",
-    "start": 49.922,
-    "end": 50.536,
+    "start": 51.647,
+    "end": 52.21,
     "id": "cap-036"
   },
   {
     "frame": 5,
     "text": "un adaptador abre unas cuentas",
-    "start": 50.536,
-    "end": 52.517,
+    "start": 52.21,
+    "end": 54.212,
     "id": "cap-037"
   },
   {
     "frame": 5,
     "text": "de prueba y repite la misma operación.",
-    "start": 52.517,
-    "end": 54.956,
+    "start": 54.212,
+    "end": 56.676,
     "id": "cap-038"
   },
   {
     "frame": 6,
     "text": "Las tres puertas construyen",
-    "start": 55.306,
-    "end": 57.015,
+    "start": 57.026,
+    "end": 58.88,
     "id": "cap-039"
   },
   {
     "frame": 6,
     "text": "el mismo comando y llaman",
-    "start": 57.015,
-    "end": 58.511,
+    "start": 58.88,
+    "end": 60.502,
     "id": "cap-040"
   },
   {
     "frame": 6,
     "text": "al mismo puerto de entrada.",
-    "start": 58.511,
-    "end": 60.149,
+    "start": 60.502,
+    "end": 62.279,
     "id": "cap-041"
   },
   {
     "frame": 7,
     "text": "Hay una cuarta puerta",
-    "start": 60.499,
-    "end": 61.711,
+    "start": 62.629,
+    "end": 63.886,
     "id": "cap-042"
   },
   {
     "frame": 7,
     "text": "sin nadie detrás:",
-    "start": 61.711,
-    "end": 62.72,
+    "start": 63.886,
+    "end": 64.933,
     "id": "cap-043"
   },
   {
     "frame": 7,
     "text": "cada madrugada,",
-    "start": 62.72,
-    "end": 63.696,
+    "start": 64.933,
+    "end": 66.067,
     "id": "cap-044"
   },
   {
     "frame": 7,
     "text": "el reloj pide",
-    "start": 63.696,
-    "end": 64.444,
+    "start": 66.067,
+    "end": 66.872,
     "id": "cap-045"
   },
   {
     "frame": 7,
     "text": "la revisión de segmentos.",
-    "start": 64.444,
-    "end": 65.941,
+    "start": 66.872,
+    "end": 68.481,
     "id": "cap-046"
   },
   {
     "frame": 8,
     "text": "Y la seguridad vive",
-    "start": 66.291,
-    "end": 67.553,
+    "start": 68.831,
+    "end": 70.141,
     "id": "cap-047"
   },
   {
     "frame": 8,
     "text": "en el borde.",
-    "start": 67.553,
-    "end": 68.342,
+    "start": 70.141,
+    "end": 70.96,
     "id": "cap-048"
   },
   {
     "frame": 8,
     "text": "Auth0 y la política de seguridad",
-    "start": 68.342,
-    "end": 70.357,
+    "start": 70.96,
+    "end": 72.976,
     "id": "cap-049"
   },
   {
     "frame": 8,
     "text": "de contenidos están en los adaptadores;",
-    "start": 70.357,
-    "end": 72.893,
+    "start": 72.976,
+    "end": 75.515,
     "id": "cap-050"
   },
   {
     "frame": 8,
     "text": "la aplicación ni siquiera",
-    "start": 72.893,
-    "end": 74.554,
+    "start": 75.515,
+    "end": 77.177,
     "id": "cap-051"
   },
   {
     "frame": 8,
     "text": "conoce Spring Security,",
-    "start": 74.554,
-    "end": 76.138,
+    "start": 77.177,
+    "end": 78.763,
     "id": "cap-052"
   },
   {
     "frame": 8,
     "text": "y una regla",
-    "start": 76.138,
-    "end": 76.694,
+    "start": 78.763,
+    "end": 79.41,
     "id": "cap-053"
   },
   {
     "frame": 8,
     "text": "lo comprueba en cada build.",
-    "start": 76.694,
-    "end": 78.112,
+    "start": 79.41,
+    "end": 81.062,
     "id": "cap-054"
   },
   {
     "frame": 9,
     "text": "Dentro,",
-    "start": 78.462,
-    "end": 79.573,
+    "start": 81.412,
+    "end": 81.804,
     "id": "cap-055"
   },
   {
     "frame": 9,
     "text": "decide el dominio.",
-    "start": 79.573,
-    "end": 80.951,
+    "start": 81.804,
+    "end": 82.599,
     "id": "cap-056"
   },
   {
     "frame": 9,
     "text": "El servicio de transferencias",
-    "start": 80.951,
-    "end": 82.732,
+    "start": 82.599,
+    "end": 85.182,
     "id": "cap-057"
   },
   {
     "frame": 9,
     "text": "carga las dos cuentas,",
-    "start": 82.732,
-    "end": 84.033,
+    "start": 85.182,
+    "end": 87.07,
     "id": "cap-058"
   },
   {
     "frame": 9,
     "text": "y cada cuenta protege",
-    "start": 84.033,
-    "end": 85.251,
+    "start": 87.07,
+    "end": 88.434,
     "id": "cap-059"
   },
   {
     "frame": 9,
     "text": "sus propias reglas.",
-    "start": 85.251,
-    "end": 86.402,
+    "start": 88.434,
+    "end": 89.722,
     "id": "cap-060"
   },
   {
     "frame": 10,
     "text": "Si una retirada deja la cuenta",
-    "start": 86.752,
-    "end": 88.358,
+    "start": 90.072,
+    "end": 91.722,
     "id": "cap-061"
   },
   {
     "frame": 10,
     "text": "por debajo de lo permitido,",
-    "start": 88.358,
-    "end": 89.836,
+    "start": 91.722,
+    "end": 93.24,
     "id": "cap-062"
   },
   {
     "frame": 10,
     "text": "el dominio la rechaza",
-    "start": 89.836,
-    "end": 91.183,
+    "start": 93.24,
+    "end": 94.75,
     "id": "cap-063"
   },
   {
     "frame": 10,
     "text": "y el saldo no se mueve.",
-    "start": 91.183,
-    "end": 92.53,
+    "start": 94.75,
+    "end": 96.26,
     "id": "cap-064"
   },
   {
     "frame": 11,
     "text": "Para guardar,",
-    "start": 92.88,
-    "end": 93.89,
+    "start": 96.61,
+    "end": 97.651,
     "id": "cap-065"
   },
   {
     "frame": 11,
     "text": "el dominio solo conoce un puerto.",
-    "start": 93.89,
-    "end": 95.559,
+    "start": 97.651,
+    "end": 99.323,
     "id": "cap-066"
   },
   {
     "frame": 11,
     "text": "En producción lo implementa",
-    "start": 95.559,
-    "end": 97.958,
+    "start": 99.323,
+    "end": 101.747,
     "id": "cap-067"
   },
   {
     "frame": 11,
     "text": "JPA sobre PostgreSQL,",
-    "start": 97.958,
-    "end": 99.857,
+    "start": 101.747,
+    "end": 103.667,
     "id": "cap-068"
   },
   {
     "frame": 11,
     "text": "en Neon;",
-    "start": 99.857,
-    "end": 101.622,
+    "start": 103.667,
+    "end": 105.434,
     "id": "cap-069"
   },
   {
     "frame": 11,
     "text": "en local,",
-    "start": 101.622,
-    "end": 101.126,
+    "start": 105.434,
+    "end": 106.525,
     "id": "cap-070"
   },
   {
     "frame": 11,
     "text": "H2;",
-    "start": 101.126,
-    "end": 102.715,
+    "start": 106.525,
+    "end": 105.371,
     "id": "cap-071"
   },
   {
     "frame": 11,
     "text": "y en los tests,",
-    "start": 102.715,
-    "end": 102.388,
+    "start": 105.371,
+    "end": 107.751,
     "id": "cap-072"
   },
   {
     "frame": 11,
     "text": "un doble en memoria.",
-    "start": 102.388,
-    "end": 103.938,
+    "start": 107.751,
+    "end": 107.887,
     "id": "cap-073"
   },
   {
     "frame": 11,
     "text": "El núcleo no nota la diferencia.",
-    "start": 103.938,
-    "end": 106.09,
+    "start": 107.887,
+    "end": 110.229,
     "id": "cap-074"
   },
   {
     "frame": 12,
     "text": "Los eventos del dominio salen",
-    "start": 106.44,
-    "end": 108.615,
+    "start": 110.579,
+    "end": 112.793,
     "id": "cap-075"
   },
   {
     "frame": 12,
     "text": "por otro puerto a una tabla outbox,",
-    "start": 108.615,
-    "end": 111.138,
+    "start": 112.793,
+    "end": 115.361,
     "id": "cap-076"
   },
   {
     "frame": 12,
     "text": "en la misma transacción,",
-    "start": 111.138,
-    "end": 111.191,
+    "start": 115.361,
+    "end": 115.61,
     "id": "cap-077"
   },
   {
     "frame": 12,
     "text": "y un relay los entrega después.",
-    "start": 111.191,
-    "end": 112.838,
+    "start": 115.61,
+    "end": 117.354,
     "id": "cap-078"
   },
   {
     "frame": 13,
     "text": "Para saber si",
-    "start": 113.188,
-    "end": 113.852,
+    "start": 117.704,
+    "end": 118.421,
     "id": "cap-079"
   },
   {
     "frame": 13,
     "text": "un cliente tiene ingresos altos,",
-    "start": 113.852,
-    "end": 115.544,
+    "start": 118.421,
+    "end": 120.246,
     "id": "cap-080"
   },
   {
     "frame": 13,
     "text": "el dominio pregunta",
-    "start": 115.544,
-    "end": 116.571,
+    "start": 120.246,
+    "end": 121.354,
     "id": "cap-081"
   },
   {
     "frame": 13,
     "text": "a una agencia tributaria simulada.",
-    "start": 116.571,
-    "end": 118.383,
+    "start": 121.354,
+    "end": 123.309,
     "id": "cap-082"
   },
   {
     "frame": 14,
     "text": "Otro ejemplo de la abstracción",
-    "start": 118.733,
-    "end": 120.725,
+    "start": 123.659,
+    "end": 125.652,
     "id": "cap-083"
   },
   {
     "frame": 14,
     "text": "de la arquitectura es la seguridad.",
-    "start": 120.725,
-    "end": 123.024,
+    "start": 125.652,
+    "end": 127.953,
     "id": "cap-084"
   },
   {
     "frame": 14,
     "text": "Hemos añadido el inicio",
-    "start": 123.024,
-    "end": 124.611,
+    "start": 127.953,
+    "end": 129.54,
     "id": "cap-085"
   },
   {
     "frame": 14,
     "text": "de sesión con Auth0,",
-    "start": 124.611,
-    "end": 125.959,
+    "start": 129.54,
+    "end": 130.89,
     "id": "cap-086"
   },
   {
     "frame": 14,
     "text": "el alta,",
-    "start": 125.959,
-    "end": 126.853,
+    "start": 130.89,
+    "end": 131.784,
     "id": "cap-087"
   },
   {
     "frame": 14,
     "text": "los tokens de la API",
-    "start": 126.853,
-    "end": 127.904,
+    "start": 131.784,
+    "end": 132.887,
     "id": "cap-088"
   },
   {
     "frame": 14,
     "text": "y la política de seguridad sin cambiar",
-    "start": 127.904,
-    "end": 130.006,
+    "start": 132.887,
+    "end": 135.094,
     "id": "cap-089"
   },
   {
     "frame": 14,
     "text": "un solo archivo del dominio ni",
-    "start": 130.006,
-    "end": 131.649,
+    "start": 135.094,
+    "end": 136.818,
     "id": "cap-090"
   },
   {
     "frame": 14,
     "text": "de la aplicación.",
-    "start": 131.649,
-    "end": 132.634,
+    "start": 136.818,
+    "end": 137.852,
     "id": "cap-091"
   },
   {
     "frame": 15,
     "text": "Y para que siga así,",
-    "start": 132.984,
-    "end": 134.324,
+    "start": 138.202,
+    "end": 139.625,
     "id": "cap-092"
   },
   {
     "frame": 15,
     "text": "veintiuna reglas de ArchUnit comprueban",
-    "start": 134.324,
-    "end": 136.753,
+    "start": 139.625,
+    "end": 142.137,
     "id": "cap-093"
   },
   {
     "frame": 15,
     "text": "en cada build que todas las dependencias",
-    "start": 136.753,
-    "end": 139.112,
+    "start": 142.137,
+    "end": 144.578,
     "id": "cap-094"
   },
   {
     "frame": 15,
     "text": "apuntan hacia el hexágono.",
-    "start": 139.112,
-    "end": 140.708,
+    "start": 144.578,
+    "end": 146.229,
     "id": "cap-095"
   }
 ]
