@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-01
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~90 min (10 tasks)
 
 ## Goal
@@ -53,7 +53,7 @@ Technical decisions of this plan:
 
 ## Tasks
 
-### [ ] T0 — Contract (~10 min)
+### [x] T0 — Contract (~10 min)
 
 - **Side:** both
 - **Layer:** docs · resources
@@ -64,7 +64,7 @@ Technical decisions of this plan:
   2. Create both bundles with those keys and add `spring.messages.basename=i18n/messages`, `spring.messages.encoding=UTF-8` and `spring.messages.fallback-to-system-locale=false`.
   3. backend-dev and web-dev review and agree on it. Freeze it in a commit.
 - **Acceptance criteria:**
-  - [ ] Contract agreed and frozen in a commit; `./mvnw verify` green with the bundles in place.
+  - [x] Contract agreed and frozen in a commit; `./mvnw verify` green with the bundles in place.
 
 ### [ ] T1 — ADR 0029 and the language convention (~10 min)
 
