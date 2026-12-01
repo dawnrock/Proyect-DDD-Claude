@@ -102,7 +102,7 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [x] `./mvnw test -Dtest=MessageBundlesTests` green, and red naming the key when one is missing.
 
-### [ ] T3 — Locale resolution (~10 min)
+### [x] T3 — Locale resolution (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in
@@ -123,7 +123,7 @@ Technical decisions of this plan:
      - An unsupported cookie value → falls back to `Accept-Language`.
      - Setting `xx` keeps the previous locale.
 - **Acceptance criteria:**
-  - [ ] `LocaleResolutionTests` green; `HexagonalArchitectureTests` still green.
+  - [x] `LocaleResolutionTests` green; `HexagonalArchitectureTests` still green.
 
 ### [ ] T4 — Locale on real requests, REST and web (~10 min)
 

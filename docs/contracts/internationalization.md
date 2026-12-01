@@ -38,7 +38,7 @@ The same resolver serves the API and the web, because they share the `Dispatcher
 
 An unsupported or malformed value never causes a 400 or 500.
 
-The **cookie** is `lang`, holds the language tag (`en`), and lasts one year. It is `HttpOnly`, `SameSite=Lax`, and `Secure` when the request is secure.
+The **cookie** is `lang`, holds the language tag (`en`), and lasts one year. It is `HttpOnly` and `SameSite=Lax`.
 
 ## Message bundles
 
@@ -103,4 +103,4 @@ The selector:
 
 ## Changes
 
-- —
+- 2026-12-01 (lead, T3): the cookie is not marked `Secure`. `CookieLocaleResolver` takes a fixed flag, not one per request, and the cookie holds no secret. A malformed cookie is ignored (`rejectInvalidCookies=false`) instead of failing the request.

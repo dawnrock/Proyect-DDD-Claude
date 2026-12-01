@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.dawnrock.ddd.adapter.in.SupportedLocales;
+
 /**
  * Guarda de los ficheros de mensajes (#223, ADR 0029): cada traducción tiene exactamente las claves de
  * {@code messages.properties} (el español, idioma por defecto), ninguna vacía, y solo hay ficheros de idiomas
@@ -31,8 +33,6 @@ class MessageBundlesTests {
     private static final Path BUNDLES = Path.of("src/main/resources/i18n");
     private static final Path DEFAULT_BUNDLE = BUNDLES.resolve("messages.properties");
     private static final Pattern TRANSLATION = Pattern.compile("messages_([a-z]{2})\\.properties");
-    /** Idiomas soportados además del español; se sustituye por {@code SupportedLocales} cuando exista. */
-    private static final List<Locale> SUPPORTED = List.of(Locale.of("es"), Locale.of("en"));
 
     static Stream<Path> translations() throws IOException {
         try (Stream<Path> files = Files.list(BUNDLES)) {
@@ -78,7 +78,7 @@ class MessageBundlesTests {
         Matcher matcher = TRANSLATION.matcher(translation.getFileName().toString());
         assertThat(matcher.matches()).isTrue();
 
-        assertThat(SUPPORTED).extracting(Locale::getLanguage).contains(matcher.group(1));
+        assertThat(SupportedLocales.all()).extracting(Locale::getLanguage).contains(matcher.group(1));
     }
 
     @Test
