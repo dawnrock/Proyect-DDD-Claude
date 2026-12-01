@@ -47,6 +47,19 @@ class LimitKeysTests {
         assertThat(LimitKeys.of("::ffff:203.0.113.5")).isEqualTo("203.0.113.5");
     }
 
+    @Test
+    @DisplayName("En el borde del /64, una dirección que solo cambia en el cuarto grupo ya es de otro /64")
+    void anAddressThatOnlyChangesInTheFourthGroupIsInAnotherSlash64() {
+        assertThat(LimitKeys.of("2001:db8:1:2:ffff:ffff:ffff:ffff")).isEqualTo("2001:db8:1:2::/64");
+        assertThat(LimitKeys.of("2001:db8:1:3::")).isEqualTo("2001:db8:1:3::/64");
+    }
+
+    @Test
+    @DisplayName("Una IPv6 con zona (fe80::1%eth0) no es una IP literal para el límite y se queda como está")
+    void anIpv6WithAZoneStaysAsItIs() {
+        assertThat(LimitKeys.of("fe80::1%eth0")).isEqualTo("fe80::1%eth0");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"localhost", "example.com", "no es una ip", "1:2", ""})
     @DisplayName("Lo que no es una IP literal se queda como está, sin consultar el DNS")

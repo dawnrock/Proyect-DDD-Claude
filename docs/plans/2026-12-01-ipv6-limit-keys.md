@@ -6,7 +6,7 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-01
 - **Status:** in progress
-- **Total estimate:** ~30 min (4 tasks)
+- **Total estimate:** ~35 min (5 tasks)
 
 ## Goal
 
@@ -75,6 +75,18 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
   3. One line in `decisiones.md`.
 - **Acceptance criteria:**
   - [x] No document says any more that a /64 can rotate addresses past the limits.
+
+### [x] T5 — Review fixes (~5 min)
+
+- **Layer:** adapter.in
+- **Files:** `LimitKeys.java`, `LimitKeysTests.java`, `LoginAttempts.java`, `LoginAttemptsTests.java`
+- **Depends on:** T4
+- **What to do:** the `revisor-ddd` review found no blocking issue; its improvements:
+  1. Tests for `succeeded` and `released` from another address of the same /64 (validated by sabotage: with the raw IP in `undoLast` both go red).
+  2. Tests for the /64 border and for an IPv6 with a zone id (`fe80::1%eth0`, left as is); the Javadoc says that the zone, the compatible `::a.b.c.d` form and NAT64 are not folded to IPv4, and that the IP is never `null`.
+  3. `LoginAttempts.tryAttempt` computes the key once.
+- **Acceptance criteria:**
+  - [x] New tests green; the sabotage turned them red.
 
 ## Global acceptance criteria
 

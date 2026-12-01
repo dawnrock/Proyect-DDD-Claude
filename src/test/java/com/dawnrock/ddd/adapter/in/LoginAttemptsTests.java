@@ -166,6 +166,31 @@ class LoginAttemptsTests {
             assertThat(attempts.lockedFor(ADA, SAME_64_PREFIX + "abcd")).contains(Duration.ofMinutes(30));
             assertThat(attempts.lockedFor(ADA, OTHER_64)).isEmpty();
         }
+
+        @Test
+        @DisplayName("Un acceso correcto desde otra dirección del /64 devuelve la reserva de ese /64")
+        void aSuccessFromAnotherAddressOfTheSlash64GivesBackItsReservation() {
+            for (int i = 1; i <= 9; i++) {
+                attempts.tryAttempt("usuario" + i, SAME_64_PREFIX + i);
+            }
+            attempts.tryAttempt(ADA, SAME_64_PREFIX + "a");
+
+            attempts.succeeded(ADA, SAME_64_PREFIX + "b");
+
+            assertThat(attempts.lockedFor("grace", SAME_64_PREFIX + "c")).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Un intento liberado desde otra dirección del /64 no cuenta como fallo del usuario ni del /64")
+        void aReleasedAttemptFromAnotherAddressOfTheSlash64DoesNotCount() {
+            attempts.tryAttempt(ADA, SAME_64_PREFIX + "1");
+            attempts.tryAttempt(ADA, SAME_64_PREFIX + "2");
+            attempts.tryAttempt(ADA, SAME_64_PREFIX + "3");
+
+            attempts.released(ADA, SAME_64_PREFIX + "4");
+
+            assertThat(attempts.lockedFor(ADA, SAME_64_PREFIX + "5")).isEmpty();
+        }
     }
 
     @Test

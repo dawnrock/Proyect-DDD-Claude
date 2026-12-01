@@ -62,13 +62,14 @@ public class LoginAttempts {
      * pareja y de la IP y devuelve vacío.
      */
     public synchronized Optional<Duration> tryAttempt(String username, String ip) {
-        Optional<Duration> locked = lockedFor(username, ip);
+        String key = LimitKeys.of(ip);
+        Optional<Duration> locked = lockedFor(username, key);
         if (locked.isPresent()) {
             return locked;
         }
         Instant now = clock.instant();
-        record(byUserAndIp, pairKey(username, ip), properties.maxPerUser(), now);
-        record(byIp, LimitKeys.of(ip), properties.maxPerIp(), now);
+        record(byUserAndIp, pairKey(username, key), properties.maxPerUser(), now);
+        record(byIp, key, properties.maxPerIp(), now);
         pruneNowAndThen(now);
         return Optional.empty();
     }

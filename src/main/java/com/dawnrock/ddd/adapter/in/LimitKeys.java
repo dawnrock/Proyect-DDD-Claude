@@ -12,7 +12,9 @@ import java.util.StringJoiner;
  * ({@code ::ffff:a.b.c.d}) cuenta como la IPv4.
  *
  * <p>Lo que no es una IP literal (no debería llegar: {@link ClientIpResolver} da la dirección de la conexión o una IP ya
- * validada) se devuelve tal cual, y nunca se consulta el DNS.
+ * validada) se devuelve tal cual, y nunca se consulta el DNS; también una IPv6 con zona ({@code fe80::1%eth0}), que
+ * solo aparece en conexiones locales. Las otras formas de IPv4 dentro de IPv6 (la compatible {@code ::a.b.c.d}, NAT64)
+ * cuentan por su /64 como cualquier IPv6. La IP nunca es {@code null}: la da la conexión.
  */
 final class LimitKeys {
 
