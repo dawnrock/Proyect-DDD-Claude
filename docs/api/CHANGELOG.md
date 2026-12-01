@@ -2,6 +2,16 @@
 
 Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](../adr/0014-contract-versioning.md) (major for an incompatible change as `oasdiff breaking` reports it, minor for a compatible addition, patch for documentation only). The CI checks the bump on every pull request.
 
+## 2.4.0 · 2026-12-01 (#223)
+
+Compatible addition ([ADR 0029](../adr/0029-internationalization.md)).
+
+- **New optional header `Accept-Language`** (`components.parameters.AcceptLanguage`) on every operation: the preferred language of the response texts.
+  - Supported languages: `es`, the default, and `en`.
+  - The best supported match wins. An unsupported or malformed value falls back to `es` and never fails the request.
+  - The web's `lang` cookie, when present, takes precedence.
+- **No response changes yet.** From #224, the error texts (`ProblemDetail`) follow this header.
+
 ## 2.3.1 · 2026-11-27 (#199)
 
 Documentation only ([ADR 0024](../adr/0024-oauth2-oidc-auth0.md)).

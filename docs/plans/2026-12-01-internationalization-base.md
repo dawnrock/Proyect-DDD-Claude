@@ -190,7 +190,7 @@ Technical decisions of this plan:
   - [ ] The selector shows on the doors screen, login form, sign-up and account pages: codes below `md`, full names from `md` up, checked at 375 px and 1024 px in T9.
   - [x] It works without JavaScript (a plain link) and with `hx-boost` (no full reload, same page).
 
-### [ ] T8 — OpenAPI: `Accept-Language` (~10 min)
+### [x] T8 — OpenAPI: `Accept-Language` (~10 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -204,7 +204,7 @@ Technical decisions of this plan:
   2. A reference from every operation.
   3. `info.version` 2.3.1 → **2.4.0** (a compatible addition, ADR 0014), a CHANGELOG entry and `npx @redocly/cli lint docs/api/openapi.yaml`.
 - **Acceptance criteria:**
-  - [ ] Lint with no errors; `node scripts/contract-test.mjs` passes, with Schemathesis fuzzing the header without 500s.
+  - [x] Lint with no errors; `node scripts/contract-test.mjs` passes, with Schemathesis fuzzing the header without 500s.
 
 ### [ ] T9 — Integration and project status (~10 min)
 
