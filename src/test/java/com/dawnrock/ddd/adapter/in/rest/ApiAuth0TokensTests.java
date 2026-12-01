@@ -166,7 +166,7 @@ class ApiAuth0TokensTests {
                         .header(HttpHeaders.AUTHORIZATION, bearer(TestAuth0Tenant.accessToken("auth0|nadie"))))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer error=\"invalid_token\"")))
-                .andExpect(jsonPath("$.detail").value(Auth0AccessTokens.UNLINKED_DETAIL));
+                .andExpect(jsonPath("$.detail").value("La identidad de Auth0 no está vinculada a ningún usuario: entra una vez en la web con Auth0 para vincularla"));
         verifyNoInteractions(queries);
     }
 
@@ -190,7 +190,7 @@ class ApiAuth0TokensTests {
                     .andExpect(status().isUnauthorized())
                     .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE,
                             startsWith("Bearer error=\"invalid_token\"")))
-                    .andExpect(jsonPath("$.detail").value(ApiSecurityConfig.INVALID_TOKEN_DETAIL));
+                    .andExpect(jsonPath("$.detail").value("El token no es válido o ha caducado"));
         }
         verifyNoInteractions(queries);
     }

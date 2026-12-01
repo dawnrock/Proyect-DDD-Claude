@@ -103,7 +103,7 @@ class LocalTokensDisabledTests {
     void withoutTokenResponds401PointingToAuth0() throws Exception {
         mvc.perform(get("/api/accounts"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.detail").value(ApiSecurityConfig.MISSING_AUTH0_TOKEN_DETAIL))
+                .andExpect(jsonPath("$.detail").value("Hace falta autenticarse para usar la API: inicia sesión con Auth0 y envía su token de acceso como Bearer"))
                 .andExpect(jsonPath("$.detail").value(containsString("Auth0")))
                 .andExpect(jsonPath("$.detail").value(not(containsString("/api/auth/token"))));
     }

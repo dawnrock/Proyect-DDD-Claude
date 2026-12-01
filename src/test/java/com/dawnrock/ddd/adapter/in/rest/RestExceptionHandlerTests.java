@@ -98,6 +98,7 @@ class RestExceptionHandlerTests {
                     .andExpect(status().isBadRequest())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                     .andExpect(jsonPath("$.title").value("Petición no válida"))
+                    .andExpect(jsonPath("$.detail").value("La petición tiene 2 campo(s) no válido(s)"))
                     .andExpect(jsonPath("$.errors.holderName").exists())
                     .andExpect(jsonPath("$.errors.amount").exists());
         }

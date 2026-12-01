@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-01
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~140 min (15 tasks)
 
 ## Goal
@@ -94,7 +94,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 
 ## Tasks
 
-### [ ] T1 — Characterization of today's error texts (~10 min)
+### [x] T1 — Characterization of today's error texts (~10 min)
 
 - **Layer:** tests
 - **Files:** `src/test/java/com/dawnrock/ddd/adapter/in/rest/RestExceptionHandlerTests.java` (or the existing REST tests), `src/test/java/com/dawnrock/ddd/adapter/in/web/*ControllerTests.java`
@@ -106,7 +106,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   2. Add the missing ones, written with **literal** Spanish texts rather than the constants that will disappear.
   3. These tests must stay green unchanged until the end.
 - **Acceptance criteria:**
-  - [ ] Every branch listed has a Spanish characterization test; each new one was seen red by changing its text and reverting.
+  - [x] Every branch listed has a Spanish characterization test; each new one was seen red by changing its text and reverting.
 
 ### [ ] T2 — `Translatable` and `DomainException` with code (~10 min)
 

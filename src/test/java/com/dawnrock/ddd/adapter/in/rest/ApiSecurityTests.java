@@ -188,7 +188,7 @@ class ApiSecurityTests {
                     .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Bearer"))
                     .andExpect(jsonPath("$.title").value("No autenticado"))
                     // Con autenticación local, el token se pide a la propia API (#199)
-                    .andExpect(jsonPath("$.detail").value(ApiSecurityConfig.MISSING_TOKEN_DETAIL));
+                    .andExpect(jsonPath("$.detail").value("Hace falta autenticarse para usar la API: pide un token en POST /api/auth/token y envíalo como Bearer"));
             verifyNoInteractions(queries);
         }
 
