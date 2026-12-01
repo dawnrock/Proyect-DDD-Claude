@@ -29,12 +29,11 @@
   - **In-memory counters:** they reset on restart and are not shared if the service ever runs several instances.
   - **Shared IPs:** a network behind one IP (NAT) is blocked as a whole after 10 failures.
   - **Clients on internal addresses:** the internal ranges are trusted proxies, so a client that reached the container from one of them could choose the IP that counts. On Render clients only arrive through Cloudflare and Render's proxy (#130 and #133 reviews).
-  - **IPv6 clients:** the per-IP counter keys on the full /128 address, so a client with a /64 can rotate addresses to get past `max-per-ip` (the user + IP limit has the same gap). Grouping IPv6 addresses by /64 would close it (#133 review).
 - **Sign-up limit (#131, ADR 0018):**
   - **Global cap as a denial of service:** someone with many IPs can fill the 50 sign-ups per hour and stop legitimate sign-ups for up to an hour (accepted: it keeps the memory bounded).
-  - **Probing counter without a global cap (#139 review):** failures free their sign-up slot, so they do not use `max-total`; someone with many IPs (rotating IPv6 addresses, for example) can grow the failures map, up to 10 instants per IP for an hour, pruned every 1,000 operations. Each failure needs a taken username or an existing document; a cap on the number of IPs in the map would bound it.
+  - **Probing counter without a global cap (#139 review):** failures free their sign-up slot, so they do not use `max-total`; someone with many IPs (many IPv4 addresses or many IPv6 /64 prefixes, since #234) can grow the failures map, up to 10 instants per IP for an hour, pruned every 1,000 operations. Each failure needs a taken username or an existing document; a cap on the number of IPs in the map would bound it.
   - **`release` is not tied to its reservation:** it removes the last instant of the IP and of the total, not the one reserved; with a window much shorter than a sign-up it could give back another reservation. Harmless with the 1 h window; `tryReserve` could return the reserved `Instant` (#131 review).
-  - **In memory and shared IPs:** same as the login limit (reset on restart, one instance, a NAT shares the quota of 3); the per-IP counter has the same IPv6 /64 gap, bounded by the global cap.
+  - **In memory and shared IPs:** same as the login limit (reset on restart, one instance, a NAT or a shared IPv6 /64 shares the quota of 3).
 - **Web login with Auth0 (#196, ADR 0024):**
   - **Tried on Render on 2026-11-27:** the user signed in with Auth0 and linked their user (the first try failed once with no trace; see «Realistic mode»). Not confirmed yet whether Auth0 accepts `post_logout_redirect_uri` with `?logout` against *Allowed Logout URLs*; the guide says how to fix it if it does not.
   - **No unlinking and no linking from a signed-in session;** the foreign key to `users` stops deleting a linked user (no user deletion exists yet).
