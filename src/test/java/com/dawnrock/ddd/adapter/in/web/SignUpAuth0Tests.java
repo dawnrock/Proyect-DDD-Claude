@@ -53,6 +53,7 @@ import com.dawnrock.ddd.domain.model.InsufficientInitialDepositException;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.TaxId;
 import com.dawnrock.ddd.adapter.in.PendingIdentity;
+import com.dawnrock.ddd.adapter.in.UnverifiedEmailException;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.SignUpLimit;
 import com.dawnrock.ddd.adapter.in.TestUsers;
@@ -125,6 +126,49 @@ class SignUpAuth0Tests {
         completeStep1();
         mvc.perform(post("/signup/access").session(session).param("username", "ada"))
                 .andExpect(redirectedUrl("/signup/account"));
+    }
+
+    @Nested
+    @DisplayName("Con el correo sin verificar en Auth0 (#233)")
+    class UnverifiedEmail {
+
+        private PendingIdentity unverified() {
+            return new PendingIdentity("auth0", "auth0|abc123", "ada@example.com", false,
+                    clock.instant().minusSeconds(60));
+        }
+
+        @Test
+        @DisplayName("GET /signup?auth0 no arranca el asistente: explica que hay que confirmar el correo y volver a entrar")
+        void theWizardDoesNotStartAndExplainsHowToConfirmTheEmail() throws Exception {
+            session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE, unverified());
+
+            String html = mvc.perform(get("/signup?auth0").session(session))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("signup/verify-email"))
+                    .andReturn().getResponse().getContentAsString();
+
+            assertThat(html).contains("Confirma tu correo").contains("ada@example.com")
+                    .containsPattern("<a [^>]*href=\"/oauth2/authorization/auth0\"[^>]*>")
+                    .doesNotContain("Paso 1 de 3");
+            assertThat(formInSession() == null || !formInSession().isExternalIdentity()).isTrue();
+            assertThat(pendingInSession()).isNull();
+        }
+
+        @Test
+        @DisplayName("Si el alta lo rechaza por el correo, enseña la misma página y no queda nada en la sesión")
+        void whenTheRegistrationRejectsTheEmailItShowsTheSamePage() throws Exception {
+            startAuth0Wizard();
+            completeStep2();
+            when(registration.registerWithExternalIdentity(any(SignUpCommand.class), any(PendingIdentity.class),
+                    any())).thenThrow(new UnverifiedEmailException("auth0"));
+
+            mvc.perform(post("/signup/account").session(session).param("initialDeposit", "100.00")
+                            .param("currency", "EUR").param("conditionsAccepted", "true"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("signup/verify-email"));
+
+            assertThat(pendingInSession()).isNull();
+        }
     }
 
     @Nested

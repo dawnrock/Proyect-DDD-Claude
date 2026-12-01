@@ -56,7 +56,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
 - **Acceptance criteria:**
   - [x] Tests green after red; the new key exists in Spanish and English and `ErrorCatalogueTests` has its sample.
 
-### [ ] T3 — The wizard tells the customer to confirm the e-mail (~10 min)
+### [x] T3 — The wizard tells the customer to confirm the e-mail (~10 min)
 
 - **Layer:** adapter.in.web
 - **Files:** `SignUpController.java`, `templates/signup/verify-email.html`, `SignUpAuth0Tests.java`
@@ -65,7 +65,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
   1. Test first: `GET /signup?auth0` with an unverified pending identity shows the confirm-your-e-mail page (no form), with a way back to Auth0 to sign in again; a verified one starts the wizard as today. If the registration still throws `UnverifiedEmailException` (identity changed in between), the same page.
   2. Implement it; the page follows the brand UI (ADR 0023).
 - **Acceptance criteria:**
-  - [ ] MockMvc tests green after red.
+  - [x] MockMvc tests green after red. The Auth0-only failures (expired, unverified, already linked) moved from `register` to `registerWithAuth0`, so `register` stays under PMD's cyclomatic-complexity limit.
 
 ### [ ] T4 — The e-mail is fixed in Auth0 mode (~5 min)
 
