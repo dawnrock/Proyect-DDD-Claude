@@ -10,6 +10,7 @@ import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /** Contadores de intentos fallidos de inicio de sesión (#130, ADR 0017): 3 por usuario e IP, 10 por IP, 30 minutos. */
@@ -135,6 +136,36 @@ class LoginAttemptsTests {
         attempts.tryAttempt(ADA, IP);
 
         assertThat(attempts.lockedFor(ADA, IP)).isEmpty();
+    }
+
+    @Nested
+    @DisplayName("Con IPv6, las direcciones de un mismo /64 cuentan como una sola IP (#234)")
+    class Ipv6 {
+
+        private static final String SAME_64_PREFIX = "2001:db8:1:2::";
+        private static final String OTHER_64 = "2001:db8:1:3::1";
+
+        @Test
+        @DisplayName("10 fallos repartidos entre direcciones del /64 lo bloquean entero, pero no otro /64")
+        void tenFailuresSpreadOverTheSlash64LockItWhole() {
+            for (int i = 1; i <= 10; i++) {
+                attempts.tryAttempt("usuario" + i, SAME_64_PREFIX + i);
+            }
+
+            assertThat(attempts.lockedFor("grace", SAME_64_PREFIX + "ffff")).contains(Duration.ofMinutes(30));
+            assertThat(attempts.lockedFor("grace", OTHER_64)).isEmpty();
+        }
+
+        @Test
+        @DisplayName("3 fallos de un usuario desde direcciones del mismo /64 lo bloquean en todo el /64")
+        void threeFailuresOfAUserFromTheSlash64LockTheUserThere() {
+            for (int i = 1; i <= 3; i++) {
+                attempts.tryAttempt(ADA, SAME_64_PREFIX + i);
+            }
+
+            assertThat(attempts.lockedFor(ADA, SAME_64_PREFIX + "abcd")).contains(Duration.ofMinutes(30));
+            assertThat(attempts.lockedFor(ADA, OTHER_64)).isEmpty();
+        }
     }
 
     @Test

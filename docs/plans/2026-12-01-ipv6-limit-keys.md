@@ -42,7 +42,7 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
 - **Acceptance criteria:**
   - [x] `LimitKeysTests` green; red first because the class does not exist.
 
-### [ ] T2 — Login attempts count IPv6 by /64 (~5 min)
+### [x] T2 — Login attempts count IPv6 by /64 (~5 min)
 
 - **Layer:** adapter.in
 - **Files:** `LoginAttempts.java`, `LoginAttemptsTests.java`
@@ -51,7 +51,7 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
   1. Test first: 10 failures spread over addresses of one /64 lock the whole /64 and not another /64; 3 failures of a user from two addresses of one /64 lock the user there.
   2. Key both counters on `LimitKeys.of(ip)`.
 - **Acceptance criteria:**
-  - [ ] The new tests fail before the change and pass after it; the existing IPv4 tests stay green.
+  - [x] The new tests fail before the change and pass after it; the existing IPv4 tests stay green.
 
 ### [ ] T3 — Sign-up limit counts IPv6 by /64 (~5 min)
 

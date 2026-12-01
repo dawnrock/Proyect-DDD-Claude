@@ -14,7 +14,7 @@ import java.util.Optional;
  * Intentos recientes de inicio de sesión, en memoria (#130, ADR 0017). Bloquea la pareja usuario e IP tras
  * {@link LoginAttemptsProperties#maxPerUser()} fallos y la IP entera tras {@link LoginAttemptsProperties#maxPerIp()},
  * durante {@link LoginAttemptsProperties#lockout()} desde el último fallo. Un fallo deja de contar cuando es más antiguo
- * que esa misma ventana.
+ * que esa misma ventana. La IP cuenta por su {@linkplain LimitKeys clave}: una IPv6, por su prefijo /64 (#234).
  *
  * <p>Cada intento se <em>reserva</em> como fallo al empezar ({@link #tryAttempt}), antes de comprobar la contraseña, y
  * en la misma operación atómica que mira el bloqueo: así una ráfaga de peticiones simultáneas no prueba más contraseñas
@@ -50,7 +50,7 @@ public class LoginAttempts {
     public synchronized Optional<Duration> lockedFor(String username, String ip) {
         Instant now = clock.instant();
         Optional<Duration> pair = remaining(byUserAndIp, pairKey(username, ip), properties.maxPerUser(), now);
-        Optional<Duration> address = remaining(byIp, ip, properties.maxPerIp(), now);
+        Optional<Duration> address = remaining(byIp, LimitKeys.of(ip), properties.maxPerIp(), now);
         if (pair.isPresent() && address.isPresent()) {
             return Optional.of(pair.get().compareTo(address.get()) >= 0 ? pair.get() : address.get());
         }
@@ -68,7 +68,7 @@ public class LoginAttempts {
         }
         Instant now = clock.instant();
         record(byUserAndIp, pairKey(username, ip), properties.maxPerUser(), now);
-        record(byIp, ip, properties.maxPerIp(), now);
+        record(byIp, LimitKeys.of(ip), properties.maxPerIp(), now);
         pruneNowAndThen(now);
         return Optional.empty();
     }
@@ -76,13 +76,13 @@ public class LoginAttempts {
     /** El intento acertó: se borran los fallos de la pareja y se devuelve la reserva de la IP. */
     public synchronized void succeeded(String username, String ip) {
         byUserAndIp.remove(pairKey(username, ip));
-        undoLast(byIp, ip);
+        undoLast(byIp, LimitKeys.of(ip));
     }
 
     /** El intento terminó sin que fallaran las credenciales (cuenta deshabilitada...): se devuelven sus dos reservas. */
     public synchronized void released(String username, String ip) {
         undoLast(byUserAndIp, pairKey(username, ip));
-        undoLast(byIp, ip);
+        undoLast(byIp, LimitKeys.of(ip));
     }
 
     private Optional<Duration> remaining(Map<String, Deque<Instant>> attempts, String key, int max, Instant now) {
@@ -146,6 +146,6 @@ public class LoginAttempts {
         if (user.length() > MAX_USERNAME_IN_KEY) {
             user = user.substring(0, MAX_USERNAME_IN_KEY);
         }
-        return user + '|' + ip;
+        return user + '|' + LimitKeys.of(ip);
     }
 }
