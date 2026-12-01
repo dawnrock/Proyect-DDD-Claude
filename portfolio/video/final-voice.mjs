@@ -67,9 +67,21 @@ function loudnessOf(file) {
 const durationOf = (file) =>
   Number.parseFloat(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).stdout.trim());
 
+/**
+ * Opciones de decodificación de una grabación. Las de Opus (las notas de voz del chat) se decodifican con libopus, el
+ * decodificador de referencia: el propio de ffmpeg mete en estas tomas ráfagas de 20 ms hasta 60 dB por encima de la
+ * voz (los «picos saturados», pitidos y distorsiones que se oían en los bloques 04, 05, 07, 08, 11 y 14 y no en el
+ * original).
+ */
+function decoderFor(file) {
+  const codec = run('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=codec_name', '-of',
+    'csv=p=0', file]).stdout.trim();
+  return codec === 'opus' ? ['-c:a', 'libopus'] : [];
+}
+
 /** Muestras de un archivo, en mono a 48 kHz. */
 function samplesOf(file) {
-  const result = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le',
+  const result = spawnSync('ffmpeg', ['-v', 'error', ...decoderFor(file), '-i', file, '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le',
     '-'], { maxBuffer: 1 << 30 });
   if (result.status !== 0) fail(`no se pudo leer ${file}\n${result.stderr}`);
   return new Float32Array(result.stdout.buffer, result.stdout.byteOffset, result.stdout.length / 4);
@@ -140,7 +152,7 @@ try {
     const fadeIn = Math.max(0.02, bounds.start - from);
     const tailStart = Math.min(to - from, bounds.end - from + 0.08);
     const fadeOut = Math.max(0.02, to - from - tailStart);
-    run('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-to', String(to), '-i', take, '-ac', '1', '-ar',
+    run('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-to', String(to), ...decoderFor(take), '-i', take, '-ac', '1', '-ar',
       String(sampleRate), '-af', `afade=t=in:d=${fadeIn.toFixed(3)}:curve=qsin,`
         + `afade=t=out:st=${tailStart.toFixed(3)}:d=${fadeOut.toFixed(3)}:curve=qsin`, '-c:a', 'pcm_f32le', cleaned]);
     blocks.push({ entry, bounds, cleaned, clip, ...loudnessOf(cleaned) });
