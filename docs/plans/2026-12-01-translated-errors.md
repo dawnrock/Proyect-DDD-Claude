@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-01
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~150 min (16 tasks)
 
 ## Goal
@@ -295,7 +295,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] Lint without errors; oasdiff gives no breaking change; Schemathesis green.
 
-### [ ] T15 — Integration and project status (~10 min)
+### [x] T15 — Integration and project status (~10 min)
 
 - **Layer:** tests · docs
 - **Files:** `src/test/java/com/dawnrock/ddd/DddLabApplicationTests.java`, `docs/ia/estado-del-proyecto.md`, `decisiones.md`, `pendientes.md`, `historial.md`
@@ -305,7 +305,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   2. Manual check with `spring-boot:run` (Playwright): a deposit error and a sign-up error on the web in English and in Spanish.
   3. Project status and the pending items: the leftovers for #225, and apostrophes in `MessageFormat` for the Catalan of #226.
 - **Acceptance criteria:**
-  - [ ] `./mvnw verify` green; the manual check noted in the PR.
+  - [x] `./mvnw verify` green; the manual check noted in the PR.
 
 ### [x] T16 — Fixes from the review (~10 min)
 
@@ -323,27 +323,27 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 
 **Specific:**
 
-- [ ] No exception that reaches the user builds its shown text in the domain: it carries a code and arguments, and an inbound adapter translates it.
-- [ ] An insufficient initial deposit through the API with `Accept-Language: en` gets the `ProblemDetail` in English with `code`; without the header, in Spanish as today.
-- [ ] A web form with validation errors shows them in the chosen language.
-- [ ] Domain tests check the error code; web and REST tests on English texts fix the request's language; the Spanish tests of T1 are unchanged.
-- [ ] `openapi.yaml` documents `code` in errors (2.5.0).
-- [ ] The internal messages (`requireNonNull`, rebuilding, configuration, logs) are untouched.
-- [ ] HTTP statuses unchanged.
+- [x] No exception that reaches the user builds its shown text in the domain: it carries a code and arguments, and an inbound adapter translates it.
+- [x] An insufficient initial deposit through the API with `Accept-Language: en` gets the `ProblemDetail` in English with `code`; without the header, in Spanish as today.
+- [x] A web form with validation errors shows them in the chosen language.
+- [x] Domain tests check the error code; web and REST tests on English texts fix the request's language; the Spanish tests of T1 are unchanged.
+- [x] `openapi.yaml` documents `code` in errors (2.5.0).
+- [x] The internal messages (`requireNonNull`, rebuilding, configuration, logs) are untouched.
+- [x] HTTP statuses unchanged.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit; D4 amended in T4.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: `docs/api/openapi.yaml` reflects it with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
-- [ ] Any new business term is in `docs/dominio/glosario.md` (n/a unless an error names a new concept).
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit; D4 amended in T4.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: `docs/api/openapi.yaml` reflects it with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
+- [x] Any new business term is in `docs/dominio/glosario.md` (n/a unless an error names a new concept).
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 

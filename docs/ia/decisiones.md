@@ -105,6 +105,13 @@
   - **Selector:** `fragments/language :: selector`, in the header and on the login doors. It shows codes on mobile and names from `md` (user's choice). Its list repeats `SupportedLocales` (Thymeleaf 3.1 has no static calls); `LanguageSelectorTests` checks they match.
   - **htmx:** `app.js` copies `<html lang>` after each swap.
   - **Tests:** a test on texts must fix the request's language (`Accept-Language`).
+- **Translated errors (#224, ADR 0029; D4 amendment approved by the user on 2026-12-01):** every exception that reaches the user implements `domain.model.Translatable` (`messageCode()`, `messageArguments()`). Its `getMessage()` stays the Spanish text, for the logs.
+  - **Values the domain rejects** throw `InvalidValueException`. It is still an `IllegalArgumentException`, so the API answers 400; a `DomainException` stays 422.
+  - **The inbound adapters** may know only domain types assignable to `Translatable` (ArchUnit `inputAdaptersOnlyKnowTheDomainErrors`). They translate only with `adapter.in.ErrorMessages`, a bean of `LocaleConfiguration` so `@WebMvcTest`s get it. `adapter.in.web` and `adapter.in.rest` never show `getMessage()` (ArchUnit).
+  - **Codes:** codes are bundle keys. Domain and application errors go under `error.*`. Bean Validation keys go under `validation.*` and never carry `{0}` data, because the annotation and the command share them; the constants are `*_CODE`.
+  - **The API:** every `ProblemDetail` carries `code` (contract 2.5.0). Fixed codes are `request.*`, `media-type.unsupported` and `auth.*`.
+  - **A new translatable error** needs its keys in every bundle and a sample in `ErrorCatalogueTests`, which compares the Spanish bundle with `getMessage()`.
+  - **Texts with data** go through `MessageFormat`, so their apostrophes are doubled.
 
 ## Environment
 
