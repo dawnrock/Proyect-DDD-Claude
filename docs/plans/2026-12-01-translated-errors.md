@@ -108,7 +108,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] Every branch listed has a Spanish characterization test; each new one was seen red by changing its text and reverting.
 
-### [ ] T2 — `Translatable` and `DomainException` with code (~10 min)
+### [x] T2 — `Translatable` and `DomainException` with code (~10 min)
 
 - **Layer:** domain
 - **Files:** `domain/model/Translatable.java`, `DomainException.java`, the 5 subclasses, the bundles, `src/test/java/com/dawnrock/ddd/adapter/in/ErrorCatalogueTests.java`, the domain tests
@@ -120,8 +120,8 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   4. Create `ErrorCatalogueTests` with the five samples.
   5. Add a domain test asserting the code and the arguments of each exception.
 - **Acceptance criteria:**
-  - [ ] `ErrorCatalogueTests` green: for each sample, the Spanish bundle formatted with its arguments equals `getMessage()`, and the English key exists.
-  - [ ] Domain tests check codes. Their existing message assertions are unchanged and green.
+  - [x] `ErrorCatalogueTests` green: for each sample, the Spanish bundle formatted with its arguments equals `getMessage()`, and the English key exists.
+  - [x] Domain tests check codes. Their existing message assertions are unchanged and green.
 
 ### [ ] T3 — `InvalidValueException` for values the domain rejects (~10 min)
 

@@ -26,7 +26,8 @@ public class FailingTestController {
 
     static class SampleBusinessRuleException extends DomainException {
         SampleBusinessRuleException() {
-            super("Regla de prueba incumplida");
+            // Sin clave en los ficheros de mensajes: el adaptador muestra el texto en español de la excepción
+            super("test.business-rule", "Regla de prueba incumplida");
         }
     }
 
