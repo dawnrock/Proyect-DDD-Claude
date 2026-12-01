@@ -97,7 +97,7 @@ class SignUpAuth0Tests {
     }
 
     private PendingIdentity pendingCreatedMinutesAgo(long minutes, String email) {
-        return new PendingIdentity("auth0", "auth0|abc123", email, clock.instant().minusSeconds(minutes * 60));
+        return new PendingIdentity("auth0", "auth0|abc123", email, true, clock.instant().minusSeconds(minutes * 60));
     }
 
     private static MockHttpServletRequestBuilder post(String url) {
@@ -268,7 +268,7 @@ class SignUpAuth0Tests {
             completeStep1();
 
             assertThat(pendingInSession()).isEqualTo(new PendingIdentity(before.provider(), before.subject(),
-                    before.email(), clock.instant()));
+                    before.email(), before.emailVerified(), clock.instant()));
         }
 
         @Test
@@ -332,7 +332,7 @@ class SignUpAuth0Tests {
 
             assertThat(formInSession().getUsername()).isEqualTo("ada");
             assertThat(pendingInSession()).isEqualTo(new PendingIdentity(before.provider(), before.subject(),
-                    before.email(), clock.instant()));
+                    before.email(), before.emailVerified(), clock.instant()));
         }
 
         @Test

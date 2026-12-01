@@ -86,7 +86,7 @@ class SignUpRealisticModeTests {
     void theAuth0SignUpStillWorks() throws Exception {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE,
-                new PendingIdentity("auth0", "auth0|abc123", "ada@example.com", Instant.now()));
+                new PendingIdentity("auth0", "auth0|abc123", "ada@example.com", true, Instant.now()));
         when(registration.registerWithExternalIdentity(any(SignUpCommand.class), any(PendingIdentity.class),
                 anyString())).thenReturn(new AccountSummary(UUID.randomUUID(), "ES2199990001220000000001",
                         "Ada Lovelace", "RETAIL", new BigDecimal("100.00"), "EUR"));

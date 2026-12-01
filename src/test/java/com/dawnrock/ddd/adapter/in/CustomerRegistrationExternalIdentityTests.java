@@ -78,7 +78,7 @@ class CustomerRegistrationExternalIdentityTests {
     }
 
     private static PendingIdentity pending(String subject, Instant createdAt) {
-        return new PendingIdentity(ExternalIdentities.AUTH0, subject, "margaret@example.com", createdAt);
+        return new PendingIdentity(ExternalIdentities.AUTH0, subject, "margaret@example.com", true, createdAt);
     }
 
     private static PendingIdentity freshPending() {

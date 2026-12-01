@@ -34,7 +34,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
 
 ## Tasks
 
-### [ ] T1 — The pending identity knows if the e-mail is verified (~10 min)
+### [x] T1 — The pending identity knows if the e-mail is verified (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `PendingIdentity.java`, `LinkedOidcUserService.java`, `web/PendingIdentitySession.java`, their tests and the test builders
@@ -43,7 +43,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
   1. Test first in `LinkedOidcUserServiceTests`: an unlinked identity with `email_verified=true` gives a pending identity marked verified; with `false`, without the claim or without an e-mail, not verified.
   2. Add the component, fill it in `LinkedOidcUserService`, keep it in `PendingIdentitySession.renew` (test), and update the other constructions.
 - **Acceptance criteria:**
-  - [ ] The new tests fail first and pass; the rest stay green.
+  - [x] The new tests fail first and pass; the rest stay green.
 
 ### [ ] T2 — The registration refuses an unverified e-mail and uses Auth0's (~10 min)
 

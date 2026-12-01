@@ -12,11 +12,13 @@ import java.time.Instant;
  *
  * @param provider  proveedor ({@link ExternalIdentities#AUTH0})
  * @param subject   el {@code sub} del token de identidad
- * @param email     el correo que da Auth0, solo para enseñárselo al cliente (puede ser {@code null}); nunca se usa para
- *                  vincular
- * @param createdAt cuándo volvió de Auth0
+ * @param email         el correo que da Auth0 (puede ser {@code null}); nunca se usa para vincular. En el alta con Auth0
+ *                      es el correo del cliente, y solo si está verificado (#233)
+ * @param emailVerified si Auth0 ha verificado ese correo ({@code email_verified}); sin correo, nunca
+ * @param createdAt     cuándo volvió de Auth0
  */
-public record PendingIdentity(String provider, String subject, String email, Instant createdAt) implements Serializable {
+public record PendingIdentity(String provider, String subject, String email, boolean emailVerified, Instant createdAt)
+        implements Serializable {
 
     /** Atributo de la sesión HTTP donde espera la identidad pendiente. */
     public static final String SESSION_ATTRIBUTE = PendingIdentity.class.getName();
