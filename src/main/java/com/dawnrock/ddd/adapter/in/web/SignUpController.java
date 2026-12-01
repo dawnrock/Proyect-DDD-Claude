@@ -193,7 +193,8 @@ public class SignUpController {
             // En modo Auth0 no hay contraseña local: si el navegador manda una, no se guarda
             form.clearPassword();
         } else if (!result.hasErrors() && passwordsDiffer(form)) {
-            result.rejectValue("passwordRepetition", "mismatch", "Las contraseñas no coinciden");
+            // El código es la clave del mensaje: Thymeleaf lo muestra en el idioma de la petición (#224)
+            result.rejectValue("passwordRepetition", "validation.password.mismatch", "Las contraseñas no coinciden");
         }
         if (result.hasErrors()) {
             form.resetAccess();

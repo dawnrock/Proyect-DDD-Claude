@@ -239,6 +239,24 @@ class SignUpControllerTests {
         }
 
         @Test
+        @DisplayName("En inglés, los errores del paso 2 salen en inglés, también el de las contraseñas distintas (#224)")
+        void inEnglishTheStep2ErrorsComeInEnglish() throws Exception {
+            MockHttpSession session = sessionAfterStep1();
+
+            mvc.perform(post("/signup/access").session(session).header("Accept-Language", "en")
+                            .param("username", "Ab").param("password", "corta").param("passwordRepetition", "corta"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("The username must have 3 to 30 characters")))
+                    .andExpect(content().string(containsString("The password must have at least 8 characters")));
+
+            mvc.perform(post("/signup/access").session(session).header("Accept-Language", "en")
+                            .param("username", "margaret").param("password", "clave-secreta-1")
+                            .param("passwordRepetition", "otra-clave-22"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("The passwords do not match")));
+        }
+
+        @Test
         @DisplayName("Un usuario mal formado, una contraseña corta o una repetición distinta se quedan en el paso 2")
         void fieldErrorsStayOnStep2() throws Exception {
             MockHttpSession session = sessionAfterStep1();

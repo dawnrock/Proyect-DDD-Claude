@@ -97,6 +97,20 @@ class DepositWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, los errores de los campos salen en inglés (#224)")
+        void inEnglishTheFieldErrorsComeInEnglish() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
+
+            mvc.perform(post("/accounts/" + ACCOUNT_ID + "/deposits").param("currency", "eur")
+                            .header("Accept-Language", "en"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("The amount is required")))
+                    .andExpect(content().string(containsString("The currency must be a three-letter upper-case code")));
+
+            verify(movements, never()).deposit(any(Caller.class), any());
+        }
+
+        @Test
         @DisplayName("Un importe ausente vuelve al detalle con el error del campo")
         void aMissingAmountReturnsToTheDetailsWithTheFieldError() throws Exception {
             when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());

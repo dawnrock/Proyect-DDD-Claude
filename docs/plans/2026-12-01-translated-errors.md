@@ -246,7 +246,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   - [x] A request with invalid fields gives `errors` in English.
   - [x] Both are unchanged in Spanish.
 
-### [ ] T11 — Web: form validation with keys (~10 min)
+### [x] T11 — Web: form validation with keys (~10 min)
 
 - **Layer:** adapter.in.web
 - **Files:** `SignUpForm`, `OpenAccountForm`, `AnotherAccountForm`, `MovementForm`, `TransferForm`, `IdentityLinkForm`, the bundles
@@ -256,7 +256,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
   2. The «Las contraseñas no coinciden» of `SignUpController` (`rejectValue`) goes through its key.
   3. Tests: a form with errors in English.
 - **Acceptance criteria:**
-  - [ ] The field errors show in the chosen language; the accessibility tests of #145 stay green.
+  - [x] The field errors show in the chosen language; the accessibility tests of #145 stay green.
 
 ### [ ] T12 — Web: errors shown by the controllers (~10 min)
 
