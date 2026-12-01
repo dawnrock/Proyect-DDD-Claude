@@ -21,13 +21,9 @@ import com.dawnrock.ddd.adapter.in.ExternalIdentities;
  * vinculación de la web ({@link ExternalIdentities}, #196) y los roles salen de nuestra base de datos, así que
  * {@code CurrentCaller}, los roles de las URL y la propiedad de las cuentas no cambian. Un {@code sub} sin vincular, o
  * de un usuario local que ya no existe o está deshabilitado, se rechaza igual: {@link UnlinkedAccessTokenException}, 401
- * con {@link #UNLINKED_DETAIL}.
+ * con un aviso que explica cómo vincularla ({@code problem.unlinked-identity.detail}, en el idioma de la petición).
  */
 public class Auth0AccessTokens implements Converter<Jwt, AbstractAuthenticationToken> {
-
-    /** Lo que se le dice a quien llega con un token de Auth0 sin usuario local: cómo conseguirlo. */
-    public static final String UNLINKED_DETAIL = "La identidad de Auth0 no está vinculada a ningún usuario: entra una "
-            + "vez en la web con Auth0 para vincularla";
 
     private final ExternalIdentities identities;
 

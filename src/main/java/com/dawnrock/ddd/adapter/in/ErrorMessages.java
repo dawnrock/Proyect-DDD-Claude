@@ -26,16 +26,29 @@ public class ErrorMessages {
 
     /** El texto de un error para el usuario, en el idioma de la petición. */
     public String of(Throwable error) {
+        return of(error, locale());
+    }
+
+    /**
+     * El texto de un error en un idioma dado: para quien escribe la respuesta antes del {@code DispatcherServlet}, como
+     * la cadena de seguridad de la API, que lo resuelve con el {@code LocaleResolver}.
+     */
+    public String of(Throwable error, Locale locale) {
         if (error instanceof Translatable translatable) {
             return messages.getMessage(translatable.messageCode(), translatable.messageArguments().toArray(),
-                    error.getMessage(), locale());
+                    error.getMessage(), locale);
         }
         return error.getMessage();
     }
 
     /** Un texto fijo de los adaptadores (títulos, avisos), por su clave y con sus datos, en el idioma de la petición. */
     public String text(String code, Object... arguments) {
-        return messages.getMessage(code, arguments, locale());
+        return text(locale(), code, arguments);
+    }
+
+    /** Un texto fijo en un idioma dado (ver {@link #of(Throwable, Locale)}). */
+    public String text(Locale locale, String code, Object... arguments) {
+        return messages.getMessage(code, arguments, locale);
     }
 
     private static Locale locale() {

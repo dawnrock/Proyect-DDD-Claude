@@ -1,9 +1,6 @@
 package com.dawnrock.ddd.adapter.in.rest;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -13,16 +10,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -31,21 +24,17 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationProvider;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtIssuerAuthenticationManagerResolver;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
+import org.springframework.web.servlet.LocaleResolver;
 
 import com.dawnrock.ddd.adapter.in.Auth0Properties;
 import com.dawnrock.ddd.adapter.in.AuthProperties;
 import com.dawnrock.ddd.adapter.in.ContentSecurityPolicies;
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 
 import com.nimbusds.jose.RemoteKeySourceException;
-
-import tools.jackson.databind.json.JsonMapper;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Seguridad de la API REST ({@code /api/**}, ADR 0008 y 0015): tokens JWT con {@code Authorization: Bearer}, sin
@@ -63,27 +52,12 @@ import jakarta.servlet.http.HttpServletResponse;
  * HS256), solo con la autenticación local ({@code app.auth.local}), y, si está configurado
  * ({@link Auth0ApiTokensConfig}), los de acceso de Auth0 (RS256, con la audiencia de la API), cuyo {@code sub} se
  * traduce al usuario local con {@link Auth0AccessTokens}. Un emisor desconocido es un token no válido. Una identidad
- * de Auth0 sin vincular recibe 401 con {@link Auth0AccessTokens#UNLINKED_DETAIL}; si no se pueden leer las claves de
- * Auth0, 503 ({@link Auth0UnavailableException}). Sin token, el 401 dice dónde pedirlo: a la propia API con la
- * autenticación local y a Auth0 sin ella (#199).
+ * de Auth0 sin vincular recibe 401; si no se pueden leer las claves de Auth0, 503. Las respuestas de error, en el
+ * idioma de la petición, las escribe {@link ApiErrorResponses}.
  */
 @Import(JwtSupport.class)
 @Configuration
 public class ApiSecurityConfig {
-
-    static final String UNAUTHENTICATED_TITLE = "No autenticado";
-    static final String FORBIDDEN_TITLE = "Acceso denegado";
-    static final String MISSING_TOKEN_DETAIL =
-            "Hace falta autenticarse para usar la API: pide un token en POST /api/auth/token y envíalo como Bearer";
-    /** El mismo aviso sin autenticación local (#199): el único token posible es el de acceso de Auth0. */
-    static final String MISSING_AUTH0_TOKEN_DETAIL =
-            "Hace falta autenticarse para usar la API: inicia sesión con Auth0 y envía su token de acceso como Bearer";
-    static final String INVALID_TOKEN_DETAIL = "El token no es válido o ha caducado";
-    static final String UNAVAILABLE_TITLE = "Servicio no disponible";
-    static final String UNAVAILABLE_DETAIL =
-            "No se puede comprobar el token de Auth0 en este momento: inténtalo de nuevo en unos minutos";
-    /** Serializa los errores de la cadena: solo textos y un número, no necesita la configuración de la aplicación. */
-    private static final JsonMapper PROBLEM_JSON = JsonMapper.builder().build();
 
     @Bean
     @Order(1)
@@ -92,7 +66,8 @@ public class ApiSecurityConfig {
                                            Auth0Properties auth0Properties,
                                            @Qualifier(Auth0ApiTokensConfig.DECODER)
                                            ObjectProvider<JwtDecoder> auth0Decoder,
-                                           ObjectProvider<Auth0AccessTokens> auth0Tokens) throws Exception {
+                                           ObjectProvider<Auth0AccessTokens> auth0Tokens, ErrorMessages messages,
+                                           LocaleResolver locales) throws Exception {
         Map<String, AuthenticationManager> managers = new HashMap<>();
         if (authProperties.local()) {
             // Sin autenticación local (#199 en prod) los tokens propios no se emiten ni se aceptan
@@ -103,25 +78,8 @@ public class ApiSecurityConfig {
             trust(managers, auth0Properties.issuerUri(),
                     manager(reachable(auth0), auth0Tokens.getObject()));
         }
-        String missingTokenDetail = authProperties.local() ? MISSING_TOKEN_DETAIL : MISSING_AUTH0_TOKEN_DETAIL;
-        AuthenticationEntryPoint unauthenticated = (request, response, exception) -> {
-            if (exception instanceof Auth0UnavailableException) {
-                writeProblem(response, HttpStatus.SERVICE_UNAVAILABLE, UNAVAILABLE_TITLE, UNAVAILABLE_DETAIL);
-            } else if (exception instanceof OAuth2AuthenticationException) {
-                response.setHeader(HttpHeaders.WWW_AUTHENTICATE,
-                        "Bearer error=\"invalid_token\", error_description=\"The token is invalid or expired\"");
-                writeProblem(response, HttpStatus.UNAUTHORIZED, UNAUTHENTICATED_TITLE,
-                        exception instanceof UnlinkedAccessTokenException
-                                ? Auth0AccessTokens.UNLINKED_DETAIL : INVALID_TOKEN_DETAIL);
-            } else {
-                response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
-                writeProblem(response, HttpStatus.UNAUTHORIZED, UNAUTHENTICATED_TITLE, missingTokenDetail);
-            }
-        };
-        AccessDeniedHandler forbidden = (request, response, exception) -> writeProblem(response,
-                HttpStatus.FORBIDDEN, FORBIDDEN_TITLE, "Solo un administrador puede "
-                        + (request.getRequestURI().endsWith("/account-number")
-                                ? "generar un nuevo número de cuenta" : "abrir cuentas"));
+        // 401, 403 y 503 en el idioma de la petición y con su código (#224)
+        ApiErrorResponses errors = new ApiErrorResponses(messages, locales, authProperties.local());
         return http
                 .securityMatcher("/api/**")
                 .authorizeHttpRequests(requests -> requests
@@ -132,11 +90,11 @@ public class ApiSecurityConfig {
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .authenticationManagerResolver(new JwtIssuerAuthenticationManagerResolver(managers::get))
-                        .authenticationEntryPoint(unauthenticated)
-                        .accessDeniedHandler(forbidden))
+                        .authenticationEntryPoint(errors)
+                        .accessDeniedHandler(errors))
                 .exceptionHandling(handling -> handling
-                        .authenticationEntryPoint(unauthenticated)
-                        .accessDeniedHandler(forbidden))
+                        .authenticationEntryPoint(errors)
+                        .accessDeniedHandler(errors))
                 .csrf(csrf -> csrf.disable())
                 // Cabeceras de seguridad (#206, ADR 0025): la API solo devuelve JSON, así que su CSP no permite nada
                 .headers(headers -> headers
@@ -195,23 +153,5 @@ public class ApiSecurityConfig {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(authorities);
         return converter;
-    }
-
-    /**
-     * Escribe el {@code ProblemDetail} (RFC 9457) de un error de la propia cadena, que ocurre fuera de Spring MVC y no
-     * pasa por sus conversores. Se serializa con Jackson, no se monta con texto (#205): cualquier título o detalle da un
-     * JSON válido. Mismos campos y orden que antes: {@code type}, {@code title}, {@code status} y {@code detail}.
-     */
-    static void writeProblem(HttpServletResponse response, HttpStatus status, String title, String detail)
-            throws IOException {
-        Map<String, Object> problem = new LinkedHashMap<>();
-        problem.put("type", "about:blank");
-        problem.put("title", title);
-        problem.put("status", status.value());
-        problem.put("detail", detail);
-        response.setStatus(status.value());
-        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        response.getOutputStream().write(PROBLEM_JSON.writeValueAsBytes(problem));
     }
 }

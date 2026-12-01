@@ -233,18 +233,18 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] With `Accept-Language: en`, title and detail are in English and `code` is present. Without it, the same Spanish texts as today (T1 green) plus `code`.
 
-### [ ] T10 — REST: security chain errors and request validation (~10 min)
+### [x] T10 — REST: security chain errors and request validation (~10 min)
 
 - **Layer:** adapter.in.rest
-- **Files:** `ApiSecurityConfig.java`, `SignUpRequest`, `OpenAccountRequest`, `MovementRequest`, `TransferRequest`, `TokenRequest`, the bundles, tests
+- **Files:** `ApiSecurityConfig.java`, `ApiErrorResponses.java` (new: the chain's entry point and access-denied handler, taken out of `ApiSecurityConfig` for PMD's coupling limit), `Auth0AccessTokens.java` (its `UNLINKED_DETAIL` becomes a key), `ErrorMessages` (overloads with an explicit `Locale`), `SignUpRequest`, `OpenAccountRequest`, `MovementRequest`, `TransferRequest`, `TokenRequest`, the bundles, `ApiErrorsInEnglishTests`
 - **Depends on:** T9
 - **What to do:**
   1. The 401, 403 and 503 of the chain resolve the language with the `LocaleResolver` bean and translate with `ErrorMessages`, adding `code`.
   2. The `message = "…"` of the requests become `{key}`, with the limits as parameters (`{min}`, `{value}`), not concatenated.
 - **Acceptance criteria:**
-  - [ ] A 401 with `Accept-Language: en` is in English.
-  - [ ] A request with invalid fields gives `errors` in English.
-  - [ ] Both are unchanged in Spanish.
+  - [x] A 401 with `Accept-Language: en` is in English.
+  - [x] A request with invalid fields gives `errors` in English.
+  - [x] Both are unchanged in Spanish.
 
 ### [ ] T11 — Web: form validation with keys (~10 min)
 

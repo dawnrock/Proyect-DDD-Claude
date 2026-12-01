@@ -7,10 +7,10 @@ import jakarta.validation.constraints.NotBlank;
  * razón que {@link OpenAccountRequest}. La contraseña solo viaja aquí, nunca en las demás peticiones de la API.
  */
 public record TokenRequest(
-        @NotBlank(message = "El usuario es obligatorio")
+        @NotBlank(message = "{validation.username.required}")
         String username,
 
-        @NotBlank(message = "La contraseña es obligatoria")
+        @NotBlank(message = "{validation.password.required}")
         String password) {
 
     /** Sin la contraseña, para que no acabe en un log. */
