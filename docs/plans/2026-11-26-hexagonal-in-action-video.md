@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-11-26 · **revised** 2026-11-28 (no length cap) after the Auth0 series (#196-#199), the CSP (#206), `record` (#219) and code searches with Grep and the LSP (#222)
-- **Status:** in progress
+- **Status:** done (2026-12-01)
 - **Total estimate:** ~130 min of work in 13 tasks, plus the user's reviews and the voice recording
 
 ## Goal
@@ -185,7 +185,7 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
 - **Acceptance criteria:**
   - [x] Draft render of both scenes. Frames 9-10 (zoom into the domain: the transfer from the source to the destination account through `MoneyTransferService`, with `MoneyWithdrawn`/`MoneyDeposited`, and a rejected withdrawal) and 14-16 (the edge changes —Auth0 sign-in, sign-up, API tokens, CSP— and the counter at 0, the arrows pointing inwards with «21 reglas · ArchUnit», the closing on the one idea with the stack and the repository link, no big logo). Rendered as drafts (41 s and 26 s); `check` without errors.
 
-### [ ] T11 — Subtitles and full draft (~10 min) · **user review**
+### [x] T11 — Subtitles and full draft (~10 min) · **user review**
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/captions.json` (or `.vtt`), composition
@@ -195,10 +195,10 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Full draft render with the Kokoro voice; `design:accessibility-review` over key frames (contrast, text size).
   3. Hand the draft to the user and iterate (back to T4-T10 as needed) until script, pace and look are closed.
 - **Acceptance criteria:**
-  - [ ] Full draft 1920×1080 with subtitles, its length reported.
-  - [ ] The user approves the draft.
+  - [x] Full draft 1920×1080 with subtitles, its length reported. Subtitles come from the storyboard text, timed by the voice (`portfolio/video/captions.mjs`: groups of up to six words, split at punctuation and pauses, none on the closing line, which is already on screen).
+  - [x] The user approves the draft, after several rounds: no demo data and no PR numbers on screen, the sockets at the hexagon's corners, and a closing on the one idea that fades to the ground and the fading monA Bank logo, with no stack and no link (this replaces the closing described in T10).
 
-### [ ] T12 — Final voice and final render (~10 min, after the user's recording)
+### [x] T12 — Final voice and final render (~10 min, after the user's recording)
 
 - **Layer:** docs
 - **Files:** `portfolio/video/hexagonal-en-accion/timing.json`, `captions.json`
@@ -208,10 +208,10 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Clean it up if needed (ffmpeg: normalise loudness, trim silences), get timestamps, regenerate `timing.json` and the subtitles from the real voice.
   3. `node portfolio/video/render.mjs hexagonal-en-accion --final`.
 - **Acceptance criteria:**
-  - [ ] Final MP4 1920×1080 (length checked by `ffprobe`), with the user's voice and subtitles in sync.
-  - [ ] The user approves the final video.
+  - [x] Final MP4 1920×1080 (length checked by `ffprobe`: 2:24), with the user's voice and subtitles in sync. The user first recorded the 16 blocks (`voice-cuts.json`, joined by `portfolio/video/final-voice.mjs` with no filters or limiter and the Opus notes decoded with `libopus`); in the end they chose their own voice cloned in HeyGen, generated in one call through the HeyGen MCP and cut per block with its word timestamps (`voice-cuts-heygen.json`, user's decision of 2026-12-01). Background music («Epic Hip Hop», Rockot, Pixabay Content License) from start to end, its drop right after the closing line (`music-drop.mjs`).
+  - [x] The user approves the final video.
 
-### [ ] T13 — Project docs (~10 min)
+### [x] T13 — Project docs (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/estado-del-proyecto.md`, `docs/ia/decisiones.md`, `docs/ia/pendientes.md`, `docs/ia/historial.md`
@@ -221,33 +221,33 @@ Tools in the session: Node 22, ffmpeg/ffprobe, Chromium, Python 3.13 (for Kokoro
   2. Decisions: the video conventions (skills only in the session, MP4/audio out of the repo, Kokoro for drafts and the user's voice for the final, burnt-in subtitles, the realistic mode as the story).
   3. Pending: the release with the MP4s when #189 closes; the base to reuse in #191-#194.
 - **Acceptance criteria:**
-  - [ ] The CI check of the project status passes.
+  - [x] The CI check of the project status passes.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] Composition in `portfolio/video/hexagonal-en-accion/`, rendered to an MP4 1920×1080, as long as the approved script needs.
-- [ ] At least three different input adapters and three output adapters appear, each with a real use case or port, and Auth0 as the way into the web and the API.
-- [ ] Nothing of the local mode (login form, `POST /api/auth/token`) appears.
-- [ ] Narration in the user's voice and burnt-in subtitles; no draft voice in the final video.
-- [ ] monA Bank brand style; script, storyboard, draft and final video approved by the user.
-- [ ] No MP4, audio file or HyperFrames skill is committed; `.claude/` unchanged.
-- [ ] The shared base (`_shared/`, `render.mjs`, README) works for the next videos.
+- [x] Composition in `portfolio/video/hexagonal-en-accion/`, rendered to an MP4 1920×1080, as long as the approved script needs.
+- [x] At least three different input adapters and three output adapters appear, each with a real use case or port, and Auth0 as the way into the web and the API.
+- [x] Nothing of the local mode (login form, `POST /api/auth/token`) appears.
+- [x] Narration in the user's voice (their own voice cloned in HeyGen, chosen by the user on 2026-12-01; their recording stays as an alternative in `voice-cuts.json`) and burnt-in subtitles; no draft voice in the final video.
+- [x] monA Bank brand style; script, storyboard, draft and final video approved by the user.
+- [x] No MP4, audio file or HyperFrames skill is committed; `.claude/` unchanged.
+- [x] The shared base (`_shared/`, `render.mjs`, README) works for the next videos.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected: n/a (no Java changes), still verified by ArchUnit in `./mvnw verify`.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026): n/a (no domain changes), still verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md`: n/a (no Java tests).
-- [ ] No dependencies added beyond the planned ones: the HyperFrames skills, Kokoro and Whisper are session tools, not dependencies of the app or of Maven, and nothing of them is committed.
-- [ ] If the API changes: n/a.
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a.
-- [ ] Documentation written or changed by this plan is in English (the script and on-screen texts are in Spanish: they are content for the user's audience, agreed in #189).
-- [ ] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected: n/a (no Java changes), still verified by ArchUnit in `./mvnw verify`.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026): n/a (no domain changes), still verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md`: n/a (no Java tests).
+- [x] No dependencies added beyond the planned ones: the HyperFrames skills, Kokoro and Whisper are session tools, not dependencies of the app or of Maven, and nothing of them is committed.
+- [x] If the API changes: n/a.
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a.
+- [x] Documentation written or changed by this plan is in English (the script and on-screen texts are in Spanish: they are content for the user's audience, agreed in #189).
+- [x] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
