@@ -53,7 +53,7 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
 - **Acceptance criteria:**
   - [x] The new tests fail before the change and pass after it; the existing IPv4 tests stay green.
 
-### [ ] T3 — Sign-up limit counts IPv6 by /64 (~5 min)
+### [x] T3 — Sign-up limit counts IPv6 by /64 (~5 min)
 
 - **Layer:** adapter.in
 - **Files:** `SignUpLimit.java`, `SignUpLimitTests.java`
@@ -62,7 +62,7 @@ Grouping inside the two limits (not in each caller) covers every caller at once:
   1. Test first: 3 sign-ups from three addresses of one /64 lock the fourth from a fifth address of it, not from another /64; failures from one /64 add up the same way; `release` frees the slot of the /64.
   2. Key every counter on `LimitKeys.of(ip)`.
 - **Acceptance criteria:**
-  - [ ] The new tests fail before the change and pass after it; the existing tests stay green.
+  - [x] The new tests fail before the change and pass after it; the existing tests stay green.
 
 ### [ ] T4 — Docs (~10 min)
 
