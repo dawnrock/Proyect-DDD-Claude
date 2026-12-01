@@ -125,7 +125,7 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [x] `LocaleResolutionTests` green; `HexagonalArchitectureTests` still green.
 
-### [ ] T4 — Locale on real requests, REST and web (~10 min)
+### [x] T4 — Locale on real requests, REST and web (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in (tests)
@@ -139,7 +139,7 @@ Technical decisions of this plan:
      - `?lang=en` → `en`, and it sets the cookie with its attributes.
      - The cookie alone → `en`.
 - **Acceptance criteria:**
-  - [ ] The four cases green; a malformed `Accept-Language` answers 200 with `es`, not 400 or 500.
+  - [x] The four cases green; a malformed `Accept-Language` answers 200 with `es`, not 400 or 500.
 
 ### [ ] T5 — Bean Validation messages from the bundles (~10 min)
 
