@@ -78,7 +78,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
 - **Acceptance criteria:**
   - [x] Tests green after red; the classic wizard is unchanged (its tests stay green).
 
-### [ ] T5 — Docs (~10 min)
+### [x] T5 — Docs (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/contracts/auth0-sign-up.md`, `docs/adr/0024-oauth2-oidc-auth0.md`, `docs/ia/pendientes.md`, `docs/ia/decisiones.md`, `docs/deploy/render.md`
@@ -88,7 +88,7 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
   2. `pendientes.md`: the "no e-mail verification" risk stays only for the classic sign-up; owner check that the Auth0 Database connection sends the verification e-mail.
   3. `decisiones.md` and, in the deploy guide, the Auth0 setting to check.
 - **Acceptance criteria:**
-  - [ ] No document says any more that the Auth0 sign-up takes an editable or unverified e-mail.
+  - [x] No document says any more that the Auth0 sign-up takes an editable or unverified e-mail (only the historical review-round entry of the contract's change log, now superseded by the 2026-12-01 entry).
 
 ## Global acceptance criteria
 
