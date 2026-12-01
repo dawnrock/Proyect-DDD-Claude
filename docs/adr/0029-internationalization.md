@@ -48,6 +48,7 @@ The domain must stay free of Spring (`DomainIsolationTests`), so it cannot use a
   - The language selector is the fragment `fragments/language :: selector`. It goes in the header and on the login doors screen, which has no header.
   - It is made of plain links `?lang=xx`: no JavaScript, it is CSP-safe, and `hx-boost` swaps the page in place.
   - It shows codes on mobile and full names from the `md` breakpoint up.
+  - htmx only swaps the `<body>`, so `app.js` copies the incoming page's `lang` onto `<html>` after each navigation.
 - **API:** the optional `Accept-Language` header is documented on every operation (contract 2.4.0).
 - **Guard:** `MessageBundlesTests` fails when a bundle lacks a key of `messages.properties`, has an extra one, has a blank value, or is for a language that is not supported.
 
@@ -60,8 +61,13 @@ The domain must stay free of Spring (`DomainIsolationTests`), so it cannot use a
 
 ## Consequences
 
-- **Adding a language** takes a new bundle, a new entry in `SupportedLocales`, and an update of the API contract.
+- **Adding a language** takes four changes, and `MessageBundlesTests` and `LanguageSelectorTests` fail if one is missing:
+  - a new bundle;
+  - a new entry in `SupportedLocales`;
+  - the language in the selector's list (`fragments/language.html`);
+  - an update of the API contract.
 - **Every new user-facing text** needs a key in every bundle; the guard test enforces it.
+- **The cookie is not `Secure`:** `CookieLocaleResolver` takes a fixed flag, and the cookie holds no secret.
 - **The cookie applies to the API too:** a browser that chose English on the web gets English API errors even with `Accept-Language: es`. This is accepted, because API clients do not carry the web's cookie.
 - **Tests on texts** must fix the request's locale. Domain tests check error codes instead of texts (from #224).
 - **Translations** into Catalan and Basque need a native speaker's review (#226).

@@ -12,17 +12,17 @@ Choosing a language is about how requests come in, so nothing in `application` o
 
 ```java
 public final class SupportedLocales {
-    static final Locale DEFAULT;                        // es
-    static List<Locale> all();                          // es, en (ca and eu come with #226)
-    static boolean isSupported(Locale locale);          // by language only
-    static Locale bestMatch(String acceptLanguage);     // Locale.lookup over all(); null, blank or malformed -> DEFAULT
+    public static final Locale DEFAULT;                 // es
+    public static List<Locale> all();                   // es, en (ca and eu come with #226)
+    public static boolean isSupported(Locale locale);   // by language only
+    public static Locale bestMatch(String acceptLanguage); // Locale.lookup over all(); null, blank or malformed -> DEFAULT
 }
 
 @Configuration
 public class LocaleConfiguration implements WebMvcConfigurer {
-    String PARAM = "lang";                              // ?lang=en
-    String COOKIE = "lang";
-    LocaleResolver localeResolver();                    // bean name "localeResolver"
+    public static final String PARAM = "lang";          // ?lang=en
+    public static final String COOKIE = "lang";
+    public LocaleResolver localeResolver();             // bean name "localeResolver"
     void addInterceptors(InterceptorRegistry registry); // LocaleChangeInterceptor(PARAM), invalid values ignored
 }
 ```
@@ -100,7 +100,10 @@ The selector:
 
 - **The links** are plain links with a relative query. They keep the current path, work without JavaScript, and with `hx-boost` the page is swapped in place.
 - **The current language** carries `aria-current="true"`.
+- **The list of languages** in the fragment repeats `SupportedLocales.all()`: Thymeleaf 3.1 does not allow static calls. `LanguageSelectorTests` fails if they differ.
+- **`<html lang>` after an htmx navigation:** htmx only swaps the `<body>`, so `app.js` copies the `lang` of the incoming page onto `<html>` (`htmx:beforeSwap`). Without it, a screen reader would read the new language with the old one's voice.
 
 ## Changes
 
 - 2026-12-01 (lead, T3): the cookie is not marked `Secure`. `CookieLocaleResolver` takes a fixed flag, not one per request, and the cookie holds no secret. A malformed cookie is ignored (`rejectInvalidCookies=false`) instead of failing the request.
+- 2026-12-01 (lead, T7 and T9): `app.js` keeps `<html lang>` in step with the page after an htmx navigation. The Playwright check showed it stayed at the previous language. In the header, the selector and the logout form share a container with `ms-auto`, so on a narrow phone with a long username the block wraps to the right. The `SupportedLocales` and `LocaleConfiguration` members are `public`, because tests in other packages use them.
