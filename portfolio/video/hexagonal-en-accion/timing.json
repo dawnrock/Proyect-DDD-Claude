@@ -8,97 +8,113 @@
       "frame": 1,
       "title": "Gancho",
       "start": 0,
-      "end": 10.33
+      "end": 10.33,
+      "voiceEnd": 9.98
     },
     {
       "frame": 2,
       "title": "El hexágono",
       "start": 10.68,
-      "end": 27.61
+      "end": 27.61,
+      "voiceEnd": 27.26
     },
     {
       "frame": 3,
       "title": "Puerta web",
       "start": 27.96,
-      "end": 38.48
+      "end": 38.48,
+      "voiceEnd": 38.13
     },
     {
       "frame": 4,
       "title": "Puerta API REST",
       "start": 38.83,
-      "end": 48.27
+      "end": 48.27,
+      "voiceEnd": 47.92
     },
     {
       "frame": 5,
       "title": "Puerta CLI",
       "start": 48.62,
-      "end": 55.95
+      "end": 55.95,
+      "voiceEnd": 55.6
     },
     {
       "frame": 6,
       "title": "Un mismo puerto",
       "start": 56.3,
-      "end": 61.44
+      "end": 61.44,
+      "voiceEnd": 61.09
     },
     {
       "frame": 7,
       "title": "El reloj",
       "start": 61.79,
-      "end": 67.52
+      "end": 67.52,
+      "voiceEnd": 67.17
     },
     {
       "frame": 8,
       "title": "La seguridad en el borde",
       "start": 67.87,
-      "end": 80.02
+      "end": 80.02,
+      "voiceEnd": 79.67
     },
     {
       "frame": 9,
       "title": "El núcleo decide",
       "start": 80.37,
-      "end": 88.6
+      "end": 88.6,
+      "voiceEnd": 88.25
     },
     {
       "frame": 10,
       "title": "La retirada rechazada",
       "start": 88.95,
-      "end": 95.04
+      "end": 95.04,
+      "voiceEnd": 94.69
     },
     {
       "frame": 11,
       "title": "El repositorio intercambiable",
       "start": 95.39,
-      "end": 108.79
+      "end": 108.79,
+      "voiceEnd": 108.44
     },
     {
       "frame": 12,
       "title": "El outbox",
       "start": 109.14,
-      "end": 115.83
+      "end": 115.83,
+      "voiceEnd": 115.48
     },
     {
       "frame": 13,
       "title": "La agencia tributaria",
       "start": 116.18,
-      "end": 121.69
+      "end": 121.69,
+      "voiceEnd": 121.34
     },
     {
       "frame": 14,
       "title": "La prueba",
       "start": 122.04,
-      "end": 136.18
+      "end": 136.18,
+      "voiceEnd": 135.83
     },
     {
       "frame": 15,
       "title": "ArchUnit",
       "start": 136.53,
-      "end": 144.513
+      "end": 144.513,
+      "voiceEnd": 144.19
     },
     {
       "frame": 16,
       "title": "Cierre",
       "start": 144.863,
-      "end": 149.347
+      "end": 149.347,
+      "voiceEnd": 149.053
     }
   ]
 }

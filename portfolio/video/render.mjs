@@ -16,6 +16,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameS
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dropTime } from './music-drop.mjs';
 
 const videosDir = dirname(fileURLToPath(import.meta.url));
 const root = join(videosDir, '..', '..');
@@ -103,22 +104,35 @@ run(process.execPath, [cli, 'render', '.', '--quality', modes[mode], '--output',
 const voice = voiceFor(videoDir, kind);
 const music = join(videoDir, 'audio', 'music.wav');
 if (voice && existsSync(music)) {
-  // Voz y música (music-lyria.py). La música va baja y se aparta cuando habla la voz (sidechain); en el golpe, al
-  // empezar el último fotograma, sube a primer plano. La mezcla se normaliza a −18 LUFS.
+  // Voz y música (music-align.mjs). La música va baja y se aparta cuando habla la voz (sidechain); en el golpe
+  // (music-drop.mjs: por defecto, al acabar la frase final) sube a primer plano. La mezcla se lleva a −18 LUFS con una
+  // ganancia fija, sin limitador ni normalización dinámica, que aplastaban los picos de la voz; si hace falta, queda
+  // más baja para que ningún pico real pase de −1 dBTP.
   const timing = JSON.parse(readFileSync(join(videoDir, 'timing.json'), 'utf8'));
-  const drop = timing.frames.at(-1).start;
+  const drop = dropTime(timing, settings.music);
   const gain = `0.44+0.16*min(max((t-${drop})/0.2\\,0)\\,1)`;
   const graph = [
     '[1:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,asplit=2[voice][key]',
     `[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume='${gain}':eval=frame[bed]`,
     '[bed][key]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=400[ducked]',
-    '[voice][ducked]amix=inputs=2:normalize=0:duration=shortest,loudnorm=I=-18:TP=-1.5:LRA=11[mix]',
+    '[voice][ducked]amix=inputs=2:normalize=0:duration=shortest[mix]',
   ].join(';');
-  run('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', voice, '-i', music, '-filter_complex', graph,
-    '-map', '0:v', '-map', '[mix]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
-    '-t', String(durationOf(silent)), output]);
+  const mixed = join(rendersDir, `${slug}-${kind}-mix.wav`);
+  run('ffmpeg', ['-v', 'error', '-y', '-i', voice, '-i', music, '-filter_complex', graph.replaceAll('[1:a]', '[0:a]')
+    .replaceAll('[2:a]', '[1:a]'), '-map', '[mix]', '-t', String(durationOf(silent)), '-c:a', 'pcm_f32le', mixed]);
+  const { stderr } = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', mixed, '-af', 'ebur128=peak=true', '-f',
+    'null', '-'], { encoding: 'utf8' });
+  const summary = stderr.slice(stderr.lastIndexOf('Summary'));
+  const integrated = Number.parseFloat(summary.match(/I:\s+(-?[\d.]+) LUFS/)[1]);
+  const truePeak = Number.parseFloat(summary.match(/Peak:\s+(-?[\d.]+) dBFS/)[1]);
+  const gainDb = Math.min(-18 - integrated, -1 - truePeak);
+  run('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', mixed, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+    '-af', `volume=${gainDb.toFixed(2)}dB`, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t',
+    String(durationOf(silent)), output]);
   rmSync(silent);
-  console.log(`render: voz y música, golpe en ${drop} s`);
+  rmSync(mixed);
+  console.log(`render: voz y música, golpe en ${drop} s · mezcla a ${(integrated + gainDb).toFixed(1)} LUFS, pico `
+    + `${(truePeak + gainDb).toFixed(1)} dBTP`);
 } else if (voice) {
   // La voz entra al final, sin recodificar el vídeo; el vídeo manda en la duración.
   run('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', voice, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',

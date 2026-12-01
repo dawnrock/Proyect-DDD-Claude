@@ -11,7 +11,8 @@
 //     todo tras la última palabra, para que las uniones no suenen;
 //  2. lleva cada bloque a la misma sonoridad con una ganancia fija, sin compresor ni limitador: −19 LUFS por defecto, o
 //     menos si hace falta para que ningún pico real pase de −1 dBTP; y los une con la misma pausa que la voz de borrador;
-//  3. escribe <vídeo>/audio/final.wav y <vídeo>/timing.json con el inicio y el final de cada fotograma.
+//  3. escribe <vídeo>/audio/final.wav y <vídeo>/timing.json con el inicio y el final de cada fotograma, y dónde acaba
+//     la última palabra de cada uno (`voiceEnd`, antes del fundido; music-drop.mjs lo usa para el golpe de la música).
 // Las grabaciones van en <vídeo>/audio/, fuera de git; voice-cuts.json sí se versiona (solo nombres y tiempos).
 //
 //   node portfolio/video/final-voice.mjs <vídeo> [--gap 0.35] [--pad-start 0.15] [--pad-end 0.35] [--loudness -19]
@@ -155,17 +156,17 @@ try {
     run('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-to', String(to), ...decoderFor(take), '-i', take, '-ac', '1', '-ar',
       String(sampleRate), '-af', `afade=t=in:d=${fadeIn.toFixed(3)}:curve=qsin,`
         + `afade=t=out:st=${tailStart.toFixed(3)}:d=${fadeOut.toFixed(3)}:curve=qsin`, '-c:a', 'pcm_f32le', cleaned]);
-    blocks.push({ entry, bounds, cleaned, clip, ...loudnessOf(cleaned) });
+    blocks.push({ entry, bounds, cleaned, clip, speechEnd: bounds.end - from, ...loudnessOf(cleaned) });
   }
   // Una sola sonoridad para todos los bloques: la pedida, o la que deja el pico real más alto en −1 dBTP.
   const target = Math.min(loudness, ...blocks.map((b) => maxTruePeak - b.truePeak + b.integrated));
-  for (const { entry, bounds, cleaned, clip, integrated, truePeak } of blocks) {
+  for (const { entry, bounds, cleaned, clip, speechEnd, integrated, truePeak } of blocks) {
     const gainDb = target - integrated;
     run('ffmpeg', ['-v', 'error', '-y', '-i', cleaned, '-af', `volume=${gainDb.toFixed(2)}dB`, '-c:a', 'pcm_f32le',
       clip]);
     const length = durationOf(clip);
     frames.push({ frame: entry.frame, title: titles[entry.frame] ?? '', start: Number(at.toFixed(3)),
-      end: Number((at + length).toFixed(3)) });
+      end: Number((at + length).toFixed(3)), voiceEnd: Number((at + speechEnd).toFixed(3)) });
     at += length + gap;
     parts.push(clip, silence);
     console.log(`final-voice: fotograma ${entry.frame} · ${length.toFixed(2)} s · ${entry.take ?? cuts.take} `

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Música de fondo de un vídeo de portfolio (#189, #190) a partir de un tema ya hecho. <vídeo>/video.json dice qué
 // tema es (`music.source`, en <vídeo>/audio/, fuera de git), en qué segundo del tema está su golpe (`music.drop`) y
-// su origen y licencia (`music.credit`, `music.license`). El script coloca el tema para que el golpe caiga al empezar
-// el último fotograma (timing.json): delante va silencio, el tema entra con un fundido corto y al final se desvanece
+// su origen y licencia (`music.credit`, `music.license`). El script coloca el tema para que el golpe caiga donde dice
+// music-drop.mjs (por defecto, justo al acabar la frase final): delante va silencio, el tema entra con un fundido corto y al final se desvanece
 // con el vídeo. Escribe <vídeo>/audio/music.wav, que render.mjs mezcla bajo la voz.
 //
 //   node portfolio/video/music-align.mjs <vídeo> [--fade-in 2] [--fade-out 3]
@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dropTime } from './music-drop.mjs';
 
 const videosDir = dirname(fileURLToPath(import.meta.url));
 
@@ -35,7 +36,7 @@ const fadeIn = option(rest, '--fade-in', 2);
 const fadeOut = option(rest, '--fade-out', 3);
 
 const timing = JSON.parse(readFileSync(join(videoDir, 'timing.json'), 'utf8'));
-const dropAt = timing.frames.at(-1).start;
+const dropAt = dropTime(timing, settings.music);
 const index = readFileSync(join(videoDir, 'index.html'), 'utf8');
 const total = Number.parseFloat(index.match(/id="root"[^>]*data-duration="([\d.]+)"/s)[1]);
 const offset = dropAt - settings.music.drop;
