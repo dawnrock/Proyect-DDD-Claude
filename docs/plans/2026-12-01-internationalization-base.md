@@ -66,7 +66,7 @@ Technical decisions of this plan:
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` green with the bundles in place.
 
-### [ ] T1 — ADR 0029 and the language convention (~10 min)
+### [x] T1 — ADR 0029 and the language convention (~10 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -84,7 +84,7 @@ Technical decisions of this plan:
   2. Add the ADR to the index.
   3. **`CLAUDE.md` (needs the user's explicit approval):** «los mensajes de error del dominio … siguen en español» becomes «los textos para el usuario se escriben primero en español (`messages.properties`, idioma por defecto) y se traducen en los demás ficheros; los mensajes internos siguen en español (ADR 0029)».
 - **Acceptance criteria:**
-  - [ ] ADR in the index; the `CLAUDE.md` change shown to the user and approved before the commit.
+  - [x] ADR in the index; the `CLAUDE.md` change shown to the user and approved before the commit.
 
 ### [ ] T2 — Bundles guard test (~10 min)
 
