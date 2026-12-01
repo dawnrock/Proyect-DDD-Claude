@@ -215,10 +215,10 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
 - **Acceptance criteria:**
   - [x] `ErrorMessagesTests` green; no other class calls `messageSource.getMessage` for errors.
 
-### [ ] T9 — REST: translated `ProblemDetail`s with `code` (~10 min)
+### [x] T9 — REST: translated `ProblemDetail`s with `code` (~10 min)
 
 - **Layer:** adapter.in.rest
-- **Files:** `RestExceptionHandler.java`, `Auth0AccessTokens.java`, the bundles (`problem.*` titles and fixed details), `src/test/java/com/dawnrock/ddd/adapter/in/rest/RestErrorsInEnglishTests.java`
+- **Files:** `RestExceptionHandler.java`, `ApiProblems.java` (new: builds the translated `ProblemDetail`s; it keeps `RestExceptionHandler` under PMD's coupling limit, and T10 reuses it), the bundles (`problem.*` titles and fixed details), `src/test/java/com/dawnrock/ddd/adapter/in/rest/RestErrorsInEnglishTests.java`. `Auth0AccessTokens.UNLINKED_DETAIL` moves to T10, because the security chain writes it.
 - **Depends on:** T5, T6, T7, T8
 - **What to do:**
   1. Translate titles and details with `ErrorMessages`, and add `problem.setProperty("code", …)`.
@@ -231,7 +231,7 @@ The inventory of 2026-12-01 is in the issue. How errors reach the user today:
      - a 415;
      - a 429 at the token endpoint.
 - **Acceptance criteria:**
-  - [ ] With `Accept-Language: en`, title and detail are in English and `code` is present. Without it, the same Spanish texts as today (T1 green) plus `code`.
+  - [x] With `Accept-Language: en`, title and detail are in English and `code` is present. Without it, the same Spanish texts as today (T1 green) plus `code`.
 
 ### [ ] T10 — REST: security chain errors and request validation (~10 min)
 
