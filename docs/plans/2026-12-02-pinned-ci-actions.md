@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~35 min (4 tasks)
 
 ## Goal
@@ -55,7 +55,7 @@ Technical decisions:
 
 ## Tasks
 
-### [ ] T1 — Guard script with its tests (~10 min)
+### [x] T1 — Guard script with its tests (~10 min)
 
 - **Layer:** build
 - **Files:** `scripts/check-pinned-actions.mjs`, `scripts/check-pinned-actions.test.mjs`
@@ -76,8 +76,8 @@ Technical decisions:
      Both forms are covered: `- uses:` and `uses:` under `name:`, with or without quotes.
   2. The CLI form reads `.github/workflows/*.y{a,}ml` (or the directory given as argument) and prints each offence as `file:line value`. It exits with 1 if there is any.
 - **Acceptance criteria:**
-  - [ ] `node --test scripts/check-pinned-actions.test.mjs` passes.
-  - [ ] `node scripts/check-pinned-actions.mjs` **fails** on the current workflows and lists the 11 `uses:` (red before T2).
+  - [x] `node --test scripts/check-pinned-actions.test.mjs` passes.
+  - [x] `node scripts/check-pinned-actions.mjs` **fails** on the current workflows and lists the 11 `uses:` (red before T2).
 
 ### [ ] T2 — Pin every action by SHA (~10 min)
 
