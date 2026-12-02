@@ -411,4 +411,45 @@ class AccountDetailControllerTests extends AccountWebTestSupport {
                     .andExpect(content().string(containsString("<details id=\"deposit-action\">")));
         }
     }
+
+    @Nested
+    @DisplayName("En inglés (#225)")
+    class InEnglish {
+
+        @Test
+        @DisplayName("El detalle, sus acciones y cada tipo y estado de movimiento salen en inglés")
+        void theDetailItsActionsAndEveryTransactionTypeAndStatusComeInEnglish() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details(
+                    transaction("DEPOSIT", "100.00", "APPROVED"),
+                    transaction("WITHDRAWAL", "20.00", "PENDING"),
+                    transfer("WITHDRAWAL", "30.00", "REJECTED", "ES7921000813610123456789"),
+                    transfer("DEPOSIT", "40.00", "APPROVED", "ES7921000813610123456789")));
+
+            mvc.perform(get("/accounts/" + ACCOUNT_ID).header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("</svg>Deposit</summary>")))
+                    .andExpect(content().string(containsString("</svg>Withdraw</summary>")))
+                    .andExpect(content().string(containsString("</svg>Transfer</summary>")))
+                    .andExpect(content().string(containsString(">Target IBAN</label>")))
+                    .andExpect(content().string(containsString("Generate new IBAN")))
+                    .andExpect(content().string(containsString(">Transactions</h2>")))
+                    .andExpect(content().string(containsString(">Deposit</span>")))
+                    .andExpect(content().string(containsString(">Withdrawal</span>")))
+                    .andExpect(content().string(containsString("Transfer to ES79\u00A0••••\u00A06789")))
+                    .andExpect(content().string(containsString("Transfer from ES79\u00A0••••\u00A06789")))
+                    .andExpect(content().string(containsString(" · Rejected")))
+                    .andExpect(content().string(containsString(" · Pending")))
+                    .andExpect(content().string(not(containsString("Movimientos"))));
+        }
+
+        @Test
+        @DisplayName("Sin movimientos, el estado vacío sale en inglés, también en la respuesta de htmx")
+        void withoutTransactionsTheEmptyStateComesInEnglishAlsoInTheHtmxResponse() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
+
+            mvc.perform(get("/accounts/" + ACCOUNT_ID).header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("There are no transactions yet.")));
+            mvc.perform(get("/accounts/" + ACCOUNT_ID).header("Accept-Language", "en").header("HX-Request", "true"))
+                    .andExpect(content().string(containsString("There are no transactions yet.")));
+        }
+    }
 }
