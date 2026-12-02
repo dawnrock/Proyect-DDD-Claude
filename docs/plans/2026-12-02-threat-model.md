@@ -130,7 +130,7 @@ Technical decisions:
 - **Acceptance criteria:**
   - [x] Each row has a status and a link.
 
-### [ ] T4 — STRIDE: API flows (F3, F4) (~10 min)
+### [x] T4 — STRIDE: API flows (F3, F4) (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`
@@ -145,7 +145,7 @@ Technical decisions:
      - rate limits;
      - the sign-up endpoint in local mode only.
 - **Acceptance criteria:**
-  - [ ] Each row has a status and a link.
+  - [x] Each row has a status and a link.
 
 ### [ ] T5 — STRIDE: data, background and supply chain (F5, F6, F7, F9) (~10 min)
 
