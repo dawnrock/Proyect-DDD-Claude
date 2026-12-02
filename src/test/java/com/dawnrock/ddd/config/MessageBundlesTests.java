@@ -32,7 +32,7 @@ class MessageBundlesTests {
 
     private static final Path BUNDLES = Path.of("src/main/resources/i18n");
     private static final Path DEFAULT_BUNDLE = BUNDLES.resolve("messages.properties");
-    private static final Pattern POSITIONAL = Pattern.compile("\\{\\d+}");
+    private static final Pattern POSITIONAL = Pattern.compile("\\{\\d+[,}]");
     /** Un apóstrofo que no forma parte de un par {@code ''}. */
     private static final Pattern LONE_APOSTROPHE = Pattern.compile("(?<!')'(?!')");
     private static final Pattern TRANSLATION = Pattern.compile("messages_([a-z]{2})\\.properties");

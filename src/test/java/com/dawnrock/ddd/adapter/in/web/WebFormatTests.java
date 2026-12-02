@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Locale;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +18,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.SupportedLocales;
 
 class WebFormatTests {
 
@@ -82,6 +84,36 @@ class WebFormatTests {
         LocaleContextHolder.setLocale(Locale.of(language));
 
         assertThat(fmt.money(new BigDecimal(amount), "EUR")).isEqualTo(expected);
+    }
+
+    @Test
+    @DisplayName("Cada idioma soportado tiene su país de formato: uno nuevo no se queda en español sin avisar (#226)")
+    void everySupportedLanguageHasItsFormattingCountry() {
+        assertThat(SupportedLocales.all()).allSatisfy(locale ->
+                assertThat(WebFormat.regional(locale.getLanguage()).getLanguage()).as(locale.getLanguage())
+                        .isEqualTo(locale.getLanguage()));
+    }
+
+    @Test
+    @DisplayName("Cada idioma soportado tiene su importe esperado (#226)")
+    void everySupportedLanguageHasItsExpectedAmount() {
+        Map<String, String> expected = Map.of("es", "1.000,50 €", "en", "€1,000.50", "ca", "1.000,50 €",
+                "eu", "1.000,50 €");
+
+        assertThat(SupportedLocales.all()).extracting(Locale::getLanguage)
+                .containsExactlyInAnyOrderElementsOf(expected.keySet());
+        expected.forEach((language, amount) -> {
+            LocaleContextHolder.setLocale(Locale.of(language));
+            assertThat(fmt.money(new BigDecimal("1000.50"), "EUR")).as(language).isEqualTo(amount);
+        });
+    }
+
+    @Test
+    @DisplayName("Un símbolo de letras delante del número lleva un espacio sin ruptura: CHF 1,000.00 (#226)")
+    void aLetterSymbolBeforeTheNumberCarriesANonBreakingSpace() {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+
+        assertThat(fmt.money(new BigDecimal("1000"), "CHF")).isEqualTo("CHF\u00A01,000.00");
     }
 
     @Test

@@ -65,7 +65,7 @@ class ErrorCatalogueTests {
         MESSAGES.setFallbackToSystemLocale(false);
     }
 
-    private static final Pattern POSITIONAL = Pattern.compile("\\{\\d");
+    private static final Pattern POSITIONAL = Pattern.compile("\\{\\d+[,}]");
 
     private static final UUID ID = UUID.fromString("11111111-2222-3333-4444-555555555555");
     private static final BigDecimal TEN = new BigDecimal("10.00");

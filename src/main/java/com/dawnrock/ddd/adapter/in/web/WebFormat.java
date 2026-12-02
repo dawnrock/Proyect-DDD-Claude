@@ -57,7 +57,7 @@ public class WebFormat {
         Locale regional = regional();
         String number = number(amount.abs(), currency, regional);
         String symbol = Currency.getInstance(currency).getSymbol(regional);
-        String formatted = symbolFirst(regional) ? symbol + number : number + " " + symbol;
+        String formatted = symbolFirst(regional) ? symbol + separatorAfter(symbol) + number : number + " " + symbol;
         return amount.signum() < 0 ? MINUS + formatted : formatted;
     }
 
@@ -108,7 +108,12 @@ public class WebFormat {
 
     /** El país con el que se formatea el idioma de la petición. */
     private static Locale regional() {
-        return REGIONAL.getOrDefault(LocaleContextHolder.getLocale().getLanguage(), SPANISH);
+        return regional(LocaleContextHolder.getLocale().getLanguage());
+    }
+
+    /** El país con el que se formatea un idioma; visible para el test que exige uno por idioma soportado. */
+    static Locale regional(String language) {
+        return REGIONAL.getOrDefault(language, SPANISH);
     }
 
     private static String number(BigDecimal amount, String currency, Locale regional) {
@@ -116,6 +121,11 @@ public class WebFormat {
         DecimalFormat format = new DecimalFormat("#,##0" + (digits > 0 ? "." + "0".repeat(digits) : ""),
                 DecimalFormatSymbols.getInstance(regional));
         return format.format(amount);
+    }
+
+    /** Tras un símbolo de letras ({@code CHF}) va un espacio sin ruptura; tras uno gráfico ({@code €}), nada. */
+    private static String separatorAfter(String symbol) {
+        return Character.isLetter(symbol.charAt(symbol.length() - 1)) ? NBSP : "";
     }
 
     /** Si el idioma escribe el símbolo de la divisa delante del número ({@code €1.00}), según su formato de moneda. */

@@ -153,6 +153,19 @@ Technical decisions:
   - [x] Redocly lint has no errors, and the CI version check passes.
   - [x] `docs/ia/` is updated.
 
+### [x] T8 — Review fixes (~10 min)
+
+- **Layer:** adapter.in · tests · docs
+- **Files:** `WebFormat.java`, `WebFormatTests.java`, `MessageBundlesTests.java`, `ErrorCatalogueTests.java`, `docs/ia/pendientes.md`
+- **Depends on:** T7
+- **What to do:** fix the minor findings of the `revisor-ddd` review that are cheap and useful, and record the rest in `pendientes.md`.
+  1. **One formatting country per supported language:** a guard checks it through the package-private `WebFormat.regional(language)`. Comparing amounts was not enough: Basque falls back to Spanish with the same amount format, and the sabotage showed it.
+  2. **Letter currency symbols:** a symbol made of letters placed before the number carries a non-breaking space (`CHF 1,000.00`).
+  3. **`{n}` detection:** both guards use `\{\d+[,}]`, which also recognises `{0,choice,…}`.
+- **Acceptance criteria:**
+  - [x] Sabotage: removing `eu` from the map makes `WebFormatTests` fail.
+  - [x] `./mvnw verify` is green.
+
 ## Global acceptance criteria
 
 **Specific:**

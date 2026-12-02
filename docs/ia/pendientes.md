@@ -73,6 +73,11 @@
     - `login.welcome` is followed by the brand, giving "Ongi etorri monA Bank" without a case ending;
     - `signup.step` reads `{0}/{1} urratsa`.
   - **Time zone (#238):** dates are shown in the server's zone (UTC on Render).
+  - **#226 review (minor, not fixed):**
+    - **Rounding:** `WebFormat.money` decides the sign before rounding, so `-0.001` would show `−0,00 €`. It also rounds with `HALF_EVEN` (`1.5` JPY → `2`). Neither can happen while amounts arrive scaled to their currency.
+    - **Line breaks:** the space between number and symbol (`1.000,00 €`) is a normal one, as before, so the amount can wrap.
+    - **Apostrophe guards:** they cannot catch a key without `{n}` that the code calls with arguments. `ErrorCatalogueTests` only renders its error samples, not `notice.*` or `problem.*`. A new key with an apostrophe must be checked against its callers.
+    - **Missing tests:** JPY, and `signedMoney` in ca and eu.
 - **Translated errors (#224 review):**
   - **`ErrorCatalogueTests` copies some texts.** A few samples (the application and sign-up rejections that need ports) are built with a copy of their Spanish text instead of being thrown by the real code. If that code changes its text, the test does not notice.
   - **`webAndApiNeverShowAnExceptionMessage` only watches `getMessage()`.** `getLocalizedMessage()` and `toString()` would slip through.
