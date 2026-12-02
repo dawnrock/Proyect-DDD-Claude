@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Proyect-DDD-Claude · Checking accounts API
-  version: 2.5.0
+  version: 2.5.1
   description: |
     Versioned with SemVer (ADR 0014); the changes are in `docs/api/CHANGELOG.md`.
 
@@ -549,7 +549,7 @@ components:
       in: header
       required: false
       description: |
-        Preferred language of the response texts (ADR 0029). Supported: `es` (default) and `en`. The best supported match wins; an unsupported or malformed value falls back to `es`, never to an error. A browser that chose a language on the web carries it in the `lang` cookie, which takes precedence.
+        Preferred language of the response texts (ADR 0029). Supported: `es` (default), `en`, `ca` (Catalan) and `eu` (Basque). The best supported match wins; an unsupported or malformed value falls back to `es`, never to an error. A browser that chose a language on the web carries it in the `lang` cookie, which takes precedence.
 
         The titles and details of the errors (`ProblemDetail`) follow it; their `code` does not change (#224).
       schema:
@@ -559,6 +559,10 @@ components:
           value: es
         english:
           value: en-GB,en;q=0.9
+        catalan:
+          value: ca-ES,ca;q=0.9,es;q=0.8
+        basque:
+          value: eu
     AccountId:
       name: id
       in: path

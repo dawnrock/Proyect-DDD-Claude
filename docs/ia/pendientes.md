@@ -65,12 +65,19 @@
 - **CSP and security headers (#206, ADR 0025):** owner checks after the deploy: `curl -sI https://<service>/login` shows `Content-Security-Policy` and `Strict-Transport-Security` through Render and Cloudflare (Spring writes HSTS only on secure requests, which depends on the trusted `X-Forwarded-Proto`, #133), and logout and the sign-up with Auth0 still work (`form-action`). Seen during the browser check and already on `Hexagonal` before #206: after several htmx operations, logging out can log a `pageerror` "Transition was aborted… ViewTransition opt-in disabled" on `/login?logout` (the cross-document view transition is aborted; nothing visible), and without Auth0 Swagger UI logs a 404 for `/api-docs/openid-configuration`.
 - **htmx 4 (#214):** waits until htmx 4 is npm's `latest` (on 2026-11-28 `latest` is 2.0.11 and 4.0.2 is `next`). Meanwhile Dependabot ignores htmx major versions (`.github/dependabot.yml`) and `.github/workflows/htmx-latest-check.yml` checks npm on the 1st of each month and comments once on #214 when `latest` is 4.x. When migrating, #214 removes both (the ignore rule and the workflow); the migration analysis is in the issue's comments.
 - **Internationalization (#223, ADR 0029):**
-  - **Number and date formats (#226):** the whole web follows the chosen language since #225, but amounts (`1.500,00 €`) and dates (`dd/MM/yyyy`) still use the Spanish format in every language.
   - **Language switch on a page rendered by a POST:** for example, a form with validation errors. `?lang=xx` reloads the path with GET, so typed data is lost, or the user gets a 405 if the path has no GET. If it matters, it can become a `POST /locale` with a redirect.
   - **The `lang` cookie also applies to the API:** a browser that chose English gets English API errors even with `Accept-Language: es`.
   - **An empty `?lang=` removes the cookie:** this is Spring's behaviour, and no test pins it.
   - **`app.js` has no automated test:** the step that keeps `<html lang>` in step after htmx swaps was only checked with Playwright by hand.
-  - **#226:** a native speaker must review the Catalan and Basque translations.
+  - **Native review (#226):** a native speaker must review the Catalan and Basque translations (`messages_ca.properties`, `messages_eu.properties`), especially the Basque, the sign-up terms and the texts with data. Claude wrote the first version. Two Basque wordings to look at:
+    - `login.welcome` is followed by the brand, giving "Ongi etorri monA Bank" without a case ending;
+    - `signup.step` reads `{0}/{1} urratsa`.
+  - **Time zone (#238):** dates are shown in the server's zone (UTC on Render).
+  - **#226 review (minor, not fixed):**
+    - **Rounding:** `WebFormat.money` decides the sign before rounding, so `-0.001` would show `−0,00 €`. It also rounds with `HALF_EVEN` (`1.5` JPY → `2`). Neither can happen while amounts arrive scaled to their currency.
+    - **Line breaks:** the space between number and symbol (`1.000,00 €`) is a normal one, as before, so the amount can wrap.
+    - **Apostrophe guards:** they cannot catch a key without `{n}` that the code calls with arguments. `ErrorCatalogueTests` only renders its error samples, not `notice.*` or `problem.*`. A new key with an apostrophe must be checked against its callers.
+    - **Missing tests:** JPY, and `signedMoney` in ca and eu.
 - **Translated errors (#224 review):**
   - **`ErrorCatalogueTests` copies some texts.** A few samples (the application and sign-up rejections that need ports) are built with a copy of their Spanish text instead of being thrown by the real code. If that code changes its text, the test does not notice.
   - **`webAndApiNeverShowAnExceptionMessage` only watches `getMessage()`.** `getLocalizedMessage()` and `toString()` would slip through.

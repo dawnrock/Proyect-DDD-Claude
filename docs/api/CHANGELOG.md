@@ -2,6 +2,12 @@
 
 Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](../adr/0014-contract-versioning.md) (major for an incompatible change as `oasdiff breaking` reports it, minor for a compatible addition, patch for documentation only). The CI checks the bump on every pull request.
 
+## 2.5.1 · 2026-12-02 (#226)
+
+Documentation only ([ADR 0029](../adr/0029-internationalization.md)).
+
+- **`Accept-Language` supports Catalan (`ca`) and Basque (`eu`)**, besides `es` (default) and `en`, with examples for both. The error texts (`ProblemDetail`) follow them; `code`, status codes and payloads do not change.
+
 ## 2.5.0 · 2026-12-01 (#224)
 
 Compatible addition ([ADR 0029](../adr/0029-internationalization.md)).

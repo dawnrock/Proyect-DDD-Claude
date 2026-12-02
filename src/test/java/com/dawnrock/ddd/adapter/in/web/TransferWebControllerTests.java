@@ -58,7 +58,7 @@ class TransferWebControllerTests extends AccountWebTestSupport {
             when(movements.transfer(any(Caller.class), any())).thenReturn(transfer("25.00", "APPROVED"));
 
             mvc.perform(transferenciaDe("es98 7654 3210 9876 5432 1098", "25.00", "EUR").header("Accept-Language", "en"))
-                    .andExpect(flash().attribute("message", "Transfer of 25,00 € to ES98\u00A0••••\u00A01098 approved"));
+                    .andExpect(flash().attribute("message", "Transfer of €25.00 to ES98\u00A0••••\u00A01098 approved"));
         }
 
         @Test

@@ -97,7 +97,7 @@
 - **Content-Security-Policy and security headers (#206, ADR 0025, agreed with the user on 2026-11-27):** enforced from day one, Alpine.js removed. Three policies in `adapter.in.ContentSecurityPolicies` (web with a per-request nonce, Swagger UI with jsDelivr, API with `default-src 'none'`), chosen by path in the web chain (no CSP on the H2 console); `Referrer-Policy` and `Permissions-Policy` on both chains. Templates: no `style` attributes, no `on*=` handlers, inline scripts only with `th:nonce="${cspNonce}"` (`TemplatesCspTests`); static pages without inline scripts. `htmx-config` keeps `includeIndicatorStyles`, `allowEval` and `allowScriptTags` off and `attributesToSettle` without `style`. A new external origin goes into `ContentSecurityPolicies` and its tests.
 - **Data carriers are `record`s (#219, ADR 0028, agreed with the user on 2026-11-28):** no Immutables. Compact constructor: `requireNonNull` for mandatory components, `requireNonNullElse` for defaults (`CommandValidation.DEFAULT_CURRENCY`), `List.copyOf`, then the validation rules in order. Construction with named static factories for the common cases and the canonical constructor for the rest; no `@Builder` in production code, only in test builders (`support/CommandBuilders`). A new REST response declares `@JsonPropertyOrder` with its fields in alphabetical order (Jackson 3 writes records in component order). ArchUnit `dataCarriersAreRecords` checks commands, queries, summaries, details, requests and responses.
 - **htmx 4 waits for npm's `latest` (decided by the user on 2026-11-28):** htmx 4 is a rewrite (inheritance, events, error swaps, `htmx-config`, the CSP settings of ADR 0025), so a Dependabot bump would only change the version while the MockMvc tests stay green. Dependabot ignores htmx majors; a monthly workflow (`htmx-latest-check.yml`, deterministic, no Claude session) comments on #214 when `latest` becomes 4.x; #214 keeps the analysis and removes both when it migrates.
-- **Internationalization (#223, ADR 0029, agreed with the user on 2026-12-01):** languages `es` (default and fallback) and `en`; `ca` and `eu` come with #226.
+- **Internationalization (#223, ADR 0029, agreed with the user on 2026-12-01):** languages `es` (default and fallback), `en`, and since #226 `ca` and `eu`.
   - **Where texts live:** user-facing texts in `src/main/resources/i18n/messages*.properties` (UTF-8, keys `area.concept.detail`). Internal messages (`requireNonNull`, rebuilding aggregates, configuration, logs) stay in Spanish and are never translated.
   - **The domain does not translate:** from #224, business exceptions carry a code and arguments, and the inbound adapter translates them.
   - **Locale of a request:** one resolver for the API and the web, `adapter.in.LocaleConfiguration`. Order: `?lang=` (sets the `lang` cookie), the cookie, the best supported `Accept-Language` match, then `es`. Unsupported or malformed values are ignored, never a 400 or 500.
@@ -122,6 +122,14 @@
   - **Keys:** one prefix per screen or concept: `login.*`, `link.*`, `signup.*`, `accounts.*`, `transaction.*`, `segment.*`, `notice.*`, `form.*`, `error-page.*`.
   - **The web controllers** build their notices with `ErrorMessages.text`.
   - **Segment labels** come from `WebFormat.segment` (`segment.<CODE>`). `SegmentLabels` stays only for the CLI log.
+- **Catalan, Basque and formats by language (#226, ADR 0029; British English chosen by the user on 2026-12-02):**
+  - **Formats:** `WebFormat` formats amounts and dates with `es-ES`, `en-GB`, `ca-ES` or `eu-ES`.
+    - Amounts: `1.000,00 €` in es, ca and eu, and `€1,000.00` in en.
+    - Dates: `dd/MM/yyyy HH:mm` in es, ca and en, and `yyyy/MM/dd HH:mm` in eu.
+    - Templates format dates with `@fmt.dateTime`, never with `#temporals` and a fixed pattern.
+  - **Apostrophes:** a text with `{n}` doubles them; a text without `{n}` must not. This holds even for a call that passes arguments, because Spring then applies `MessageFormat` (`MessageBundlesTests`, `ErrorCatalogueTests`).
+  - **Basque word order:** texts with data are whole sentences, and no suffix is glued to a value. Write `Diru-sarrera onartu da: {0}`, not `{0}ko`.
+  - **A new key** needs its text in all four bundles. `MessageBundlesTests` fails otherwise.
 
 ## Environment
 
