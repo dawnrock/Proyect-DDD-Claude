@@ -14,6 +14,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.GrantedAuthority;
@@ -111,6 +112,57 @@ class LinkedOidcUserServiceTests {
                     assertThat(pending.email()).isEqualTo("ada@example.com");
                     assertThat(pending.createdAt()).isEqualTo(NOW);
                 });
+    }
+
+    @Nested
+    @DisplayName("Una identidad desconocida guarda si Auth0 verificó su correo (#233)")
+    class EmailVerification {
+
+        private PendingIdentity pendingWith(Boolean emailVerified, String email) {
+            OidcIdToken.Builder token = OidcIdToken.withTokenValue("id-token").subject(SUB)
+                    .issuer("https://tenant.example.auth0.com/").issuedAt(NOW).expiresAt(NOW.plus(Duration.ofHours(1)));
+            if (email != null) {
+                token.claim("email", email);
+            }
+            if (emailVerified != null) {
+                token.claim("email_verified", emailVerified);
+            }
+            OidcIdToken verifiedToken = token.build();
+            OidcUserRequest verifiedRequest = new OidcUserRequest(request.getClientRegistration(),
+                    request.getAccessToken(), verifiedToken);
+            when(delegate.loadUser(verifiedRequest)).thenReturn(new DefaultOidcUser(
+                    List.of(new SimpleGrantedAuthority("OIDC_USER")), verifiedToken));
+            try {
+                service.loadUser(verifiedRequest);
+            } catch (UnlinkedIdentityException e) {
+                return e.pending();
+            }
+            throw new AssertionError("La identidad debía quedar pendiente");
+        }
+
+        @Test
+        @DisplayName("Con email_verified=true, el correo queda como verificado")
+        void withEmailVerifiedTrueTheEmailIsVerified() {
+            assertThat(pendingWith(true, "ada@example.com").emailVerified()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Con email_verified=false, el correo no está verificado")
+        void withEmailVerifiedFalseTheEmailIsNotVerified() {
+            assertThat(pendingWith(false, "ada@example.com").emailVerified()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Sin el claim email_verified, el correo no está verificado")
+        void withoutTheClaimTheEmailIsNotVerified() {
+            assertThat(pendingWith(null, "ada@example.com").emailVerified()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Sin correo no hay nada verificado, aunque el claim diga que sí")
+        void withoutAnEmailNothingIsVerified() {
+            assertThat(pendingWith(true, null).emailVerified()).isFalse();
+        }
     }
 
     @Test

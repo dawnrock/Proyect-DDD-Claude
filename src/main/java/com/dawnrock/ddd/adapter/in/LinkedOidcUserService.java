@@ -58,7 +58,9 @@ public class LinkedOidcUserService implements OAuth2UserService<OidcUserRequest,
         String provider = userRequest.getClientRegistration().getRegistrationId();
         Optional<String> username = identities.usernameOf(provider, external.getSubject());
         if (username.isEmpty()) {
-            throw new UnlinkedIdentityException(new PendingIdentity(provider, external.getSubject(), external.getEmail(),
+            String email = external.getEmail();
+            boolean emailVerified = email != null && !email.isBlank() && Boolean.TRUE.equals(external.getEmailVerified());
+            throw new UnlinkedIdentityException(new PendingIdentity(provider, external.getSubject(), email, emailVerified,
                     clock.getIfAvailable(Clock::systemUTC).instant()));
         }
         UserDetails local = localUser(username.get());
