@@ -113,7 +113,7 @@ Technical decisions:
   - [x] Each flow names its boundary and authentication.
   - [x] The user saw the diagram and approved it before the commit.
 
-### [ ] T3 — STRIDE: web flows (F1, F2, F8) (~10 min)
+### [x] T3 — STRIDE: web flows (F1, F2, F8) (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`
@@ -128,7 +128,7 @@ Technical decisions:
      - elevation of privilege: role checks, the `Caller` ownership.
   2. Link each measure to its ADR, class or test.
 - **Acceptance criteria:**
-  - [ ] Each row has a status and a link.
+  - [x] Each row has a status and a link.
 
 ### [ ] T4 — STRIDE: API flows (F3, F4) (~10 min)
 

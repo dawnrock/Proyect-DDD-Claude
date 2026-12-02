@@ -110,3 +110,33 @@ flowchart TB
     style B3D fill:#ffffff,stroke:#666
     style B4 fill:#ffffff,stroke:#666
 ```
+
+## STRIDE per flow
+
+Letters:
+- **S** spoofing;
+- **T** tampering;
+- **R** repudiation;
+- **I** information disclosure;
+- **D** denial of service;
+- **E** elevation of privilege.
+
+### Web: F1 browser ↔ web, F2 Auth0 sign-in, F8 the edge
+
+| # | Threat | Measure | Status | Link |
+| - | ------ | ------- | ------ | ---- |
+| W1 | **S** Someone signs in as a customer with a guessed or stolen password | Production has no local passwords: only Auth0, which owns the password, MFA and breach detection. In local mode, BCrypt plus an attempt limit per user + IP and per IP, with lockout | covered | ADR 0024, `ThrottledAuthenticationProvider`, `LoginAttempts`, ADR 0017 |
+| W2 | **S** The OIDC flow is hijacked: an intercepted code, a forged callback, or a replayed `state`/nonce | Authorization code with PKCE, `state` and nonce from Spring Security's OAuth2 client; a fixed redirect URI `{baseUrl}/login/oauth2/code/auth0` | covered | ADR 0024, `Auth0ClientRegistration` |
+| W3 | **S** An Auth0 identity is linked to someone else's local user | Linking requires that user's password once; a linked user cannot be linked again; the pending identity expires after 10 minutes. Whoever knows the password of a configured user can link it to their Auth0 identity | accepted | ADR 0024, `ExternalIdentityLinking`, `PendingIdentity`; `pendientes.md` «Realistic mode» |
+| W4 | **S** An attacker signs up with someone else's e-mail | The Auth0 sign-up needs Auth0's verified e-mail, fixed and read-only. The classic sign-up (local mode only) does not verify the e-mail | covered (production) / accepted (local) | #233, `UnverifiedEmailException`; ADR 0012 |
+| W5 | **S** Session fixation, or a stolen session cookie | Spring Security changes the session id at sign-in; the cookie is `HttpOnly`, and only the cookie carries the session (`server.servlet.session.tracking-modes=cookie`, no `;jsessionid`); HTTPS with HSTS | covered | ADR 0008, ADR 0025 |
+| W6 | **T** CSRF: another site makes the signed-in user transfer money | CSRF token on every form and htmx request, and `form-action` in the CSP. The session cookie sets no explicit `SameSite`: the token is the guard, and browsers that default to `Lax` add a second layer. The H2 console is exempt, for administrators only and off in production | covered | `WebSecurityConfig`, ADR 0025 |
+| W7 | **T** XSS: injected script steals the session or acts as the user | Thymeleaf escapes by default (`th:text`; `th:utext` only on trusted bundle texts with escaped data); a CSP without `unsafe-inline` or `unsafe-eval` for scripts, with a nonce | covered | ADR 0025, `ContentSecurityPolicies`, `CspNonce`, `TemplatesCspTests` |
+| W8 | **T** Clickjacking | `frame-ancestors 'self'` and `X-Frame-Options` | covered | ADR 0025 |
+| W9 | **T** A spoofed `X-Forwarded-For` dodges the per-IP limits, or a spoofed `X-Forwarded-Proto` drops HSTS | Forwarded headers are trusted only from Cloudflare's and Render's ranges. A client inside the internal ranges could choose its IP, but on Render clients only arrive through the proxies | covered / accepted | `ClientIpResolver`, #133; `pendientes.md` «Login attempt limit» |
+| W10 | **R** A customer denies an operation, or an attack leaves no trace | Every transaction is stored with its instant; lockouts are logged (`log.warn`). There is no security event log or alerting: sign-ins, failures, linkings and admin actions are not recorded as events | **open** | #232 |
+| W11 | **I** Errors reveal internals: stack traces, exception messages, SQL | The web error pages and `ProblemDetail` show translated texts, never `getMessage()` (ArchUnit) | covered | `webAndApiNeverShowAnExceptionMessage`, #224 |
+| W12 | **I** A customer sees another customer's account, or finds out whether an IBAN exists | Every query and operation checks ownership (`AccountAccess`), and another customer's account answers 404, not 403. A transfer to an unknown IBAN says it does not exist (enumeration) | covered / accepted | `AccountAccess`; ADR 0008 |
+| W13 | **D** Brute force or sign-up floods; rotating IPv6 addresses | Attempt and sign-up limits per IP (IPv6 counted per /64), per user + IP, and a global sign-up cap. The counters are in memory (one instance; they reset on restart); the global cap can be filled by many IPs | covered / accepted | ADR 0017, ADR 0018, `LimitKeys` (#234); `pendientes.md` «Sign-up limit» |
+| W14 | **E** A customer reaches an administrator page or action | `hasRole("ADMIN")` on `/accounts/new`, the IBAN regeneration and `/h2-console`; `application` checks `caller.admin()` again in the use cases | covered | `WebSecurityConfig`, `AccountOpeningService` |
+| W15 | **D** An Auth0 outage blocks every sign-in | No fallback in production; the way back is `APP_AUTH_LOCAL=true` | accepted | `pendientes.md` «Realistic mode» |
