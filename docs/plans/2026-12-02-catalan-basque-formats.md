@@ -119,7 +119,7 @@ Technical decisions:
   - [x] The four languages are tested, and the account detail in `?lang=eu` shows `2026/…`.
   - [x] `TemplatesTextTests` passes.
 
-### [ ] T6 — End-to-end: screens and REST errors in ca/eu (~10 min)
+### [x] T6 — End-to-end: screens and REST errors in ca/eu (~10 min)
 
 - **Layer:** tests
 - **Files:** `LocaleRequestTests` (or the existing web/REST integration test that covers `en`)
@@ -129,8 +129,12 @@ Technical decisions:
   2. The account list with `?lang=ca` and `?lang=eu`: page texts in that language, and the amount formatted (`1.000,00 €`).
   3. Walk through the main screens with Playwright in ca and eu: login doors, sign-up, accounts, detail, transfer, error page. Look for a key shown raw (`??key_ca??`) or a text left in Spanish.
 - **Acceptance criteria:**
-  - [ ] The integration tests pass for `ca` and `eu`.
-  - [ ] The Playwright walk-through finds no untranslated text.
+  - [x] The integration tests pass for `ca` and `eu`.
+  - [x] The Playwright walk-through finds no untranslated text.
+- **Result:**
+  - Tests added to `RestErrorsInEnglishTests` (404 and 422 in ca and eu) and to `AccountListControllerTests` (`?lang=` en, ca and eu: texts and amounts).
+  - Playwright in ca and eu covered the doors, sign-up step 1, a failed login, the admin list, opening an account, the account detail, a transfer to the same account (domain error), a deposit (notice and date) and the 404 page. It found no raw keys or Spanish texts.
+  - With the running jar, the 401 from the security chain is also in ca and eu.
 
 ### [ ] T7 — Docs and project status (~10 min)
 
