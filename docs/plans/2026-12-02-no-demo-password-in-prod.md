@@ -87,6 +87,20 @@ Technical decisions:
 - **Acceptance criteria:**
   - [x] The model and the docs say W16 is covered. Status, decisions, pending items and history are updated.
 
+### [x] T4 — Review fixes (~5 min)
+
+- **Layer:** adapter.in · docs
+- **Files:** `DemoPasswordCheck.java`, `DemoPasswordCheckTests.java`, `threat-model.md`, `docs/ia/*.md`
+- **Depends on:** T3
+- **What to do:** fix the findings of the `revisor-ddd` review.
+  1. **`APP_ADMIN_PASSWORD=demo` without `APP_ADMIN_USERNAME`:** the message used to show `[]`. It now names `APP_ADMIN_PASSWORD`, with a test that failed first.
+  2. **Users stored in the database but no longer configured are not checked.**
+     - W16 is now «covered / accepted».
+     - The limit is recorded in the Javadoc, `decisiones.md` and `pendientes.md`. Closing it means checking the `users` table after Flyway.
+  3. **Bean order with `UserStore`:** the fix the review suggested, `@DependsOn`, would break the start-up without `prod`, where this bean does not exist. The order is documented in the Javadoc instead: the application never serves requests, and the corrected configuration overwrites the hashes.
+- **Acceptance criteria:**
+  - [x] The new test is green, and `./mvnw verify` is green.
+
 ## Global acceptance criteria
 
 **Specific:**

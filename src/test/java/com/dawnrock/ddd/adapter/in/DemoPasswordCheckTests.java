@@ -66,6 +66,13 @@ class DemoPasswordCheckTests {
     }
 
     @Test
+    @DisplayName("Con prod y APP_ADMIN_PASSWORD=demo sin nombre de usuario, el mensaje nombra la variable")
+    void withProdAndTheAdminPasswordWithoutUsernameTheMessageNamesTheVariable() {
+        runner.withPropertyValues("spring.profiles.active=prod", "APP_ADMIN_PASSWORD=demo")
+                .run(context -> assertThat(context).getFailure().hasStackTraceContaining("[APP_ADMIN_PASSWORD]"));
+    }
+
+    @Test
     @DisplayName("Con prod y contraseñas propias arranca")
     void withProdAndOwnPasswordsTheApplicationStarts() {
         runner.withPropertyValues("spring.profiles.active=prod", "APP_ADMIN_USERNAME=jefa",

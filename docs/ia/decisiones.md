@@ -110,6 +110,7 @@
 - **No demo password in a public deployment (#242, W16; the `prod` trigger chosen by the user on 2026-12-02):**
   - **The rule:** with the `prod` profile, `DemoPasswordCheck` stops the start-up while a configured user (`app.security.users[*]`, matched with BCrypt, or `APP_ADMIN_PASSWORD`) can sign in with `demo`. It applies in either authentication mode, so it also covers the `APP_AUTH_LOCAL=true` rollback.
   - **What changes nothing:** local runs and tests, which have no `prod`.
+  - **Its limit:** it checks the configured users, not those already stored in the database (`pendientes.md`).
   - **Render:** checked by Claude through Render's API on 2026-12-02, without printing values: the four `PASSWORDHASH` of both services are own hashes.
 - **htmx 4 waits for npm's `latest` (decided by the user on 2026-11-28):** htmx 4 is a rewrite (inheritance, events, error swaps, `htmx-config`, the CSP settings of ADR 0025), so a Dependabot bump would only change the version while the MockMvc tests stay green. Dependabot ignores htmx majors; a monthly workflow (`htmx-latest-check.yml`, deterministic, no Claude session) comments on #214 when `latest` becomes 4.x; #214 keeps the analysis and removes both when it migrates.
 - **Internationalization (#223, ADR 0029, agreed with the user on 2026-12-01):** languages `es` (default and fallback), `en`, and since #226 `ca` and `eu`.

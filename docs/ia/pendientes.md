@@ -26,6 +26,9 @@
 - **htmx navigation (#126):** per-field validation on blur (`hx-trigger="blur"` with a validation endpoint) was left out; it fits a field that needs a server answer while typing (for example, whether a username is taken in the sign-up). Without JavaScript, the back button after a POST asks to resend the form, because pages are `no-store` (unchanged behaviour). An expired session on a boosted navigation answers `HX-Redirect: /login` without saving the request, so after logging in the user lands on `/` instead of the page they were going to; `HtmxLoginRedirect.commence` could save GET requests in the request cache (#126 review).
 - **Threat model (#231, ADR 0030):** [`docs/arquitectura/threat-model.md`](../arquitectura/threat-model.md) argues every accepted security risk below («Accepted risks»). When a risk here is fixed, its row in the model moves to «covered». Open threats («Open threats»):
   - **Security event log (W10, P7):** #232.
+  - **Demo password, residual (W16, #242 review):**
+    - `DemoPasswordCheck` only checks the **configured** users. A user already stored in Neon with the `demo` password but removed from `APP_SECURITY_USERS_*` (or renamed) would still get in. Today the four configured names are the only users with a configured password, so there is none.
+    - Closing it would mean checking the `users` table after Flyway.
   - **Health details (W17):** any signed-in user sees them (`show-details=when-authorized` without `roles`): #243.
   - **CI script injection (S8):** the Telegram step of `ci.yml` interpolates `github.ref_name` inside `run:`: #244.
 - **Login attempt limit (#130, ADR 0017):**

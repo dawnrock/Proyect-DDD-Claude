@@ -15,6 +15,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  * de {@code app.security.users[*]} (con BCrypt, así que da igual la sal del hash) y el administrador de
  * {@code APP_ADMIN_PASSWORD}; los clientes que se dan de alta no tienen contraseña configurada. Sin {@code prod} (en
  * local y en los tests) no comprueba nada.
+ *
+ * <p>Límites conocidos: no mira los usuarios que ya están en la base de datos sin estar en la configuración (por ejemplo,
+ * uno que se quitó de {@code APP_SECURITY_USERS_*}). Tampoco se ordena antes de {@code UserStore}, que puede haber
+ * guardado ya los hashes configurados cuando falla: la aplicación no llega a servir peticiones, y la configuración
+ * corregida los sobrescribe en el siguiente arranque.
  */
 @Configuration(proxyBeanMethods = false)
 @Profile("prod")
@@ -33,7 +38,7 @@ public final class DemoPasswordCheck {
             }
         }
         if (DEMO_PASSWORD.equals(adminPassword)) {
-            withDemoPassword.add(adminUsername);
+            withDemoPassword.add(adminUsername.isBlank() ? "APP_ADMIN_PASSWORD" : adminUsername);
         }
         if (!withDemoPassword.isEmpty()) {
             throw new IllegalStateException("Con el perfil prod no se arranca con la contraseña de demostración: la usan "
