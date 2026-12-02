@@ -119,7 +119,7 @@ class Auth0WebLoginTests {
         UUID gracesAccount = commands.openAccount(admin, account("Grace Hopper", "87654321X", "grace")).id();
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE,
-                new PendingIdentity(ExternalIdentities.AUTH0, SUBJECT, "ada@example.com", Instant.now()));
+                new PendingIdentity(ExternalIdentities.AUTH0, SUBJECT, "ada@example.com", true, Instant.now()));
 
         // Vincula: usuario con mayúsculas (se normaliza) y la contraseña local; vuelve a Auth0 para entrar
         mvc.perform(post("/login/link").session(session).with(csrf())

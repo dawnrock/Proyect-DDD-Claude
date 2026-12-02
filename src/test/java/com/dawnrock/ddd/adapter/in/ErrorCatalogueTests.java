@@ -118,6 +118,7 @@ class ErrorCatalogueTests {
                 new TooManyLoginAttemptsException(Duration.ofMinutes(5)),
                 new IdentityAlreadyLinkedException("auth0", "ada"),
                 new PendingIdentityExpiredException("auth0"),
+                new UnverifiedEmailException("auth0"),
                 new InvalidValueException("error.password.too-short", "La contraseña debe tener al menos {0} caracteres",
                         CustomerRegistration.MINIMUM_PASSWORD_LENGTH));
     }

@@ -40,7 +40,7 @@ final class PendingIdentitySession {
      */
     void renew(HttpSession session, PendingIdentity pending) {
         session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE, new PendingIdentity(pending.provider(),
-                pending.subject(), pending.email(), now().instant()));
+                pending.subject(), pending.email(), pending.emailVerified(), now().instant()));
     }
 
     void remove(HttpSession session) {

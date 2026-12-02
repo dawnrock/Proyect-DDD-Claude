@@ -83,6 +83,7 @@ public class CustomerRegistration {
      * @throws PendingIdentityExpiredException si la identidad pendiente caducó (no se crea nada)
      * @throws IdentityAlreadyLinkedException si la identidad ya está vinculada a otro usuario (no se crea nada)
      * @throws TooManySignUpsException si la IP o el total de altas llegó al límite (no se abre nada)
+     * @throws UnverifiedEmailException si Auth0 no ha verificado el correo (no se abre ni se reserva nada, #233)
      * @throws UsernameTakenException si el usuario ya existe (no se abre nada)
      * @throws DuplicateCustomerException si ya hay un cliente con ese documento
      * @throws com.dawnrock.ddd.domain.model.InsufficientInitialDepositException si el depósito no llega al mínimo
@@ -90,15 +91,21 @@ public class CustomerRegistration {
     public synchronized AccountSummary registerWithExternalIdentity(SignUpCommand command, PendingIdentity pending,
                                                                     String clientIp) {
         Objects.requireNonNull(pending, "Falta la identidad de Auth0 pendiente");
-        // Estas dos comprobaciones no reservan nada ni cuentan para los límites: no revelan ningún documento ni usuario
+        // Estas comprobaciones no reservan nada ni cuentan para los límites: no revelan ningún documento ni usuario
         if (pending.isExpired(clock)) {
             throw new PendingIdentityExpiredException(pending.provider());
+        }
+        if (!pending.emailVerified()) {
+            throw new UnverifiedEmailException(pending.provider());
         }
         identities.usernameOf(pending.provider(), pending.subject()).ifPresent(linked -> {
             throw new IdentityAlreadyLinkedException(pending.provider(), linked);
         });
-        AccountSummary account = reserveAndOpen(command, clientIp, () -> { });
-        createUser(command, unusablePassword());
+        // El correo del cliente es el que Auth0 ha verificado, venga lo que venga en el formulario (#233)
+        SignUpCommand withVerifiedEmail = new SignUpCommand(command.fullName(), command.taxId(), pending.email(),
+                command.username(), command.initialDeposit(), command.currency());
+        AccountSummary account = reserveAndOpen(withVerifiedEmail, clientIp, () -> { });
+        createUser(withVerifiedEmail, unusablePassword());
         // Si otra pestaña vinculó la identidad entre la comprobación y aquí, la excepción llega al llamador: el cliente
         // y el usuario ya existen y no se deshace nada (#150), igual que si falla la creación del usuario
         identities.link(pending.provider(), pending.subject(), command.username());

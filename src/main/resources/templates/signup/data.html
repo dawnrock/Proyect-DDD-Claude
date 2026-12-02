@@ -29,8 +29,8 @@
 
         <div class="mb-3">
             <label class="form-label" for="email">Correo electrónico</label>
-            <input class="form-control" type="email" id="email" required enterkeyhint="next" autocomplete="email" th:field="*{email}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('email')} ? 'true'" th:aria-describedby="${signUpForm.externalIdentity} ? (${#fields.hasErrors('email')} ? 'email-help email-error' : 'email-help') : (${#fields.hasErrors('email')} ? 'email-error')">
-            <p class="form-text mb-0" id="email-help" th:if="${signUpForm.externalIdentity}">Es el correo de tu cuenta de Auth0. Puedes cambiarlo: solo sirve para contactar contigo y no es tu acceso.</p>
+            <input class="form-control" type="email" id="email" required enterkeyhint="next" autocomplete="email" th:field="*{email}" th:readonly="${signUpForm.externalIdentity}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('email')} ? 'true'" th:aria-describedby="${signUpForm.externalIdentity} ? (${#fields.hasErrors('email')} ? 'email-help email-error' : 'email-help') : (${#fields.hasErrors('email')} ? 'email-error')">
+            <p class="form-text mb-0" id="email-help" th:if="${signUpForm.externalIdentity}">Es el correo verificado de tu cuenta de Auth0: será tu correo de cliente y no se puede cambiar aquí.</p>
             <p class="invalid-feedback" id="email-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
         </div>
 

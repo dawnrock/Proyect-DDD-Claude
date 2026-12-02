@@ -85,7 +85,7 @@ class WebSecurityConfigOAuth2Tests {
     @Test
     @DisplayName("El manejador de fallos guarda la identidad pendiente en la sesión y lleva a /login/link si la causa es UnlinkedIdentityException")
     void theFailureHandlerStoresThePendingIdentityAndGoesToLink() throws Exception {
-        PendingIdentity pending = new PendingIdentity("auth0", "auth0|123", "ada@example.com", Instant.now());
+        PendingIdentity pending = new PendingIdentity("auth0", "auth0|123", "ada@example.com", true, Instant.now());
         // Spring envuelve el fallo del servicio de usuarios: el manejador busca en la cadena de causas
         OAuth2AuthenticationException wrapped = new OAuth2AuthenticationException(new OAuth2Error("invalid_user_info_response"),
                 new UnlinkedIdentityException(pending));

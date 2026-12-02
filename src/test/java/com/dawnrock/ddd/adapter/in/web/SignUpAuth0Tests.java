@@ -56,6 +56,7 @@ import com.dawnrock.ddd.adapter.in.PendingIdentity;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.SignUpLimit;
 import com.dawnrock.ddd.adapter.in.TestUsers;
+import com.dawnrock.ddd.adapter.in.UnverifiedEmailException;
 
 /**
  * Alta de cliente con una identidad de Auth0, sin contraseña local (#198, ADR 0024): el asistente de tres pasos en modo
@@ -97,7 +98,7 @@ class SignUpAuth0Tests {
     }
 
     private PendingIdentity pendingCreatedMinutesAgo(long minutes, String email) {
-        return new PendingIdentity("auth0", "auth0|abc123", email, clock.instant().minusSeconds(minutes * 60));
+        return new PendingIdentity("auth0", "auth0|abc123", email, true, clock.instant().minusSeconds(minutes * 60));
     }
 
     private static MockHttpServletRequestBuilder post(String url) {
@@ -125,6 +126,73 @@ class SignUpAuth0Tests {
         completeStep1();
         mvc.perform(post("/signup/access").session(session).param("username", "ada"))
                 .andExpect(redirectedUrl("/signup/account"));
+    }
+
+    @Nested
+    @DisplayName("Con el correo sin verificar en Auth0 (#233)")
+    class UnverifiedEmail {
+
+        private PendingIdentity unverified() {
+            return new PendingIdentity("auth0", "auth0|abc123", "ada@example.com", false,
+                    clock.instant().minusSeconds(60));
+        }
+
+        @Test
+        @DisplayName("GET /signup?auth0 no arranca el asistente: explica que hay que confirmar el correo y volver a entrar")
+        void theWizardDoesNotStartAndExplainsHowToConfirmTheEmail() throws Exception {
+            session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE, unverified());
+
+            String html = mvc.perform(get("/signup?auth0").session(session))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("signup/verify-email"))
+                    .andReturn().getResponse().getContentAsString();
+
+            assertThat(html).contains("Confirma tu correo").contains("ada@example.com")
+                    .containsPattern("<a [^>]*href=\"/oauth2/authorization/auth0\"[^>]*>")
+                    .doesNotContain("Paso 1 de 3");
+            assertThat(formInSession() == null || !formInSession().isExternalIdentity()).isTrue();
+            assertThat(pendingInSession()).isNull();
+        }
+
+        @Test
+        @DisplayName("Sin correo en Auth0, la página explica que hay que confirmar uno en Auth0")
+        void withoutAnEmailThePageAsksToConfirmOneInAuth0() throws Exception {
+            session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE,
+                    new PendingIdentity("auth0", "auth0|abc123", null, false, clock.instant().minusSeconds(60)));
+
+            String html = mvc.perform(get("/signup?auth0").session(session))
+                    .andExpect(view().name("signup/verify-email"))
+                    .andReturn().getResponse().getContentAsString();
+
+            assertThat(html).contains("no tiene un correo confirmado").doesNotContain("null");
+        }
+
+        @Test
+        @DisplayName("En el paso 1, un correo vacío enviado por el navegador no da error: se usa el de Auth0")
+        void anEmptyEmailFromTheBrowserIsNotAnErrorInStep1() throws Exception {
+            startAuth0Wizard();
+
+            mvc.perform(post("/signup").session(session).param("fullName", "Ada Lovelace").param("taxId", "12345678Z")
+                    .param("email", "")).andExpect(redirectedUrl("/signup/access"));
+
+            assertThat(formInSession().getEmail()).isEqualTo("ada@example.com");
+        }
+
+        @Test
+        @DisplayName("Si el alta lo rechaza por el correo, enseña la misma página y no queda nada en la sesión")
+        void whenTheRegistrationRejectsTheEmailItShowsTheSamePage() throws Exception {
+            startAuth0Wizard();
+            completeStep2();
+            when(registration.registerWithExternalIdentity(any(SignUpCommand.class), any(PendingIdentity.class),
+                    any())).thenThrow(new UnverifiedEmailException("auth0"));
+
+            mvc.perform(post("/signup/account").session(session).param("initialDeposit", "100.00")
+                            .param("currency", "EUR").param("conditionsAccepted", "true"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("signup/verify-email"));
+
+            assertThat(pendingInSession()).isNull();
+        }
     }
 
     @Nested
@@ -165,14 +233,25 @@ class SignUpAuth0Tests {
         }
 
         @Test
-        @DisplayName("El correo de Auth0 es editable y solo informativo: el campo explica que se puede cambiar")
-        void theEmailIsEditableAndOnlyInformative() throws Exception {
+        @DisplayName("El correo es el verificado de Auth0 y no se puede cambiar: el campo es de solo lectura (#233)")
+        void theEmailIsAuth0sVerifiedOneAndReadOnly() throws Exception {
             String html = mvc.perform(get("/signup?auth0").session(session))
                     .andReturn().getResponse().getContentAsString();
 
-            assertThat(FieldTags.tag(html, "email")).doesNotContain("readonly").doesNotContain("disabled")
+            assertThat(FieldTags.tag(html, "email")).contains("readonly")
                     .containsPattern("aria-describedby=\"email-help\"");
-            assertThat(html).containsPattern("<p [^>]*id=\"email-help\"[^>]*>[^<]*(cambiar|cambiarlo)[^<]*</p>");
+            assertThat(html).containsPattern("<p [^>]*id=\"email-help\"[^>]*>[^<]*verificado[^<]*</p>");
+        }
+
+        @Test
+        @DisplayName("Aunque se envíe otro correo en el paso 1, el formulario se queda con el de Auth0 (#233)")
+        void postingAnotherEmailKeepsAuth0s() throws Exception {
+            startAuth0Wizard();
+
+            mvc.perform(post("/signup").session(session).param("fullName", "Ada Lovelace").param("taxId", "12345678Z")
+                    .param("email", "otra@example.com")).andExpect(redirectedUrl("/signup/access"));
+
+            assertThat(formInSession().getEmail()).isEqualTo("ada@example.com");
         }
 
         @Test
@@ -268,7 +347,7 @@ class SignUpAuth0Tests {
             completeStep1();
 
             assertThat(pendingInSession()).isEqualTo(new PendingIdentity(before.provider(), before.subject(),
-                    before.email(), clock.instant()));
+                    before.email(), before.emailVerified(), clock.instant()));
         }
 
         @Test
@@ -332,7 +411,7 @@ class SignUpAuth0Tests {
 
             assertThat(formInSession().getUsername()).isEqualTo("ada");
             assertThat(pendingInSession()).isEqualTo(new PendingIdentity(before.provider(), before.subject(),
-                    before.email(), clock.instant()));
+                    before.email(), before.emailVerified(), clock.instant()));
         }
 
         @Test

@@ -62,7 +62,7 @@ class OAuth2LoginFailureHandlerTests {
     @DisplayName("Una identidad sin vincular lleva a /login/link sin dejar ningún aviso")
     void anUnlinkedIdentityLogsNothing(CapturedOutput output) throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        PendingIdentity pending = new PendingIdentity("auth0", "auth0|123", "ada@example.com", Instant.now());
+        PendingIdentity pending = new PendingIdentity("auth0", "auth0|123", "ada@example.com", true, Instant.now());
 
         handler.onAuthenticationFailure(new MockHttpServletRequest(), response, new OAuth2AuthenticationException(
                 new OAuth2Error("invalid_user_info_response"), new UnlinkedIdentityException(pending)));

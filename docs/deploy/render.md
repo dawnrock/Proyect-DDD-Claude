@@ -123,8 +123,9 @@ Since #196 (ADR 0024) the web can sign customers in with [Auth0](https://auth0.c
    - **Allowed Logout URLs:** `https://proyect-ddd-claude.onrender.com/login?logout` (locally, add `, http://localhost:8080/login?logout`).
    - **Allowed Web Origins:** empty (the sign-in runs on the server).
    - *Save Changes*. Write down the **Domain** and the **Client ID**; keep the **Client Secret** in a password manager, never in the repository or a chat.
-2. **In the tenant's *Settings → Advanced*,** turn on **RP-Initiated Logout End Session Endpoint Discovery**, so that logging out of monA Bank also ends the Auth0 session (`/oidc/logout`).
-3. **In Render, Environment of the `Hexagonal` service**, add:
+2. **E-mail verification (#233):** the Auth0 sign-up of monA Bank only completes with a verified e-mail. Check in *Authentication → Database → Username-Password-Authentication* that sign-ups are allowed and in *Branding → Email Templates → Verification Email* that the template is enabled, so Auth0 sends the verification e-mail to new users.
+3. **In the tenant's *Settings → Advanced*,** turn on **RP-Initiated Logout End Session Endpoint Discovery**, so that logging out of monA Bank also ends the Auth0 session (`/oidc/logout`).
+4. **In Render, Environment of the `Hexagonal` service**, add:
 
    ```text
    APP_AUTH_AUTH0_DOMAIN=<your-tenant>.<region>.auth0.com
@@ -133,7 +134,7 @@ Since #196 (ADR 0024) the web can sign customers in with [Auth0](https://auth0.c
    ```
 
    The domain may be written with or without `https://`. **Add them only once the deployed code includes #196.**
-4. **Save, rebuild and deploy.**
+5. **Save, rebuild and deploy.**
 
 **Manual check** (CI only tests against an imaginary tenant):
 

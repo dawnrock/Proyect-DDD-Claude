@@ -83,7 +83,7 @@ class Auth0SignUpTests {
     void aNewAuth0IdentitySignsUpWithoutPasswordAndReachesItsAccount() throws Exception {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE,
-                new PendingIdentity(ExternalIdentities.AUTH0, SUBJECT, "katherine@example.com", Instant.now()));
+                new PendingIdentity(ExternalIdentities.AUTH0, SUBJECT, "katherine@example.com", true, Instant.now()));
 
         mvc.perform(get("/signup").param("auth0", "").session(session)).andExpect(status().isOk());
         mvc.perform(post("/signup").session(session).with(csrf())

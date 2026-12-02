@@ -33,6 +33,7 @@ import com.dawnrock.ddd.adapter.in.PendingIdentityExpiredException;
 import com.dawnrock.ddd.adapter.in.SignUpLimit;
 import com.dawnrock.ddd.adapter.in.TooManySignUpsException;
 import com.dawnrock.ddd.adapter.in.UsernameTakenException;
+import com.dawnrock.ddd.adapter.in.UnverifiedEmailException;
 import com.dawnrock.ddd.application.AccountSummary;
 import com.dawnrock.ddd.application.SignUpCommand;
 import com.dawnrock.ddd.domain.model.DomainException;
@@ -70,6 +71,9 @@ public class SignUpController {
     private static final String REDIRECT_DATA = "redirect:/signup";
 
     private static final String LINK_EXPIRED = "redirect:/login?link-expired";
+
+    /** Página que pide confirmar el correo en Auth0 antes del alta (#233). */
+    private static final String VERIFY_EMAIL_VIEW = "signup/verify-email";
 
     private static final String AUTH0_LOGIN = "redirect:/oauth2/authorization/auth0";
 
@@ -134,6 +138,9 @@ public class SignUpController {
         if (pending == null) {
             return LINK_EXPIRED;
         }
+        if (!pending.emailVerified()) {
+            return verifyEmail(pending.email(), session, model);
+        }
         SignUpForm form = new SignUpForm();
         form.startExternalIdentity(pending.subject(), pending.email(), pendingIdentities.instant());
         model.addAttribute(FORM, form);
@@ -150,11 +157,19 @@ public class SignUpController {
         if (pendingMissing(form, session)) {
             return LINK_EXPIRED;
         }
+        if (form.isExternalIdentity()) {
+            // En modo Auth0 el correo es el verificado de Auth0 y no se cambia, envíe lo que envíe el navegador (#233)
+            PendingIdentity pending = pendingIdentities.current(session);
+            if (pending == null) {
+                return LINK_EXPIRED;
+            }
+            form.setEmail(pending.email());
+        }
         if (warnIfLimitReached(request, model)) {
             form.resetProgress();
             return DATA_VIEW;
         }
-        if (result.hasErrors()) {
+        if (form.hasErrorsToFix(result)) {
             form.resetProgress();
             return DATA_VIEW;
         }
@@ -246,19 +261,19 @@ public class SignUpController {
         } catch (IllegalArgumentException e) {
             return backToData(form, redirect, messages.of(e), false);
         }
-        return register(form, command, result, redirect, request, response, session, status);
+        return register(form, command, result, model, redirect, request, response, session, status);
     }
 
     /**
      * Da de alta al cliente y lleva a donde toca según el resultado; los errores del dominio vuelven al paso que los
      * arregla. En modo Auth0 (#198) el alta no tiene contraseña ni inicio de sesión programático.
      */
-    private String register(SignUpForm form, SignUpCommand command, BindingResult result,
+    private String register(SignUpForm form, SignUpCommand command, BindingResult result, Model model,
                             RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response,
                             HttpSession session, SessionStatus status) {
         try {
             if (form.isExternalIdentity()) {
-                return registerWithAuth0(command, request, session, status);
+                return registerWithAuth0(command, form, model, request, session, status);
             }
             AccountSummary account = registration.register(command, form.getPassword(),
                     clientIpResolver.resolve(request));
@@ -279,14 +294,6 @@ public class SignUpController {
             return "redirect:/signup/access";
         } catch (IllegalArgumentException e) {
             return backToData(form, redirect, messages.of(e), false);
-        } catch (PendingIdentityExpiredException e) {
-            // La identidad pendiente caducó durante el alta: no se creó nada
-            pendingIdentities.remove(session);
-            return LINK_EXPIRED;
-        } catch (IdentityAlreadyLinkedException e) {
-            // Otra pestaña la vinculó entretanto: el vínculo existe, así que Auth0 ya inicia sesión con el usuario
-            status.setComplete();
-            return goToAuth0(session);
         } catch (DomainException e) {
             result.reject("domain", messages.of(e));
             return ACCOUNT_VIEW;
@@ -297,13 +304,38 @@ public class SignUpController {
      * Alta con la identidad de Auth0: sin contraseña local ni inicio de sesión programático (la sesión solo la crea el
      * flujo OAuth2). Al terminar, vuelve a Auth0, que conserva su sesión: el viaje es silencioso y ahora encuentra el
      * vínculo. No hay mensaje de bienvenida: no sobreviviría al viaje; la página de la cuenta, con su IBAN, lo confirma.
+     * Aquí se resuelven los fallos propios de Auth0; los demás (límite, duplicados, dominio) los trata {@link #register}.
      */
-    private String registerWithAuth0(SignUpCommand command, HttpServletRequest request, HttpSession session,
-                                     SessionStatus status) {
-        registration.registerWithExternalIdentity(command, pendingIdentities.current(session),
-                clientIpResolver.resolve(request));
+    private String registerWithAuth0(SignUpCommand command, SignUpForm form, Model model, HttpServletRequest request,
+                                     HttpSession session, SessionStatus status) {
+        try {
+            registration.registerWithExternalIdentity(command, pendingIdentities.current(session),
+                    clientIpResolver.resolve(request));
+        } catch (PendingIdentityExpiredException e) {
+            // La identidad pendiente caducó durante el alta: no se creó nada
+            pendingIdentities.remove(session);
+            return LINK_EXPIRED;
+        } catch (UnverifiedEmailException e) {
+            // Auth0 no ha verificado el correo (#233): no se creó nada; hay que confirmarlo y volver a entrar
+            status.setComplete();
+            return verifyEmail(form.getEmail(), session, model);
+        } catch (IdentityAlreadyLinkedException e) {
+            // Otra pestaña la vinculó entretanto: el vínculo existe, así que Auth0 ya inicia sesión con el usuario
+            status.setComplete();
+            return goToAuth0(session);
+        }
         status.setComplete();
         return goToAuth0(session);
+    }
+
+    /**
+     * Explica que hay que confirmar el correo desde el mensaje de Auth0 y volver a entrar (#233). La identidad pendiente
+     * se quita: al volver a entrar, Auth0 da una nueva, ya con el correo verificado.
+     */
+    private String verifyEmail(String email, HttpSession session, Model model) {
+        pendingIdentities.remove(session);
+        model.addAttribute("email", email);
+        return VERIFY_EMAIL_VIEW;
     }
 
     /** Quita la identidad pendiente y vuelve a Auth0 para entrar con la sesión del cliente ya vinculado. */

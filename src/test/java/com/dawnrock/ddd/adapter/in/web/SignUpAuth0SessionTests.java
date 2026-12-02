@@ -77,7 +77,7 @@ class SignUpAuth0SessionTests {
     }
 
     private static PendingIdentity pending(String subject) {
-        return new PendingIdentity("auth0", subject, "ada@example.com", NOW);
+        return new PendingIdentity("auth0", subject, "ada@example.com", true, NOW);
     }
 
     private static MockHttpServletRequestBuilder post(String url) {

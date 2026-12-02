@@ -19,7 +19,7 @@ class PendingIdentityTests {
     }
 
     private static PendingIdentity pending(String email) {
-        return new PendingIdentity(ExternalIdentities.AUTH0, "auth0|1", email, CREATED);
+        return new PendingIdentity(ExternalIdentities.AUTH0, "auth0|1", email, true, CREATED);
     }
 
     @Test

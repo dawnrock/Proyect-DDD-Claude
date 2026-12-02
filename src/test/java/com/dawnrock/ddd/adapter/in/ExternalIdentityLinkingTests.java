@@ -51,7 +51,7 @@ class ExternalIdentityLinkingTests {
         when(clockProvider.getIfAvailable(any())).thenReturn(clock);
         linking = new ExternalIdentityLinking(new ThrottledAuthenticationProvider(credentials, attempts), identities,
                 clockProvider);
-        pending = new PendingIdentity(ExternalIdentities.AUTH0, SUB, "ada@example.com", NOW);
+        pending = new PendingIdentity(ExternalIdentities.AUTH0, SUB, "ada@example.com", true, NOW);
     }
 
     @Test
@@ -113,7 +113,7 @@ class ExternalIdentityLinkingTests {
     @Test
     @DisplayName("Una identidad pendiente caducada se rechaza como caducada sin comprobar la contraseña")
     void anExpiredPendingIdentityThrowsWithoutCheckingThePassword() {
-        PendingIdentity expired = new PendingIdentity(ExternalIdentities.AUTH0, SUB, null,
+        PendingIdentity expired = new PendingIdentity(ExternalIdentities.AUTH0, SUB, null, true,
                 NOW.minus(PendingIdentity.VALIDITY));
 
         assertThatExceptionOfType(PendingIdentityExpiredException.class)
