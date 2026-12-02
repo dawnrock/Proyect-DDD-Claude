@@ -509,6 +509,27 @@ class DddLabApplicationTests {
 			assertThat(health.body()).contains("\"status\":\"UP\"").doesNotContain("components", "diskSpace");
 		}
 
+		@Test
+		@DisplayName("Los detalles de la salud son solo para el administrador: un cliente con sesión solo ve el estado (#243)")
+		void theHealthDetailsAreForTheAdministratorOnly() throws Exception {
+			HttpResponse<String> anonymous = health(HttpClient.newHttpClient());
+			HttpResponse<String> customer = health(loginAs("ada"));
+			HttpResponse<String> administrator = health(loginAs("admin"));
+
+			assertThat(anonymous.statusCode()).isEqualTo(200);
+			assertThat(anonymous.body()).contains("\"status\":\"UP\"").doesNotContain("components", "diskSpace");
+			assertThat(customer.statusCode()).isEqualTo(200);
+			assertThat(customer.body()).contains("\"status\":\"UP\"").doesNotContain("components", "diskSpace", "\"db\"");
+			assertThat(administrator.statusCode()).isEqualTo(200);
+			assertThat(administrator.body()).contains("\"status\":\"UP\"", "components", "\"db\"", "diskSpace");
+		}
+
+		/** {@code GET /actuator/health} en JSON con las cookies del cliente (el {@code send} de arriba pide HTML). */
+		private HttpResponse<String> health(HttpClient client) throws Exception {
+			return client.send(HttpRequest.newBuilder(URI.create(url("/actuator/health")))
+					.header("Accept", "application/json").GET().build(), HttpResponse.BodyHandlers.ofString());
+		}
+
 		/** Un cliente por usuario (R30): cada propietario tiene su documento. */
 		private String openAccountFor(String owner) throws Exception {
 			String[] holder = switch (owner) {

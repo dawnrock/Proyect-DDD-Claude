@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~20 min (2 tasks)
 
 ## Goal
@@ -40,7 +40,7 @@ Technical decisions:
 
 ## Tasks
 
-### [ ] T1 — Reproduce and fix: customers do not see the health details (~10 min)
+### [x] T1 — Reproduce and fix: customers do not see the health details (~10 min)
 
 - **Layer:** config · tests
 - **Files:** `src/test/java/com/dawnrock/ddd/DddLabApplicationTests.java`, `src/main/resources/application.properties`
@@ -53,9 +53,9 @@ Technical decisions:
   2. Run it: the customer case fails (red), which reproduces W17.
   3. Add `management.endpoint.health.roles=ADMIN` and update the comment: details for the administrator only (#243, W17).
 - **Acceptance criteria:**
-  - [ ] The new test is red before the property and green after it.
-  - [ ] Sabotage: without the property, the customer case fails again.
-  - [ ] The existing health and H2 console test keeps passing.
+  - [x] The new test is red before the property and green after it.
+  - [x] Sabotage: without the property, the customer case fails again.
+  - [x] The existing health and H2 console test keeps passing.
 
 ### [ ] T2 — Threat model and project status (~10 min)
 
