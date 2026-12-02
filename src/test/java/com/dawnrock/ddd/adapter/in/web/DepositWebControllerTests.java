@@ -102,7 +102,7 @@ class DepositWebControllerTests extends AccountWebTestSupport {
             when(movements.deposit(any(Caller.class), any())).thenReturn(transaction("DEPOSIT", "50.00", "APPROVED"));
 
             mvc.perform(ingresoDe("50.00", "EUR").header("Accept-Language", "en"))
-                    .andExpect(flash().attribute("message", "Deposit of 50,00 € approved"));
+                    .andExpect(flash().attribute("message", "Deposit of €50.00 approved"));
         }
 
         @Test

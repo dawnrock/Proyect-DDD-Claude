@@ -42,20 +42,52 @@ class WebFormatTests {
             "-970.00  | EUR | −970,00 €"})
     @DisplayName("Un importe se muestra en formato español, con separador de miles y el símbolo de la divisa")
     void anAmountIsShownInSpanishFormat(String amount, String currency, String expected) {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
         assertThat(fmt.money(new BigDecimal(amount.strip()), currency.strip())).isEqualTo(expected);
     }
 
     @Test
     @DisplayName("Un importe en otra divisa usa su símbolo")
     void anAmountInAnotherCurrencyUsesItsSymbol() {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
         assertThat(fmt.money(new BigDecimal("5.5"), "USD")).startsWith("5,50 ").doesNotContain("€");
     }
 
     @Test
     @DisplayName("Un movimiento muestra el importe con signo: + si suma y − si resta")
     void aTransactionShowsTheSignedAmount() {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
         assertThat(fmt.signedMoney(new BigDecimal("25.00"), "EUR", true)).isEqualTo("+25,00 €");
         assertThat(fmt.signedMoney(new BigDecimal("1200.00"), "EUR", false)).isEqualTo("−1.200,00 €");
+    }
+
+    @ParameterizedTest(name = "{0}: {1} → {2}")
+    @CsvSource(delimiter = '|', value = {
+            "en | 1000.00 | €1,000.00",
+            "en | -25.00  | −€25.00",
+            "en | 0.5     | €0.50",
+            "ca | 1000.00 | 1.000,00 €",
+            "ca | -25.00  | −25,00 €",
+            "eu | 1000.00 | 1.000,00 €",
+            "eu | -25.00  | −25,00 €",
+            "fr | 1000.00 | 1.000,00 €"})
+    @DisplayName("Un importe sigue el formato del idioma: en inglés, el británico; en otro idioma, el español (#226)")
+    void anAmountFollowsTheFormatOfTheLanguage(String language, String amount, String expected) {
+        LocaleContextHolder.setLocale(Locale.of(language));
+
+        assertThat(fmt.money(new BigDecimal(amount), "EUR")).isEqualTo(expected);
+    }
+
+    @Test
+    @DisplayName("En inglés, un movimiento lleva el signo delante del símbolo (#226)")
+    void inEnglishATransactionCarriesTheSignBeforeTheSymbol() {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+
+        assertThat(fmt.signedMoney(new BigDecimal("25.00"), "EUR", true)).isEqualTo("+€25.00");
+        assertThat(fmt.signedMoney(new BigDecimal("1200.00"), "EUR", false)).isEqualTo("−€1,200.00");
     }
 
     @Test

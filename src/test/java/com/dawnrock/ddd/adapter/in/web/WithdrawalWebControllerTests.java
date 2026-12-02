@@ -75,12 +75,12 @@ class WithdrawalWebControllerTests extends AccountWebTestSupport {
         void inEnglishTheWithdrawalNoticesComeInEnglish() throws Exception {
             when(movements.withdraw(any(Caller.class), any())).thenReturn(transaction("WITHDRAWAL", "30.00", "APPROVED"));
             mvc.perform(retiradaDe("30.00", "EUR").header("Accept-Language", "en"))
-                    .andExpect(flash().attribute("message", "Withdrawal of 30,00 € approved"));
+                    .andExpect(flash().attribute("message", "Withdrawal of €30.00 approved"));
 
             when(movements.withdraw(any(Caller.class), any())).thenReturn(transaction("WITHDRAWAL", "500.00", "REJECTED"));
             mvc.perform(retiradaDe("500.00", "EUR").header("Accept-Language", "en"))
                     .andExpect(flash().attribute("rejection",
-                            "Withdrawal of 500,00 € rejected: the resulting balance is not allowed for this account"));
+                            "Withdrawal of €500.00 rejected: the resulting balance is not allowed for this account"));
         }
 
         @Test

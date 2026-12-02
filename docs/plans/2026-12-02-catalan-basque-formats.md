@@ -87,7 +87,7 @@ Technical decisions:
   - [x] Screenshot at 375 px and at `md` width without overflow.
 - **Result:** at 375, 768 and 1280 px the selector stays on one line, 44 px high, and `scrollWidth` equals the viewport, both on the doors screen and in the header. The CSS needed no changes.
 
-### [ ] T4 — Amounts by language (~10 min)
+### [x] T4 — Amounts by language (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `adapter/in/web/WebFormat.java`, `WebFormatTests.java`
@@ -100,8 +100,11 @@ Technical decisions:
      The current Spanish tests must pass unchanged.
   2. Add the `es/en/ca/eu → es-ES/en-GB/ca-ES/eu-ES` map, falling back to `es-ES`. Build the number and the symbol position from the regional currency format, with grouping forced. Upper-case `initials` with the regional locale.
 - **Acceptance criteria:**
-  - [ ] `WebFormatTests` covers the four languages, and the old Spanish expectations are unchanged.
-  - [ ] Sabotage: with the fixed `SPANISH` locale back in place, the English case fails.
+  - [x] `WebFormatTests` covers the four languages, and the old Spanish expectations are unchanged.
+  - [x] Sabotage: with the fixed `SPANISH` locale back in place, the English case fails.
+- **Note:**
+  - The Spanish tests now set `es` explicitly. They used to pass only because the format was fixed, and the JVM running the tests is in English. Their expected values are unchanged.
+  - Four English notice tests in `Deposit`, `Transfer` and `WithdrawalWebControllerTests` pinned the old Spanish format (`Deposit of 50,00 €`). They now expect the British one (`Deposit of €50.00`).
 
 ### [ ] T5 — Dates by language (~10 min)
 
