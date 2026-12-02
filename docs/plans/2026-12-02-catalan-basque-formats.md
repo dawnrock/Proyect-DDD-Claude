@@ -136,7 +136,7 @@ Technical decisions:
   - Playwright in ca and eu covered the doors, sign-up step 1, a failed login, the admin list, opening an account, the account detail, a transfer to the same account (domain error), a deposit (notice and date) and the 404 page. It found no raw keys or Spanish texts.
   - With the running jar, the 401 from the security chain is also in ca and eu.
 
-### [ ] T7 — Docs and project status (~10 min)
+### [x] T7 — Docs and project status (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md`, `docs/adr/0029-internationalization.md`, `docs/contracts/internationalization.md`, `docs/ia/*.md`
@@ -150,8 +150,8 @@ Technical decisions:
      - `pendientes.md`: remove the "formats still Spanish" item, and keep the native review of ca/eu;
      - `historial.md`: a row for this issue.
 - **Acceptance criteria:**
-  - [ ] Redocly lint has no errors, and the CI version check passes.
-  - [ ] `docs/ia/` is updated.
+  - [x] Redocly lint has no errors, and the CI version check passes.
+  - [x] `docs/ia/` is updated.
 
 ## Global acceptance criteria
 

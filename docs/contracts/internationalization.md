@@ -13,7 +13,7 @@ Choosing a language is about how requests come in, so nothing in `application` o
 ```java
 public final class SupportedLocales {
     public static final Locale DEFAULT;                 // es
-    public static List<Locale> all();                   // es, en (ca and eu come with #226)
+    public static List<Locale> all();                   // es, en, ca, eu (ca and eu since #226)
     public static boolean isSupported(Locale locale);   // by language only
     public static Locale bestMatch(String acceptLanguage); // Locale.lookup over all(); null, blank or malformed -> DEFAULT
 }
@@ -42,7 +42,7 @@ The **cookie** is `lang`, holds the language tag (`en`), and lasts one year. It 
 
 ## Message bundles
 
-- **Location:** `src/main/resources/i18n/messages.properties` holds Spanish, the default and fallback bundle. `messages_en.properties` holds English.
+- **Location:** `src/main/resources/i18n/messages.properties` holds Spanish, the default and fallback bundle. `messages_en.properties` holds English, `messages_ca.properties` Catalan and `messages_eu.properties` Basque (#226).
 - **Encoding:** UTF-8 (`spring.messages.encoding`).
 - **`spring.messages.fallback-to-system-locale=false`:** a server whose default locale is English still falls back to Spanish.
 - **Keys:** `area.concept.detail`, lower case, with words joined by hyphens.
@@ -58,6 +58,8 @@ Common keys created by this contract:
 | `layout.language` | Idioma | Language |
 | `language.es` | Español | Español |
 | `language.en` | English | English |
+| `language.ca` | Català | Català |
+| `language.eu` | Euskara | Euskara |
 
 ## REST (fragment of `docs/api/openapi.yaml`)
 
@@ -68,7 +70,7 @@ AcceptLanguage:
   name: Accept-Language
   in: header
   required: false
-  description: Preferred language of the response texts. Supported: `es` (default) and `en`; anything else falls back to `es`.
+  description: Preferred language of the response texts. Supported: `es` (default), `en`, `ca` and `eu`; anything else falls back to `es`.
   schema:
     type: string
   examples:
@@ -95,6 +97,8 @@ The selector:
     <span class="d-none d-md-inline" aria-hidden="true">Español</span>  <!-- md and up: name -->
   </a>
   · <a href="?lang=en" hreflang="en" lang="en" aria-label="English">…</a>
+  · <a href="?lang=ca" hreflang="ca" lang="ca" aria-label="Català">…</a>
+  · <a href="?lang=eu" hreflang="eu" lang="eu" aria-label="Euskara">…</a>
 </nav>
 ```
 
@@ -107,3 +111,4 @@ The selector:
 
 - 2026-12-01 (lead, T3): the cookie is not marked `Secure`. `CookieLocaleResolver` takes a fixed flag, not one per request, and the cookie holds no secret. A malformed cookie is ignored (`rejectInvalidCookies=false`) instead of failing the request.
 - 2026-12-01 (lead, T7 and T9): `app.js` keeps `<html lang>` in step with the page after an htmx navigation. The Playwright check showed it stayed at the previous language. In the header, the selector and the logout form share a container with `ms-auto`, so on a narrow phone with a long username the block wraps to the right. The `SupportedLocales` and `LocaleConfiguration` members are `public`, because tests in other packages use them.
+- 2026-12-02 (#226): Catalan and Basque added. With four languages, the selector still fits on one line at 375 px (codes) and from `md` (names). `WebFormat` formats amounts and dates by language (ADR 0029, "Formats by language").
