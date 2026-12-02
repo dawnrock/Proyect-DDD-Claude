@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~65 min (7 tasks)
 
 ## Goal
@@ -46,7 +46,7 @@ Technical decisions:
 
 ## Tasks
 
-### [ ] T1 — Guard: apostrophes in texts with arguments (~5 min)
+### [x] T1 — Guard: apostrophes in texts with arguments (~5 min)
 
 - **Layer:** tests
 - **Files:** `src/test/java/com/dawnrock/ddd/config/MessageBundlesTests.java`
@@ -56,7 +56,7 @@ Technical decisions:
   2. Add a test that every language in `SupportedLocales.all()` other than `es` has its `messages_<lang>.properties`. That is the reverse of `everyTranslationIsForASupportedLanguage`. Today the Javadoc of `SupportedLocales` promises it, but nothing checks it.
   3. Sabotage both tests (one lone `'` in a text with `{0}`, and `fr` added to the list), see them fail, then revert.
 - **Acceptance criteria:**
-  - [ ] The new tests pass with the current es/en bundles and fail with the sabotage.
+  - [x] The new tests pass with the current es/en bundles and fail with the sabotage.
 
 ### [ ] T2 — Catalan (~10 min)
 

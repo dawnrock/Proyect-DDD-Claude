@@ -33,6 +33,8 @@ class MessageBundlesTests {
     private static final Path BUNDLES = Path.of("src/main/resources/i18n");
     private static final Path DEFAULT_BUNDLE = BUNDLES.resolve("messages.properties");
     private static final Pattern POSITIONAL = Pattern.compile("\\{\\d+}");
+    /** Un apóstrofo que no forma parte de un par {@code ''}. */
+    private static final Pattern LONE_APOSTROPHE = Pattern.compile("(?<!')'(?!')");
     private static final Pattern TRANSLATION = Pattern.compile("messages_([a-z]{2})\\.properties");
 
     static Stream<Path> translations() throws IOException {
@@ -92,6 +94,31 @@ class MessageBundlesTests {
                 .as("claves validation.* con {0}, {1}… en %s", bundle.getFileName())
                 .filteredOn(key -> key.startsWith("validation.") && POSITIONAL.matcher(messages.getProperty(key)).find())
                 .isEmpty();
+    }
+
+    @ParameterizedTest
+    @MethodSource("bundles")
+    @DisplayName("Con datos {0} los apóstrofos van dobles (''), y sin datos, sencillos: así los deja MessageFormat (#226)")
+    void apostrophesAreDoubledOnlyInTextsWithPositionalData(Path bundle) throws IOException {
+        Properties messages = load(bundle);
+
+        assertThat(messages.stringPropertyNames())
+                .as("claves con apóstrofos mal escritos en %s", bundle.getFileName())
+                .filteredOn(key -> {
+                    String text = messages.getProperty(key);
+                    return POSITIONAL.matcher(text).find() ? LONE_APOSTROPHE.matcher(text).find() : text.contains("''");
+                })
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("Cada idioma soportado, salvo el español, tiene su fichero de mensajes")
+    void everySupportedLanguageHasItsTranslation() {
+        assertThat(SupportedLocales.all())
+                .filteredOn(locale -> !locale.equals(SupportedLocales.DEFAULT))
+                .allSatisfy(locale -> assertThat(BUNDLES.resolve("messages_" + locale.getLanguage() + ".properties"))
+                        .as("fichero de mensajes de %s", locale)
+                        .exists());
     }
 
     @Test
