@@ -218,6 +218,13 @@ class LoginControllerTests {
     }
 
     @Test
+    @DisplayName("En inglés, el botón de la contraseña dice «Show password» (#225)")
+    void inEnglishThePasswordButtonSaysShowPassword() throws Exception {
+        mvc.perform(get("/login").param("form", "").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString("<span class=\"visually-hidden\">Show password</span>")));
+    }
+
+    @Test
     @DisplayName("La contraseña del login tiene el botón «Mostrar contraseña», oculto sin JavaScript (#146)")
     void theLoginPasswordHasTheShowPasswordButton() throws Exception {
         String html = mvc.perform(get("/login").param("form", "")).andReturn().getResponse().getContentAsString();

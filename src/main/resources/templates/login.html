@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Acceso')}"></head>
+<head th:replace="~{fragments/layout :: head(#{login.title})}"></head>
 <body class="d-flex flex-column min-vh-100" hx-boost="true" hx-swap="innerHTML transition:true">
 <th:block th:unless="${showForm}">
 <!--/* Intro de la marca (#178, ADR 0022), lo primero del body: splash.js, justo debajo y sin defer, la destapa antes de que se pinte la

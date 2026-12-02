@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Tu cuenta')}"></head>
+<head th:replace="~{fragments/layout :: head(#{signup.account.title})}"></head>
 <body class="d-flex flex-column min-vh-100" hx-boost="true" hx-swap="innerHTML transition:true">
 <div th:replace="~{fragments/brand :: backdrop}"></div>
 <header th:replace="~{fragments/layout :: header}"></header>

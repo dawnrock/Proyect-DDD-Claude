@@ -104,6 +104,24 @@ class AccountDetailControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, las páginas 403 y 404 salen en inglés (#225)")
+        void inEnglishThe403And404PagesComeInEnglish() throws Exception {
+            when(movements.deposit(any(Caller.class), any())).thenThrow(ForbiddenOperationException.openAccounts());
+            mvc.perform(post("/accounts/" + ACCOUNT_ID + "/deposits").param("amount", "10.00").param("currency", "EUR")
+                            .header("Accept-Language", "en"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(content().string(containsString("<title>Access denied · monA Bank</title>")))
+                    .andExpect(content().string(containsString("You do not have permission to see this page.")))
+                    .andExpect(content().string(containsString("Back to home")));
+
+            when(queries.findAccount(ADMIN, FOREIGN_ID)).thenThrow(new AccountNotFoundException(FOREIGN_ID));
+            mvc.perform(get("/accounts/" + FOREIGN_ID).header("Accept-Language", "en"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(content().string(containsString("<h1 class=\"h2 mb-2\">Page not found</h1>")))
+                    .andExpect(content().string(containsString("The page you are looking for does not exist")));
+        }
+
+        @Test
         @DisplayName("Una operación que el servicio prohíbe por el rol (403) se muestra con la página 403")
         void anOperationForbiddenByTheRoleIsShownWithThe403Page() throws Exception {
             when(movements.deposit(any(Caller.class), any())).thenThrow(ForbiddenOperationException.openAccounts());
