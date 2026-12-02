@@ -1,6 +1,6 @@
 # Contract: Web texts by language
 
-- **Issue:** [#225](https://github.com/dawnrock/Proyect-DDD-Claude/issues/225) · **Plan:** `docs/plans/2026-12-01-web-texts.md`
+- **Issue:** [#225](https://github.com/dawnrock/Proyect-DDD-Claude/issues/225) · **Plan:** in the comments of issue [#225](https://github.com/dawnrock/Proyect-DDD-Claude/issues/225)
 - **Status:** frozen in the T0 commit
 - **Agreed by:** lead (implemented with `/implement-plan`, sequentially, at the user's choice; no team rounds)
 
