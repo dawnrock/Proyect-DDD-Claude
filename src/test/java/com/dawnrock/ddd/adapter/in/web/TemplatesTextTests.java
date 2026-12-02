@@ -60,8 +60,6 @@ class TemplatesTextTests {
     /** Una sustitución literal de Thymeleaf ({@code |Paso ${x}|}): solo puede llevar expresiones y separadores. */
     private static final Pattern LITERAL_TEMPLATE = Pattern.compile("\\|([^|]*)\\|");
     private static final Pattern EXPRESSIONS = Pattern.compile("[$#@*]\\{[^}]*}");
-    /** Patrones de fecha, que no son texto para el usuario. */
-    private static final Pattern DATE_PATTERN = Pattern.compile("'[dMyHms/:. ]+'");
 
     static Stream<Path> templates() throws IOException {
         try (Stream<Path> files = Files.walk(TEMPLATES)) {
@@ -119,7 +117,7 @@ class TemplatesTextTests {
         List<String> phrases = new ArrayList<>();
         Matcher expression = TH_EXPRESSION.matcher(html);
         while (expression.find()) {
-            Matcher literal = LITERAL.matcher(DATE_PATTERN.matcher(expression.group(2)).replaceAll("''"));
+            Matcher literal = LITERAL.matcher(expression.group(2));
             while (literal.find()) {
                 String content = literal.group(1);
                 if (!content.contains("-") && PHRASE.matcher(content).matches()) {

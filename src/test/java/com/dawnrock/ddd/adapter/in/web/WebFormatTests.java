@@ -3,6 +3,9 @@ package com.dawnrock.ddd.adapter.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Locale;
 
 import org.junit.jupiter.api.AfterEach;
@@ -88,6 +91,17 @@ class WebFormatTests {
 
         assertThat(fmt.signedMoney(new BigDecimal("25.00"), "EUR", true)).isEqualTo("+€25.00");
         assertThat(fmt.signedMoney(new BigDecimal("1200.00"), "EUR", false)).isEqualTo("−€1,200.00");
+    }
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource({"es, 07/03/2026 09:05", "ca, 07/03/2026 09:05", "en, 07/03/2026 09:05", "eu, 2026/03/07 09:05",
+            "fr, 07/03/2026 09:05"})
+    @DisplayName("Una fecha sigue el formato del idioma, en la zona del servidor: en euskera, el año primero (#226)")
+    void aDateFollowsTheFormatOfTheLanguage(String language, String expected) {
+        LocaleContextHolder.setLocale(Locale.of(language));
+        Instant occurredOn = LocalDateTime.of(2026, 3, 7, 9, 5).atZone(ZoneId.systemDefault()).toInstant();
+
+        assertThat(fmt.dateTime(occurredOn)).isEqualTo(expected);
     }
 
     @Test

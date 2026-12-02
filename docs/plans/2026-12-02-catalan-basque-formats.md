@@ -106,7 +106,7 @@ Technical decisions:
   - The Spanish tests now set `es` explicitly. They used to pass only because the format was fixed, and the JVM running the tests is in English. Their expected values are unchanged.
   - Four English notice tests in `Deposit`, `Transfer` and `WithdrawalWebControllerTests` pinned the old Spanish format (`Deposit of 50,00 €`). They now expect the British one (`Deposit of €50.00`).
 
-### [ ] T5 — Dates by language (~10 min)
+### [x] T5 — Dates by language (~10 min)
 
 - **Layer:** adapter.in · templates
 - **Files:** `adapter/in/web/WebFormat.java`, `WebFormatTests.java`, `templates/accounts/detail.html`
@@ -116,8 +116,8 @@ Technical decisions:
   2. Implement the pattern per language. In `detail.html`, replace `#temporals.format(t.occurredOn(), 'dd/MM/yyyy HH:mm')` with `${@fmt.dateTime(t.occurredOn())}`, keeping the prototype value.
   3. Remove the `DATE_PATTERN` exception from `TemplatesTextTests` if no template uses a date pattern any more.
 - **Acceptance criteria:**
-  - [ ] The four languages are tested, and the account detail in `?lang=eu` shows `2026/…`.
-  - [ ] `TemplatesTextTests` passes.
+  - [x] The four languages are tested, and the account detail in `?lang=eu` shows `2026/…`.
+  - [x] `TemplatesTextTests` passes.
 
 ### [ ] T6 — End-to-end: screens and REST errors in ca/eu (~10 min)
 

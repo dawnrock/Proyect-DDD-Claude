@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Currency;
 import java.util.Locale;
@@ -31,6 +34,10 @@ public class WebFormat {
             "en", Locale.of("en", "GB"),
             "ca", Locale.of("ca", "ES"),
             "eu", Locale.of("eu", "ES"));
+    /** Fecha y hora de cada idioma: día, mes y año, salvo en euskera, que empieza por el año. */
+    private static final DateTimeFormatter DAY_FIRST = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final Map<String, DateTimeFormatter> DATE_TIMES = Map.of(
+            "eu", DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm"));
     private static final String MINUS = "−";
     private static final String NBSP = "\u00A0";
     /** Caracteres del IBAN que quedan a la vista en cada extremo al abreviarlo. */
@@ -60,6 +67,15 @@ public class WebFormat {
      */
     public String signedMoney(BigDecimal amount, String currency, boolean credit) {
         return (credit ? "+" : MINUS) + money(amount.abs(), currency);
+    }
+
+    /**
+     * Fecha y hora de un movimiento en el formato del idioma ({@code 07/03/2026 09:05}; en euskera,
+     * {@code 2026/03/07 09:05}), en la zona del servidor, como hasta ahora (#238 la cambiará).
+     */
+    public String dateTime(Instant instant) {
+        String language = LocaleContextHolder.getLocale().getLanguage();
+        return DATE_TIMES.getOrDefault(language, DAY_FIRST).format(instant.atZone(ZoneId.systemDefault()));
     }
 
     /**
