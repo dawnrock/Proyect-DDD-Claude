@@ -31,6 +31,10 @@ The keys are lower kebab case, with one prefix per screen or concept:
 
 Texts with data use `{0}`, `{1}`… and double their apostrophes. The static text of a template stays as its prototype value.
 
+**The markup does not change.**
+- An element that only holds text gets `th:text="#{…}"`.
+- Text that sits next to an icon (`</svg>Volver</a>`) uses Thymeleaf's inline `[[#{…}]]`, so no wrapping `<span>` is added. The existing tests pin that markup.
+
 ### Notices (built by the controllers)
 
 | Key | Data | Controller | es |
@@ -69,5 +73,7 @@ Each template task adds the keys of its screen to both bundles: T3 layout and er
 - prototype values (example IBANs, e-mails, amounts) that a `th:` attribute replaces.
 
 ## Changes
+
+- 2026-12-02 (lead, T4): inline `[[#{…}]]` for text next to an icon, after the login tests showed that a wrapping `<span>` changed the pinned markup. T3's error pages were aligned.
 
 - 2026-12-01 (lead, T0). The plan had T0 add every screen key at once, so that two agents could work in parallel without editing the same lines. Since the work runs sequentially, each template task adds its own keys instead. The contract freezes the convention, the notices and the Java labels.

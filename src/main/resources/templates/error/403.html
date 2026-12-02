@@ -9,7 +9,7 @@
         <p class="small text-body-secondary mb-1" th:text="#{error-page.label(403)}">Error 403</p>
         <h1 class="h2 mb-2" th:text="#{error-page.403.title}">Acceso denegado</h1>
         <p class="text-body-secondary mb-4" th:text="#{error-page.403.detail}">No tienes permiso para ver esta página.</p>
-        <a class="btn-slant btn-slant-light" th:href="@{/}"><svg th:replace="~{fragments/icons :: icon('house')}"></svg><span th:text="#{error-page.home}">Volver al inicio</span></a>
+        <a class="btn-slant btn-slant-light" th:href="@{/}"><svg th:replace="~{fragments/icons :: icon('house')}"></svg>[[#{error-page.home}]]</a>
     </div>
 </main>
 </body>
