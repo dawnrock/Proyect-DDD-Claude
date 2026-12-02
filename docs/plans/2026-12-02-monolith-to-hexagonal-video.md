@@ -49,14 +49,14 @@ Facts checked in the repository (internal, not for the video):
 - **Acceptance criteria:**
   - [x] Video 1's `speech.json` splits into the same 16 blocks (start and end within 10 ms of the manual cut).
 
-### [ ] T2 — Script and storyboard (~15 min)
+### [x] T2 — Script and storyboard (~15 min)
 
 - **Layer:** docs
 - **Files:** `monolito-a-hexagonal/guion.md`, `STORYBOARD.md`, `video.json`, `meta.json`, `hyperframes.json`
 - **Depends on:** —
 - **What to do:** 15 frames (part 1: hook, layers, the transfer in layers, the coupling, the inversion, the transfer in the hexagon, what did not change, the new rules; part 2: the edge moves, Auth0, PostgreSQL, CSP, the counter at 0, both versions on Render, closing), every claim from the table above.
 - **Acceptance criteria:**
-  - [ ] No class, number or claim that is not in the evidence table; no demo data, no PR numbers.
+  - [x] No class, number or claim that is not in the evidence table; no demo data, no PR numbers. The phase-2 input port shown is `CheckingAccountCommands`, the one of the `v2-hexagonal` tag (today split by use case, #174). `guion.md` is generated from the storyboard's voiceovers.
 
 ### [ ] T3 — Narration with the HeyGen voice (~10 min)
 
