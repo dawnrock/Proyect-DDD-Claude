@@ -5,8 +5,8 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** in progress
-- **Total estimate:** ~35 min (4 tasks)
+- **Status:** done
+- **Total estimate:** ~45 min (5 tasks, T5 from the review)
 
 ## Goal
 
@@ -131,27 +131,45 @@ Technical decisions:
 - **Acceptance criteria:**
   - [x] The decision is documented, and the status, history and pending items are updated.
 
+### [x] T5 — Review fixes (~10 min)
+
+- **Layer:** build
+- **Files:** `scripts/check-pinned-actions.mjs`, `scripts/check-pinned-actions.test.mjs`
+- **Depends on:** T4
+- **What to do:** fix the two important findings of the `revisor-ddd` review.
+  1. **Forms that skipped the guard.** It only recognised `uses:` at the start of a line or after `- `, so these valid YAML forms passed unchecked:
+     - the flow form `- { name: x, uses: … }`;
+     - a quoted key `"uses":`;
+     - a value on the next line.
+
+     It now finds the `uses` key in any of them, and reads the value from the next line when needed. A line inside a `run: |` block that looks like a `uses:` is still checked: a false positive is possible, a false green is not.
+  2. **False green.** Run through a symbolic link, the `import.meta.url === argv[1]` comparison failed, so `main()` never ran and the script exited 0. It now compares with `realpathSync(argv[1])`, and importing the module (with no `argv[1]`) does not run the check.
+  3. **Tests for the cases the review listed:** CRLF, an upper-case SHA, a reusable workflow by tag, a comment that is not a version, `docker://` without a digest, the symbolic link and the plain import.
+- **Acceptance criteria:**
+  - [x] The new tests failed first (7 failures, as expected) and pass now. 25 tests in the file, 42 across `scripts/`.
+  - [x] `node scripts/check-pinned-actions.mjs` passes on the four workflows.
+
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] No action in `.github/workflows/` goes by tag; each SHA matches the version in its comment.
-- [ ] The guard fails with a `uses:` by tag (shown red) and passes green with every action pinned.
-- [ ] The CI runs green with the pinned actions: `verify`, `dependency-review` and `claude-review` on the PR itself.
+- [x] No action in `.github/workflows/` goes by tag; each SHA matches the version in its comment.
+- [x] The guard fails with a `uses:` by tag (shown red) and passes green with every action pinned.
+- [ ] The CI runs green with the pinned actions: `verify`, `dependency-review` and `claude-review` on the PR itself (checked on the PR before merging).
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit (no Java change).
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (n/a for JUnit: the new tests are `node:test`, with their names in Spanish like the existing script tests).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR): the guard uses only Node.
-- [ ] If the API changes: … (n/a: the API does not change).
-- [ ] Any new business term is in `docs/dominio/glosario.md` (n/a).
-- [ ] Documentation written or changed by this plan is in English (`scripts/README.md` stays in Spanish like the rest of that file).
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked, except the T3 one that only the PR's CI can show.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit (no Java change).
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (n/a for JUnit: the new tests are `node:test`, with their names in Spanish like the existing script tests).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR): the guard uses only Node.
+- [x] If the API changes: … (n/a: the API does not change).
+- [x] Any new business term is in `docs/dominio/glosario.md` (n/a).
+- [x] Documentation written or changed by this plan is in English (`scripts/README.md` stays in Spanish like the rest of that file).
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
