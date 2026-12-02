@@ -10,14 +10,20 @@
 //
 // Lee el YAML línea a línea con una expresión regular: sin dependencias.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** Una línea «uses:» (también «- uses:»), con su valor sin comillas y lo que haya detrás. */
-const USES = /^\s*(?:-\s+)?uses:\s*(['"]?)([^'"\s#]+)\1(.*)$/;
+/**
+ * La clave «uses» de una línea, en cualquier forma de YAML: `uses:`, `- uses:`, `"uses":` o dentro de una forma en línea
+ * (`- { name: x, uses: … }`). Captura lo que sigue a los dos puntos.
+ */
+const USES_KEY = /(?:^|[\s{,])(['"]?)uses\1\s*:(.*)$/;
+/** El valor de una «uses:» (sin comillas) y lo que lo sigue en la línea. */
+const VALUE = /^\s*(['"]?)([^'"\s#,}]+)\1(.*)$/;
 const PINNED_ACTION = /^[\w.-]+\/[\w.\/-]+@[0-9a-f]{40}$/;
-const VERSION_COMMENT = /^\s*#\s*v?\d/;
+/** La versión en un comentario, también detrás del cierre de una forma en línea: `} # v7.0.1`. */
+const VERSION_COMMENT = /^[\s,}]*#\s*v?\d/;
 const DOCKER_DIGEST = /^docker:\/\/[^@\s]+@sha256:[0-9a-f]{64}$/;
 
 /** Si el valor de una «uses:» está fijado, mirando también el comentario que la sigue. */
@@ -27,13 +33,24 @@ function isPinned(uses, rest) {
   return PINNED_ACTION.test(uses) && VERSION_COMMENT.test(rest);
 }
 
-/** Las «uses:» sin fijar de un workflow, con su fichero y su línea (desde 1). */
+/**
+ * Las «uses:» sin fijar de un workflow, con su fichero y su línea (desde 1). Si el valor va en la línea siguiente, se lee
+ * de ella. Es una lectura línea a línea, no un parser de YAML: un bloque `run: |` con una línea que parezca una «uses:»
+ * también se comprueba (un falso positivo, nunca un falso verde).
+ */
 export function findUnpinned(text, file) {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const unpinned = [];
-  text.replace(/\r\n?/g, '\n').split('\n').forEach((line, index) => {
-    const match = USES.exec(line);
-    if (match && !isPinned(match[2], match[3])) {
-      unpinned.push({ file, line: index + 1, uses: match[2] });
+  lines.forEach((line, index) => {
+    const key = line.trimStart().startsWith('#') ? null : USES_KEY.exec(line);
+    if (!key) return;
+    let value = key[2];
+    if (value.trim() === '' || value.trim().startsWith('#')) {
+      value = lines.slice(index + 1).find((next) => next.trim() !== '') ?? '';
+    }
+    const match = VALUE.exec(value);
+    if (!match || !isPinned(match[2], match[3])) {
+      unpinned.push({ file, line: index + 1, uses: match ? match[2] : value.trim() });
     }
   });
   return unpinned;
@@ -57,4 +74,7 @@ function main() {
   console.log(`✅ Las acciones de ${workflows.length} workflow(s) están fijadas por SHA.`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
+// Solo como programa, no al importarlo. Se compara con la ruta real: ejecutado por un enlace simbólico, argv[1] no es la
+// ruta resuelta de import.meta.url y la guarda no se puede saltar en silencio.
+const entry = process.argv[1];
+if (entry && import.meta.url === pathToFileURL(realpathSync(entry)).href) main();
