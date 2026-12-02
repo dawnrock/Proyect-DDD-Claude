@@ -15,6 +15,8 @@ import com.dawnrock.ddd.application.SignUpCommand;
 import com.dawnrock.ddd.adapter.in.CustomerRegistration;
 import com.dawnrock.ddd.adapter.in.Usernames;
 
+import org.springframework.validation.BindingResult;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -114,6 +116,17 @@ public class SignUpForm {
         externalSubject = subject;
         externalStartedAt = startedAt;
         this.email = email == null ? "" : email;
+    }
+
+    /**
+     * Si el paso 1 tiene errores que el cliente pueda arreglar. En modo Auth0 el correo es el verificado de Auth0, de
+     * solo lectura (#233): sus errores (un valor manipulado por el navegador) no cuentan.
+     */
+    public boolean hasErrorsToFix(BindingResult result) {
+        if (!externalIdentity) {
+            return result.hasErrors();
+        }
+        return result.getGlobalErrorCount() + result.getFieldErrorCount() - result.getFieldErrorCount("email") > 0;
     }
 
     public void completePersonalData() {

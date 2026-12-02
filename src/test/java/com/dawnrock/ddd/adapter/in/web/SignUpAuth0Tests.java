@@ -53,10 +53,10 @@ import com.dawnrock.ddd.domain.model.InsufficientInitialDepositException;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.TaxId;
 import com.dawnrock.ddd.adapter.in.PendingIdentity;
-import com.dawnrock.ddd.adapter.in.UnverifiedEmailException;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.SignUpLimit;
 import com.dawnrock.ddd.adapter.in.TestUsers;
+import com.dawnrock.ddd.adapter.in.UnverifiedEmailException;
 
 /**
  * Alta de cliente con una identidad de Auth0, sin contraseña local (#198, ADR 0024): el asistente de tres pasos en modo
@@ -152,6 +152,30 @@ class SignUpAuth0Tests {
                     .doesNotContain("Paso 1 de 3");
             assertThat(formInSession() == null || !formInSession().isExternalIdentity()).isTrue();
             assertThat(pendingInSession()).isNull();
+        }
+
+        @Test
+        @DisplayName("Sin correo en Auth0, la página explica que hay que confirmar uno en Auth0")
+        void withoutAnEmailThePageAsksToConfirmOneInAuth0() throws Exception {
+            session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE,
+                    new PendingIdentity("auth0", "auth0|abc123", null, false, clock.instant().minusSeconds(60)));
+
+            String html = mvc.perform(get("/signup?auth0").session(session))
+                    .andExpect(view().name("signup/verify-email"))
+                    .andReturn().getResponse().getContentAsString();
+
+            assertThat(html).contains("no tiene un correo confirmado").doesNotContain("null");
+        }
+
+        @Test
+        @DisplayName("En el paso 1, un correo vacío enviado por el navegador no da error: se usa el de Auth0")
+        void anEmptyEmailFromTheBrowserIsNotAnErrorInStep1() throws Exception {
+            startAuth0Wizard();
+
+            mvc.perform(post("/signup").session(session).param("fullName", "Ada Lovelace").param("taxId", "12345678Z")
+                    .param("email", "")).andExpect(redirectedUrl("/signup/access"));
+
+            assertThat(formInSession().getEmail()).isEqualTo("ada@example.com");
         }
 
         @Test

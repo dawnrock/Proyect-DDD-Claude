@@ -6,7 +6,7 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-01
 - **Status:** in progress
-- **Total estimate:** ~45 min (5 tasks)
+- **Total estimate:** ~55 min (6 tasks)
 
 ## Goal
 
@@ -89,6 +89,18 @@ The 15 places that build a `PendingIdentity` (2 in production, 13 in tests) get 
   3. `decisiones.md` and, in the deploy guide, the Auth0 setting to check.
 - **Acceptance criteria:**
   - [x] No document says any more that the Auth0 sign-up takes an editable or unverified e-mail (only the historical review-round entry of the contract's change log, now superseded by the 2026-12-01 entry).
+
+### [x] T6 — Review fixes (~10 min)
+
+- **Layer:** adapter.in.web
+- **Files:** `SignUpController.java`, `SignUpForm.java`, `SignUpAuth0Tests.java`
+- **Depends on:** T5
+- **What to do:** the `revisor-ddd` review found no blocking issue (no Auth0 path creates a customer, user or link with an unverified or different e-mail); its improvements:
+  1. In Auth0 mode, step 1 ignores the errors of the e-mail the browser sends (`SignUpForm.hasErrorsToFix`): it is Auth0's, read-only, so an empty or tampered value can no longer leave an error the customer cannot fix.
+  2. Step 1 reads the pending identity once and goes to `/login?link-expired` if it expired in between (no `NullPointerException`).
+  3. Tests for an identity without an e-mail (the page asks to confirm one in Auth0) and for an empty e-mail posted in step 1; imports in alphabetical order. The rule moved to `SignUpForm` keeps `SignUpController` under PMD's `GodClass` limit.
+- **Acceptance criteria:**
+  - [x] New tests green; `./mvnw verify` green (PMD included).
 
 ## Global acceptance criteria
 

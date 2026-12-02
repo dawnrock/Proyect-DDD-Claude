@@ -30,10 +30,10 @@ import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.adapter.in.IdentityAlreadyLinkedException;
 import com.dawnrock.ddd.adapter.in.PendingIdentity;
 import com.dawnrock.ddd.adapter.in.PendingIdentityExpiredException;
-import com.dawnrock.ddd.adapter.in.UnverifiedEmailException;
 import com.dawnrock.ddd.adapter.in.SignUpLimit;
 import com.dawnrock.ddd.adapter.in.TooManySignUpsException;
 import com.dawnrock.ddd.adapter.in.UsernameTakenException;
+import com.dawnrock.ddd.adapter.in.UnverifiedEmailException;
 import com.dawnrock.ddd.application.AccountSummary;
 import com.dawnrock.ddd.application.SignUpCommand;
 import com.dawnrock.ddd.domain.model.DomainException;
@@ -159,13 +159,17 @@ public class SignUpController {
         }
         if (form.isExternalIdentity()) {
             // En modo Auth0 el correo es el verificado de Auth0 y no se cambia, envíe lo que envíe el navegador (#233)
-            form.setEmail(pendingIdentities.current(session).email());
+            PendingIdentity pending = pendingIdentities.current(session);
+            if (pending == null) {
+                return LINK_EXPIRED;
+            }
+            form.setEmail(pending.email());
         }
         if (warnIfLimitReached(request, model)) {
             form.resetProgress();
             return DATA_VIEW;
         }
-        if (result.hasErrors()) {
+        if (form.hasErrorsToFix(result)) {
             form.resetProgress();
             return DATA_VIEW;
         }
