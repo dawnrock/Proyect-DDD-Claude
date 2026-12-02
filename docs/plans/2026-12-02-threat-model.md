@@ -162,7 +162,7 @@ Technical decisions:
 - **Acceptance criteria:**
   - [x] Each row has a status and a link.
 
-### [ ] T6 — Accepted risks, not applicable and OWASP Top 10 map (~5 min)
+### [x] T6 — Accepted risks, not applicable and OWASP Top 10 map (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`
@@ -181,8 +181,8 @@ Technical decisions:
   3. Write a one-line-per-category OWASP Top 10 map, pointing to the model's rows.
   4. List the **open** threats found. They are proposed to the user as new issues, never created without their "yes".
 - **Acceptance criteria:**
-  - [ ] Every accepted security risk of `pendientes.md` appears with its decision.
-  - [ ] Every class, ADR and file named in the model exists (checked with a small `grep`/`ls` loop).
+  - [x] Every accepted security risk of `pendientes.md` appears with its decision.
+  - [x] Every class, ADR and file named in the model exists (checked with a small `grep`/`ls` loop).
 
 ### [ ] T7 — Links and project status (~5 min)
 

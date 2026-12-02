@@ -181,3 +181,53 @@ Letters:
 | S5 | **T** Swagger UI loaded from a CDN is altered | A pinned version with SRI hashes, and its own CSP. It still runs a third-party script in the web origin | accepted | #111, ADR 0025, `static/api-docs/index.html`; `pendientes.md` «Swagger UI» |
 | S6 | **T** Code copied by hand (Motion, Sora) or tools pinned in `ci.yml` miss security updates | Updated by hand; Dependabot does not see them | accepted | `pendientes.md` «Dependabot» |
 | S7 | **T** The Docker base images change under the build | Floating tags (`maven:3.9-eclipse-temurin-21`, `eclipse-temurin:21-jre`) that pull the latest patch on every build | accepted (#204 decision) | `Dockerfile`, `decisiones.md` «Dependency updates» |
+
+## Accepted risks
+
+Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` keep the operational detail.
+
+| Risk | Rows | Why it is accepted | Decided |
+| ---- | ---- | ------------------ | ------- |
+| **Login and sign-up counters in memory:** they reset on restart and are not shared between instances. A network behind one IP (NAT), or one IPv6 /64, shares a quota | W13, P10 | Render runs one instance. A shared store (database or Redis) would add load and a dependency for a small gain | User, 2026-12-01 (#231); ADR 0017, ADR 0018 |
+| **Local JWTs without revocation** (15 min) | P3, P4 | They exist only in local mode; production uses Auth0 tokens, which Auth0 manages | User, 2026-12-01 (#231); ADR 0015 |
+| **Classic sign-up without e-mail verification** | W4 | Local mode only; the Auth0 sign-up of production requires a verified e-mail (#233) | ADR 0012 |
+| **IBAN existence can be probed with a transfer** | W12 | A transfer must say that the target does not exist. Transfers are authenticated and the account is the customer's own | ADR 0008 |
+| **The global sign-up cap can be filled by someone with many IPs;** the map of failed sign-ups has no cap on the number of IPs | W13 | The cap keeps the memory of the limit bounded, and the worst case is one hour without sign-ups. The failures map is pruned, and each failure needs a taken username or an existing document | ADR 0018 |
+| **One instance:** the unit-of-work lock, the outbox relay and the HTTP sessions in memory | D3, D5 | The free Render plan runs one instance. Scaling out needs row locks, `SKIP LOCKED` and a shared session store, all listed | ADR 0019, ADR 0021; `pendientes.md` «Realistic mode» |
+| **Auth0 is a single point of failure for sign-in** | W15, P11 | Managed identity is the point of the realistic mode; the way back is `APP_AUTH_LOCAL=true` | ADR 0024 |
+| **Whoever knows a configured user's password can link it to their Auth0 identity once** | W3 | The password is the proof of ownership; linked users cannot be relinked. Unlinking does not exist yet | ADR 0024 |
+| **Auth0 Management API with tenant-wide `*:current_user*` scopes** | W2 | It is Auth0's tenant policy and cannot be set per application; hardening it is a tenant-wide change for later | `pendientes.md` «Realistic mode» |
+| **Swagger UI from jsDelivr** | S5 | Pinned version, SRI and its own CSP; serving it from a WebJar is the documented alternative | #111, ADR 0025 |
+| **Hand-copied libraries, tools pinned in `ci.yml`, floating Docker tags** | S6, S7 | Few, and visible; the Docker tags already bring the latest Java 21 and Maven 3.9 patches | #204 |
+| **A tax agency failure aborts the operation that triggered a review** | D6 | The agency is simulated and never fails; decided when a real adapter exists | #98 review |
+
+## Not applicable
+
+- **A10 · Server-side request forgery.** The application makes no outbound HTTP call built from user input. The only outbound calls are to Auth0, at URLs fixed by configuration (`APP_AUTH_AUTH0_*`), and there is no HTTP client in the code besides Spring Security's own.
+- **File uploads.** Nothing accepts files; multipart is disabled (`spring.servlet.multipart.enabled=false`, #113).
+- **Deserialisation of untrusted types.** Jackson binds JSON to records and enums, with no polymorphic typing (`@JsonTypeInfo` or default typing is not used). There is no Java serialisation of request data.
+- **XML external entities (XXE).** The application parses no XML.
+- **Payment card data.** There are no cards: only account balances and transfers between accounts of the same bank.
+
+## OWASP Top 10 (2021) map
+
+| Category | Where |
+| -------- | ----- |
+| A01 Broken access control | W12, W14, P12 |
+| A02 Cryptographic failures | W5, P1, D1 |
+| A03 Injection | W7, P5, D2 |
+| A04 Insecure design | This model (ADR 0030); accepted risks argued above |
+| A05 Security misconfiguration | W8, W9, D4, P9 |
+| A06 Vulnerable and outdated components | S2, S6, S7 |
+| A07 Identification and authentication failures | W1-W5, P1-P4 |
+| A08 Software and data integrity failures | S1, S4, S5, D5 |
+| A09 Security logging and monitoring failures | W10, P7 (**open**, #232) |
+| A10 Server-side request forgery | Not applicable (above) |
+
+## Open threats
+
+| Threat | Rows | Follow-up |
+| ------ | ---- | --------- |
+| No security event log or alerting: sign-ins, failures, lockouts, linkings and admin actions are not recorded as events, and nobody is alerted | W10, P7 | #232 (already open) |
+
+No other open threat was found. Any new one gets its own issue, created with the user's "yes".
