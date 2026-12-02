@@ -19,7 +19,7 @@ Render runs Java only through Docker, so the repository has a [`Dockerfile`](../
 
 ## 1. Choose a password and get its hash
 
-The `demo` password is in the README: on a public URL anyone could sign in. Choose your own password and get its **BCrypt hash** (the application only stores hashes). Any of these works:
+The `demo` password is in the README: on a public URL anyone could sign in. Choose your own password and get its **BCrypt hash** (the application only stores hashes). **With the `prod` profile the application refuses to start** while any configured user (`APP_SECURITY_USERS_*` or `APP_ADMIN_PASSWORD`) can sign in with `demo` (#242). The log names the users: «Con el perfil prod no se arranca con la contraseña de demostración: la usan [admin, …]». Any of these works:
 
 ```bash
 htpasswd -nbBC 10 "" 'your-password' | tr -d ':\n'
@@ -184,7 +184,7 @@ The `prod` profile sets `app.auth.local=false`: the service only lets people in 
 1. The web login (the first part of this section) and the API with Auth0 tokens (the previous subsection) are set up and checked: the service has the five variables `APP_AUTH_AUTH0_DOMAIN`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_AUDIENCE` and `_API_DOCS_CLIENT_ID`.
 2. Deploy the code that includes #199. With `SPRING_PROFILES_ACTIVE=demo,prod` it starts in realistic mode; if one of the five variables is missing, it does not start and the log says «Sin autenticación local (app.auth.local=false) hace falta Auth0: faltan …» (Render keeps the previous version running).
 
-**What changes for users:** existing users (the demo customers, the administrator of `APP_SECURITY_USERS_*`) sign in with Auth0 and, the first time, link their monA Bank user on `/login/link` with its password; from then on, only Auth0. **In this mode those passwords are the only thing that protects the link:** anyone with an Auth0 account who knows one can link that user to themselves (the administrator included). Never deploy `prod` with the README's `demo` password: set your own hashes (section 1). New customers sign up through Auth0. The local password is never used again to sign in or to get tokens.
+**What changes for users:** existing users (the demo customers, the administrator of `APP_SECURITY_USERS_*`) sign in with Auth0 and, the first time, link their monA Bank user on `/login/link` with its password; from then on, only Auth0. **In this mode those passwords are the only thing that protects the link:** anyone with an Auth0 account who knows one can link that user to themselves (the administrator included). A `prod` deployment with the README's `demo` password does not start (#242): set your own hashes (section 1). New customers sign up through Auth0. The local password is never used again to sign in or to get tokens.
 
 **Manual check:** `/login` shows only Auth0 doors and `/login?form` only «Entrar con Auth0»; `POST /api/auth/token` answers 404; a linked user enters with Auth0 on the web and in Swagger UI (`auth0` section).
 
