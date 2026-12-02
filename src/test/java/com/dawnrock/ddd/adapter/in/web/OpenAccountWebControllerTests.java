@@ -59,6 +59,15 @@ class OpenAccountWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, el formulario de apertura sale en inglés (#225)")
+        void inEnglishTheOpeningFormComesInEnglish() throws Exception {
+            mvc.perform(get("/accounts/new").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString(">Holder&#39;s DNI or NIE</label>")))
+                    .andExpect(content().string(containsString("The account number (IBAN) is generated automatically")))
+                    .andExpect(content().string(not(containsString("Depósito inicial"))));
+        }
+
+        @Test
         @DisplayName("El formulario muestra el NIF, la nota del IBAN generado y el euro por defecto, sin IBAN ni segmento")
         void theFormShowsTheTaxIdAndDoesNotAskForIbanOrSegment() throws Exception {
             mvc.perform(get("/accounts/new"))

@@ -4,11 +4,11 @@
 <body class="d-flex flex-column min-vh-100" hx-boost="true" hx-swap="innerHTML transition:true">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="app-container mx-auto w-100 px-3 pb-5">
-    <h1 class="h3 mb-3" th:text="${admin} ? 'Cuentas' : 'Mis cuentas'">Cuentas</h1>
+    <h1 class="h3 mb-3" th:text="${admin} ? #{accounts.list.all} : #{accounts.list.mine}">Cuentas</h1>
     <div th:if="${message}" class="alert alert-success d-flex align-items-center gap-2" role="status"><svg th:replace="~{fragments/icons :: icon('circle-check')}"></svg><span th:text="${message}">Cuenta abierta</span></div>
 
     <section class="mb-4" th:unless="${accounts.isEmpty()}">
-        <p class="small text-body-secondary mb-1">Saldo total</p>
+        <p class="small text-body-secondary mb-1" th:text="#{accounts.list.total}">Saldo total</p>
         <p class="amount total-balance mb-0" th:each="total : ${totals}" th:text="${@fmt.money(total.value, total.key)}">0,00 €</p>
     </section>
 
@@ -26,12 +26,12 @@
             <span class="amount account-balance" th:text="${@fmt.money(account.balance(), account.currency())}">0,00 €</span>
         </a>
     </div>
-    <p th:if="${accounts.isEmpty() and admin}" class="text-body-secondary">Todavía no hay cuentas. Abre la primera.</p>
-    <p th:if="${accounts.isEmpty() and !admin}" class="text-body-secondary">Todavía no tienes cuentas.</p>
+    <p th:if="${accounts.isEmpty() and admin}" class="text-body-secondary" th:text="#{accounts.list.empty-admin}">Todavía no hay cuentas. Abre la primera.</p>
+    <p th:if="${accounts.isEmpty() and !admin}" class="text-body-secondary" th:text="#{accounts.list.empty}">Todavía no tienes cuentas.</p>
 
     <div class="page-cta">
-        <a class="btn-slant btn-slant-light" th:if="${admin}" th:href="@{/accounts/new}"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg>Abrir cuenta</a>
-        <a class="btn-slant btn-slant-light" th:if="${customer}" th:href="@{/accounts/another}"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg>Abrir otra cuenta</a>
+        <a class="btn-slant btn-slant-light" th:if="${admin}" th:href="@{/accounts/new}"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg>[[#{accounts.new.title}]]</a>
+        <a class="btn-slant btn-slant-light" th:if="${customer}" th:href="@{/accounts/another}"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg>[[#{accounts.another.title}]]</a>
     </div>
 </main>
 </body>

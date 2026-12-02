@@ -124,6 +124,17 @@ class AnotherAccountWebControllerTests extends AccountWebTestSupport {
     class Formulario {
 
         @Test
+        @DisplayName("En inglés, el formulario de otra cuenta sale en inglés (#225)")
+        void inEnglishTheAnotherAccountFormComesInEnglish() throws Exception {
+            when(queries.listAccounts(ADA)).thenReturn(List.of(account(FIRST, "ES2199990001220000000001")));
+
+            mvc.perform(get("/accounts/another").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("Open another account")))
+                    .andExpect(content().string(containsString("We open it in your name")))
+                    .andExpect(content().string(not(containsString("Depósito inicial"))));
+        }
+
+        @Test
         @DisplayName("Un cliente ve solo el depósito y la divisa: ni IBAN ni titular")
         void aCustomerOnlySeesTheDepositAndTheCurrency() throws Exception {
             when(queries.listAccounts(ADA)).thenReturn(List.of(account(FIRST, "ES2199990001220000000001")));
