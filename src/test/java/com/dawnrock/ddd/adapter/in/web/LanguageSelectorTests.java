@@ -97,7 +97,7 @@ class LanguageSelectorTests {
     }
 
     @ParameterizedTest
-    @CsvSource({"ca, Vull ser client, Català"})
+    @CsvSource({"ca, Vull ser client, Català", "eu, Bezero izan nahi dut, Euskara"})
     @DisplayName("Con ?lang= de los idiomas añadidos en #226, las puertas salen en ese idioma y el selector lo marca")
     void withTheAddedLanguagesTheDoorsAreInThatLanguage(String language, String newCustomerDoor, String name)
             throws Exception {

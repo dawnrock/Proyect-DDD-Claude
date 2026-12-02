@@ -73,7 +73,7 @@ class LocaleRequestTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"ca"})
+    @ValueSource(strings = {"ca", "eu"})
     @DisplayName("Con ?lang= de los idiomas añadidos en #226 trabaja en ese idioma y lo guarda en la cookie")
     void withLangParameterOfTheAddedLanguagesItWorksInThatLanguage(String language) throws Exception {
         mvc.perform(get(ECHO).param(LocaleConfiguration.PARAM, language))

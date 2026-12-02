@@ -13,7 +13,7 @@ public final class SupportedLocales {
     /** Idioma por defecto y de respaldo. */
     public static final Locale DEFAULT = Locale.of("es");
 
-    private static final List<Locale> ALL = List.of(DEFAULT, Locale.of("en"), Locale.of("ca"));
+    private static final List<Locale> ALL = List.of(DEFAULT, Locale.of("en"), Locale.of("ca"), Locale.of("eu"));
 
     private SupportedLocales() {
     }

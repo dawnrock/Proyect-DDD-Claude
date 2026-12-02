@@ -23,15 +23,16 @@ class LocaleResolutionTests {
     private static final Locale SPANISH = Locale.of("es");
     private static final Locale ENGLISH = Locale.of("en");
     private static final Locale CATALAN = Locale.of("ca");
+    private static final Locale BASQUE = Locale.of("eu");
 
     @Nested
     @DisplayName("Los idiomas soportados")
     class SupportedLanguages {
 
         @Test
-        @DisplayName("son el español, que va primero y es el idioma por defecto, el inglés y el catalán")
-        void areSpanishByDefaultEnglishAndCatalan() {
-            assertThat(SupportedLocales.all()).containsExactly(SPANISH, ENGLISH, CATALAN);
+        @DisplayName("son el español, que va primero y es el idioma por defecto, el inglés, el catalán y el euskera")
+        void areSpanishByDefaultEnglishCatalanAndBasque() {
+            assertThat(SupportedLocales.all()).containsExactly(SPANISH, ENGLISH, CATALAN, BASQUE);
             assertThat(SupportedLocales.DEFAULT).isEqualTo(SPANISH);
         }
 
@@ -50,6 +51,7 @@ class LocaleResolutionTests {
             assertThat(SupportedLocales.bestMatch("fr-FR,fr;q=0.9,en;q=0.5,es;q=0.3")).isEqualTo(ENGLISH);
             assertThat(SupportedLocales.bestMatch("es-ES")).isEqualTo(SPANISH);
             assertThat(SupportedLocales.bestMatch("ca-ES,ca;q=0.9,es;q=0.8")).isEqualTo(CATALAN);
+            assertThat(SupportedLocales.bestMatch("eu-ES,eu;q=0.9,es;q=0.8")).isEqualTo(BASQUE);
         }
 
         @ParameterizedTest

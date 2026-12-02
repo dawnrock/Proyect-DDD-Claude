@@ -72,7 +72,7 @@ Technical decisions:
   - [x] `GET /login?lang=ca` renders `<html lang="ca">` with Catalan texts.
 - **Deviation:** Spring applies `MessageFormat` whenever a call carries arguments, even if the text has no `{n}`. A single apostrophe in such a text would vanish (`d'Auth0` → `dAuth0`). `ErrorCatalogueTests` now renders every sample error in every supported language and checks that its apostrophes survive. This was validated by sabotage.
 
-### [ ] T3 — Basque (~10 min)
+### [x] T3 — Basque (~10 min)
 
 - **Layer:** adapter.in · resources · templates
 - **Files:** `i18n/messages_eu.properties` (new), `i18n/messages*.properties` (`language.eu`), `SupportedLocales.java`, `fragments/language.html`, `LocaleResolutionTests`
@@ -82,9 +82,10 @@ Technical decisions:
   2. Write texts with `{n}` as whole Basque sentences, never in the Spanish word order.
   3. Check with Playwright that the selector with four languages fits in the mobile header (375 px: `ES · EN · CA · EU`) and on the login doors screen (`.language-corner`) without wrapping or horizontal scroll. Adjust the CSS only if it does not fit.
 - **Acceptance criteria:**
-  - [ ] The bundle and selector tests pass with `eu`.
-  - [ ] `GET /login?lang=eu` renders `<html lang="eu">` with Basque texts.
-  - [ ] Screenshot at 375 px and at `md` width without overflow.
+  - [x] The bundle and selector tests pass with `eu`.
+  - [x] `GET /login?lang=eu` renders `<html lang="eu">` with Basque texts.
+  - [x] Screenshot at 375 px and at `md` width without overflow.
+- **Result:** at 375, 768 and 1280 px the selector stays on one line, 44 px high, and `scrollWidth` equals the viewport, both on the doors screen and in the header. The CSS needed no changes.
 
 ### [ ] T4 — Amounts by language (~10 min)
 
