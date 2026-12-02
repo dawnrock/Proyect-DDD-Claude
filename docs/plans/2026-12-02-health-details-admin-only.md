@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~20 min (2 tasks)
 
 ## Goal
@@ -57,7 +57,7 @@ Technical decisions:
   - [x] Sabotage: without the property, the customer case fails again.
   - [x] The existing health and H2 console test keeps passing.
 
-### [ ] T2 — Threat model and project status (~10 min)
+### [x] T2 — Threat model and project status (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`, `docs/ia/pendientes.md`, `decisiones.md`, `estado-del-proyecto.md`, `historial.md`
@@ -66,29 +66,29 @@ Technical decisions:
   1. Threat model (step 6.3 of `implement-plan`): W17 becomes **covered** (`management.endpoint.health.roles=ADMIN`, the test). Remove its row from «Open threats» and update «Last reviewed».
   2. `pendientes.md`: remove the W17 entry. `decisiones.md`: record the rule (health details only for `ADMIN`). Update the status and add the history row.
 - **Acceptance criteria:**
-  - [ ] The model says W17 is covered, and the open threats are W10/P7 (#232) and S8 (#244).
-  - [ ] Status, decisions, pending items and history are updated.
+  - [x] The model says W17 is covered, and the open threats are W10/P7 (#232) and S8 (#244).
+  - [x] Status, decisions, pending items and history are updated.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] Anonymous visitors and customers get only `{"status":"UP"}` from `/actuator/health`; the administrator gets the details.
-- [ ] The threat model (W17 → covered) and `pendientes.md` are updated.
+- [x] Anonymous visitors and customers get only `{"status":"UP"}` from `/actuator/health`; the administrator gets the details.
+- [x] The threat model (W17 → covered) and `pendientes.md` are updated.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit (n/a: configuration only).
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: … (n/a: the actuator is not part of `openapi.yaml`, and its public answer does not change).
-- [ ] Any new business term is in `docs/dominio/glosario.md` (n/a).
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit (n/a: configuration only).
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: … (n/a: the actuator is not part of `openapi.yaml`, and its public answer does not change).
+- [x] Any new business term is in `docs/dominio/glosario.md` (n/a).
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 

@@ -29,7 +29,6 @@
   - **Demo password, residual (W16, #242 review):**
     - `DemoPasswordCheck` only checks the **configured** users. A user already stored in Neon with the `demo` password but removed from `APP_SECURITY_USERS_*` (or renamed) would still get in. Today the four configured names are the only users with a configured password, so there is none.
     - Closing it would mean checking the `users` table after Flyway.
-  - **Health details (W17):** any signed-in user sees them (`show-details=when-authorized` without `roles`): #243.
   - **CI script injection (S8):** the Telegram step of `ci.yml` interpolates `github.ref_name` inside `run:`: #244.
 - **Login attempt limit (#130, ADR 0017):**
   - **Cloudflare ranges:** run `node scripts/check-cloudflare-ips.mjs` now and then to keep `app.security.trusted-proxies` in sync (the client IP on Render was checked by the user after #133).
