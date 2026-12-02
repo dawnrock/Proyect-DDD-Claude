@@ -1,7 +1,13 @@
 # Threat model
 
 - **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-02
-- **Statuses:** **covered** (a measure exists and is linked), **accepted** (a decision of the user, with its `pendientes.md` entry) and **open** (it needs, or has, its own issue).
+- **Statuses:**
+  - **covered**: a measure exists and is linked;
+  - **accepted**: a decision of the user, with its `pendientes.md` entry;
+  - **open**: it needs, or has, its own issue;
+  - **n/a (future)**: it does not exist yet, and the row says what its adapter must bring.
+
+  «covered / accepted» means the measure covers the main case and a residual part is accepted.
 
 ## Scope
 
@@ -31,7 +37,7 @@ Out of scope: Auth0's and Neon's own security, Render's and Cloudflare's infrast
 | **Customer** | See and operate only on their own accounts; open another account | Authenticated by Auth0 (or a local password), authorised per account (`AccountAccess`) |
 | **Administrator** | See every account; open accounts for others; regenerate an IBAN; the H2 console (local mode) | Authenticated, role `ADMIN` |
 | **Attacker** | Anything an anonymous visitor can do, with many IPs; holds a stolen password or token; phishing; a compromised dependency or action | Hostile |
-| **CI and its bots** | Build and test on every PR (`verify`); review with Claude (`claude-code-review`); Dependabot opens PRs | Trusted code, but third-party actions and dependencies are the supply chain (A5) |
+| **CI and its bots** | Build and test on every PR (`verify`); review with Claude (`claude-code-review`, and `claude.yml` on an `@claude` mention); Dependabot opens PRs | Trusted code, but third-party actions and dependencies are the supply chain (A5), and the Claude action acts with its own GitHub App token (S4) |
 | **Operator (repository owner)** | Configure Render, Neon, Auth0 and GitHub secrets; merge PRs | Fully trusted (out of scope as a threat) |
 
 ## Trust boundaries and flows
@@ -53,7 +59,7 @@ The simulated tax agency and the outbox consumers run inside the application pro
 | **F5** | Application ↔ Neon PostgreSQL | Every aggregate, users, links, outbox rows | `SPRING_DATASOURCE_*` credentials, `sslmode=require` | B3 |
 | **F6** | Outbox relay → event consumers | Domain events, at least once | In process (no boundary today) | — |
 | **F7** | Application → tax agency (simulated) | A customer's document, answered with their verified income | In process (`FakeTaxAgencyIncomeVerifier`); a real adapter would cross B3 | — |
-| **F8** | Cloudflare → Render → application | `X-Forwarded-For` and `X-Forwarded-Proto`: the client IP that the limits count, and HTTPS for HSTS | The trusted proxy ranges (`app.security.trusted-proxies`, #133) | B1, B2 |
+| **F8** | Cloudflare → Render → application | `X-Forwarded-For`: the client IP that the limits count. `X-Forwarded-Proto`: HTTPS, which decides HSTS | Client IP: `ClientIpResolver` with the Cloudflare and internal ranges of `app.security.trusted-proxies` (#133). Scheme: Tomcat's remote-IP handling (`server.forward-headers-strategy=native`), with its default internal proxies | B1, B2 |
 | **F9** | GitHub ↔ CI runners | Source code, third-party actions, Maven and npm packages, repository secrets | GitHub's `GITHUB_TOKEN` with per-job `permissions`; secrets absent on Dependabot PRs | B4 |
 
 ```mermaid
@@ -127,19 +133,21 @@ Letters:
 | - | ------ | ------- | ------ | ---- |
 | W1 | **S** Someone signs in as a customer with a guessed or stolen password | Production has no local passwords: only Auth0, which owns the password, MFA and breach detection. In local mode, BCrypt plus an attempt limit per user + IP and per IP, with lockout | covered | ADR 0024, `ThrottledAuthenticationProvider`, `LoginAttempts`, ADR 0017 |
 | W2 | **S** The OIDC flow is hijacked: an intercepted code, a forged callback, or a replayed `state`/nonce | Authorization code with PKCE, `state` and nonce from Spring Security's OAuth2 client; a fixed redirect URI `{baseUrl}/login/oauth2/code/auth0` | covered | ADR 0024, `Auth0ClientRegistration` |
-| W3 | **S** An Auth0 identity is linked to someone else's local user | Linking requires that user's password once; a linked user cannot be linked again; the pending identity expires after 10 minutes. Whoever knows the password of a configured user can link it to their Auth0 identity | accepted | ADR 0024, `ExternalIdentityLinking`, `PendingIdentity`; `pendientes.md` «Realistic mode» |
+| W3 | **S** An Auth0 identity is linked to someone else's local user, **the administrator included** | Linking requires that user's password once, and a linked user cannot be linked again. In the realistic mode those passwords are the only thing that protects the link (`docs/deploy/render.md`). The pending identity is honoured for 10 minutes but only dropped when read. The failure handler does not rotate the anonymous session id. There is no linking limit per session or per `sub`, only the login limits | accepted | ADR 0024, `ExternalIdentityLinking`, `PendingIdentity`; `pendientes.md` «Realistic mode», «Web login with Auth0» |
 | W4 | **S** An attacker signs up with someone else's e-mail | The Auth0 sign-up needs Auth0's verified e-mail, fixed and read-only. The classic sign-up (local mode only) does not verify the e-mail | covered (production) / accepted (local) | #233, `UnverifiedEmailException`; ADR 0012 |
 | W5 | **S** Session fixation, or a stolen session cookie | Spring Security changes the session id at sign-in; the cookie is `HttpOnly`, and only the cookie carries the session (`server.servlet.session.tracking-modes=cookie`, no `;jsessionid`); HTTPS with HSTS | covered | ADR 0008, ADR 0025 |
 | W6 | **T** CSRF: another site makes the signed-in user transfer money | CSRF token on every form and htmx request, and `form-action` in the CSP. The session cookie sets no explicit `SameSite`: the token is the guard, and browsers that default to `Lax` add a second layer. The H2 console is exempt, for administrators only and off in production | covered | `WebSecurityConfig`, ADR 0025 |
 | W7 | **T** XSS: injected script steals the session or acts as the user | Thymeleaf escapes by default (`th:text`; `th:utext` only on trusted bundle texts with escaped data); a CSP without `unsafe-inline` or `unsafe-eval` for scripts, with a nonce | covered | ADR 0025, `ContentSecurityPolicies`, `CspNonce`, `TemplatesCspTests` |
 | W8 | **T** Clickjacking | `frame-ancestors 'self'` and `X-Frame-Options` | covered | ADR 0025 |
-| W9 | **T** A spoofed `X-Forwarded-For` dodges the per-IP limits, or a spoofed `X-Forwarded-Proto` drops HSTS | Forwarded headers are trusted only from Cloudflare's and Render's ranges. A client inside the internal ranges could choose its IP, but on Render clients only arrive through the proxies | covered / accepted | `ClientIpResolver`, #133; `pendientes.md` «Login attempt limit» |
+| W9 | **T** A spoofed `X-Forwarded-For` dodges the per-IP limits, or a spoofed `X-Forwarded-Proto` drops HSTS | **Per-IP limits:** `ClientIpResolver` trusts `X-Forwarded-For` only from the ranges of `app.security.trusted-proxies` (Cloudflare and the internal ones). **Scheme and HSTS:** Tomcat (`server.forward-headers-strategy=native`) trusts `X-Forwarded-*` only from its default internal proxies. In both cases, a client inside the internal ranges could choose its IP or scheme, but on Render clients only arrive through Cloudflare and Render's proxy | covered / accepted | `ClientIpResolver`, #133, `application.properties`; `pendientes.md` «Login attempt limit» |
 | W10 | **R** A customer denies an operation, or an attack leaves no trace | Every transaction is stored with its instant; lockouts are logged (`log.warn`). There is no security event log or alerting: sign-ins, failures, linkings and admin actions are not recorded as events | **open** | #232 |
 | W11 | **I** Errors reveal internals: stack traces, exception messages, SQL | The web error pages and `ProblemDetail` show translated texts, never `getMessage()` (ArchUnit) | covered | `webAndApiNeverShowAnExceptionMessage`, #224 |
 | W12 | **I** A customer sees another customer's account, or finds out whether an IBAN exists | Every query and operation checks ownership (`AccountAccess`), and another customer's account answers 404, not 403. A transfer to an unknown IBAN says it does not exist (enumeration) | covered / accepted | `AccountAccess`; ADR 0008 |
 | W13 | **D** Brute force or sign-up floods; rotating IPv6 addresses | Attempt and sign-up limits per IP (IPv6 counted per /64), per user + IP, and a global sign-up cap. The counters are in memory (one instance; they reset on restart); the global cap can be filled by many IPs | covered / accepted | ADR 0017, ADR 0018, `LimitKeys` (#234); `pendientes.md` «Sign-up limit» |
 | W14 | **E** A customer reaches an administrator page or action | `hasRole("ADMIN")` on `/accounts/new`, the IBAN regeneration and `/h2-console`; `application` checks `caller.admin()` again in the use cases | covered | `WebSecurityConfig`, `AccountOpeningService` |
 | W15 | **D** An Auth0 outage blocks every sign-in | No fallback in production; the way back is `APP_AUTH_LOCAL=true` | accepted | `pendientes.md` «Realistic mode» |
+| W16 | **S/E** A public deployment keeps the demo users' public password (`demo`, in the README), so anyone with an Auth0 account links the **administrator** to themselves (W3) | `application-demo.properties` is active in production (`demo,prod`). Only the operator's `APP_SECURITY_USERS_*` hashes replace the demo ones (`docs/deploy/render.md`, section 1). No start-up check refuses the demo hash outside local mode | **open** (operator check, and a proposed start-up check) | `RealisticModeCheck`, `docs/deploy/render.md` |
+| W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with no `roles`: "authorized" is any authenticated user, not only the administrator. Anonymous visitors only get the status | **open** (proposed: `management.endpoint.health.roles=ADMIN`) | `application.properties` |
 
 ### API: F3 API client ↔ REST, F4 application → Auth0
 
@@ -177,7 +185,8 @@ Letters:
 | S1 | **T** A third-party action is moved to malicious code (a moved tag or branch) | Every `uses:` is pinned by full commit SHA with its version, and a guard fails the CI otherwise | covered | #230, `scripts/check-pinned-actions.mjs` |
 | S2 | **T** A vulnerable or compromised dependency | Dependabot every Monday (Maven and Actions), merged with the user's "yes"; `dependency-review` fails a PR that adds a high or critical vulnerability; static analysis with Find Security Bugs | covered | #204, ADR 0020, #205 |
 | S3 | **I** A pull request leaks repository secrets | Per-job `permissions` (read-only by default); secrets are not given to Dependabot's PRs, and `claude-code-review` skips them | covered | `.github/workflows/*.yml` |
-| S4 | **E** A comment that mentions `@claude` runs the agent with the repository's token (prompt injection from an issue or PR) | `claude.yml` runs only on an `@claude` mention. Its permissions are read-only on contents, pull requests and issues, plus `id-token: write`, which the action needs to authenticate. It relies on the action's default check that the commenter has write access to the repository (`allowed_non_write_users` is not set) | covered | `claude.yml` |
+| S4 | **E** Text that mentions `@claude` runs the agent with write access (prompt injection from an issue, a PR comment or a review) | `claude.yml` runs on an `@claude` mention in an issue (opened or assigned), an issue or PR comment, or a review. The workflow token is read-only (`contents`, `pull-requests`, `issues`, `actions: read`). `id-token: write` lets the action obtain its own GitHub App token through OIDC, whose scope is the Claude app's (likely with write access; not checked here). It relies on the action's default check that the author has write access to the repository (`allowed_non_write_users` is not set) | covered / accepted | `claude.yml` |
+| S8 | **T/I** Script injection in the CI: `${{ github.ref_name }}` and `${{ github.repository }}` are interpolated inside a `run:` script of the Telegram step, which holds the Telegram secrets | A branch name with shell metacharacters could run commands in that step. It needs write access to push the branch, and the step only runs on `failure()` of a push to a phase branch. Low risk, but the fix is small: pass the values through `env:` | **open** (proposed fix) | `ci.yml` (Telegram step) |
 | S5 | **T** Swagger UI loaded from a CDN is altered | A pinned version with SRI hashes, and its own CSP. It still runs a third-party script in the web origin | accepted | #111, ADR 0025, `static/api-docs/index.html`; `pendientes.md` «Swagger UI» |
 | S6 | **T** Code copied by hand (Motion, Sora) or tools pinned in `ci.yml` miss security updates | Updated by hand; Dependabot does not see them | accepted | `pendientes.md` «Dependabot» |
 | S7 | **T** The Docker base images change under the build | Floating tags (`maven:3.9-eclipse-temurin-21`, `eclipse-temurin:21-jre`) that pull the latest patch on every build | accepted (#204 decision) | `Dockerfile`, `decisiones.md` «Dependency updates» |
@@ -195,8 +204,8 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 | **The global sign-up cap can be filled by someone with many IPs;** the map of failed sign-ups has no cap on the number of IPs | W13 | The cap keeps the memory of the limit bounded, and the worst case is one hour without sign-ups. The failures map is pruned, and each failure needs a taken username or an existing document | ADR 0018 |
 | **One instance:** the unit-of-work lock, the outbox relay and the HTTP sessions in memory | D3, D5 | The free Render plan runs one instance. Scaling out needs row locks, `SKIP LOCKED` and a shared session store, all listed | ADR 0019, ADR 0021; `pendientes.md` «Realistic mode» |
 | **Auth0 is a single point of failure for sign-in** | W15, P11 | Managed identity is the point of the realistic mode; the way back is `APP_AUTH_LOCAL=true` | ADR 0024 |
-| **Whoever knows a configured user's password can link it to their Auth0 identity once** | W3 | The password is the proof of ownership; linked users cannot be relinked. Unlinking does not exist yet | ADR 0024 |
-| **Auth0 Management API with tenant-wide `*:current_user*` scopes** | W2 | It is Auth0's tenant policy and cannot be set per application; hardening it is a tenant-wide change for later | `pendientes.md` «Realistic mode» |
+| **Whoever knows a configured user's password, the administrator included, can link it to their Auth0 identity once** | W3 | The password is the proof of ownership, and linked users cannot be relinked. Unlinking does not exist yet. It depends on the operator setting their own hashes (W16) | ADR 0024, `docs/deploy/render.md` |
+| **Auth0 Management API with tenant-wide `*:current_user*` scopes** | — (Auth0's tenant) | It is Auth0's tenant policy and cannot be set per application; hardening it is a tenant-wide change for later | `pendientes.md` «Realistic mode» |
 | **Swagger UI from jsDelivr** | S5 | Pinned version, SRI and its own CSP; serving it from a WebJar is the documented alternative | #111, ADR 0025 |
 | **Hand-copied libraries, tools pinned in `ci.yml`, floating Docker tags** | S6, S7 | Few, and visible; the Docker tags already bring the latest Java 21 and Maven 3.9 patches | #204 |
 | **A tax agency failure aborts the operation that triggered a review** | D6 | The agency is simulated and never fails; decided when a real adapter exists | #98 review |
@@ -213,14 +222,14 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 
 | Category | Where |
 | -------- | ----- |
-| A01 Broken access control | W12, W14, P12 |
+| A01 Broken access control | W12, W14, W17, P12 |
 | A02 Cryptographic failures | W5, P1, D1 |
 | A03 Injection | W7, P5, D2 |
 | A04 Insecure design | This model (ADR 0030); accepted risks argued above |
-| A05 Security misconfiguration | W8, W9, D4, P9 |
+| A05 Security misconfiguration | W8, W9, W16, W17, D4, P9 |
 | A06 Vulnerable and outdated components | S2, S6, S7 |
-| A07 Identification and authentication failures | W1-W5, P1-P4 |
-| A08 Software and data integrity failures | S1, S4, S5, D5 |
+| A07 Identification and authentication failures | W1-W5, W16, P1-P4 |
+| A08 Software and data integrity failures | S1, S4, S5, S8, D5 |
 | A09 Security logging and monitoring failures | W10, P7 (**open**, #232) |
 | A10 Server-side request forgery | Not applicable (above) |
 
@@ -229,5 +238,8 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 | Threat | Rows | Follow-up |
 | ------ | ---- | --------- |
 | No security event log or alerting: sign-ins, failures, lockouts, linkings and admin actions are not recorded as events, and nobody is alerted | W10, P7 | #232 (already open) |
+| Demo users' public password in a public deployment would let anyone link the administrator | W16 | Operator check on Render (`pendientes.md`); proposed issue: a start-up check that refuses the demo hashes outside local mode |
+| Health details visible to any signed-in user | W17 | Proposed issue: `management.endpoint.health.roles=ADMIN`, with a test |
+| Script injection in the CI's Telegram step | S8 | Proposed issue: pass `ref_name` and `repository` through `env:` |
 
-No other open threat was found. Any new one gets its own issue, created with the user's "yes".
+The proposed issues are created only with the user's "yes".

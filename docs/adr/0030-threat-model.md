@@ -5,7 +5,7 @@
 
 ## Context
 
-OWASP A04 (insecure design) asks for evidence that security was designed, not only added. The project had the pieces: seven ADRs with security decisions and a list of accepted risks in `docs/ia/pendientes.md`. It had no single place that said:
+OWASP A04 (insecure design) asks for evidence that security was designed, not only added. The project had the pieces: nine ADRs with security decisions and a list of accepted risks in `docs/ia/pendientes.md`. It had no single place that said:
 
 - what is protected and from whom;
 - where trust changes;

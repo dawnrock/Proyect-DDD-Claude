@@ -6,11 +6,11 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
 - **Status:** in progress
-- **Total estimate:** ~60 min (7 tasks)
+- **Total estimate:** ~70 min (8 tasks, T8 from the review)
 
 ## Goal
 
-Cover OWASP A04 (insecure design) with a short threat model in English, `docs/arquitectura/threat-model.md`. A new ADR 0030 links to it. The model gathers what is spread today across seven ADRs (0008, 0012, 0015, 0017, 0018, 0024, 0025) and `docs/ia/pendientes.md`:
+Cover OWASP A04 (insecure design) with a short threat model in English, `docs/arquitectura/threat-model.md`. A new ADR 0030 links to it. The model gathers what is spread today across nine ADRs (0008, 0012, 0015, 0017, 0018, 0019, 0021, 0024, 0025) and `docs/ia/pendientes.md`:
 
 - what we protect (assets) and from whom (actors);
 - where trust changes (boundaries and flows);
@@ -196,6 +196,25 @@ Technical decisions:
   4. Update the status (#231 done, next #232) and add the history row.
 - **Acceptance criteria:**
   - [x] Status, decisions, pending items and history are updated.
+
+### [x] T8 — Review fixes (~10 min)
+
+- **Layer:** docs
+- **Files:** `docs/arquitectura/threat-model.md`, `docs/adr/0030-threat-model.md`, `docs/ia/pendientes.md`, `historial.md`, `estado-del-proyecto.md`
+- **Depends on:** T7
+- **What to do:** fix the findings of the `revisor-ddd` review, each one checked against the code first.
+  1. **W3:** the administrator can be linked, and the protection depends on the operator's hashes (`docs/deploy/render.md`). The row also lists the residual limits of the pending identity.
+  2. **New open threats:**
+     - **W16:** a public deployment keeping the demo users' public password, which would give away the administrator;
+     - **W17:** the health details are visible to any signed-in user;
+     - **S8:** script injection in the CI's Telegram step.
+
+     They are proposed as issues, created only with the user's "yes".
+  3. **W9 and F8:** `trusted-proxies` only governs the client IP for the limits. The scheme and HSTS come from Tomcat's native forwarded-header handling.
+  4. **S4:** the workflow token is read-only, but the action gets its own app token through OIDC. The row now lists all its triggers.
+  5. **Statuses and counts:** the status legend now includes «n/a (future)» and «covered / accepted». The Auth0 Management API risk no longer points to W2. The ADR counts nine security ADRs.
+- **Acceptance criteria:**
+  - [x] Each finding fixed or recorded, and every new claim checked in the code: `render.md` §1, `ci.yml:98`, `application.properties:29`.
 
 ## Global acceptance criteria
 
