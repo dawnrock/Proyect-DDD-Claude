@@ -30,6 +30,7 @@
 | [0027](0027-grep-and-lsp-searches.md) | Code searches with Grep and the LSP (`jdtls-lsp` plugin) | Accepted |
 | [0028](0028-records-for-data-carriers.md) | `record` as the only data carrier; Immutables removed (supersedes the Immutables part of 0003) | Accepted |
 | [0029](0029-internationalization.md) | Internationalization: message bundles, locale per request, the domain carries codes | Accepted |
+| [0030](0030-threat-model.md) | A threat model for the application (OWASP A04) | Accepted |
 
 ADR 0011 (the `integration` layer) only exists on `Monolithic`: it applies to phase 1.
 

@@ -52,6 +52,14 @@ com.dawnrock.ddd
 
   The shared security support in the root of `adapter.in`, `config` and the boot class sit outside the rings. Explicit rules complete the onion: output adapters only implement ports of the hexagon and know `application` only through interfaces; input ports (`*Commands`, `*Queries`) are interfaces and nobody but `application` and `config` uses a service that implements an input port, and those services are `*Service` classes of `application` (#174); input adapters only know the domain's errors (`DomainException` and its subclasses, `InvalidValueException` and the `Translatable` interface they share; D4 as amended in #224, ADR 0029); nobody outside `adapter.in` depends on it, and its shared security support does not know `cli`, `rest` or `web`; only `adapter.out` knows the output adapters; nobody depends on `config`; only adapters and `config` depend on Spring web, HTTP, MVC or data; the core does not depend on Spring (except `@EventListener` in `application.listener`); the domain only depends on the JDK and has no public setters; data carriers are records (ADR 0028); the ADR 0008 security rules; every class belongs to the hexagon, an adapter or `config`. `DomainIsolationTests` (both phases) and `AdapterTestIsolationTests` (test code, #21) complete them.
 
+## Security (#231, ADR 0030)
+
+The [threat model](threat-model.md) gathers the security design of this phase:
+- the assets, actors and trust boundaries, with a data-flow diagram;
+- the STRIDE threats of each flow, each with its measure (ADR, class or ArchUnit rule) or its accepted or open status.
+
+A pull request that changes authentication, authorisation, an external call, a secret or a trust boundary updates it.
+
 ## Persistence (#150, ADR 0019)
 
 PostgreSQL managed by Neon in production (`prod` profile, credentials from `SPRING_DATASOURCE_*`), H2 in PostgreSQL mode locally and in the tests (one database per Spring test context). The schema is versioned with Flyway (`src/main/resources/db/migration`) and Hibernate only validates it. JPA entities are not the aggregates: the adapters translate, and they rebuild aggregates with `reconstitute(...)`, which checks that the stored state is coherent (the balance matches the approved transactions) and records no events. Only `adapter.out.persistence` may call it (`solo_la_persistencia_reconstituye_agregados`). The in-memory adapters are test doubles in `src/test`.

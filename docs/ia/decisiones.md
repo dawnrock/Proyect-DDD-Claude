@@ -102,6 +102,11 @@
   - **Updates:** Dependabot's `github-actions` ecosystem proposes new versions with SHA and comment updated, merged with the user's "yes" (#204).
   - **Adding an action by hand:** take the commit of its exact release tag with `git ls-remote` (the peeled `^{}` line for annotated tags), not a floating major tag or a branch. `actions/dependency-review-action@v5` turned out to be a branch.
   - **Out of scope:** an SBOM or a signed jar would need a new plugin and an ADR.
+- **Threat model (#231, ADR 0030, reviewed by the user in its PR):**
+  - **Where:** [`docs/arquitectura/threat-model.md`](../arquitectura/threat-model.md) gathers the assets, the actors, the trust boundaries (a grayscale Mermaid DFD) and the STRIDE threats of each flow. Each threat is **covered** (with its ADR, class or rule), **accepted** (with the decision) or **open** (with its issue).
+  - **Keeping it current:** a PR that changes authentication or authorisation, an external call, a secret, a trust boundary or a security limit updates the model in the same PR. It is step 6.3 of `implement-plan`, approved by the user on 2026-12-02.
+  - **Open threats:** they become issues only with the user's "yes".
+  - **Accepted risks** (user, 2026-12-01): in-memory counters, and local JWTs without revocation.
 - **htmx 4 waits for npm's `latest` (decided by the user on 2026-11-28):** htmx 4 is a rewrite (inheritance, events, error swaps, `htmx-config`, the CSP settings of ADR 0025), so a Dependabot bump would only change the version while the MockMvc tests stay green. Dependabot ignores htmx majors; a monthly workflow (`htmx-latest-check.yml`, deterministic, no Claude session) comments on #214 when `latest` becomes 4.x; #214 keeps the analysis and removes both when it migrates.
 - **Internationalization (#223, ADR 0029, agreed with the user on 2026-12-01):** languages `es` (default and fallback), `en`, and since #226 `ca` and `eu`.
   - **Where texts live:** user-facing texts in `src/main/resources/i18n/messages*.properties` (UTF-8, keys `area.concept.detail`). Internal messages (`requireNonNull`, rebuilding aggregates, configuration, logs) stay in Spanish and are never translated.

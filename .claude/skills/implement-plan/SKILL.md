@@ -84,6 +84,7 @@ Si un test no se puede poner en verde sin salirte del plan o un criterio no se p
    - `docs/ia/decisiones.md`: decisiones nuevas que afectan a issues futuras.
    - `docs/ia/pendientes.md`: avisos de la revisión para issues futuras y desviaciones; quita los pendientes que la PR resuelve.
    - `docs/ia/historial.md`: una fila con la fecha, la PR, la issue y el cambio.
+   - `docs/arquitectura/threat-model.md` (ADR 0030), solo si la PR toca seguridad: autenticación o autorización, una llamada externa, un secreto, un límite de confianza o un límite de seguridad (intentos, altas, cabeceras, CSP). Añade o corrige sus filas STRIDE. Pasa a «covered» lo que la PR arregla y a «open», con su issue, lo nuevo que no arregla, y actualiza «Last reviewed». Si la PR no toca nada de eso, no se cambia.
 4. `**Status:**` → `done` y commit `docs: completa el plan <slug>` (incluye el estado del proyecto).
 
 ### 7. Crear la PR
