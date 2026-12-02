@@ -115,7 +115,7 @@ Technical decisions:
   - [x] The guard fails with a `uses:` by tag (red) and passes with all of them pinned (green). Sabotage: `actions/checkout@v7` on line 20 of `ci.yml` gave `ci.yml:20 actions/checkout@v7` and exit 1; reverted, all four workflows passed.
   - [ ] The PR's `verify` job runs the new step green. The CI only runs on pull requests (`on: pull_request` / push to the phase branches), so this is checked on the PR itself.
 
-### [ ] T4 — Docs and project status (~10 min)
+### [x] T4 — Docs and project status (~10 min)
 
 - **Layer:** docs
 - **Files:** `scripts/README.md`, `.github/dependabot.yml` (comment), `docs/ia/decisiones.md`, `pendientes.md`, `estado-del-proyecto.md`, `historial.md`
@@ -129,7 +129,7 @@ Technical decisions:
      - if it does not, record it there.
   5. Update `estado-del-proyecto.md` (#230 done, next #231) and add the row in `historial.md`.
 - **Acceptance criteria:**
-  - [ ] The decision is documented, and the status, history and pending items are updated.
+  - [x] The decision is documented, and the status, history and pending items are updated.
 
 ## Global acceptance criteria
 
