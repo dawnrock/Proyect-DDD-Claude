@@ -184,7 +184,7 @@ Technical decisions:
   - [x] Every accepted security risk of `pendientes.md` appears with its decision.
   - [x] Every class, ADR and file named in the model exists (checked with a small `grep`/`ls` loop).
 
-### [ ] T7 — Links and project status (~5 min)
+### [x] T7 — Links and project status (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/fase-2-hexagonal.md`, `docs/ia/pendientes.md`, `decisiones.md`, `estado-del-proyecto.md`, `historial.md`
@@ -195,7 +195,7 @@ Technical decisions:
   3. In `decisiones.md`, record that a security-relevant PR updates the model (ADR 0030).
   4. Update the status (#231 done, next #232) and add the history row.
 - **Acceptance criteria:**
-  - [ ] Status, decisions, pending items and history are updated.
+  - [x] Status, decisions, pending items and history are updated.
 
 ## Global acceptance criteria
 
