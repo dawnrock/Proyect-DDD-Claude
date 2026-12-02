@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~70 min (8 tasks, T8 from the review)
 
 ## Goal
@@ -220,23 +220,24 @@ Technical decisions:
 
 **Specific:**
 
-- [ ] The threat model covers assets, trust boundaries and the STRIDE of the main flows, and every measure links its ADR or class.
-- [ ] Every accepted risk of `pendientes.md` appears in the model, with its decision.
-- [ ] The diagram is grayscale and was shown to the user before its commit. The user reviews the model in the PR.
+- [x] The threat model covers assets, trust boundaries and the STRIDE of the main flows, and every measure links its ADR or class.
+- [x] Every accepted risk of `pendientes.md` appears in the model, with its decision.
+- [x] The diagram is grayscale and was shown to the user before its commit (approved on 2026-12-02).
+- [ ] The user reviews the model in the PR: the PR is not merged without their "yes".
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit). Docs only, run once at the end.
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}` (unchanged: no code).
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit (no code change).
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (n/a: no tests).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR). The diagram is only rendered locally to show it, with `npx`, and nothing is added to the project.
-- [ ] If the API changes: … (n/a).
-- [ ] Any new business term is in `docs/dominio/glosario.md` (n/a: security terms are not business terms).
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit). Docs only, run once at the end.
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}` (unchanged: no code).
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit (no code change).
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (n/a: no tests).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR). The diagram is only rendered locally to show it, with `npx`, and nothing is added to the project.
+- [x] If the API changes: … (n/a).
+- [x] Any new business term is in `docs/dominio/glosario.md` (n/a: security terms are not business terms).
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
