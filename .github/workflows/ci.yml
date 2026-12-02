@@ -57,6 +57,9 @@ jobs:
       - name: Tests de los scripts (node:test)
         run: node --test "scripts/*.test.mjs"
 
+      - name: Acciones fijadas por SHA (OWASP A08)
+        run: node scripts/check-pinned-actions.mjs
+
       - name: Contrato OpenAPI (Redocly)
         run: npx --yes @redocly/cli@2.71.0 lint docs/api/openapi.yaml
 

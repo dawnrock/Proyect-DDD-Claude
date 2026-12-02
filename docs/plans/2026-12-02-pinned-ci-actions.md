@@ -103,7 +103,7 @@ Technical decisions:
   - Every floating major tag pointed to that same commit, so the CI runs the same code as before.
   - `dependency-review-action@v5` was a **branch**, not a tag: the repository has no `v5` tag. It moved with every commit to that branch. Its head was `v5.0.1`.
 
-### [ ] T3 — The guard in the CI (~5 min)
+### [x] T3 — The guard in the CI (~5 min)
 
 - **Layer:** build
 - **Files:** `.github/workflows/ci.yml`
@@ -112,8 +112,8 @@ Technical decisions:
   1. Add the step «Acciones fijadas por SHA (OWASP A08)» to the `verify` job, right after the script tests: `node scripts/check-pinned-actions.mjs`.
   2. Sabotage locally: put `@v7` back on one line, see the guard fail with file and line, then revert.
 - **Acceptance criteria:**
-  - [ ] The guard fails with a `uses:` by tag (red) and passes with all of them pinned (green).
-  - [ ] The PR's `verify` job runs the new step green.
+  - [x] The guard fails with a `uses:` by tag (red) and passes with all of them pinned (green). Sabotage: `actions/checkout@v7` on line 20 of `ci.yml` gave `ci.yml:20 actions/checkout@v7` and exit 1; reverted, all four workflows passed.
+  - [ ] The PR's `verify` job runs the new step green. The CI only runs on pull requests (`on: pull_request` / push to the phase branches), so this is checked on the PR itself.
 
 ### [ ] T4 — Docs and project status (~10 min)
 
