@@ -185,8 +185,8 @@ class DddLabApplicationTests {
 		}
 
 		@Test
-		@DisplayName("Con el inglés elegido, las puertas, el acceso y el listado no tienen ningún texto en español de los ficheros (#225)")
-		void withEnglishChosenTheScreensHaveNoSpanishTextFromTheBundles() throws Exception {
+		@DisplayName("Con el inglés elegido, las puertas, el acceso y el listado del administrador no tienen textos en español de los ficheros (#225)")
+		void withEnglishChosenTheDoorsLoginAndListHaveNoSpanishTextFromTheBundles() throws Exception {
 			// Con al menos una cuenta, el listado pinta también el saldo total y la tarjeta de cada cuenta
 			assertThat(post("/api/accounts", "application/json", """
 					{"holderName": "Lang Test", "holderTaxId": "00000001R", "holderEmail": "lang@example.com",

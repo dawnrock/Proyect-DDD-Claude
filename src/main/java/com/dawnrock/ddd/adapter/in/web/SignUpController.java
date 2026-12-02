@@ -211,7 +211,7 @@ public class SignUpController {
             form.clearPassword();
         } else if (!result.hasErrors() && passwordsDiffer(form)) {
             // El código es la clave del mensaje: Thymeleaf lo muestra en el idioma de la petición (#224)
-            result.rejectValue("passwordRepetition", "validation.password.mismatch", "Las contraseñas no coinciden");
+            result.rejectValue("passwordRepetition", "validation.password.mismatch");
         }
         if (result.hasErrors()) {
             form.resetAccess();

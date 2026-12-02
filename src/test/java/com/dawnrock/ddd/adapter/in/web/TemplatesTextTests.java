@@ -46,7 +46,10 @@ class TemplatesTextTests {
     private static final Pattern INLINE_MESSAGES = Pattern.compile("^(\\s*\\[\\[#\\{[^]]+}]]\\s*)+$");
     private static final Pattern TEXT_ATTRIBUTE = Pattern.compile(
             "\\s(placeholder|title|aria-label|alt)=\"([^\"]*)\"");
-    private static final Pattern TH_EXPRESSION = Pattern.compile("\\sth:[a-z-]+=\"([^\"]*)\"");
+    private static final Pattern TH_EXPRESSION = Pattern.compile("\\sth:([a-z-]+)=\"([^\"]*)\"");
+    /** Los atributos th: que producen texto para el usuario (no URL ni clases). */
+    private static final Set<String> TEXT_PRODUCING = Set.of("text", "utext", "title", "aria-label", "placeholder", "alt",
+            "value");
     /** Los literales entre comillas simples de una expresión, en orden. */
     private static final Pattern LITERAL = Pattern.compile("'([^']*)'");
     /**
@@ -54,6 +57,9 @@ class TemplatesTextTests {
      * minúsculas ({@code 'Paso '}). No lo es una lista de ids o de clases ({@code 'email-help email-error'}).
      */
     private static final Pattern PHRASE = Pattern.compile("\\p{Lu}\\p{Ll}+.*|.*\\p{Ll}+ \\p{L}.*");
+    /** Una sustitución literal de Thymeleaf ({@code |Paso ${x}|}): solo puede llevar expresiones y separadores. */
+    private static final Pattern LITERAL_TEMPLATE = Pattern.compile("\\|([^|]*)\\|");
+    private static final Pattern EXPRESSIONS = Pattern.compile("[$#@*]\\{[^}]*}");
     /** Patrones de fecha, que no son texto para el usuario. */
     private static final Pattern DATE_PATTERN = Pattern.compile("'[dMyHms/:. ]+'");
 
@@ -113,11 +119,17 @@ class TemplatesTextTests {
         List<String> phrases = new ArrayList<>();
         Matcher expression = TH_EXPRESSION.matcher(html);
         while (expression.find()) {
-            Matcher literal = LITERAL.matcher(DATE_PATTERN.matcher(expression.group(1)).replaceAll("''"));
+            Matcher literal = LITERAL.matcher(DATE_PATTERN.matcher(expression.group(2)).replaceAll("''"));
             while (literal.find()) {
                 String content = literal.group(1);
                 if (!content.contains("-") && PHRASE.matcher(content).matches()) {
                     phrases.add(literal.group());
+                }
+            }
+            Matcher substitution = LITERAL_TEMPLATE.matcher(expression.group(2));
+            while (TEXT_PRODUCING.contains(expression.group(1)) && substitution.find()) {
+                if (LETTERS.matcher(EXPRESSIONS.matcher(substitution.group(1)).replaceAll("")).find()) {
+                    phrases.add(substitution.group());
                 }
             }
         }

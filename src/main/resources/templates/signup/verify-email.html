@@ -10,7 +10,7 @@
 
     <div class="card card-body">
         <p class="d-flex align-items-start gap-2"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg><span th:text="#{signup.verify-email.why}">Para darte de alta en monA Bank, tu correo de Auth0 tiene que estar confirmado: es el que quedará como tu correo de cliente.</span></p>
-        <p th:if="${email}">[[#{signup.verify-email.sent-before}]] <strong th:text="${email}">ada@example.com</strong>[[#{signup.verify-email.sent-after}]]</p>
+        <p th:if="${email}" th:utext="#{signup.verify-email.sent(${'&lt;strong&gt;' + #strings.escapeXml(email) + '&lt;/strong&gt;'})}">Auth0 te ha enviado un mensaje a ada@example.com. Abre el enlace del mensaje y vuelve a entrar.</p>
         <p th:unless="${email}" th:text="#{signup.verify-email.no-email}">Tu cuenta de Auth0 no tiene un correo confirmado. Confírmalo en Auth0 y vuelve a entrar.</p>
         <div class="d-flex align-items-center gap-3">
             <a class="btn-slant btn-slant-rise" hx-boost="false" th:href="@{/oauth2/authorization/auth0}" th:text="#{signup.verify-email.retry}">Ya lo he confirmado: volver a entrar</a>
