@@ -58,7 +58,7 @@ Technical decisions:
 - **Acceptance criteria:**
   - [x] The new tests pass with the current es/en bundles and fail with the sabotage.
 
-### [ ] T2 — Catalan (~10 min)
+### [x] T2 — Catalan (~10 min)
 
 - **Layer:** adapter.in · resources · templates
 - **Files:** `i18n/messages_ca.properties` (new), `i18n/messages*.properties` (`language.ca`), `SupportedLocales.java`, `fragments/language.html`, `LocaleResolutionTests`
@@ -68,8 +68,9 @@ Technical decisions:
   2. Add `Locale.of("ca")` to `SupportedLocales.ALL` and `'ca'` to the selector list.
   3. Translate `messages.properties` into `messages_ca.properties`, in the same order and with the same section comments. Add `language.ca=Català` to every bundle.
 - **Acceptance criteria:**
-  - [ ] `MessageBundlesTests` (exact keys, no blanks, apostrophes) and `LanguageSelectorTests` pass with `ca`.
-  - [ ] `GET /login?lang=ca` renders `<html lang="ca">` with Catalan texts.
+  - [x] `MessageBundlesTests` (exact keys, no blanks, apostrophes) and `LanguageSelectorTests` pass with `ca`.
+  - [x] `GET /login?lang=ca` renders `<html lang="ca">` with Catalan texts.
+- **Deviation:** Spring applies `MessageFormat` whenever a call carries arguments, even if the text has no `{n}`. A single apostrophe in such a text would vanish (`d'Auth0` → `dAuth0`). `ErrorCatalogueTests` now renders every sample error in every supported language and checks that its apostrophes survive. This was validated by sabotage.
 
 ### [ ] T3 — Basque (~10 min)
 

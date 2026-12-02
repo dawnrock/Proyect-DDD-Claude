@@ -13,6 +13,7 @@ import java.util.Currency;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -63,6 +64,8 @@ class ErrorCatalogueTests {
         MESSAGES.setDefaultEncoding(StandardCharsets.UTF_8.name());
         MESSAGES.setFallbackToSystemLocale(false);
     }
+
+    private static final Pattern POSITIONAL = Pattern.compile("\\{\\d");
 
     private static final UUID ID = UUID.fromString("11111111-2222-3333-4444-555555555555");
     private static final BigDecimal TEN = new BigDecimal("10.00");
@@ -164,5 +167,26 @@ class ErrorCatalogueTests {
         }
 
         assertThat(english).containsKey(((Translatable) error).messageCode());
+    }
+
+    @ParameterizedTest
+    @MethodSource("samples")
+    @DisplayName("En cada idioma, el texto de cada error conserva sus apóstrofos (l'import, can't), lleve datos o no (#226)")
+    void everyLanguageKeepsTheApostrophesOfEachError(RuntimeException error) {
+        Translatable translatable = (Translatable) error;
+        Object[] arguments = translatable.messageArguments().toArray();
+
+        assertThat(SupportedLocales.all()).allSatisfy(locale -> {
+            String raw = MESSAGES.getMessage(translatable.messageCode(), null, locale);
+            String expected = POSITIONAL.matcher(raw).find() ? raw.replace("''", "'") : raw;
+            String rendered = MESSAGES.getMessage(translatable.messageCode(), arguments, locale);
+
+            assertThat(apostrophes(rendered)).as("apóstrofos de %s en %s", translatable.messageCode(), locale)
+                    .isEqualTo(apostrophes(expected));
+        });
+    }
+
+    private static long apostrophes(String text) {
+        return text.chars().filter(character -> character == '\'').count();
     }
 }
