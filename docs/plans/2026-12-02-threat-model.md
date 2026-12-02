@@ -91,7 +91,7 @@ Technical decisions:
 - **Acceptance criteria:**
   - [x] The ADR and the skeleton exist, and the index links ADR 0030.
 
-### [ ] T2 — Trust boundaries, flows and the data-flow diagram (~10 min)
+### [x] T2 — Trust boundaries, flows and the data-flow diagram (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`
@@ -110,8 +110,8 @@ Technical decisions:
   2. Draw the Mermaid DFD in grayscale, with the boundaries as subgraphs.
   3. **Show the rendered diagram to the user before committing** (a PNG rendered locally).
 - **Acceptance criteria:**
-  - [ ] Each flow names its boundary and authentication.
-  - [ ] The user saw the diagram and approved it before the commit.
+  - [x] Each flow names its boundary and authentication.
+  - [x] The user saw the diagram and approved it before the commit.
 
 ### [ ] T3 — STRIDE: web flows (F1, F2, F8) (~10 min)
 
