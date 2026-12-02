@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~30 min (3 tasks)
 
 ## Goal
@@ -46,7 +46,7 @@ Technical decisions:
 
 ## Tasks
 
-### [ ] T1 — The check, test first (~10 min)
+### [x] T1 — The check, test first (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/DemoPasswordCheck.java`, `src/test/java/com/dawnrock/ddd/adapter/in/DemoPasswordCheckTests.java`
@@ -60,8 +60,9 @@ Technical decisions:
      - without `prod`, even with the demo users, it starts.
   2. Implement `DemoPasswordCheck`.
 - **Acceptance criteria:**
-  - [ ] The five tests pass. They are red first, because the class does not exist yet.
-  - [ ] Sabotage: without the `matches` check, the «fresh hash» test fails.
+  - [x] The five tests pass. They are red first, because the class does not exist yet.
+  - [x] Sabotage: without the `matches` check, the «fresh hash» test fails.
+- **Note:** Find Security Bugs reported `HARD_CODE_PASSWORD` on `DemoPasswordCheck`. It is a false positive: `demo` is the public password the check looks for, not a credential the application uses. It has a scoped exclusion (class + pattern) in `spotbugs-exclude.xml` that says why (ADR 0020).
 
 ### [ ] T2 — Full start-up with `demo,prod` (~10 min)
 
