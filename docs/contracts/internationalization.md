@@ -1,6 +1,6 @@
 # Contract: Internationalization base
 
-- **Issue:** [#223](https://github.com/dawnrock/Proyect-DDD-Claude/issues/223) · **Plan:** `docs/plans/2026-12-01-internationalization-base.md`
+- **Issue:** [#223](https://github.com/dawnrock/Proyect-DDD-Claude/issues/223) · **Plan:** in the comments of issue [#223](https://github.com/dawnrock/Proyect-DDD-Claude/issues/223)
 - **Status:** frozen in the T0 commit
 - **Agreed by:** lead (implemented with `/implement-plan` at the user's choice; no team rounds)
 
