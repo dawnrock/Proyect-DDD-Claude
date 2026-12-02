@@ -64,7 +64,7 @@ Technical decisions:
   - [x] Sabotage: without the `matches` check, the «fresh hash» test fails.
 - **Note:** Find Security Bugs reported `HARD_CODE_PASSWORD` on `DemoPasswordCheck`. It is a false positive: `demo` is the public password the check looks for, not a credential the application uses. It has a scoped exclusion (class + pattern) in `spotbugs-exclude.xml` that says why (ADR 0020).
 
-### [ ] T2 — Full start-up with `demo,prod` (~10 min)
+### [x] T2 — Full start-up with `demo,prod` (~10 min)
 
 - **Layer:** tests
 - **Files:** `src/test/java/com/dawnrock/ddd/ProdProfileTests.java`
@@ -73,7 +73,7 @@ Technical decisions:
   1. A test that starts the real application with profiles `demo,prod`, the test Auth0 tenant and an H2 URL. It does not start, and the stack trace names the demo password.
   2. A second test: the same profiles, with every `app.security.users[i].password-hash` overridden by an own hash. It starts. This is what Render does.
 - **Acceptance criteria:**
-  - [ ] Both tests pass. The existing `ProdProfileTests` (`prod` only, no demo users) keep passing.
+  - [x] Both tests pass. The existing `ProdProfileTests` (`prod` only, no demo users) keep passing.
 
 ### [ ] T3 — Docs, threat model and project status (~10 min)
 

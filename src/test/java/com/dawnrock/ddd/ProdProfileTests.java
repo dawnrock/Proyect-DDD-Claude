@@ -9,12 +9,15 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.dawnrock.ddd.adapter.in.AuthProperties;
 import com.dawnrock.ddd.support.TestAuth0Tenant;
@@ -108,6 +111,35 @@ class ProdProfileTests {
                 "--SPRING_DATASOURCE_USERNAME=sa", "--SPRING_DATASOURCE_PASSWORD=").close())
                 .hasStackTraceContaining("Sin autenticación local (app.auth.local=false) hace falta Auth0")
                 .hasStackTraceContaining("APP_AUTH_AUTH0_AUDIENCE");
+    }
+
+    @Test
+    @DisplayName("Con demo y prod y los usuarios de demostración con su contraseña la aplicación no arranca (#242)")
+    void withDemoAndProdAndTheDemoPasswordTheApplicationDoesNotStart() {
+        assertThatThrownBy(() -> prod().profiles("demo").run("--SPRING_DATASOURCE_URL=" + h2Url(),
+                "--SPRING_DATASOURCE_USERNAME=sa", "--SPRING_DATASOURCE_PASSWORD=").close())
+                .hasStackTraceContaining("contraseña de demostración")
+                .hasStackTraceContaining("[admin, ada, grace, alan]");
+    }
+
+    @Test
+    @DisplayName("Con demo y prod y hashes propios para los cuatro usuarios, como en Render, la aplicación arranca (#242)")
+    void withDemoAndProdAndOwnHashesTheApplicationStarts() {
+        String ownHash = new BCryptPasswordEncoder().encode("una-contraseña-propia");
+        List<String> args = new ArrayList<>(List.of("--SPRING_DATASOURCE_URL=" + h2Url(),
+                "--SPRING_DATASOURCE_USERNAME=sa", "--SPRING_DATASOURCE_PASSWORD="));
+        // Como las doce variables APP_SECURITY_USERS_* de Render: la lista de la fuente más prioritaria sustituye entera a la
+        // del perfil demo, así que cada usuario lleva su nombre, su hash y su rol
+        List<String> usernames = List.of("admin", "ada", "grace", "alan");
+        for (int user = 0; user < usernames.size(); user++) {
+            String prefix = "--app.security.users[" + user + "].";
+            args.add(prefix + "username=" + usernames.get(user));
+            args.add(prefix + "password-hash=" + ownHash);
+            args.add(prefix + "role=" + (user == 0 ? "ADMIN" : "USER"));
+        }
+        try (ConfigurableApplicationContext context = prod().profiles("demo").run(args.toArray(String[]::new))) {
+            assertThat(context.isActive()).isTrue();
+        }
     }
 
     private static String h2Url() {
