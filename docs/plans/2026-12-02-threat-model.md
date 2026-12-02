@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~60 min (7 tasks)
 
 ## Goal
@@ -76,7 +76,7 @@ Technical decisions:
 
 ## Tasks
 
-### [ ] T1 — ADR 0030 and the model's skeleton: scope, assets, actors (~10 min)
+### [x] T1 — ADR 0030 and the model's skeleton: scope, assets, actors (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/adr/0030-threat-model.md`, `docs/adr/README.md`, `docs/arquitectura/threat-model.md`
@@ -89,7 +89,7 @@ Technical decisions:
      - actors: anonymous visitor, customer, administrator, attacker, and the CI and its bots.
   3. Add the ADR index row.
 - **Acceptance criteria:**
-  - [ ] The ADR and the skeleton exist, and the index links ADR 0030.
+  - [x] The ADR and the skeleton exist, and the index links ADR 0030.
 
 ### [ ] T2 — Trust boundaries, flows and the data-flow diagram (~10 min)
 
