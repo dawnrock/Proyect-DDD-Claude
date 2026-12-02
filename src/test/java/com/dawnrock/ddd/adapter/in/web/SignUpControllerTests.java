@@ -239,6 +239,28 @@ class SignUpControllerTests {
         }
 
         @Test
+        @DisplayName("En inglés, los tres pasos del alta salen en inglés (#225)")
+        void inEnglishTheThreeStepsComeInEnglish() throws Exception {
+            mvc.perform(get("/signup").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("Become a monA Bank customer")))
+                    .andExpect(content().string(containsString("Step 1 of 3")))
+                    .andExpect(content().string(containsString(">Full name</label>")))
+                    .andExpect(content().string(containsString(">DNI or NIE</label>")))
+                    .andExpect(content().string(not(containsString("Nombre y apellidos"))));
+
+            mvc.perform(get("/signup/access").session(sessionAfterStep1()).header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("Create your access")))
+                    .andExpect(content().string(containsString("Step 2 of 3")))
+                    .andExpect(content().string(containsString(">Repeat the password</label>")));
+
+            mvc.perform(get("/signup/account").session(sessionAfterStep2()).header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("Open your account")))
+                    .andExpect(content().string(containsString(">Initial deposit</label>")))
+                    .andExpect(content().string(containsString("I accept the monA Bank terms")))
+                    .andExpect(content().string(not(containsString("Depósito inicial"))));
+        }
+
+        @Test
         @DisplayName("En inglés, los errores del paso 2 salen en inglés, también el de las contraseñas distintas (#224)")
         void inEnglishTheStep2ErrorsComeInEnglish() throws Exception {
             MockHttpSession session = sessionAfterStep1();
