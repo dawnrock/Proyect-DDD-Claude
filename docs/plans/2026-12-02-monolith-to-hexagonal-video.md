@@ -40,14 +40,14 @@ Facts checked in the repository (internal, not for the video):
 
 ## Tasks
 
-### [ ] T1 — `heygen-voice.mjs` (~20 min)
+### [x] T1 — `heygen-voice.mjs` (~20 min)
 
 - **Layer:** docs (tooling)
 - **Files:** `portfolio/video/heygen-voice.mjs`, `portfolio/video/README.md`
 - **Depends on:** —
 - **What to do:** the two modes above; it fails if the timestamps do not have the storyboard's word count. Checked by re-splitting video 1's saved narration: the same 16 cuts as by hand.
 - **Acceptance criteria:**
-  - [ ] Video 1's `speech.json` splits into the same 16 blocks (start and end within 10 ms of the manual cut).
+  - [x] Video 1's `speech.json` splits into the same 16 blocks (start and end within 10 ms of the manual cut).
 
 ### [ ] T2 — Script and storyboard (~15 min)
 
