@@ -241,7 +241,7 @@ Technical decisions:
 
 ## Risks and open questions
 
-- **The model can go stale.** ADR 0030 asks security PRs to update it. Making that a step of `implement-plan` would change `.claude/`, which needs the user's approval: it is offered, not done.
+- **The model can go stale.** ADR 0030 asks security PRs to update it. The user approved making it a step of `implement-plan` (6.3) on 2026-12-02, added in this PR.
 - **The open threats found** become proposed issues, which need the user's "yes". Likely candidates, to be confirmed while writing:
   - no security event log or alerting (#232 already covers it);
   - tax agency failures aborting operations (`pendientes.md`).

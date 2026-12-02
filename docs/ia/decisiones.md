@@ -104,7 +104,7 @@
   - **Out of scope:** an SBOM or a signed jar would need a new plugin and an ADR.
 - **Threat model (#231, ADR 0030, reviewed by the user in its PR):**
   - **Where:** [`docs/arquitectura/threat-model.md`](../arquitectura/threat-model.md) gathers the assets, the actors, the trust boundaries (a grayscale Mermaid DFD) and the STRIDE threats of each flow. Each threat is **covered** (with its ADR, class or rule), **accepted** (with the decision) or **open** (with its issue).
-  - **Keeping it current:** a PR that changes authentication or authorisation, an external call, a secret, a trust boundary or a security limit updates the model in the same PR.
+  - **Keeping it current:** a PR that changes authentication or authorisation, an external call, a secret, a trust boundary or a security limit updates the model in the same PR. It is step 6.3 of `implement-plan`, approved by the user on 2026-12-02.
   - **Open threats:** they become issues only with the user's "yes".
   - **Accepted risks** (user, 2026-12-01): in-memory counters, and local JWTs without revocation.
 - **htmx 4 waits for npm's `latest` (decided by the user on 2026-11-28):** htmx 4 is a rewrite (inheritance, events, error swaps, `htmx-config`, the CSP settings of ADR 0025), so a Dependabot bump would only change the version while the MockMvc tests stay green. Dependabot ignores htmx majors; a monthly workflow (`htmx-latest-check.yml`, deterministic, no Claude session) comments on #214 when `latest` becomes 4.x; #214 keeps the analysis and removes both when it migrates.

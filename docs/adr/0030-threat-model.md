@@ -49,4 +49,4 @@ Without that place, a reviewer cannot tell a covered threat from a forgotten one
 
 - Security decisions have one entry point. The ADRs keep the detail.
 - Accepted risks are argued in one place, with the user's decision and date.
-- **The model can go stale** if a security PR forgets it. The rule above is the guard. Adding it to `implement-plan`'s checklist would change `.claude/`, which needs the user's approval, so it was offered, not done.
+- **The model can go stale** if a security PR forgets it. The rule above is in `implement-plan`'s checklist (step 6.3, approved by the user on 2026-12-02), which `implement-plan-team` follows too.
