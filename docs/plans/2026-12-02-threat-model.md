@@ -147,7 +147,7 @@ Technical decisions:
 - **Acceptance criteria:**
   - [x] Each row has a status and a link.
 
-### [ ] T5 — STRIDE: data, background and supply chain (F5, F6, F7, F9) (~10 min)
+### [x] T5 — STRIDE: data, background and supply chain (F5, F6, F7, F9) (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`
@@ -160,7 +160,7 @@ Technical decisions:
      - CI secrets, SHA-pinned actions, Dependabot, dependency review, Find Security Bugs;
      - Swagger UI from jsDelivr with SRI.
 - **Acceptance criteria:**
-  - [ ] Each row has a status and a link.
+  - [x] Each row has a status and a link.
 
 ### [ ] T6 — Accepted risks, not applicable and OWASP Top 10 map (~5 min)
 

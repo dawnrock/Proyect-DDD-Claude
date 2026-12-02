@@ -157,3 +157,27 @@ Letters:
 | P10 | **D** Token-endpoint brute force or sign-up floods through the API | `POST /api/auth/token` and `POST /api/customers` share the web's limits. Both exist only in local mode | covered | ADR 0017, ADR 0018 |
 | P11 | **D** Auth0's keys cannot be read | 503 with `auth.unavailable`; no cached fallback beyond the decoder's own cache | accepted | `Auth0UnavailableException`, `ApiErrorResponses`; `pendientes.md` «The API with Auth0 tokens» |
 | P12 | **E** A customer calls an administrator operation, or operates on someone else's account | `hasRole("ADMIN")` on `POST /api/accounts` and the IBAN regeneration; the use cases check `Caller` (`caller.admin()`, `AccountAccess`); no method security, with the checks in `application` (ArchUnit) | covered | `ApiSecurityConfig`, `AccountAccess`, `nobodyUsesMethodSecurity` |
+
+### Data and background work: F5 Neon, F6 outbox, F7 tax agency
+
+| # | Threat | Measure | Status | Link |
+| - | ------ | ------- | ------ | ---- |
+| D1 | **S/I** The database is reached with stolen credentials, or its traffic is read | The credentials live only in Render's secrets (`SPRING_DATASOURCE_*`), never in the repository; TLS required (`sslmode=require`) | covered | ADR 0019 |
+| D2 | **T** SQL injection | Spring Data JPA with parameters; schema by Flyway migrations; no SQL built from strings | covered | ADR 0019 |
+| D3 | **T** Lost updates or races between two operations on one account | One fair lock around each unit of work, plus unique constraints on document, username and account number. It needs one instance: several instances would need row locks | covered (one instance) / accepted | ADR 0019; `pendientes.md` «Real persistence» |
+| D4 | **I** The H2 console exposes the database | Administrators only, and off in production (`spring.h2.console.enabled=false` in `prod`) | covered | `application-prod.properties`, `WebSecurityConfig` |
+| D5 | **T/R** An event is lost or delivered twice | Outbox in the same transaction as its aggregate; at-least-once delivery, five attempts, failed rows kept and logged. Consumers must be idempotent. With several instances the relay would need `SKIP LOCKED` | covered / accepted | ADR 0021, `OutboxRelay`; `pendientes.md` «Event outbox» |
+| D6 | **D** A tax agency failure aborts the withdrawal or transfer that triggered a segment review, and stops the daily review | The simulated agency never fails; the behaviour is to be decided when a real adapter exists | accepted | `FakeTaxAgencyIncomeVerifier`; `pendientes.md` «Tax agency failures» |
+| D7 | **I** A real tax agency adapter would send customers' documents out of the process | Not applicable today (in process). A real adapter must define its authentication, TLS and data minimisation, and update this model | n/a (future) | ADR 0030 |
+
+### Supply chain and CI: F9
+
+| # | Threat | Measure | Status | Link |
+| - | ------ | ------- | ------ | ---- |
+| S1 | **T** A third-party action is moved to malicious code (a moved tag or branch) | Every `uses:` is pinned by full commit SHA with its version, and a guard fails the CI otherwise | covered | #230, `scripts/check-pinned-actions.mjs` |
+| S2 | **T** A vulnerable or compromised dependency | Dependabot every Monday (Maven and Actions), merged with the user's "yes"; `dependency-review` fails a PR that adds a high or critical vulnerability; static analysis with Find Security Bugs | covered | #204, ADR 0020, #205 |
+| S3 | **I** A pull request leaks repository secrets | Per-job `permissions` (read-only by default); secrets are not given to Dependabot's PRs, and `claude-code-review` skips them | covered | `.github/workflows/*.yml` |
+| S4 | **E** A comment that mentions `@claude` runs the agent with the repository's token (prompt injection from an issue or PR) | `claude.yml` runs only on an `@claude` mention. Its permissions are read-only on contents, pull requests and issues, plus `id-token: write`, which the action needs to authenticate. It relies on the action's default check that the commenter has write access to the repository (`allowed_non_write_users` is not set) | covered | `claude.yml` |
+| S5 | **T** Swagger UI loaded from a CDN is altered | A pinned version with SRI hashes, and its own CSP. It still runs a third-party script in the web origin | accepted | #111, ADR 0025, `static/api-docs/index.html`; `pendientes.md` «Swagger UI» |
+| S6 | **T** Code copied by hand (Motion, Sora) or tools pinned in `ci.yml` miss security updates | Updated by hand; Dependabot does not see them | accepted | `pendientes.md` «Dependabot» |
+| S7 | **T** The Docker base images change under the build | Floating tags (`maven:3.9-eclipse-temurin-21`, `eclipse-temurin:21-jre`) that pull the latest patch on every build | accepted (#204 decision) | `Dockerfile`, `decisiones.md` «Dependency updates» |
