@@ -79,7 +79,7 @@ Technical decisions:
   - [x] `node --test scripts/check-pinned-actions.test.mjs` passes.
   - [x] `node scripts/check-pinned-actions.mjs` **fails** on the current workflows and lists the 11 `uses:` (red before T2).
 
-### [ ] T2 — Pin every action by SHA (~10 min)
+### [x] T2 — Pin every action by SHA (~10 min)
 
 - **Layer:** build
 - **Files:** `.github/workflows/ci.yml`, `claude.yml`, `claude-code-review.yml`
@@ -89,8 +89,19 @@ Technical decisions:
   2. Replace `@vN` with `@<sha> # vN.x.y`.
   3. Re-check each SHA against its comment (`git ls-remote … refs/tags/vN.x.y` gives the same SHA).
 - **Acceptance criteria:**
-  - [ ] `node scripts/check-pinned-actions.mjs` passes. No action goes by tag, and each SHA matches the version in its comment.
-  - [ ] `git diff` only changes `uses:` lines.
+  - [x] `node scripts/check-pinned-actions.mjs` passes. No action goes by tag, and each SHA matches the version in its comment.
+  - [x] `git diff` only changes `uses:` lines.
+- **Result:**
+  - Pinned versions:
+    - `checkout` v7.0.1;
+    - `dependency-review-action` v5.0.1;
+    - `setup-java` v6.3.0;
+    - `setup-node` v7.2.0;
+    - `setup-python` v7.1.0;
+    - `setup-go` v7.1.0;
+    - `claude-code-action` v1.0.292.
+  - Every floating major tag pointed to that same commit, so the CI runs the same code as before.
+  - `dependency-review-action@v5` was a **branch**, not a tag: the repository has no `v5` tag. It moved with every commit to that branch. Its head was `v5.0.1`.
 
 ### [ ] T3 — The guard in the CI (~5 min)
 
