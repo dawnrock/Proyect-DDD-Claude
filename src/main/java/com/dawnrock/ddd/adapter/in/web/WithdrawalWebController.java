@@ -51,11 +51,10 @@ public class WithdrawalWebController {
                 String amount = fmt.money(withdrawal.amount(), withdrawal.currency());
                 if (withdrawal.rejected()) {
                     return detailView.notice(id, htmx, AccountDetailView.REJECTION,
-                            "Retirada de %s rechazada: el saldo resultante no está permitido para esta cuenta"
-                                    .formatted(amount), caller, model, redirect);
+                            messages.text("notice.withdrawal.rejected", amount), caller, model, redirect);
                 }
                 return detailView.notice(id, htmx, AccountDetailView.MESSAGE,
-                        "Retirada de %s aprobada".formatted(amount), caller, model, redirect);
+                        messages.text("notice.withdrawal.approved", amount), caller, model, redirect);
             } catch (DomainException e) {
                 result.reject("domain", messages.of(e));
             }

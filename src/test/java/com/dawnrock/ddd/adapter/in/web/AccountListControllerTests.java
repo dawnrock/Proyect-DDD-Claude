@@ -58,6 +58,24 @@ class AccountListControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, el listado del administrador sale en inglés (#225)")
+        void inEnglishTheAdministratorListComesInEnglish() throws Exception {
+            when(queries.listAccounts(any(Caller.class))).thenReturn(List.of(
+                    summary(UUID.randomUUID(), "ES1234567890123456789012", "Ana Pérez", "150.00")));
+
+            mvc.perform(get("/").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString(">Accounts</h1>")))
+                    .andExpect(content().string(containsString("Total balance")))
+                    .andExpect(content().string(containsString("Retail")))
+                    .andExpect(content().string(containsString("Open account")))
+                    .andExpect(content().string(not(containsString("Saldo total"))));
+
+            when(queries.listAccounts(any(Caller.class))).thenReturn(List.of());
+            mvc.perform(get("/").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("There are no accounts yet. Open the first one.")));
+        }
+
+        @Test
         @DisplayName("Con cuentas, el listado muestra el saldo total y cada cuenta con iniciales, IBAN abreviado y saldo")
         void withAccountsTheListShowsTheTotalBalanceAndEachAccount() throws Exception {
             UUID id = UUID.randomUUID();

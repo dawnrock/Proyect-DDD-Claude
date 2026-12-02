@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.AccountSummary;
 import com.dawnrock.ddd.application.Caller;
@@ -26,13 +27,15 @@ public class AccountNumberWebController {
 
     private final AccountDetailView detailView;
 
+    private final ErrorMessages messages;
+
     @PostMapping("/accounts/{id}/account-number")
     public String regenerateAccountNumber(
             @PathVariable UUID id, Model model, RedirectAttributes redirect, Authentication authentication,
             @RequestHeader(name = HtmxLoginRedirect.HX_REQUEST, defaultValue = "false") boolean htmx) {
         Caller caller = CurrentCaller.from(authentication);
         AccountSummary account = commands.regenerateAccountNumber(caller, id);
-        return detailView.notice(id, htmx, AccountDetailView.MESSAGE, "Nuevo IBAN asignado: " + account.accountNumber(),
+        return detailView.notice(id, htmx, AccountDetailView.MESSAGE, messages.text("notice.account-number.regenerated", account.accountNumber()),
                 caller, model, redirect);
     }
 }

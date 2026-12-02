@@ -65,12 +65,7 @@
 - **CSP and security headers (#206, ADR 0025):** owner checks after the deploy: `curl -sI https://<service>/login` shows `Content-Security-Policy` and `Strict-Transport-Security` through Render and Cloudflare (Spring writes HSTS only on secure requests, which depends on the trusted `X-Forwarded-Proto`, #133), and logout and the sign-up with Auth0 still work (`form-action`). Seen during the browser check and already on `Hexagonal` before #206: after several htmx operations, logging out can log a `pageerror` "Transition was aborted… ViewTransition opt-in disabled" on `/login?logout` (the cross-document view transition is aborted; nothing visible), and without Auth0 Swagger UI logs a 404 for `/api-docs/openid-configuration`.
 - **htmx 4 (#214):** waits until htmx 4 is npm's `latest` (on 2026-11-28 `latest` is 2.0.11 and 4.0.2 is `next`). Meanwhile Dependabot ignores htmx major versions (`.github/dependabot.yml`) and `.github/workflows/htmx-latest-check.yml` checks npm on the 1st of each month and comments once on #214 when `latest` is 4.x. When migrating, #214 removes both (the ignore rule and the workflow); the migration analysis is in the issue's comments.
 - **Internationalization (#223, ADR 0029):**
-  - **Texts still hard-coded (#225):**
-    - the templates;
-    - the web's success and outcome messages (`Ingreso … aprobado`, `Retirada … rechazada`, the welcome message);
-    - the segment labels.
-
-    The errors are translated since #224.
+  - **Number and date formats (#226):** the whole web follows the chosen language since #225, but amounts (`1.500,00 €`) and dates (`dd/MM/yyyy`) still use the Spanish format in every language.
   - **Language switch on a page rendered by a POST:** for example, a form with validation errors. `?lang=xx` reloads the path with GET, so typed data is lost, or the user gets a 405 if the path has no GET. If it matters, it can become a `POST /locale` with a redirect.
   - **The `lang` cookie also applies to the API:** a browser that chose English gets English API errors even with `Accept-Language: es`.
   - **An empty `?lang=` removes the cookie:** this is Spring's behaviour, and no test pins it.
@@ -81,3 +76,7 @@
   - **`webAndApiNeverShowAnExceptionMessage` only watches `getMessage()`.** `getLocalizedMessage()` and `toString()` would slip through.
   - **The `Translatable` rule is open-ended.** `inputAdaptersOnlyKnowTheDomainErrors` would also allow a future translatable domain type without a new decision.
   - **Two texts for too many attempts.** The API's 429 detail (`problem.too-many-attempts.detail`) and the exception's text (`error.login.too-many-attempts`) differ.
+- **Web texts (#225 review):**
+  - **The movement label expression is hard to read.** In `accounts/detail.html` it nests four `#messages.msg(…)` in a double ternary. It works, but a view in Java or a computed key would read better.
+  - **`TemplatesTextTests` has blind spots.** It does not flag a one-word lower-case literal (`'activo'`) or a `value="…"` attribute with text.
+  - **The translator's name.** `ErrorMessages` also builds the web notices, so a more general name (`Messages`) would fit; renaming it is a separate refactor.

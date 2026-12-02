@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Detalle de cuenta')}"></head>
+<head th:replace="~{fragments/layout :: head(#{accounts.detail.title})}"></head>
 <body class="d-flex flex-column min-vh-100" hx-boost="true" hx-swap="innerHTML transition:true">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="app-container mx-auto w-100 px-3 pb-5">
@@ -25,67 +25,67 @@
         <div data-action-panels>
         <div class="actions mb-3">
             <details id="deposit-action" th:object="${depositForm}" th:open="${#fields.hasAnyErrors()}">
-                <summary class="btn-slant action-toggle"><svg th:replace="~{fragments/brand :: rise}"></svg>Ingresar</summary>
+                <summary class="btn-slant action-toggle"><svg th:replace="~{fragments/brand :: rise}"></svg>[[#{accounts.detail.deposit}]]</summary>
                 <form class="card card-body action-form" th:action="@{/accounts/{id}/deposits(id=${account.id()})}" th:hx-post="@{/accounts/{id}/deposits(id=${account.id()})}" th:object="${depositForm}" method="post" novalidate>
                     <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:each="err : ${#fields.globalErrors()}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg><span th:text="${err}">Error</span></div>
                     <div class="mb-3">
-                        <label class="form-label" for="deposit-amount">Importe</label>
+                        <label class="form-label" for="deposit-amount" th:text="#{form.amount}">Importe</label>
                         <input class="form-control" type="number" id="deposit-amount" required step="0.01" inputmode="decimal" th:field="*{amount}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('amount')} ? 'true'" th:aria-describedby="${#fields.hasErrors('amount')} ? 'deposit-amount-error'">
                         <p class="invalid-feedback" id="deposit-amount-error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></p>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="deposit-currency">Divisa</label>
+                        <label class="form-label" for="deposit-currency" th:text="#{form.currency}">Divisa</label>
                         <select class="form-select" id="deposit-currency" th:field="*{currency}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('currency')} ? 'true'" th:aria-describedby="${#fields.hasErrors('currency')} ? 'deposit-currency-error'">
                             <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}">EUR</option>
                         </select>
                         <p class="invalid-feedback" id="deposit-currency-error" th:if="${#fields.hasErrors('currency')}" th:errors="*{currency}"></p>
                     </div>
-                    <div><button class="btn-slant btn-slant-rise" type="submit">Ingresar</button></div>
+                    <div><button class="btn-slant btn-slant-rise" type="submit" th:text="#{accounts.detail.deposit}">Ingresar</button></div>
                 </form>
             </details>
 
             <details id="withdrawal-action" th:object="${withdrawalForm}" th:open="${#fields.hasAnyErrors()}">
-                <summary class="btn-slant action-toggle"><svg th:replace="~{fragments/brand :: drop}"></svg>Retirar</summary>
+                <summary class="btn-slant action-toggle"><svg th:replace="~{fragments/brand :: drop}"></svg>[[#{accounts.detail.withdraw}]]</summary>
                 <form class="card card-body action-form" th:action="@{/accounts/{id}/withdrawals(id=${account.id()})}" th:hx-post="@{/accounts/{id}/withdrawals(id=${account.id()})}" th:object="${withdrawalForm}" method="post" novalidate>
                     <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:each="err : ${#fields.globalErrors()}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg><span th:text="${err}">Error</span></div>
                     <div class="mb-3">
-                        <label class="form-label" for="withdrawal-amount">Importe</label>
+                        <label class="form-label" for="withdrawal-amount" th:text="#{form.amount}">Importe</label>
                         <input class="form-control" type="number" id="withdrawal-amount" required step="0.01" inputmode="decimal" th:field="*{amount}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('amount')} ? 'true'" th:aria-describedby="${#fields.hasErrors('amount')} ? 'withdrawal-amount-error'">
                         <p class="invalid-feedback" id="withdrawal-amount-error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></p>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="withdrawal-currency">Divisa</label>
+                        <label class="form-label" for="withdrawal-currency" th:text="#{form.currency}">Divisa</label>
                         <select class="form-select" id="withdrawal-currency" th:field="*{currency}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('currency')} ? 'true'" th:aria-describedby="${#fields.hasErrors('currency')} ? 'withdrawal-currency-error'">
                             <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}">EUR</option>
                         </select>
                         <p class="invalid-feedback" id="withdrawal-currency-error" th:if="${#fields.hasErrors('currency')}" th:errors="*{currency}"></p>
                     </div>
-                    <div><button class="btn-slant btn-slant-drop" type="submit">Retirar</button></div>
+                    <div><button class="btn-slant btn-slant-drop" type="submit" th:text="#{accounts.detail.withdraw}">Retirar</button></div>
                 </form>
             </details>
 
             <details id="transfer-action" th:object="${transferForm}" th:open="${#fields.hasAnyErrors()}">
-                <summary class="btn-slant action-toggle"><svg th:replace="~{fragments/icons :: icon('arrow-left-right')}"></svg>Transferir</summary>
+                <summary class="btn-slant action-toggle"><svg th:replace="~{fragments/icons :: icon('arrow-left-right')}"></svg>[[#{accounts.detail.transfer}]]</summary>
                 <form class="card card-body action-form" th:action="@{/accounts/{id}/transfers(id=${account.id()})}" th:hx-post="@{/accounts/{id}/transfers(id=${account.id()})}" th:object="${transferForm}" method="post" novalidate>
                     <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:each="err : ${#fields.globalErrors()}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg><span th:text="${err}">Error</span></div>
                     <div class="mb-3">
-                        <label class="form-label" for="transfer-target">IBAN de destino</label>
+                        <label class="form-label" for="transfer-target" th:text="#{accounts.detail.target-iban}">IBAN de destino</label>
                         <input class="form-control" type="text" id="transfer-target" required autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ES00 0000 0000 0000 0000 0000" th:field="*{targetAccountNumber}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('targetAccountNumber')} ? 'true'" th:aria-describedby="${#fields.hasErrors('targetAccountNumber')} ? 'transfer-target-error'">
                         <p class="invalid-feedback" id="transfer-target-error" th:if="${#fields.hasErrors('targetAccountNumber')}" th:errors="*{targetAccountNumber}"></p>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="transfer-amount">Importe</label>
+                        <label class="form-label" for="transfer-amount" th:text="#{form.amount}">Importe</label>
                         <input class="form-control" type="number" id="transfer-amount" required step="0.01" inputmode="decimal" th:field="*{amount}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('amount')} ? 'true'" th:aria-describedby="${#fields.hasErrors('amount')} ? 'transfer-amount-error'">
                         <p class="invalid-feedback" id="transfer-amount-error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></p>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="transfer-currency">Divisa</label>
+                        <label class="form-label" for="transfer-currency" th:text="#{form.currency}">Divisa</label>
                         <select class="form-select" id="transfer-currency" th:field="*{currency}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('currency')} ? 'true'" th:aria-describedby="${#fields.hasErrors('currency')} ? 'transfer-currency-error'">
                             <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}">EUR</option>
                         </select>
                         <p class="invalid-feedback" id="transfer-currency-error" th:if="${#fields.hasErrors('currency')}" th:errors="*{currency}"></p>
                     </div>
-                    <div><button class="btn-slant btn-slant-light" type="submit">Transferir</button></div>
+                    <div><button class="btn-slant btn-slant-light" type="submit" th:text="#{accounts.detail.transfer}">Transferir</button></div>
                 </form>
             </details>
         </div>
@@ -93,18 +93,18 @@
         <!--/* Acciones secundarias, bajo la pista: abrir otra cuenta (cliente) y generar un IBAN nuevo (administrador). */-->
         <div class="secondary-actions mb-4">
             <details id="regenerate-action" th:if="${admin}">
-                <summary class="btn-slant btn-slant-surface secondary-toggle"><svg th:replace="~{fragments/icons :: icon('refresh-cw')}"></svg>Generar nuevo IBAN</summary>
+                <summary class="btn-slant btn-slant-surface secondary-toggle"><svg th:replace="~{fragments/icons :: icon('refresh-cw')}"></svg>[[#{accounts.detail.regenerate}]]</summary>
                 <form class="card card-body action-form" th:action="@{/accounts/{id}/account-number(id=${account.id()})}" th:hx-post="@{/accounts/{id}/account-number(id=${account.id()})}" method="post">
-                    <p>Se sustituirá el IBAN actual por otro generado por monA Bank. El IBAN anterior dejará de funcionar.</p>
-                    <div><button class="btn-slant btn-slant-drop" type="submit">Confirmar</button></div>
+                    <p th:text="#{accounts.detail.regenerate-warning}">Se sustituirá el IBAN actual por otro generado por monA Bank. El IBAN anterior dejará de funcionar.</p>
+                    <div><button class="btn-slant btn-slant-drop" type="submit" th:text="#{form.confirm}">Confirmar</button></div>
                 </form>
             </details>
             <!--/* Enlace dentro del panel: sin destino propio heredaría el del panel y se pintaría dentro de él (#126) */-->
-            <a class="btn-slant btn-slant-surface" id="another-account" th:if="${customer}" th:href="@{/accounts/another}" hx-target="body" hx-swap="innerHTML transition:true"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg>Abrir otra cuenta</a>
+            <a class="btn-slant btn-slant-surface" id="another-account" th:if="${customer}" th:href="@{/accounts/another}" hx-target="body" hx-swap="innerHTML transition:true"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg>[[#{accounts.another.title}]]</a>
         </div>
         </div>
 
-        <h2 class="h5 mb-2">Movimientos</h2>
+        <h2 class="h5 mb-2" th:text="#{accounts.detail.transactions}">Movimientos</h2>
         <ul class="movements" th:if="${!transactions.isEmpty()}">
             <!--/* Un ingreso suma (+) y una retirada resta (−); un movimiento rechazado no cambió el saldo y va sin signo.
                  Supone que solo hay DEPOSIT y WITHDRAWAL: un tipo nuevo exigiría revisar el signo y el glifo. El glifo de
@@ -112,14 +112,14 @@
             <li class="movement" th:each="t : ${transactions}" th:with="cp=${t.counterpartAccountNumber().orElse(null)}" th:classappend="${t.rejected()} ? 'row-rejected'">
                 <span class="movement-chip"><th:block th:if="${t.type() == 'DEPOSIT'}"><svg th:replace="~{fragments/brand :: rise}"></svg></th:block><th:block th:if="${t.type() == 'WITHDRAWAL'}"><svg th:replace="~{fragments/brand :: drop}"></svg></th:block></span>
                 <span class="flex-grow-1 overflow-hidden">
-                    <span class="d-block" th:text="${t.type() == 'DEPOSIT' ? (cp != null ? 'Transferencia de ' + @fmt.maskedIban(cp) : 'Ingreso') : (t.type() == 'WITHDRAWAL' ? (cp != null ? 'Transferencia a ' + @fmt.maskedIban(cp) : 'Retirada') : t.type())}">Ingreso</span>
-                    <span class="d-block small text-body-secondary"><span th:text="${#temporals.format(t.occurredOn(), 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</span><span class="text-danger" th:if="${t.rejected()}"> · Rechazado</span><span th:if="${t.status() == 'PENDING'}"> · Pendiente</span></span>
+                    <span class="d-block" th:text="${t.type() == 'DEPOSIT' ? (cp != null ? #messages.msg('transaction.transfer-from', @fmt.maskedIban(cp)) : #messages.msg('transaction.deposit')) : (t.type() == 'WITHDRAWAL' ? (cp != null ? #messages.msg('transaction.transfer-to', @fmt.maskedIban(cp)) : #messages.msg('transaction.withdrawal')) : t.type())}">Ingreso</span>
+                    <span class="d-block small text-body-secondary"><span th:text="${#temporals.format(t.occurredOn(), 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</span><span class="text-danger" th:if="${t.rejected()}" th:text="| · #{transaction.status.REJECTED}|"> · Rechazado</span><span th:if="${t.status() == 'PENDING'}" th:text="| · #{transaction.status.PENDING}|"> · Pendiente</span></span>
                 </span>
                 <span class="row-amount amount" th:classappend="${t.type() == 'DEPOSIT' and t.approved()} ? 'text-success'"
                       th:text="${t.rejected() ? @fmt.money(t.amount(), t.currency()) : @fmt.signedMoney(t.amount(), t.currency(), t.type() == 'DEPOSIT')}">+0,00 €</span>
             </li>
         </ul>
-        <p th:if="${transactions.isEmpty()}" class="text-body-secondary">Todavía no hay movimientos.</p>
+        <p th:if="${transactions.isEmpty()}" class="text-body-secondary" th:text="#{accounts.detail.no-transactions}">Todavía no hay movimientos.</p>
     </div>
 </main>
 </body>

@@ -59,6 +59,15 @@ class OpenAccountWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, el formulario de apertura sale en inglés (#225)")
+        void inEnglishTheOpeningFormComesInEnglish() throws Exception {
+            mvc.perform(get("/accounts/new").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString(">Holder&#39;s DNI or NIE</label>")))
+                    .andExpect(content().string(containsString("The account number (IBAN) is generated automatically")))
+                    .andExpect(content().string(not(containsString("Depósito inicial"))));
+        }
+
+        @Test
         @DisplayName("El formulario muestra el NIF, la nota del IBAN generado y el euro por defecto, sin IBAN ni segmento")
         void theFormShowsTheTaxIdAndDoesNotAskForIbanOrSegment() throws Exception {
             mvc.perform(get("/accounts/new"))
@@ -88,6 +97,15 @@ class OpenAccountWebControllerTests extends AccountWebTestSupport {
 
             verify(commands).openAccount(ADMIN, new OpenAccountCommand("Ana Pérez", "12345678z", "ana@example.com",
                     new BigDecimal("100.00"), "ana", "EUR"));
+        }
+
+        @Test
+        @DisplayName("En inglés, el aviso y el segmento salen en inglés (#225)")
+        void inEnglishTheNoticeAndTheSegmentComeInEnglish() throws Exception {
+            when(commands.openAccount(any(Caller.class), any())).thenReturn(abierta("RETAIL"));
+
+            mvc.perform(altaValida().header("Accept-Language", "en"))
+                    .andExpect(flash().attribute("message", "Account ES1234567890123456789012 opened as Retail"));
         }
 
         @Test

@@ -11,6 +11,8 @@ import java.net.http.HttpResponse;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -180,6 +182,53 @@ class DddLabApplicationTests {
 			assertThat(spanish.body()).contains("\"title\":\"Regla de negocio incumplida\"")
 					.contains("El depósito inicial de 10.00 EUR no alcanza el mínimo exigido de 50.00 EUR")
 					.contains("\"code\":\"error.initial-deposit.insufficient\"");
+		}
+
+		@Test
+		@DisplayName("Con el inglés elegido, las puertas, el acceso y el listado del administrador no tienen textos en español de los ficheros (#225)")
+		void withEnglishChosenTheDoorsLoginAndListHaveNoSpanishTextFromTheBundles() throws Exception {
+			// Con al menos una cuenta, el listado pinta también el saldo total y la tarjeta de cada cuenta
+			assertThat(post("/api/accounts", "application/json", """
+					{"holderName": "Lang Test", "holderTaxId": "00000001R", "holderEmail": "lang@example.com",
+					 "initialDeposit": 100.00, "ownerUsername": "lang-test"}""").statusCode()).isEqualTo(201);
+			HttpClient browser = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+
+			String doors = browser.send(page("/login?lang=en"), HttpResponse.BodyHandlers.ofString()).body();
+			String form = browser.send(page("/login?form"), HttpResponse.BodyHandlers.ofString()).body();
+			Matcher csrf = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)\"").matcher(form);
+			assertThat(csrf.find()).isTrue();
+			browser.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/login"))
+					.header("Content-Type", "application/x-www-form-urlencoded")
+					.POST(HttpRequest.BodyPublishers.ofString("username=admin&password=%s&_csrf=%s"
+							.formatted(PASSWORD, csrf.group(1))))
+					.build(), HttpResponse.BodyHandlers.ofString());
+			String accounts = browser.send(page("/"), HttpResponse.BodyHandlers.ofString()).body();
+
+			assertThat(accounts).contains(">Accounts</h1>").contains("Total balance").contains("Sign out");
+			for (String html : List.of(doors, form, accounts)) {
+				assertThat(spanishOnlyTexts()).as("textos en español en una página en inglés")
+						.noneMatch(html::contains);
+			}
+		}
+
+		/** Los textos del fichero en español que no son iguales en inglés, sin datos y de más de una palabra corta. */
+		private List<String> spanishOnlyTexts() throws Exception {
+			Properties spanish = bundle("messages.properties");
+			Properties english = bundle("messages_en.properties");
+			return spanish.stringPropertyNames().stream()
+					.filter(key -> !key.startsWith("language."))
+					.map(key -> spanish.getProperty(key))
+					.filter(text -> !english.containsValue(text) && !text.contains("{") && text.length() > 6)
+					.toList();
+		}
+
+		private Properties bundle(String name) throws Exception {
+			Properties properties = new Properties();
+			try (var reader = java.nio.file.Files.newBufferedReader(
+					java.nio.file.Path.of("src/main/resources/i18n", name), StandardCharsets.UTF_8)) {
+				properties.load(reader);
+			}
+			return properties;
 		}
 
 		private HttpRequest page(String path) {

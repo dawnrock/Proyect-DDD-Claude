@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Acceso')}"></head>
+<head th:replace="~{fragments/layout :: head(#{login.title})}"></head>
 <body class="d-flex flex-column min-vh-100" hx-boost="true" hx-swap="innerHTML transition:true">
 <th:block th:unless="${showForm}">
 <!--/* Intro de la marca (#178, ADR 0022), lo primero del body: splash.js, justo debajo y sin defer, la destapa antes de que se pinte la
@@ -19,39 +19,39 @@
      alguien que no habla español. */-->
 <div class="language-corner" th:unless="${showForm}"><nav th:replace="~{fragments/language :: selector}"></nav></div>
 <main class="app-container mx-auto w-100 px-3 pb-5" th:classappend="${showForm} ? '' : 'welcome'">
-    <h1 class="h3 fw-semibold mb-4" th:if="${showForm}">Acceso</h1>
+    <h1 class="h3 fw-semibold mb-4" th:if="${showForm}" th:text="#{login.title}">Acceso</h1>
     <div class="welcome-head" th:unless="${showForm}">
         <!--/* «Bienvenido a» y, a su lado, el logo. El logo ya dice «monA Bank»: el título no lo repite a la vista, pero sí a los
              lectores de pantalla (el logo es decorativo). */-->
-        <h1 class="welcome-title">Bienvenido a<span class="visually-hidden"> monA Bank</span></h1>
+        <h1 class="welcome-title">[[#{login.welcome}]]<span class="visually-hidden"> monA Bank</span></h1>
         <img class="brand-hero" th:src="@{/brand/monabank-horizontal.svg}" alt="">
     </div>
-    <div class="alert alert-success d-flex align-items-center gap-2" role="status" th:if="${param.logout}"><svg th:replace="~{fragments/icons :: icon('circle-check')}"></svg>Has cerrado la sesión</div>
+    <div class="alert alert-success d-flex align-items-center gap-2" role="status" th:if="${param.logout}"><svg th:replace="~{fragments/icons :: icon('circle-check')}"></svg>[[#{login.logged-out}]]</div>
 
     <div class="doors" th:unless="${showForm}">
         <!--/* Sin autenticación local (#199) las dos puertas van a Auth0, que termina en otro dominio: sin hx-boost. Quien aún no
              es cliente vuelve a /login/link y allí elige «Date de alta» (#198). */-->
-        <a class="btn-slant btn-slant-rise door" th:if="${auth0Enabled and !localEnabled}" hx-boost="false" th:href="@{/oauth2/authorization/auth0}"><span class="door-title">Quiero ser cliente</span><span class="door-hint">Crea tu acceso con Auth0 y abre tu cuenta en tres pasos.</span></a>
-        <a class="btn-slant btn-slant-rise door" th:unless="${auth0Enabled and !localEnabled}" th:href="@{/signup}"><span class="door-title">Quiero ser cliente</span><span class="door-hint">Abre tu cuenta en tres pasos.</span></a>
-        <a class="btn-slant btn-slant-light door" th:if="${auth0Enabled and !localEnabled}" hx-boost="false" th:href="@{/oauth2/authorization/auth0}"><span class="door-title">Ya soy cliente</span><span class="door-hint">Entra con tu cuenta de Auth0.</span></a>
-        <a class="btn-slant btn-slant-light door" th:unless="${auth0Enabled and !localEnabled}" th:href="@{/login(form)}"><span class="door-title">Ya soy cliente</span><span class="door-hint">Entra con tu usuario y tu contraseña.</span></a>
+        <a class="btn-slant btn-slant-rise door" th:if="${auth0Enabled and !localEnabled}" hx-boost="false" th:href="@{/oauth2/authorization/auth0}"><span class="door-title" th:text="#{login.door.new.title}">Quiero ser cliente</span><span class="door-hint" th:text="#{login.door.new.hint-auth0}">Crea tu acceso con Auth0 y abre tu cuenta en tres pasos.</span></a>
+        <a class="btn-slant btn-slant-rise door" th:unless="${auth0Enabled and !localEnabled}" th:href="@{/signup}"><span class="door-title" th:text="#{login.door.new.title}">Quiero ser cliente</span><span class="door-hint" th:text="#{login.door.new.hint}">Abre tu cuenta en tres pasos.</span></a>
+        <a class="btn-slant btn-slant-light door" th:if="${auth0Enabled and !localEnabled}" hx-boost="false" th:href="@{/oauth2/authorization/auth0}"><span class="door-title" th:text="#{login.door.existing.title}">Ya soy cliente</span><span class="door-hint" th:text="#{login.door.existing.hint-auth0}">Entra con tu cuenta de Auth0.</span></a>
+        <a class="btn-slant btn-slant-light door" th:unless="${auth0Enabled and !localEnabled}" th:href="@{/login(form)}"><span class="door-title" th:text="#{login.door.existing.title}">Ya soy cliente</span><span class="door-hint" th:text="#{login.door.existing.hint}">Entra con tu usuario y tu contraseña.</span></a>
     </div>
 
     <div class="card card-body" th:if="${showForm}">
-        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:if="${param.error}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg>Usuario o contraseña incorrectos</div>
-        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:if="${param.blocked}"><svg th:replace="~{fragments/icons :: icon('shield-x')}"></svg><span th:text="|Demasiados intentos fallidos. Vuelve a intentarlo dentro de ${lockoutMinutes} minutos.|">Demasiados intentos fallidos. Vuelve a intentarlo dentro de 30 minutos.</span></div>
+        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:if="${param.error}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg>[[#{error.login.bad-credentials}]]</div>
+        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:if="${param.blocked}"><svg th:replace="~{fragments/icons :: icon('shield-x')}"></svg>[[#{error.login.too-many-attempts-minutes(${lockoutMinutes})}]]</div>
 
-        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:if="${param['oauth-error'] != null}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg>No se pudo iniciar sesión con Auth0. Inténtalo de nuevo.</div>
-        <div class="alert alert-warning d-flex align-items-center gap-2" role="alert" th:if="${param['link-expired'] != null}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg>Vuelve a entrar con Auth0 para vincular tu usuario.</div>
+        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:if="${param['oauth-error'] != null}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg>[[#{login.oauth-error}]]</div>
+        <div class="alert alert-warning d-flex align-items-center gap-2" role="alert" th:if="${param['link-expired'] != null}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg>[[#{login.link-expired}]]</div>
 
         <form th:if="${localEnabled}" th:action="@{/login}" method="post">
             <div class="mb-3">
-                <label class="form-label" for="username">Usuario</label>
+                <label class="form-label" for="username" th:text="#{form.username}">Usuario</label>
                 <input class="form-control" type="text" id="username" autocapitalize="none" spellcheck="false" name="username" autocomplete="username" autofocus required>
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="password">Contraseña</label>
+                <label class="form-label" for="password" th:text="#{form.password}">Contraseña</label>
                 <div class="input-group">
                     <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" required>
                     <button th:replace="~{fragments/password-toggle :: button('password')}"></button>
@@ -59,17 +59,17 @@
             </div>
 
             <div class="d-flex align-items-center gap-3">
-                <button class="btn-slant btn-slant-rise" type="submit">Entrar</button>
-                <a class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1" th:href="@{/login}"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg>Volver</a>
+                <button class="btn-slant btn-slant-rise" type="submit" th:text="#{login.submit}">Entrar</button>
+                <a class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1" th:href="@{/login}"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg>[[#{form.back}]]</a>
             </div>
         </form>
 
         <th:block th:if="${auth0Enabled}">
             <!--/* Auth0 termina en otro dominio: el enlace no se navega con htmx. */-->
-            <div class="d-flex align-items-center gap-3 my-3 text-body-secondary small" aria-hidden="true" th:if="${localEnabled}"><hr class="flex-grow-1 m-0"><span>o</span><hr class="flex-grow-1 m-0"></div>
+            <div class="d-flex align-items-center gap-3 my-3 text-body-secondary small" aria-hidden="true" th:if="${localEnabled}"><hr class="flex-grow-1 m-0"><span th:text="#{login.or}">o</span><hr class="flex-grow-1 m-0"></div>
             <div class="d-flex align-items-center gap-3">
-                <a class="btn-slant btn-slant-surface" hx-boost="false" th:href="@{/oauth2/authorization/auth0}">Entrar con Auth0</a>
-                <a class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1" th:href="@{/login}" th:unless="${localEnabled}"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg>Volver</a>
+                <a class="btn-slant btn-slant-surface" hx-boost="false" th:href="@{/oauth2/authorization/auth0}" th:text="#{login.with-auth0}">Entrar con Auth0</a>
+                <a class="link-secondary text-decoration-none d-inline-flex align-items-center gap-1" th:href="@{/login}" th:unless="${localEnabled}"><svg th:replace="~{fragments/icons :: icon('arrow-left')}"></svg>[[#{form.back}]]</a>
             </div>
         </th:block>
     </div>

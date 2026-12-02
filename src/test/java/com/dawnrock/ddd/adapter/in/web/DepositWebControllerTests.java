@@ -97,6 +97,15 @@ class DepositWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, el aviso del ingreso aprobado sale en inglés (#225)")
+        void inEnglishTheApprovedDepositNoticeComesInEnglish() throws Exception {
+            when(movements.deposit(any(Caller.class), any())).thenReturn(transaction("DEPOSIT", "50.00", "APPROVED"));
+
+            mvc.perform(ingresoDe("50.00", "EUR").header("Accept-Language", "en"))
+                    .andExpect(flash().attribute("message", "Deposit of 50,00 € approved"));
+        }
+
+        @Test
         @DisplayName("En inglés, los errores de los campos salen en inglés (#224)")
         void inEnglishTheFieldErrorsComeInEnglish() throws Exception {
             when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());

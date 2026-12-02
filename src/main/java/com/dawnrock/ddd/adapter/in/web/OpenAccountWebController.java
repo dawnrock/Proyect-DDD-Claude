@@ -50,8 +50,8 @@ public class OpenAccountWebController {
         if (command != null) {
             try {
                 AccountSummary account = commands.openAccount(CurrentCaller.from(authentication), command);
-                redirect.addFlashAttribute(AccountDetailView.MESSAGE, "Cuenta %s abierta correctamente como %s"
-                        .formatted(account.accountNumber(), fmt.segment(account.segment())));
+                redirect.addFlashAttribute(AccountDetailView.MESSAGE, messages.text("notice.account.opened",
+                        account.accountNumber(), fmt.segment(account.segment())));
                 return "redirect:/";
             } catch (DomainException | IllegalArgumentException e) {
                 result.reject("domain", messages.of(e));
