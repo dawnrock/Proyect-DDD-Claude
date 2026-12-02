@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-02 (#242)
+- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-02 (#243)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -147,7 +147,7 @@ Letters:
 | W14 | **E** A customer reaches an administrator page or action | `hasRole("ADMIN")` on `/accounts/new`, the IBAN regeneration and `/h2-console`; `application` checks `caller.admin()` again in the use cases | covered | `WebSecurityConfig`, `AccountOpeningService` |
 | W15 | **D** An Auth0 outage blocks every sign-in | No fallback in production; the way back is `APP_AUTH_LOCAL=true` | accepted | `pendientes.md` «Realistic mode» |
 | W16 | **S/E** A public deployment keeps the demo users' public password (`demo`, in the README), so anyone with an Auth0 account links the **administrator** to themselves (W3), or signs in as them in the local-mode rollback | With the `prod` profile, in either authentication mode, the application does not start while a configured user (`app.security.users[*]`, checked with BCrypt whatever the salt, or `APP_ADMIN_PASSWORD`) can sign in with `demo`. Render's hashes were checked on 2026-12-02: none is `demo`. Users already in the database but no longer configured are not checked | covered / accepted | #242, `DemoPasswordCheck`, `ProdProfileTests`; `pendientes.md` «Threat model» |
-| W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with no `roles`: "authorized" is any authenticated user, not only the administrator. Anonymous visitors only get the status | **open** (#243) | `application.properties` |
+| W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with `management.endpoint.health.roles=ADMIN`: only the administrator (a form sign-in or an Auth0 identity linked to them, both `ROLE_ADMIN`) sees the details. Anonymous visitors and customers only get the status | covered | #243, `application.properties`, `theHealthDetailsAreForTheAdministratorOnly` |
 
 ### API: F3 API client ↔ REST, F4 application → Auth0
 
@@ -238,7 +238,6 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 | Threat | Rows | Follow-up |
 | ------ | ---- | --------- |
 | No security event log or alerting: sign-ins, failures, lockouts, linkings and admin actions are not recorded as events, and nobody is alerted | W10, P7 | #232 (already open) |
-| Health details visible to any signed-in user | W17 | #243 |
 | Script injection in the CI's Telegram step | S8 | #244 |
 
 New open threats get their own issue, created with the user's "yes".
