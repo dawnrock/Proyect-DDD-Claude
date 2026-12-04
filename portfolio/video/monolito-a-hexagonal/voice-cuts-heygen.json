@@ -1,5 +1,5 @@
 {
-  "note": "Narración con la voz del avatar de HeyGen del usuario. Los fotogramas 1-13 y 15-16 salen de una llamada a create_speech del 02-12-2026 (audio/heygen/full.wav y speech.json), cortada con heygen-voice.mjs; el fotograma 14 (el puerto nuevo de los avisos), añadido después, sale del audio de un vídeo de avatar del 04-12-2026 (audio/heygen/avatar-extra.wav, 0,1-7,95 s), porque la voz gratuita del mes se había agotado (decisión del usuario: usar los vídeos de avatar). Audio fuera de git.",
+  "note": "Narración con la voz del avatar de HeyGen del usuario. Los fotogramas 1-13 y 15-16 salen de una llamada a create_speech del 02-12-2026 (audio/heygen/full.wav y speech.json), cortada con heygen-voice.mjs; el fotograma 14 (el puerto nuevo de los avisos), añadido después, sale del audio de un vídeo de avatar del 04-12-2026 (audio/heygen/avatar-extra.wav, 0,1-7,95 s), porque la voz gratuita del mes se había agotado (decisión del usuario: usar los vídeos de avatar). Audio fuera de git. El fotograma 1 sale de otro vídeo de avatar del 04-12-2026 (audio/heygen/avatar-monei.wav, 0-6,21 s), con el banco pronunciado «Monei Bank» (corrección del usuario).",
   "frames": [
     {
       "frame": 1,

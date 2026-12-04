@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~120 min (7 tasks)
 
 ## Goal
@@ -59,14 +59,14 @@ Facts checked in the repository (internal, not for the video):
 - **Acceptance criteria:**
   - [x] No class, number or claim that is not in the evidence table; no demo data, no PR numbers. The phase-2 input port shown is `CheckingAccountCommands`, the one of the `v2-hexagonal` tag (today split by use case, #174). `guion.md` is generated from the storyboard's voiceovers.
 
-### [ ] T3 — Narration with the HeyGen voice (~10 min)
+### [x] T3 — Narration with the HeyGen voice (~10 min)
 
 - **Layer:** docs
 - **Files:** `voice-cuts-heygen.json`, `timing.json`
 - **Depends on:** T1, T2
 - **What to do:** one `create_speech` call with `heygen-voice.mjs --text`, then `--split`, `final-voice.mjs --cuts voice-cuts-heygen.json` and a Whisper check of the technical words.
 - **Acceptance criteria:**
-  - [ ] 16 blocks; the transcription recognises the technical terms.
+  - [x] 16 blocks; the transcription recognises the technical terms. Frames 1-13 and 15-16 come from the `create_speech` call of 2026-12-02; then the free speech of December ran out (`insufficient_credit`), so frame 14 and frame 1 with «Monei Bank» (the user's correction) come from two avatar videos (the user's decision), cut at their pauses.
 
 ### [x] T4 — Stage and scenes (~40 min)
 
@@ -77,46 +77,46 @@ Facts checked in the repository (internal, not for the video):
 - **Acceptance criteria:**
   - [x] `hyperframes check` without errors; key frames reviewed with snapshots (14 instants; overlapping labels in frames 3, 7 and 14 fixed). The remaining contrast warnings are the slanted cards, whose `::before` background the checker cannot see, as in video 1.
 
-### [ ] T5 — Captions, music and render (~10 min)
+### [x] T5 — Captions, music and render (~10 min)
 
 - **Layer:** docs
 - **Files:** `captions.json`, `compositions/captions.html`
 - **Depends on:** T3, T4
 - **What to do:** `sync-timing`, `captions`, `music-align` (same track, drop after the closing line), `render.mjs --final`.
 - **Acceptance criteria:**
-  - [ ] MP4 1920×1080; the drop lands after the last word; the mix at −18 LUFS without limiting the voice.
+  - [x] MP4 1920×1080 (1:50); the drop lands after the last word (98.6 s); the mix at −18 LUFS, true peak −2.1 dBTP.
 
-### [ ] T6 — Docs (~5 min)
+### [x] T6 — Docs (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/*`, plan
 - **Depends on:** T5
 - **What to do:** status, decisions (HeyGen voice for the whole series, `heygen-voice.mjs`), pending (the #189 release), history.
 - **Acceptance criteria:**
-  - [ ] The CI check of the project status passes.
+  - [x] The CI check of the project status passes.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] Composition in `portfolio/video/monolito-a-hexagonal/`, rendered to an MP4 1920×1080 (issue criterion).
-- [ ] Everything shown of each phase comes from its branch, tag or history (issue criterion).
-- [ ] monA Bank brand; the user reviews the video (they review the rendered MP4 in the PR; the advance-issues agreement of 2026-11-17 means no gate in between).
-- [ ] No MP4 or audio committed.
+- [x] Composition in `portfolio/video/monolito-a-hexagonal/`, rendered to an MP4 1920×1080 (issue criterion).
+- [x] Everything shown of each phase comes from its branch, tag or history (issue criterion).
+- [x] monA Bank brand; the user reviews the video (they review the rendered MP4 in the PR; the advance-issues agreement of 2026-11-17 means no gate in between).
+- [x] No MP4 or audio committed.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected: n/a (no Java changes), still verified by ArchUnit.
-- [ ] The domain only depends on the JDK: n/a (no domain changes), still verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md`: n/a (no Java tests).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: n/a.
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a.
-- [ ] Documentation written or changed by this plan is in English (the video's working documents are in Spanish, CLAUDE.md exception).
-- [ ] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected: n/a (no Java changes), still verified by ArchUnit.
+- [x] The domain only depends on the JDK: n/a (no domain changes), still verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md`: n/a (no Java tests).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: n/a.
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a.
+- [x] Documentation written or changed by this plan is in English (the video's working documents are in Spanish, CLAUDE.md exception).
+- [x] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 

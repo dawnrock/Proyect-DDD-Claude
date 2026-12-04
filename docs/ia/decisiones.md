@@ -154,6 +154,7 @@
   - **Apostrophes:** a text with `{n}` doubles them; a text without `{n}` must not. This holds even for a call that passes arguments, because Spring then applies `MessageFormat` (`MessageBundlesTests`, `ErrorCatalogueTests`).
   - **Basque word order:** texts with data are whole sentences, and no suffix is glued to a value. Write `Diru-sarrera onartu da: {0}`, not `{0}ko`.
   - **A new key** needs its text in all four bundles. `MessageBundlesTests` fails otherwise.
+- **Portfolio videos 2-5 with the user's HeyGen avatar voice (#191, the user's decisions of 2026-12-02 and 2026-12-04):** voice only, no avatar on screen, and the same music as video 1. `portfolio/video/heygen-voice.mjs` prepares the text (`--text`) for one `create_speech` call per video and cuts the response by frame (`--split`). The bank is said «Monei Bank» (the user's correction: «monA Bank» in English sounds like *money*). When the month's free speech runs out, the narration comes from the audio of the user's avatar videos (`create_video_from_avatar` with the script, cut at its pauses), grouping several videos' sentences in one avatar video because the Free plan has 3 a month. Before writing a video's script, review what has been merged since the last one (2026-12-04: video 2 gained the new output port of the security alerts).
 
 ## Environment
 
