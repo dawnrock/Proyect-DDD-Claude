@@ -68,7 +68,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 
 ## Tasks
 
-### [ ] T1 — Output port and Telegram properties (~5 min)
+### [x] T1 — Output port and Telegram properties (~5 min)
 
 - **Layer:** application · adapter.out
 - **Files:** `application/SecurityAlerts.java`, `adapter/out/telegram/TelegramProperties.java`, its test
@@ -77,7 +77,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   1. Create the port, with Javadoc saying that it must not block nor throw.
   2. `record` with `botToken` and `chatId`: both blank → not configured; only one, or a token outside `\d+:[A-Za-z0-9_-]+` → `IllegalStateException` in Spanish that does not include the value.
 - **Acceptance criteria:**
-  - [ ] `TelegramPropertiesTests`: none, both, only one, malformed token; the message does not contain the token.
+  - [x] `TelegramPropertiesTests`: none, both, only one, malformed token; the message does not contain the token.
 
 ### [ ] T2 — Telegram adapter and its architecture rule (~10 min)
 
