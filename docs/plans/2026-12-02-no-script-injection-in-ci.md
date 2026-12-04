@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~25 min (3 tasks)
 
 ## Goal
@@ -40,7 +40,7 @@ Technical decisions:
 
 ## Tasks
 
-### [ ] T1 — Reproduce with the guard: no expression inside a `run:` (~10 min)
+### [x] T1 — Reproduce with the guard: no expression inside a `run:` (~10 min)
 
 - **Layer:** build
 - **Files:** `scripts/check-workflow-expressions.mjs`, `scripts/check-workflow-expressions.test.mjs`
@@ -54,9 +54,10 @@ Technical decisions:
      - a commented-out line (`# run: … ${{ }}`) is not reported.
   2. Implement the function and `main` (default directory `.github/workflows`, exit 1 listing `file:line`), with the `realpathSync` entry check of `check-pinned-actions.mjs`.
   3. Run it on the real workflows: it reports the Telegram step of `ci.yml` (red), which reproduces S8.
+- **Note:** a test caught that the block's indentation must be the column of the `run` key itself, not of the line: in `- run: |`, the sibling `env:` is at the key's column and ends the script.
 - **Acceptance criteria:**
-  - [ ] The tests pass, and they were red before the implementation.
-  - [ ] `node scripts/check-workflow-expressions.mjs` fails today and names `ci.yml` and the Telegram line.
+  - [x] The tests pass, and they were red before the implementation.
+  - [x] `node scripts/check-workflow-expressions.mjs` fails today and names `ci.yml` and the Telegram line.
 
 ### [ ] T2 — Fix the Telegram step and run the guard in the CI (~5 min)
 
@@ -110,4 +111,4 @@ Technical decisions:
 
 - **The Telegram step only runs on failure**, so the PR's CI will not exercise it. T2's local check covers the message; the first real failure on a phase branch will confirm it.
 - **The guard is stricter than the threat:** a harmless `${{ secrets.X }}` or `${{ github.run_id }}` in a `run:` will also fail. That is on purpose (one simple rule); the message says to move the value to `env:`.
-- **Scope:** the issue asks to fix and review the workflows; the guard is an addition, in the spirit of #230, so the review does not have to be repeated by hand. It can be dropped from the plan if you prefer only the fix.
+- **Scope:** the issue asks to fix and review the workflows; the guard is an addition, in the spirit of #230, so the review does not have to be repeated by hand. Kept by the user's decision on 2026-12-04.
