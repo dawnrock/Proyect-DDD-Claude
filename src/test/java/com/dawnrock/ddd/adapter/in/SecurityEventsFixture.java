@@ -1,5 +1,7 @@
 package com.dawnrock.ddd.adapter.in;
 
+import java.time.Clock;
+
 /** Eventos de seguridad para los tests que no prueban los avisos (#232). */
 public final class SecurityEventsFixture {
 
@@ -12,6 +14,7 @@ public final class SecurityEventsFixture {
     }
 
     static SecurityEvents withoutAlerts(OriginPseudonym origins) {
-        return new SecurityEvents(origins);
+        return new SecurityEvents(origins, new SecurityAlertsProperties(null, null), (type, count, window) -> { },
+                Clock.systemUTC());
     }
 }

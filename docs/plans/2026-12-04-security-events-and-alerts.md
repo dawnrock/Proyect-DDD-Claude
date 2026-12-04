@@ -102,7 +102,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   - [x] The line has the exact format, exactly once, without the IP; the same IP (or /64) gives the same origin, another IP another one, and another start (key) another one.
   - [x] A reason with line breaks or longer than 64 characters is cleaned.
 
-### [ ] T4 — Threshold and window (~10 min)
+### [x] T4 — Threshold and window (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `adapter/in/SecurityAlertsProperties.java`, `SecurityEvents.java`, `SecurityEventsTests.java`, `application.properties`
@@ -111,8 +111,8 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   1. Properties record with defaults 10 and 10m, validated like `LoginAttemptsProperties`.
   2. Counter per type, one alert per window, with `MutableClock`. An exception of the port never reaches the caller.
 - **Acceptance criteria:**
-  - [ ] The 9th event does not alert and the 10th does, once; events older than the window do not count; types count apart; after one window it can alert again.
-  - [ ] Non-positive threshold or window fails with `IllegalStateException`; a port that throws does not break `record`.
+  - [x] The 9th event does not alert and the 10th does, once; events older than the window do not count; types count apart; after one window it can alert again.
+  - [x] Non-positive threshold or window fails with `IllegalStateException`; a port that throws does not break `record`.
 
 ### [ ] T5 — Beans in `SecuritySupport` (~5 min)
 

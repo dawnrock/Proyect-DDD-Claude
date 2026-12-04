@@ -1,7 +1,18 @@
 package com.dawnrock.ddd.adapter.in;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
+import java.time.Duration;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -11,6 +22,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+
+import com.dawnrock.ddd.application.SecurityAlerts;
+import com.dawnrock.ddd.support.MutableClock;
 
 /** Los eventos de seguridad (#232, ADR 0031): una línea con formato común en el logger {@code security}, sin datos personales. */
 @ExtendWith(OutputCaptureExtension.class)
@@ -81,6 +95,100 @@ class SecurityEventsTests {
         @DisplayName("cambia en otro arranque, porque la clave no se guarda")
         void changesOnAnotherStart() {
             assertThat(new OriginPseudonym().of(IP)).isNotEqualTo(origins.of(IP));
+        }
+    }
+
+    @Nested
+    @DisplayName("El aviso, con 10 eventos en 10 minutos")
+    class Alerts {
+
+        private static final int THRESHOLD = 10;
+        private static final Duration WINDOW = Duration.ofMinutes(10);
+
+        private final MutableClock clock = new MutableClock();
+        private final SecurityAlerts port = mock(SecurityAlerts.class);
+        private final SecurityEvents alerting =
+                new SecurityEvents(origins, new SecurityAlertsProperties(THRESHOLD, WINDOW), port, clock);
+
+        private void recordTimes(SecurityEvent type, int times) {
+            for (int i = 0; i < times; i++) {
+                alerting.record(type, IP, "x");
+            }
+        }
+
+        @Test
+        @DisplayName("no salta con el noveno evento y salta una sola vez con el décimo")
+        void doesNotFireOnTheNinthAndFiresOnceOnTheTenth() {
+            recordTimes(SecurityEvent.API_TOKEN_REJECTED, THRESHOLD - 1);
+            verifyNoInteractions(port);
+
+            recordTimes(SecurityEvent.API_TOKEN_REJECTED, 1);
+            verify(port).alert("API_TOKEN_REJECTED", THRESHOLD, WINDOW);
+
+            recordTimes(SecurityEvent.API_TOKEN_REJECTED, 5);
+            verify(port, times(1)).alert(anyString(), anyInt(), any());
+        }
+
+        @Test
+        @DisplayName("no cuenta los eventos más antiguos que la ventana")
+        void ignoresEventsOlderThanTheWindow() {
+            recordTimes(SecurityEvent.LOGIN_LOCKED, THRESHOLD - 1);
+            clock.advance(WINDOW);
+            recordTimes(SecurityEvent.LOGIN_LOCKED, 1);
+
+            verifyNoInteractions(port);
+        }
+
+        @Test
+        @DisplayName("cuenta cada tipo de evento por separado")
+        void countsEachTypeApart() {
+            recordTimes(SecurityEvent.LOGIN_LOCKED, THRESHOLD - 1);
+            recordTimes(SecurityEvent.SIGN_UP_REJECTED, THRESHOLD - 1);
+
+            verifyNoInteractions(port);
+        }
+
+        @Test
+        @DisplayName("vuelve a poder saltar pasada una ventana")
+        void canFireAgainAfterOneWindow() {
+            recordTimes(SecurityEvent.LOGIN_LOCKED, THRESHOLD);
+            clock.advance(WINDOW.minusSeconds(1));
+            recordTimes(SecurityEvent.LOGIN_LOCKED, THRESHOLD);
+            verify(port, times(1)).alert(anyString(), anyInt(), any());
+
+            clock.advance(Duration.ofSeconds(1));
+            recordTimes(SecurityEvent.LOGIN_LOCKED, THRESHOLD);
+            verify(port, times(2)).alert("LOGIN_LOCKED", THRESHOLD, WINDOW);
+        }
+
+        @Test
+        @DisplayName("un puerto que falla no rompe el registro del evento")
+        void aFailingPortDoesNotBreakTheRecord(CapturedOutput output) {
+            doThrow(new IllegalStateException("caído")).when(port).alert(anyString(), anyInt(), any());
+
+            assertThatNoException().isThrownBy(() -> recordTimes(SecurityEvent.LOGIN_LOCKED, THRESHOLD));
+            assertThat(output.getAll()).contains("IllegalStateException");
+        }
+    }
+
+    @Nested
+    @DisplayName("La configuración del aviso")
+    class AlertProperties {
+
+        @Test
+        @DisplayName("por defecto es de 10 eventos en 10 minutos")
+        void defaultsToTenEventsInTenMinutes() {
+            SecurityAlertsProperties properties = new SecurityAlertsProperties(null, null);
+
+            assertThat(properties.threshold()).isEqualTo(10);
+            assertThat(properties.window()).isEqualTo(Duration.ofMinutes(10));
+        }
+
+        @Test
+        @DisplayName("un umbral o una ventana que no son positivos impiden arrancar")
+        void aNonPositiveThresholdOrWindowFailsTheStart() {
+            assertThatIllegalStateException().isThrownBy(() -> new SecurityAlertsProperties(0, null));
+            assertThatIllegalStateException().isThrownBy(() -> new SecurityAlertsProperties(null, Duration.ZERO));
         }
     }
 }
