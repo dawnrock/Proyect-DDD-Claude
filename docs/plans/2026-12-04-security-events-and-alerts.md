@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02 (rechecked 2026-12-04)
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~105 min (12 tasks)
 
 ## Goal
@@ -216,23 +216,23 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 
 **Specific:**
 
-- [ ] The eight event types leave exactly one line in the `security` logger, with the common format and no user, IP, e-mail, document, IBAN, `sub`, URL or token.
-- [ ] The alert is sent at the threshold and not before (controlled clock), and never in the tests' local mode.
-- [ ] A slow or failing Telegram changes no answer, and the bot token never reaches the log.
+- [x] The eight event types leave exactly one line in the `security` logger, with the common format and no user, IP, e-mail, document, IBAN, `sub`, URL or token.
+- [x] The alert is sent at the threshold and not before (controlled clock), and never in the tests' local mode.
+- [x] A slow or failing Telegram changes no answer, and the bot token never reaches the log.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR): none added; the integration has ADR 0031.
-- [ ] If the API changes: n/a (statuses, bodies and headers do not change).
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a (technical terms only).
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR): none added; the integration has ADR 0031.
+- [x] If the API changes: n/a (statuses, bodies and headers do not change).
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a (technical terms only).
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
