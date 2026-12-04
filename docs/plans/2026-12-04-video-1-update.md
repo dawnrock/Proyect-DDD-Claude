@@ -26,13 +26,13 @@ Video 1 («Arquitectura hexagonal en acción», #190) went out of date after #23
 
 ## Tasks
 
-### [ ] T1 — Script and scenes (~10 min)
+### [x] T1 — Script and scenes (~10 min)
 
 - **Layer:** docs
 - **Files:** the script documents and the three scenes above
 - **Depends on:** —
 - **Acceptance criteria:**
-  - [ ] No rule count on screen or in the narration; the fourth output appears when the voice names it.
+  - [x] No rule count on screen or in the narration; the fourth output appears when the voice names it.
 
 ### [ ] T2 — Voice, timing, captions, music and render (~15 min)
 

@@ -42,14 +42,14 @@ Línea argumental **A · Una transferencia, tres puertas** (`STORYLINES.md`), el
 | --------- | ----------- | --------------- |
 | Para guardar, el dominio solo conoce un puerto. En producción lo implementa JPA sobre PostgreSQL, en Neon; en local, H2; y en los tests, un doble en memoria. El núcleo no nota la diferencia. | El enchufe de salida `CheckingAccountRepository`; tres clavijas se turnan: «PostgreSQL · Neon», «H2», «En memoria» | `JpaCheckingAccountRepository` (JPA + Flyway), `InMemoryCheckingAccountRepository` |
 | Los eventos del dominio salen por otro puerto a una tabla outbox, en la misma transacción, y un relay los entrega después. | Enchufe `DomainEventPublisher` → «outbox» → relay | `OutboxDomainEventPublisher`, `OutboxRelay` (ADR 0021) |
-| Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada. | Enchufe `IncomeVerifier` → «Agencia tributaria (simulada)» | `IncomeVerifier`, `FakeTaxAgencyIncomeVerifier` |
+| Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada. Y si un ataque se repite, la aplicación avisa por otro puerto, y Telegram lo entrega. | Enchufe `IncomeVerifier` → «Agencia tributaria (simulada)» | `IncomeVerifier`, `FakeTaxAgencyIncomeVerifier` |
 
 ## 5 · La prueba
 
 | Narración | En pantalla | Del repositorio |
 | --------- | ----------- | --------------- |
 | Otro ejemplo de la abstracción de la arquitectura es la seguridad. Hemos añadido el inicio de sesión con Auth0, el alta, los tokens de la API y la política de seguridad sin cambiar un solo archivo del dominio ni de la aplicación. | Cuatro fichas con los cambios («Acceso con Auth0», «Alta con Auth0», «Tokens en la API», «CSP») entran por el borde; un contador en Tektur: «Archivos del núcleo cambiados: 0» | Comprobado con el `git diff` de cada merge de esos cambios sobre `domain` y `application` (vacío); el vídeo no cita las PR |
-| Y para que siga así, veintiuna reglas de ArchUnit comprueban en cada build que todas las dependencias apuntan hacia el hexágono. | Las flechas del hexágono apuntan hacia dentro; «21 reglas · ArchUnit» | `HexagonalArchitectureTests` (21 reglas), `DomainIsolationTests` |
+| Y para que siga así, las reglas de ArchUnit comprueban en cada build que todas las dependencias apuntan hacia el hexágono. | Las flechas del hexágono apuntan hacia dentro; «21 reglas · ArchUnit» | `HexagonalArchitectureTests` (21 reglas), `DomainIsolationTests` |
 
 ## 6 · Cierre
 
