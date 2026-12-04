@@ -6,7 +6,7 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-02
 - **Status:** done
-- **Total estimate:** ~25 min (3 tasks)
+- **Total estimate:** ~30 min (4 tasks)
 
 ## Goal
 
@@ -84,6 +84,18 @@ Technical decisions:
 - **Acceptance criteria:**
   - [x] The model says S8 is covered, and the only open threat is W10/P7 (#232).
   - [x] Status, decisions, pending items and history are updated.
+
+### [x] T4 — Review fixes (~5 min)
+
+- **Layer:** build · docs
+- **Files:** `scripts/check-workflow-expressions.test.mjs`, `scripts/README.md`, `docs/ia/pendientes.md`
+- **Depends on:** T3
+- **What to do:** fix the findings of the `revisor-ddd` review (no blockers).
+  1. **Tests for forms the logic reads but no test fixed:** the value on the next line, the flow form `{ run: … }`, a blank line and a comment inside the block, and `defaults: run:` (without an expression: accepted; with `working-directory: ${{ … }}`: reported, an accepted false positive).
+  2. **Limits of the guard, documented** in `scripts/README.md` and `pendientes.md`: a `with:` that is code (`actions/github-script`'s `script:`) and composite actions in `.github/actions/` are not checked. Neither exists today.
+- **Acceptance criteria:**
+  - [x] The 16 tests pass. They passed on the first run (characterization), so they were sabotaged: without the blank-line rule, the block test fails.
+  - [x] The limits are in the README and in `pendientes.md`.
 
 ## Global acceptance criteria
 

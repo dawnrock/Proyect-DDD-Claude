@@ -42,6 +42,27 @@ describe('Una expresión dentro de un «run:» se rechaza con su fichero y su l�
     assert.deepEqual(lines(findExpressionsInRun(text, 'ci.yml')), [4, 6]);
   });
 
+  test('con el valor en la línea siguiente o en una forma en línea ({ run: … })', () => {
+    const text = steps('      - run:', '          echo ${{ github.ref_name }}',
+      '      - { name: x, run: "echo ${{ github.head_ref }}" }');
+
+    assert.deepEqual(lines(findExpressionsInRun(text, 'ci.yml')), [5, 6]);
+  });
+
+  test('tras una línea en blanco o un comentario dentro del bloque, que siguen siendo parte del script', () => {
+    const text = steps('      - run: |', '          echo uno', '', '          # ${{ github.ref_name }}',
+      '          echo ${{ github.head_ref }}');
+
+    assert.deepEqual(lines(findExpressionsInRun(text, 'ci.yml')), [7, 8]);
+  });
+
+  test('en el «run:» de «defaults:», aunque no pase por la shell (un falso positivo, nunca un falso verde)', () => {
+    const text = ['defaults:', '  run:', '    shell: bash', '    working-directory: ${{ inputs.dir }}', 'jobs:']
+      .join('\n');
+
+    assert.deepEqual(lines(findExpressionsInRun(text, 'ci.yml')), [4]);
+  });
+
   test('en todas las líneas del bloque que la lleven', () => {
     const text = steps('      - run: |', '          echo ${{ github.ref_name }}', '          echo ok',
       '          echo ${{ secrets.TOKEN }}');
@@ -56,6 +77,13 @@ describe('Fuera de un «run:» la expresión se acepta', () => {
       '        run: echo "$BRANCH"', '      - uses: some/action@abc', '        with:',
       "          prompt: '${{ github.repository }}'", "      - if: ${{ contains(github.event.comment.body, 'x') }}",
       '        run: echo ok');
+
+    assert.deepEqual(findExpressionsInRun(text, 'ci.yml'), []);
+  });
+
+  test('en el «run:» de «defaults:» sin expresiones', () => {
+    const text = ['defaults:', '  run:', '    shell: bash', 'jobs:', '  build:', '    env:',
+      '      REF: ${{ github.ref_name }}'].join('\n');
 
     assert.deepEqual(findExpressionsInRun(text, 'ci.yml'), []);
   });

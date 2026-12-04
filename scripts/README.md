@@ -122,7 +122,12 @@ GitHub sustituye las expresiones antes de que la shell lea el script: un nombre 
 # o las variables que GitHub pone en todos los pasos: "$GITHUB_REF_NAME", "$GITHUB_REPOSITORY", "$GITHUB_RUN_ID"…
 ```
 
-La regla es simple a propósito: ninguna expresión dentro de un `run:`, aunque sea inofensiva (`${{ secrets.X }}`). En `env:`, `with:` e `if:` sí se aceptan, porque GitHub las evalúa sin pasar por la shell.
+La regla es simple a propósito: ninguna expresión dentro de un `run:`, aunque sea inofensiva (`${{ secrets.X }}`). En `env:`, `with:` e `if:` sí se aceptan, porque GitHub las evalúa sin pasar por la shell. El `run:` de `defaults:` también se comprueba: un `working-directory: ${{ … }}` ahí es un falso positivo, aceptado (nunca un falso verde).
+
+Límites (hoy no hay ninguno de los dos casos):
+
+- Un `with:` que **es código** no se comprueba, como el `script:` de `actions/github-script`: `${{ github.event.issue.title }}` ahí sería inyección de JavaScript. Si se añade, el valor va por `env:` y se lee con `process.env`.
+- Solo mira `.github/workflows/`. Las acciones compuestas (`.github/actions/*/action.yml`) no se comprueban.
 
 ```bash
 node scripts/check-workflow-expressions.mjs           # .github/workflows
