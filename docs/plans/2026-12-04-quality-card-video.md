@@ -42,10 +42,10 @@ A short video (~35 s) with the project's quality and security figures, built fro
 - **Acceptance criteria:**
   - [x] Two runs without changes to the repository give the same `data.json` (issue criterion: checked with `diff`); it fails with a clear message when a source is missing.
 
-### [ ] T2 — Script and storyboard (~10 min)
+### [x] T2 — Script and storyboard (~10 min)
 
 - **Acceptance criteria:**
-  - [ ] Every on-screen claim maps to a row of the table above; the OWASP frame says «analysed in the threat model», never that the project «complies with» the Top 10 (issue #194 rule).
+  - [x] Every on-screen claim maps to a row of the table above; the OWASP frame says «analysed in the threat model», never that the project «complies with» the Top 10 (issue #194 rule). 7 frames, about 35 s, no figure in the narration.
 
 ### [ ] T3 — Template and scenes (~30 min)
 
