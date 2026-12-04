@@ -88,13 +88,19 @@ Documento de trabajo (en español, como los del vídeo 1). Vídeo 2 de la serie 
 - scene: Sobre el centro, «Archivos del dominio y de la aplicación cambiados» y un contador que se queda en 0.
 - voiceover: Tres cambios grandes, y en el dominio y la aplicación, cero archivos cambiados.
 
-## Frame 14 — Las dos versiones
+## Frame 14 — Un puerto nuevo
+
+- duration: 11s
+- scene: En el borde derecho aparece una tarjeta nueva, «Telegram», que se enchufa a un enchufe nuevo de la aplicación, `SecurityAlerts`; el dominio sigue quieto.
+- voiceover: Y cuando hizo falta algo nuevo, avisar de ataques repetidos, bastó un puerto nuevo: la aplicación lo declara y Telegram se enchufa desde fuera.
+
+## Frame 15 — Las dos versiones
 
 - duration: 9s
 - scene: Las dos fotos del gancho vuelven, cada una con la etiqueta «Render», una al lado de la otra.
 - voiceover: Las dos versiones siguen desplegadas en Render: el monolito y el hexágono, una al lado de la otra.
 
-## Frame 15 — Cierre
+## Frame 16 — Cierre
 
 - duration: 5s
 - scene: La idea final en dos líneas sobre el hexágono quieto; después, fundido al fondo y el logo de monA Bank que se desvanece, como en el vídeo 1.

@@ -54,10 +54,14 @@ Tercero: la seguridad del navegador. De no tener política a una Content Securit
 
 Tres cambios grandes, y en el dominio y la aplicación, cero archivos cambiados.
 
-## 14 · Las dos versiones
+## 14 · Un puerto nuevo
+
+Y cuando hizo falta algo nuevo, avisar de ataques repetidos, bastó un puerto nuevo: la aplicación lo declara y Telegram se enchufa desde fuera.
+
+## 15 · Las dos versiones
 
 Las dos versiones siguen desplegadas en Render: el monolito y el hexágono, una al lado de la otra.
 
-## 15 · Cierre
+## 16 · Cierre
 
 Cambia el borde, no el centro.

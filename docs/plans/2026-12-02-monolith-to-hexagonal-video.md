@@ -31,6 +31,7 @@ Facts checked in the repository (internal, not for the video):
 | Phase 2 rules: every dependency points to the hexagon | `HexagonalArchitectureTests` |
 | Auth0, PostgreSQL on Neon and the CSP did not change a file of `domain` or `application` | merge diffs of PRs #154, #200-#203 and #216: 0 core files each |
 | Both versions are deployed on Render | #85, #86 (`docs/deploy/render.md`) |
+| A new need, alerting on repeated attacks, was one new output port in `application` plus an adapter | #232 (PR #248, ADR 0031): `application.SecurityAlerts` (interface) and `adapter.out.telegram.TelegramSecurityAlerts`; no file of `domain` changed |
 
 | Area | File | Change |
 | ---- | ---- | ------ |
@@ -54,7 +55,7 @@ Facts checked in the repository (internal, not for the video):
 - **Layer:** docs
 - **Files:** `monolito-a-hexagonal/guion.md`, `STORYBOARD.md`, `video.json`, `meta.json`, `hyperframes.json`
 - **Depends on:** —
-- **What to do:** 15 frames (part 1: hook, layers, the transfer in layers, the coupling, the inversion, the transfer in the hexagon, what did not change, the new rules; part 2: the edge moves, Auth0, PostgreSQL, CSP, the counter at 0, both versions on Render, closing), every claim from the table above.
+- **What to do:** 16 frames (part 1: hook, layers, the transfer in layers, the coupling, the inversion, the transfer in the hexagon, what did not change, the new rules; part 2: the edge moves, Auth0, PostgreSQL, CSP, the counter at 0, a new port for the security alerts (added on 2026-12-04, after reviewing the project's updates), both versions on Render, closing), every claim from the table above.
 - **Acceptance criteria:**
   - [x] No class, number or claim that is not in the evidence table; no demo data, no PR numbers. The phase-2 input port shown is `CheckingAccountCommands`, the one of the `v2-hexagonal` tag (today split by use case, #174). `guion.md` is generated from the storyboard's voiceovers.
 
@@ -65,7 +66,7 @@ Facts checked in the repository (internal, not for the video):
 - **Depends on:** T1, T2
 - **What to do:** one `create_speech` call with `heygen-voice.mjs --text`, then `--split`, `final-voice.mjs --cuts voice-cuts-heygen.json` and a Whisper check of the technical words.
 - **Acceptance criteria:**
-  - [ ] 15 blocks; the transcription recognises the technical terms.
+  - [ ] 16 blocks; the transcription recognises the technical terms.
 
 ### [ ] T4 — Stage and scenes (~40 min)
 
