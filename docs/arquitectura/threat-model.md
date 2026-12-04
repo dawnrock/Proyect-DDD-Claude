@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-02 (#243)
+- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-04 (#244)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -186,7 +186,7 @@ Letters:
 | S2 | **T** A vulnerable or compromised dependency | Dependabot every Monday (Maven and Actions), merged with the user's "yes"; `dependency-review` fails a PR that adds a high or critical vulnerability; static analysis with Find Security Bugs | covered | #204, ADR 0020, #205 |
 | S3 | **I** A pull request leaks repository secrets | Per-job `permissions` (read-only by default); secrets are not given to Dependabot's PRs, and `claude-code-review` skips them | covered | `.github/workflows/*.yml` |
 | S4 | **E** Text that mentions `@claude` runs the agent with write access (prompt injection from an issue, a PR comment or a review) | `claude.yml` runs on an `@claude` mention in an issue (opened or assigned), an issue or PR comment, or a review. The workflow token is read-only (`contents`, `pull-requests`, `issues`, `actions: read`). `id-token: write` lets the action obtain its own GitHub App token through OIDC, whose scope is the Claude app's (likely with write access; not checked here). It relies on the action's default check that the author has write access to the repository (`allowed_non_write_users` is not set) | covered / accepted | `claude.yml` |
-| S8 | **T/I** Script injection in the CI: `${{ github.ref_name }}` and `${{ github.repository }}` are interpolated inside a `run:` script of the Telegram step, which holds the Telegram secrets | A branch name with shell metacharacters could run commands in that step. It needs write access to push the branch, and the step only runs on `failure()` of a push to a phase branch. Low risk, but the fix is small: pass the values through `env:` | **open** (#244) | `ci.yml` (Telegram step) |
+| S8 | **T/I** Script injection in the CI: a GitHub expression (`${{ github.ref_name }}`, an issue title, a PR body) written inside a `run:` script, which GitHub expands before the shell reads it; the Telegram step holds the Telegram secrets | No `run:` contains a `${{ }}` expression: values reach the script through `env:` or GitHub's default variables (`$GITHUB_REF_NAME`…), quoted, so the shell reads them as text. `check-workflow-expressions.mjs`, a step of the `verify` job, fails a PR that adds one | covered | #244, `ci.yml` (Telegram step), `scripts/check-workflow-expressions.mjs` |
 | S5 | **T** Swagger UI loaded from a CDN is altered | A pinned version with SRI hashes, and its own CSP. It still runs a third-party script in the web origin | accepted | #111, ADR 0025, `static/api-docs/index.html`; `pendientes.md` «Swagger UI» |
 | S6 | **T** Code copied by hand (Motion, Sora) or tools pinned in `ci.yml` miss security updates | Updated by hand; Dependabot does not see them | accepted | `pendientes.md` «Dependabot» |
 | S7 | **T** The Docker base images change under the build | Floating tags (`maven:3.9-eclipse-temurin-21`, `eclipse-temurin:21-jre`) that pull the latest patch on every build | accepted (#204 decision) | `Dockerfile`, `decisiones.md` «Dependency updates» |
@@ -238,6 +238,5 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 | Threat | Rows | Follow-up |
 | ------ | ---- | --------- |
 | No security event log or alerting: sign-ins, failures, lockouts, linkings and admin actions are not recorded as events, and nobody is alerted | W10, P7 | #232 (already open) |
-| Script injection in the CI's Telegram step | S8 | #244 |
 
 New open threats get their own issue, created with the user's "yes".
