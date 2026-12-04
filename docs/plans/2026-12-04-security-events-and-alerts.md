@@ -91,7 +91,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   - [x] `TelegramSecurityAlertsTests`: sends chat id and text to `/bot<token>/sendMessage`; a 500 and a refused connection neither throw nor write the token to the log; not configured → no request.
   - [x] The broken rule fails and, once reverted, `HexagonalArchitectureTests` passes (noted in the commit).
 
-### [ ] T3 — Common format without personal data (~10 min)
+### [x] T3 — Common format without personal data (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `adapter/in/SecurityEvent.java`, `OriginPseudonym.java`, `SecurityEvents.java`, `SecurityEventsTests.java`
@@ -99,8 +99,8 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **What to do:**
   1. Enum with the eight types; pseudonym over `LimitKeys`; `SecurityEvents.record(type, ip, reason)` writes one `WARN` line to the logger `security`.
 - **Acceptance criteria:**
-  - [ ] The line has the exact format, exactly once, without the IP; the same IP (or /64) gives the same origin, another IP another one, and another start (key) another one.
-  - [ ] A reason with line breaks or longer than 64 characters is cleaned.
+  - [x] The line has the exact format, exactly once, without the IP; the same IP (or /64) gives the same origin, another IP another one, and another start (key) another one.
+  - [x] A reason with line breaks or longer than 64 characters is cleaned.
 
 ### [ ] T4 — Threshold and window (~10 min)
 
