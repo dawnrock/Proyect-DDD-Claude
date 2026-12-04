@@ -1,0 +1,40 @@
+<template>
+  <!-- Ficha de calidad (#194) · fotograma 7 · Cierre, como en los vídeos 1 y 2: la idea palabra a palabra mientras rompe la música; después, fundido al fondo y el logo de monA Bank que se desvanece. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f07-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .f07-idea { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    #f07-line-1 { left: 960px; top: 440px; }
+    #f07-line-2 { left: 960px; top: 520px; }
+    .f07-word { display: inline-block; margin: 0 0.12em; }
+    .f07-accent { color: var(--mona-rise); }
+    #f07-backdrop { position: absolute; inset: 0; background: var(--mona-ground); }
+    #f07-logo-place { left: 960px; top: 520px; }
+    #f07-logo { display: block; width: 640px; }
+  </style>
+  <div id="root" data-composition-id="f07" data-width="1920" data-height="1080">
+    <div id="f07-line-1" class="f07-at f07-idea"><span class="f07-word">Calidad</span><span class="f07-word">que</span><span class="f07-word">se</span><span class="f07-word">mide,</span></div>
+    <div id="f07-line-2" class="f07-at f07-idea"><span class="f07-word">no</span><span class="f07-word">que</span><span class="f07-word">se</span><span class="f07-word f07-accent">promete.</span></div>
+    <div id="f07-backdrop"></div>
+    <div id="f07-logo-place" class="f07-at" data-hold="true"><img id="f07-logo" src="assets/brand/logo-stacked.svg" alt="monA Bank" /></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":37.796,"frames":{"1":{"start":0,"end":3.2},"2":{"start":3.55,"end":8.478},"3":{"start":8.828,"end":14.012},"4":{"start":14.362,"end":20.826},"5":{"start":21.176,"end":26.147},"6":{"start":26.497,"end":29.121},"7":{"start":29.471,"end":31.796}}}; /* timing:end */
+    const D = T.frames[7].end - T.frames[7].start;
+    const slot = T.total - T.frames[7].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // La idea, palabra a palabra con la voz.
+    tl.fromTo(".f07-word", { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: D / 9 }, 0.05);
+
+    // Acabada la frase, todo se funde al fondo (también el logo de la esquina) y aparece el logo en el centro.
+    tl.fromTo("#f07-backdrop", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.inOut" }, D + 1.2);
+    tl.to([".f07-idea"], { opacity: 0, filter: "blur(6px)", duration: 0.8, ease: "power2.in" }, D + 1.2);
+    tl.fromTo("#f07-logo", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 1.6, ease: "power2.out" }, D + 2.2);
+    // El logo se desvanece con la música hasta el último fotograma.
+    tl.to("#f07-logo", { opacity: 0, duration: 2.5, ease: "power2.inOut" }, slot - 2.6);
+
+    window.__timelines["f07"] = tl;
+  </script>
+</template>

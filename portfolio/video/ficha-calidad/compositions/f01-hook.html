@@ -1,0 +1,39 @@
+<template>
+  <!-- Ficha de calidad (#194) · fotograma 1. El gancho. Las cifras salen de DATA (collect.mjs). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .c-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .c-num { font-family: var(--mona-display); font-weight: 700; font-size: 150px; line-height: 1; color: var(--mona-rise); }
+    .c-label { font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink-2); }
+    .c-title { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .c-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    .c-chip { display: inline-block; padding: 12px 36px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink); }
+    .c-chip.mona-slant-rise { color: var(--mona-on-accent); }
+
+  </style>
+  <div id="root" data-composition-id="f01" data-width="1920" data-height="1080">
+    <div id="f01-title" class="c-at c-title" style="left:960px;top:440px;font-size:84px">monA Bank en cifras</div>
+    <div id="f01-sub" class="c-at c-texture" style="left:960px;top:560px">sacadas del propio repositorio</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":37.796,"frames":{"1":{"start":0,"end":3.2},"2":{"start":3.55,"end":8.478},"3":{"start":8.828,"end":14.012},"4":{"start":14.362,"end":20.826},"5":{"start":21.176,"end":26.147},"6":{"start":26.497,"end":29.121},"7":{"start":29.471,"end":31.796}}}; /* timing:end */
+    /* data:begin */ const DATA = {"tests":1824,"archRules":25,"pmdBaseline":0,"findSecurityBugs":true,"owasp":[{"id":"A01","name":"Broken access control","applies":true},{"id":"A02","name":"Cryptographic failures","applies":true},{"id":"A03","name":"Injection","applies":true},{"id":"A04","name":"Insecure design","applies":true},{"id":"A05","name":"Security misconfiguration","applies":true},{"id":"A06","name":"Vulnerable and outdated components","applies":true},{"id":"A07","name":"Identification and authentication failures","applies":true},{"id":"A08","name":"Software and data integrity failures","applies":true},{"id":"A09","name":"Security logging and monitoring failures","applies":true},{"id":"A10","name":"Server-side request forgery","applies":false}],"apiVersion":"2.5.1","languages":["ca","en","es","eu"],"adrs":30,"closedIssues":100,"mergedPrs":143,"java":"21","springBoot":"4.2.0"}; /* data:end */
+    const D = T.frames[1].end - T.frames[1].start;
+    const tl = gsap.timeline({ paused: true });
+    function show(selector, time) {
+      tl.fromTo(selector, { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, time);
+    }
+    // Una cifra que cuenta hacia arriba hasta su valor, con separador de miles a la española.
+    function count(selector, value, time) {
+      const el = document.querySelector(selector);
+      const state = { v: 0 };
+      show(selector, time);
+      tl.fromTo(state, { v: 0 }, { v: value, duration: 1.0, ease: "power2.out",
+        onUpdate: () => { el.textContent = Math.round(state.v).toLocaleString("es-ES"); } }, time);
+    }
+    show("#f01-title", 0.05);
+    show("#f01-sub", 0.45 * D);
+    tl.to("#root > *", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.1);
+    window.__timelines["f01"] = tl;
+  </script>
+</template>

@@ -47,20 +47,20 @@ A short video (~35 s) with the project's quality and security figures, built fro
 - **Acceptance criteria:**
   - [x] Every on-screen claim maps to a row of the table above; the OWASP frame says «analysed in the threat model», never that the project «complies with» the Top 10 (issue #194 rule). 7 frames, about 35 s, no figure in the narration.
 
-### [ ] T3 — Template and scenes (~30 min)
+### [x] T3 — Template and scenes (~30 min)
 
 - **Acceptance criteria:**
-  - [ ] `hyperframes check` without errors; figures counted up from `DATA`; key frames reviewed with snapshots.
+  - [x] `hyperframes check` without errors; figures counted up from `DATA`; key frames reviewed with snapshots (the OWASP list became one column and the contract block moved left, so nothing leaves the frame or overlaps).
 
-### [ ] T4 — Draft render with the draft voice (~10 min)
-
-- **Acceptance criteria:**
-  - [ ] Draft MP4 1920×1080 shared with the user; labelled as draft.
-
-### [ ] T5 — Docs of part 1 (~5 min)
+### [x] T4 — Draft render with the draft voice (~10 min)
 
 - **Acceptance criteria:**
-  - [ ] `docs/ia/*` say #194 waits for January's voice; the PR says «Refs #194», not «Closes».
+  - [x] Draft MP4 1920×1080 (0:38) shared with the user; labelled as draft.
+
+### [x] T5 — Docs of part 1 (~5 min)
+
+- **Acceptance criteria:**
+  - [x] `docs/ia/*` say #194 waits for January's voice; the PR says «Refs #194», not «Closes».
 
 ### [ ] T6 — Part 2 (January): HeyGen voice and final render
 
