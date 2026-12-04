@@ -16,7 +16,11 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.web.servlet.LocaleResolver;
 
+import com.dawnrock.ddd.adapter.in.AuthProperties;
+import com.dawnrock.ddd.adapter.in.ClientIpResolver;
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.SecurityEvent;
+import com.dawnrock.ddd.adapter.in.SecurityEvents;
 import com.dawnrock.ddd.application.ForbiddenOperationException;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -32,6 +36,10 @@ import jakarta.servlet.http.HttpServletResponse;
  * <p>Sin token, el 401 dice dónde pedirlo: a la propia API con la autenticación local y a Auth0 sin ella (#199). Una
  * identidad de Auth0 sin vincular recibe un aviso que explica cómo vincularla; si no se pueden leer las claves de
  * Auth0, 503 ({@link Auth0UnavailableException}).
+ *
+ * <p>Un token no válido o de una identidad sin vincular deja el evento de seguridad {@code API_TOKEN_REJECTED}, y una
+ * operación sin el rol, {@code API_ACCESS_DENIED} (#232, ADR 0031). Sin token no: cualquier rastreador lo provoca. Lo
+ * importa {@link ApiSecurityConfig} como bean.
  */
 final class ApiErrorResponses implements AuthenticationEntryPoint, AccessDeniedHandler {
 
@@ -48,11 +56,16 @@ final class ApiErrorResponses implements AuthenticationEntryPoint, AccessDeniedH
     private final ErrorMessages messages;
     private final LocaleResolver locales;
     private final String missingTokenDetail;
+    private final SecurityEvents events;
+    private final ClientIpResolver clientIps;
 
-    ApiErrorResponses(ErrorMessages messages, LocaleResolver locales, boolean localAuthentication) {
+    ApiErrorResponses(ErrorMessages messages, LocaleResolver locales, AuthProperties auth, SecurityEvents events,
+                      ClientIpResolver clientIps) {
         this.messages = messages;
         this.locales = locales;
-        this.missingTokenDetail = localAuthentication ? MISSING_TOKEN_DETAIL : MISSING_AUTH0_TOKEN_DETAIL;
+        this.missingTokenDetail = auth.local() ? MISSING_TOKEN_DETAIL : MISSING_AUTH0_TOKEN_DETAIL;
+        this.events = events;
+        this.clientIps = clientIps;
     }
 
     /** Sin autenticar: sin token, con uno no válido o de una identidad sin vincular (401), o Auth0 caído (503). */
@@ -71,6 +84,8 @@ final class ApiErrorResponses implements AuthenticationEntryPoint, AccessDeniedH
             writeProblem(response, HttpStatus.UNAUTHORIZED, title,
                     messages.text(locale, unlinked ? UNLINKED_DETAIL : INVALID_TOKEN_DETAIL),
                     unlinked ? "auth.unlinked-identity" : "auth.invalid-token");
+            events.record(SecurityEvent.API_TOKEN_REJECTED, clientIps.resolve(request),
+                    unlinked ? "unlinked-identity" : "invalid-token");
         } else {
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
             writeProblem(response, HttpStatus.UNAUTHORIZED, title, messages.text(locale, missingTokenDetail),
@@ -87,6 +102,7 @@ final class ApiErrorResponses implements AuthenticationEntryPoint, AccessDeniedH
                 ? ForbiddenOperationException.regenerateAccountNumber() : ForbiddenOperationException.openAccounts();
         writeProblem(response, HttpStatus.FORBIDDEN, messages.text(locale, RestExceptionHandler.FORBIDDEN_TITLE),
                 messages.of(operation, locale), operation.messageCode());
+        events.record(SecurityEvent.API_ACCESS_DENIED, clientIps.resolve(request), operation.messageCode());
     }
 
     /**

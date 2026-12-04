@@ -160,7 +160,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   - [x] `OAuth2LoginFailureHandlerTests`: one event with the code, without e-mail, `sub` or message; unlinked leaves none. `WebSecurityConfigOAuth2Tests` adapted.
   - [x] `ExternalIdentityLinkingTests`: one event with its reason for wrong password, disabled account and already linked.
 
-### [ ] T9 — `API_TOKEN_REJECTED` and `API_ACCESS_DENIED` (~10 min)
+### [x] T9 — `API_TOKEN_REJECTED` and `API_ACCESS_DENIED` (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `rest/ApiErrorResponses.java`, `rest/ApiSecurityConfig.java`, `ApiSecurityTests`, `ApiAuth0TokensTests`, `ApiAuth0UnavailableTests`
@@ -168,8 +168,8 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **What to do:**
   1. Emit after choosing the answer; status, headers and body do not change.
 - **Acceptance criteria:**
-  - [ ] Invalid token, unlinked identity and missing role leave one event each, without the token or the URL; no token and 503 leave none.
-  - [ ] The existing assertions on the answers pass unchanged.
+  - [x] Invalid token, unlinked identity and missing role leave one event each, without the token or the URL; no token and 503 leave none.
+  - [x] The existing assertions on the answers pass unchanged.
 
 ### [ ] T10 — `OPERATION_FORBIDDEN` (~5 min)
 

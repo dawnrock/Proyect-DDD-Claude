@@ -27,12 +27,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtIss
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
-import org.springframework.web.servlet.LocaleResolver;
 
 import com.dawnrock.ddd.adapter.in.Auth0Properties;
 import com.dawnrock.ddd.adapter.in.AuthProperties;
 import com.dawnrock.ddd.adapter.in.ContentSecurityPolicies;
-import com.dawnrock.ddd.adapter.in.ErrorMessages;
 
 import com.nimbusds.jose.RemoteKeySourceException;
 
@@ -55,7 +53,7 @@ import com.nimbusds.jose.RemoteKeySourceException;
  * de Auth0 sin vincular recibe 401; si no se pueden leer las claves de Auth0, 503. Las respuestas de error, en el
  * idioma de la petición, las escribe {@link ApiErrorResponses}.
  */
-@Import(JwtSupport.class)
+@Import({JwtSupport.class, ApiErrorResponses.class})
 @Configuration
 public class ApiSecurityConfig {
 
@@ -66,8 +64,8 @@ public class ApiSecurityConfig {
                                            Auth0Properties auth0Properties,
                                            @Qualifier(Auth0ApiTokensConfig.DECODER)
                                            ObjectProvider<JwtDecoder> auth0Decoder,
-                                           ObjectProvider<Auth0AccessTokens> auth0Tokens, ErrorMessages messages,
-                                           LocaleResolver locales) throws Exception {
+                                           ObjectProvider<Auth0AccessTokens> auth0Tokens,
+                                           ApiErrorResponses errors) throws Exception {
         Map<String, AuthenticationManager> managers = new HashMap<>();
         if (authProperties.local()) {
             // Sin autenticación local (#199 en prod) los tokens propios no se emiten ni se aceptan
@@ -78,8 +76,8 @@ public class ApiSecurityConfig {
             trust(managers, auth0Properties.issuerUri(),
                     manager(reachable(auth0), auth0Tokens.getObject()));
         }
-        // 401, 403 y 503 en el idioma de la petición y con su código (#224)
-        ApiErrorResponses errors = new ApiErrorResponses(messages, locales, authProperties.local());
+        // 401, 403 y 503 en el idioma de la petición y con su código (#224), y sus eventos de seguridad (#232):
+        // los escribe ApiErrorResponses
         return http
                 .securityMatcher("/api/**")
                 .authorizeHttpRequests(requests -> requests
