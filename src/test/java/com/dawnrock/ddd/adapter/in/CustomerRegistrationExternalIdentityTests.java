@@ -68,6 +68,7 @@ class CustomerRegistrationExternalIdentityTests {
         limit = new SignUpLimit(limits, NOW_CLOCK);
         fixture = ApplicationServicesFixture.builder().accounts(accounts).build();
         return new CustomerRegistration(fixture.accountOpeningService(), fixture.queryService(), users, encoder, limit,
+                SecurityEventsFixture.withoutAlerts(),
                 externalIdentities, NOW_CLOCK, new AuthProperties(true));
     }
 

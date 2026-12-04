@@ -137,7 +137,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   - [x] The failure that reaches the limit leaves one event, later rejections none, and a simultaneous burst exactly one.
   - [x] A new lock after the previous one expires leaves another event; the log contains neither the user nor the IP.
 
-### [ ] T7 — `SIGN_UP_REJECTED` and `SIGN_UP_PROBING_LOCKED` (~10 min)
+### [x] T7 — `SIGN_UP_REJECTED` and `SIGN_UP_PROBING_LOCKED` (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `SignUpLimit.java` (`recordFailure` answers whether it just filled the window), `CustomerRegistration.java`, `web/SignUpController.java`, their tests
@@ -145,8 +145,8 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **What to do:**
   1. Emit at the rejection in `reserveAndOpen`, at the probing lock and at the step 1 check.
 - **Acceptance criteria:**
-  - [ ] Each rejected attempt leaves one event and a sign-up that fails for another reason none.
-  - [ ] The 10th revealing failure leaves one `SIGN_UP_PROBING_LOCKED`; no document, user name, e-mail or IP in the log.
+  - [x] Each rejected attempt leaves one event and a sign-up that fails for another reason none.
+  - [x] The 10th revealing failure leaves one `SIGN_UP_PROBING_LOCKED`; no document, user name, e-mail or IP in the log.
 
 ### [ ] T8 — `AUTH0_LOGIN_FAILED` and `IDENTITY_LINK_FAILED` (~10 min)
 

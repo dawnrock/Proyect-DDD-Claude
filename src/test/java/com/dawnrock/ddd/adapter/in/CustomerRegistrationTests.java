@@ -72,7 +72,7 @@ class CustomerRegistrationTests {
         ApplicationServicesFixture fixture = ApplicationServicesFixture.builder().accounts(accounts).build();
         service = fixture.queryService();
         opening = fixture.accountOpeningService();
-        return new CustomerRegistration(opening, service, manager, encoder, limit,
+        return new CustomerRegistration(opening, service, manager, encoder, limit, SecurityEventsFixture.withoutAlerts(),
                 new InMemoryExternalIdentities(manager::userExists), Clock.systemUTC(), new AuthProperties(true));
     }
 

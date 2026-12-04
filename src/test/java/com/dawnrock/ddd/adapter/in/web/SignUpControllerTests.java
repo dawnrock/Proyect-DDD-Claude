@@ -27,6 +27,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -679,6 +682,20 @@ class SignUpControllerTests {
 
             verify(signUpLimit, never()).tryReserve(any());
             verifyNoInteractions(registration);
+        }
+
+        @Test
+        @ExtendWith(OutputCaptureExtension.class)
+        @DisplayName("Con el límite lleno, enviar el paso 1 deja un evento SIGN_UP_REJECTED sin la IP; solo mirarlo, ninguno (#232)")
+        void withTheLimitFullSubmittingStep1LeavesOneEvent(CapturedOutput output) throws Exception {
+            when(signUpLimit.lockedFor("198.51.100.40")).thenReturn(Optional.of(Duration.ofSeconds(30)));
+
+            mvc.perform(get("/signup").with(from("198.51.100.40"))).andExpect(status().isOk());
+            mvc.perform(validStep1(post("/signup")).with(from("198.51.100.40"))).andExpect(status().isOk());
+
+            assertThat(output.getAll().lines().filter(line -> line.contains("event=SIGN_UP_REJECTED ")).count())
+                    .isEqualTo(1);
+            assertThat(output.getAll()).contains("reason=limit-reached").doesNotContain("198.51.100.40");
         }
 
         @Test

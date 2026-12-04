@@ -33,4 +33,10 @@ public class SecurityEventsSupport {
         return new SecurityEvents(origins, properties, alerts.getIfAvailable(() -> (type, count, window) -> { }),
                 clock.getIfAvailable(Clock::systemUTC));
     }
+
+    /** La comprobación del límite de altas del paso 1 de la web, que registra los intentos rechazados. */
+    @Bean
+    public SignUpLimitCheck signUpLimitCheck(SignUpLimit limit, SecurityEvents events) {
+        return new SignUpLimitCheck(limit, events);
+    }
 }
