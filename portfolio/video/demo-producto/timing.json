@@ -1,0 +1,72 @@
+{
+  "source": "draft",
+  "voice": "Kokoro ef_dora",
+  "speed": 1,
+  "gapSeconds": 0.35,
+  "totalSeconds": 83.806,
+  "frames": [
+    {
+      "frame": 1,
+      "title": "Intro",
+      "start": 0,
+      "end": 2.432,
+      "words": 8
+    },
+    {
+      "frame": 2,
+      "title": "Idiomas",
+      "start": 9,
+      "end": 13.245,
+      "words": 14
+    },
+    {
+      "frame": 3,
+      "title": "Auth0",
+      "start": 19,
+      "end": 25.123,
+      "words": 19
+    },
+    {
+      "frame": 4,
+      "title": "La cuenta",
+      "start": 27.5,
+      "end": 31.639,
+      "words": 13
+    },
+    {
+      "frame": 5,
+      "title": "Ingreso y retirada",
+      "start": 36,
+      "end": 39.947,
+      "words": 12
+    },
+    {
+      "frame": 6,
+      "title": "Retirada rechazada",
+      "start": 48,
+      "end": 52.864,
+      "words": 16
+    },
+    {
+      "frame": 7,
+      "title": "Transferencia",
+      "start": 56,
+      "end": 60.352,
+      "words": 12
+    },
+    {
+      "frame": 8,
+      "title": "Otra cuenta e idiomas",
+      "start": 65.5,
+      "end": 70.321,
+      "words": 16
+    },
+    {
+      "frame": 9,
+      "title": "Cierre",
+      "start": 80,
+      "end": 83.456,
+      "words": 9
+    }
+  ]
+}

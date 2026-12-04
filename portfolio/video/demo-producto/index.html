@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Demo de producto · monA Bank</title>
+    <link rel="stylesheet" href="assets/brand/brand.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--mona-ground); }
+      #ground { position: absolute; inset: 0; background: var(--mona-ground); }
+    </style>
+  </head>
+  <body>
+    <!--
+      Vídeo 3 de portfolio (#192): la demo de producto. Lo escribe scenes.mjs; los tiempos, sync-timing.mjs desde
+      timing.json. Los clips (clips/, fuera de git) los graba capture.mjs.
+    -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="91.456" data-width="1920" data-height="1080">
+      <div id="ground"></div>
+      <div
+        id="stage"
+        data-composition-id="stage"
+        data-composition-src="compositions/stage.html"
+        data-start="0"
+        data-duration="91.456"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f01"
+        data-composition-id="f01"
+        data-composition-src="compositions/f01-intro.html"
+        data-start="0"
+        data-duration="9"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f02"
+        data-composition-id="f02"
+        data-composition-src="compositions/f02-languages.html"
+        data-start="9"
+        data-duration="10"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f03"
+        data-composition-id="f03"
+        data-composition-src="compositions/f03-auth0.html"
+        data-start="19"
+        data-duration="8.5"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f04"
+        data-composition-id="f04"
+        data-composition-src="compositions/f04-account.html"
+        data-start="27.5"
+        data-duration="8.5"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f05"
+        data-composition-id="f05"
+        data-composition-src="compositions/f05-deposit-withdrawal.html"
+        data-start="36"
+        data-duration="12"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f06"
+        data-composition-id="f06"
+        data-composition-src="compositions/f06-rejected.html"
+        data-start="48"
+        data-duration="8"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f07"
+        data-composition-id="f07"
+        data-composition-src="compositions/f07-transfer.html"
+        data-start="56"
+        data-duration="9.5"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f08"
+        data-composition-id="f08"
+        data-composition-src="compositions/f08-another-languages.html"
+        data-start="65.5"
+        data-duration="14.5"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f09"
+        data-composition-id="f09"
+        data-composition-src="compositions/f09-closing.html"
+        data-start="80"
+        data-duration="11.456"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="captions"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="91.456"
+        data-track-index="3"
+        data-track-kind="captions"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

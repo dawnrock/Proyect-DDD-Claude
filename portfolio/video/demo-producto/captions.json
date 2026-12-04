@@ -1,0 +1,212 @@
+[
+  {
+    "frame": 1,
+    "text": "Esto es monA Bank,",
+    "start": 0.15,
+    "end": 1.013,
+    "id": "cap-001"
+  },
+  {
+    "frame": 1,
+    "text": "en producción en Render.",
+    "start": 1.013,
+    "end": 2.432,
+    "id": "cap-002"
+  },
+  {
+    "frame": 2,
+    "text": "La web habla el idioma",
+    "start": 9,
+    "end": 10.135,
+    "id": "cap-003"
+  },
+  {
+    "frame": 2,
+    "text": "de quien la usa:",
+    "start": 10.135,
+    "end": 10.954,
+    "id": "cap-004"
+  },
+  {
+    "frame": 2,
+    "text": "español,",
+    "start": 10.954,
+    "end": 11.67,
+    "id": "cap-005"
+  },
+  {
+    "frame": 2,
+    "text": "inglés,",
+    "start": 11.67,
+    "end": 12.15,
+    "id": "cap-006"
+  },
+  {
+    "frame": 2,
+    "text": "catalán y euskera.",
+    "start": 12.15,
+    "end": 13.245,
+    "id": "cap-007"
+  },
+  {
+    "frame": 3,
+    "text": "Para hacerse cliente o entrar,",
+    "start": 19,
+    "end": 20.774,
+    "id": "cap-008"
+  },
+  {
+    "frame": 3,
+    "text": "la identidad la pone Auth0,",
+    "start": 20.774,
+    "end": 22.612,
+    "id": "cap-009"
+  },
+  {
+    "frame": 3,
+    "text": "y el alta solo sigue",
+    "start": 22.612,
+    "end": 23.669,
+    "id": "cap-010"
+  },
+  {
+    "frame": 3,
+    "text": "con el correo confirmado.",
+    "start": 23.669,
+    "end": 25.123,
+    "id": "cap-011"
+  },
+  {
+    "frame": 4,
+    "text": "Dentro,",
+    "start": 27.5,
+    "end": 29.484,
+    "id": "cap-012"
+  },
+  {
+    "frame": 4,
+    "text": "cada cliente ve su cuenta:",
+    "start": 29.484,
+    "end": 29.784,
+    "id": "cap-013"
+  },
+  {
+    "frame": 4,
+    "text": "el IBAN,",
+    "start": 29.784,
+    "end": 30.209,
+    "id": "cap-014"
+  },
+  {
+    "frame": 4,
+    "text": "el saldo y su segmento.",
+    "start": 30.209,
+    "end": 31.639,
+    "id": "cap-015"
+  },
+  {
+    "frame": 5,
+    "text": "Puede ingresar y retirar dinero,",
+    "start": 36,
+    "end": 37.895,
+    "id": "cap-016"
+  },
+  {
+    "frame": 5,
+    "text": "y cada movimiento queda",
+    "start": 37.895,
+    "end": 39.102,
+    "id": "cap-017"
+  },
+  {
+    "frame": 5,
+    "text": "en su historial.",
+    "start": 39.102,
+    "end": 39.947,
+    "id": "cap-018"
+  },
+  {
+    "frame": 6,
+    "text": "Si una retirada rompe",
+    "start": 48,
+    "end": 49.221,
+    "id": "cap-019"
+  },
+  {
+    "frame": 6,
+    "text": "una regla del negocio,",
+    "start": 49.221,
+    "end": 50.509,
+    "id": "cap-020"
+  },
+  {
+    "frame": 6,
+    "text": "el dominio la rechaza",
+    "start": 50.509,
+    "end": 51.794,
+    "id": "cap-021"
+  },
+  {
+    "frame": 6,
+    "text": "y explica por qué.",
+    "start": 51.794,
+    "end": 52.864,
+    "id": "cap-022"
+  },
+  {
+    "frame": 7,
+    "text": "Las transferencias mueven el dinero entre",
+    "start": 56,
+    "end": 58.41,
+    "id": "cap-023"
+  },
+  {
+    "frame": 7,
+    "text": "dos cuentas en una sola operación.",
+    "start": 58.41,
+    "end": 60.352,
+    "id": "cap-024"
+  },
+  {
+    "frame": 8,
+    "text": "Puede abrir otra cuenta,",
+    "start": 65.5,
+    "end": 66.91,
+    "id": "cap-025"
+  },
+  {
+    "frame": 8,
+    "text": "y los importes y las fechas",
+    "start": 66.91,
+    "end": 68.411,
+    "id": "cap-026"
+  },
+  {
+    "frame": 8,
+    "text": "siguen el formato de cada idioma.",
+    "start": 68.411,
+    "end": 70.321,
+    "id": "cap-027"
+  },
+  {
+    "frame": 9,
+    "text": "monA Bank:",
+    "start": 80,
+    "end": 80.635,
+    "id": "cap-028"
+  },
+  {
+    "frame": 9,
+    "text": "hecho con DDD,",
+    "start": 80.635,
+    "end": 81.481,
+    "id": "cap-029"
+  },
+  {
+    "frame": 9,
+    "text": "arquitectura hexagonal y Auth0.",
+    "start": 81.481,
+    "end": 83.456,
+    "id": "cap-030"
+  }
+]

@@ -1,0 +1,21 @@
+<template>
+  <!-- Demo de producto (#192) · fotograma 8: el clip clips/08-another-languages.mp4 de capture.mjs dentro de la ventana. Lo escribe scenes.mjs. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .d-window { position: absolute; left: 211px; top: 70px; width: 1498px; height: 842px;
+      border: 2px solid var(--mona-line-strong); background: var(--mona-ground); overflow: hidden; }
+    .d-window video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="f08" data-width="1920" data-height="1080">
+    <div id="f08-window" class="d-window" data-layout-ignore>
+      <video id="f08-clip" class="clip" src="clips/08-another-languages.mp4" muted playsinline data-start="0" data-duration="14.5" data-track-index="0"></video>
+    </div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":91.456,"frames":{"1":{"start":0,"end":2.432},"2":{"start":9,"end":13.245},"3":{"start":19,"end":25.123},"4":{"start":27.5,"end":31.639},"5":{"start":36,"end":39.947},"6":{"start":48,"end":52.864},"7":{"start":56,"end":60.352},"8":{"start":65.5,"end":70.321},"9":{"start":80,"end":83.456}}}; /* timing:end */
+    const tl = gsap.timeline({ paused: true });
+    // Un fundido corto entre clips
+    tl.fromTo("#f08-window", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0);
+    window.__timelines["f08"] = tl;
+  </script>
+</template>

@@ -1,0 +1,24 @@
+<template>
+  <!-- Escena base de la demo de producto (#192): la etiqueta que dice dónde se grabó cada tramo (Render o local). Lo escribe scenes.mjs. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .st-tag { position: absolute; left: 960px; top: 36px; transform: translate(-50%, -50%); white-space: nowrap;
+      font-family: var(--mona-text); font-weight: 600; font-size: 28px; color: var(--mona-ink-2); }
+    .st-dot { display: inline-block; width: 12px; height: 12px; margin-right: 12px; border-radius: 50%; background: var(--mona-rise); }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1920" data-height="1080">
+    <div id="st-render" class="st-tag"><span class="st-dot"></span>En producción · Render</div>
+    <div id="st-local" class="st-tag" style="opacity:0"><span class="st-dot" style="background:var(--mona-ink-3)"></span>En local · perfil demo · el mismo código</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":91.456,"frames":{"1":{"start":0,"end":2.432},"2":{"start":9,"end":13.245},"3":{"start":19,"end":25.123},"4":{"start":27.5,"end":31.639},"5":{"start":36,"end":39.947},"6":{"start":48,"end":52.864},"7":{"start":56,"end":60.352},"8":{"start":65.5,"end":70.321},"9":{"start":80,"end":83.456}}}; /* timing:end */
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#st-render", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.2);
+    if (T.frames[4]) {
+      tl.to("#st-render", { opacity: 0, duration: 0.3 }, T.frames[4].start);
+      tl.fromTo("#st-local", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T.frames[4].start + 0.2);
+    }
+    if (T.frames[9]) tl.to("#st-local", { opacity: 0, duration: 0.4 }, T.frames[9].start);
+    window.__timelines["stage"] = tl;
+  </script>
+</template>

@@ -66,7 +66,25 @@ const voice = option(rest, '--voice', 'ef_dora');
 const speed = option(rest, '--speed', '1.0');
 const gap = Number.parseFloat(option(rest, '--gap', '0.35'));
 
+
+/**
+ * Lo mínimo que dura cada fotograma (`video.json` → `frameMinSeconds`, por número de fotograma): un fotograma cuya
+ * imagen necesita más tiempo que su frase (un clip grabado de la app) se alarga con silencio tras la voz.
+ */
+function frameMinimums(dir) {
+  const file = join(dir, 'video.json');
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).frameMinSeconds ?? {} : {};
+}
+
+function silenceOf(work, seconds, codec) {
+  const file = join(work, `hold-${seconds.toFixed(3)}.wav`);
+  run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `anullsrc=r=${sampleRate}:cl=mono`, '-t', seconds.toFixed(3),
+    '-c:a', codec, file]);
+  return file;
+}
+
 const frames = framesOf(readFileSync(storyboardFile, 'utf8'));
+const minimums = frameMinimums(videoDir);
 const work = mkdtempSync(join(tmpdir(), 'draft-voice-'));
 try {
   const silence = join(work, 'gap.wav');
@@ -86,8 +104,10 @@ try {
     frame.start = Number(start.toFixed(3));
     frame.end = Number((start + duration).toFixed(3));
     frame.words = frame.text.split(/\s+/).length;
-    start += duration + gap;
+    const hold = Math.max(0, (minimums[frame.frame] ?? 0) - duration - gap);
+    start += duration + gap + hold;
     parts.push(clip, silence);
+    if (hold > 0) parts.push(silenceOf(work, hold, 'pcm_s16le'));
     console.log(`draft-voice: fotograma ${frame.frame} · ${frame.title} · ${duration.toFixed(2)} s`);
   }
   const list = join(work, 'list.txt');

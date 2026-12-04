@@ -1,0 +1,41 @@
+<template>
+  <!-- Demo de producto (#192) · fotograma 9 · Cierre, como en el resto de la serie: la idea palabra a palabra mientras rompe la música, el stack y las direcciones; después, fundido al fondo y el logo de monA Bank que se desvanece. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f09-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .f09-idea { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    #f09-line-1 { left: 960px; top: 380px; }
+    #f09-line-2 { left: 960px; top: 460px; }
+    .f09-word { display: inline-block; margin: 0 0.12em; }
+    .f09-accent { color: var(--mona-rise); }
+    .f09-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-ink-2); }
+    #f09-stack { left: 960px; top: 600px; }
+    #f09-links { left: 960px; top: 680px; color: var(--mona-flat); }
+    #f09-backdrop { position: absolute; inset: 0; background: var(--mona-ground); }
+    #f09-logo-place { left: 960px; top: 520px; }
+    #f09-logo { display: block; width: 640px; }
+  </style>
+  <div id="root" data-composition-id="f09" data-width="1920" data-height="1080">
+    <div id="f09-line-1" class="f09-at f09-idea"><span class="f09-word">monA</span><span class="f09-word">Bank:</span><span class="f09-word">hecho</span><span class="f09-word">con</span><span class="f09-word">DDD,</span></div>
+    <div id="f09-line-2" class="f09-at f09-idea"><span class="f09-word">arquitectura</span><span class="f09-word">hexagonal</span><span class="f09-word">y</span><span class="f09-word f09-accent">Auth0.</span></div>
+    <div id="f09-stack" class="f09-at f09-texture">Java 21 · Spring Boot 4.2 · DDD · Hexagonal · Auth0</div>
+    <div id="f09-links" class="f09-at f09-texture">proyect-ddd-claude.onrender.com · github.com/dawnrock/Proyect-DDD-Claude</div>
+    <div id="f09-backdrop"></div>
+    <div id="f09-logo-place" class="f09-at" data-hold="true"><img id="f09-logo" src="assets/brand/logo-stacked.svg" alt="monA Bank" /></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":91.456,"frames":{"1":{"start":0,"end":2.432},"2":{"start":9,"end":13.245},"3":{"start":19,"end":25.123},"4":{"start":27.5,"end":31.639},"5":{"start":36,"end":39.947},"6":{"start":48,"end":52.864},"7":{"start":56,"end":60.352},"8":{"start":65.5,"end":70.321},"9":{"start":80,"end":83.456}}}; /* timing:end */
+    const D = T.frames[9].end - T.frames[9].start;
+    const slot = T.total - T.frames[9].start;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".f09-word", { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: D / 10 }, 0.05);
+    tl.fromTo(["#f09-stack", "#f09-links"], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.3 }, D + 0.1);
+    // El stack y las direcciones se leen un momento; después, todo se funde al fondo y aparece el logo en el centro.
+    tl.fromTo("#f09-backdrop", { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "power2.inOut" }, slot - 3.6);
+    tl.to([".f09-idea", "#f09-stack", "#f09-links"], { opacity: 0, filter: "blur(6px)", duration: 0.8, ease: "power2.in" }, slot - 3.6);
+    tl.fromTo("#f09-logo", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, slot - 2.7);
+    tl.to("#f09-logo", { opacity: 0, duration: 1.0, ease: "power2.inOut" }, slot - 1.1);
+    window.__timelines["f09"] = tl;
+  </script>
+</template>
