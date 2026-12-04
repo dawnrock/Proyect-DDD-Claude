@@ -36,11 +36,11 @@ A short video (~35 s) with the project's quality and security figures, built fro
 
 ## Tasks
 
-### [ ] T1 — `collect.mjs` and `data.json` (~20 min)
+### [x] T1 — `collect.mjs` and `data.json` (~20 min)
 
 - **Layer:** docs (tooling)
 - **Acceptance criteria:**
-  - [ ] Two runs without changes to the repository give the same `data.json` (issue criterion); it fails with a clear message when a source is missing.
+  - [x] Two runs without changes to the repository give the same `data.json` (issue criterion: checked with `diff`); it fails with a clear message when a source is missing.
 
 ### [ ] T2 — Script and storyboard (~10 min)
 
