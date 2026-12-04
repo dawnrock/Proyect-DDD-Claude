@@ -79,7 +79,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **Acceptance criteria:**
   - [x] `TelegramPropertiesTests`: none, both, only one, malformed token; the message does not contain the token.
 
-### [ ] T2 — Telegram adapter and its architecture rule (~10 min)
+### [x] T2 — Telegram adapter and its architecture rule (~10 min)
 
 - **Layer:** adapter.out · tests
 - **Files:** `adapter/out/telegram/TelegramSecurityAlerts.java`, its test, `HexagonalArchitectureTests.java`
@@ -88,8 +88,8 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   1. Package-private component with `sendAsync`; a package-private constructor takes the base URI. The test uses the JDK's `com.sun.net.httpserver.HttpServer` on a local port.
   2. Add `.adapter("telegram", "..adapter.out.telegram..")` to the onion and validate the rule by breaking it (temporary dependency on `adapter.out.event`).
 - **Acceptance criteria:**
-  - [ ] `TelegramSecurityAlertsTests`: sends chat id and text to `/bot<token>/sendMessage`; a 500 and a refused connection neither throw nor write the token to the log; not configured → no request.
-  - [ ] The broken rule fails and, once reverted, `HexagonalArchitectureTests` passes (noted in the commit).
+  - [x] `TelegramSecurityAlertsTests`: sends chat id and text to `/bot<token>/sendMessage`; a 500 and a refused connection neither throw nor write the token to the log; not configured → no request.
+  - [x] The broken rule fails and, once reverted, `HexagonalArchitectureTests` passes (noted in the commit).
 
 ### [ ] T3 — Common format without personal data (~10 min)
 
