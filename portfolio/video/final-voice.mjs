@@ -131,6 +131,24 @@ const padStart = option(rest, '--pad-start', 0.15);
 const padEnd = option(rest, '--pad-end', 0.35);
 const loudness = option(rest, '--loudness', -19);
 
+
+/**
+ * Lo mínimo que dura cada fotograma (`video.json` → `frameMinSeconds`, por número de fotograma): un fotograma cuya
+ * imagen necesita más tiempo que su frase (un clip grabado de la app) se alarga con silencio tras la voz.
+ */
+function frameMinimums(dir) {
+  const file = join(dir, 'video.json');
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).frameMinSeconds ?? {} : {};
+}
+
+function silenceOf(work, seconds, codec) {
+  const file = join(work, `hold-${seconds.toFixed(3)}.wav`);
+  run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `anullsrc=r=${sampleRate}:cl=mono`, '-t', seconds.toFixed(3),
+    '-c:a', codec, file]);
+  return file;
+}
+
+const minimums = frameMinimums(videoDir);
 const titles = Object.fromEntries(
   JSON.parse(readFileSync(join(videoDir, 'timing.json'), 'utf8')).frames.map((f) => [f.frame, f.title]),
 );
@@ -170,8 +188,10 @@ try {
     const length = durationOf(clip);
     frames.push({ frame: entry.frame, title: titles[entry.frame] ?? '', start: Number(at.toFixed(3)),
       end: Number((at + length).toFixed(3)), voiceEnd: Number((at + speechEnd).toFixed(3)) });
-    at += length + gap;
+    const hold = Math.max(0, (minimums[entry.frame] ?? 0) - length - gap);
+    at += length + gap + hold;
     parts.push(clip, silence);
+    if (hold > 0) parts.push(silenceOf(work, hold, 'pcm_f32le'));
     console.log(`final-voice: fotograma ${entry.frame} · ${length.toFixed(2)} s · ${entry.take ?? cuts.take} `
       + `${bounds.start.toFixed(2)}–${bounds.end.toFixed(2)} s · ganancia ${gainDb.toFixed(1)} dB · pico `
       + `${(truePeak + gainDb).toFixed(1)} dBTP`);

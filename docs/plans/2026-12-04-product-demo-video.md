@@ -22,32 +22,32 @@ Signing in through Auth0 needs a browser that types the test user's password, an
 
 ## Tasks
 
-### [ ] T1 — Capture script (~25 min)
+### [x] T1 — Capture script (~25 min)
 
 - **Files:** `portfolio/video/demo-producto/capture.mjs`, `.gitignore` (`portfolio/video/**/clips/`).
 - **What:** Playwright records one clip per segment (`render`, `account`, `operations`, `languages`) at 1920×1080 into `demo-producto/clips/` (out of git) and converts it to H.264; it fails with a clear message when Render or the local app does not answer.
 - **Acceptance criteria:**
-  - [ ] Reproducible: the same command records the same clips; no credential besides the public `demo` password.
+  - [x] Reproducible: the same command records the same clips; no credential besides the public `demo` password.
 
-### [ ] T2 — Storyboard (~10 min)
-
-- **Acceptance criteria:**
-  - [ ] No volatile numbers in the narration; no personal data on screen.
-
-### [ ] T3 — Scenes (~30 min)
+### [x] T2 — Storyboard (~10 min)
 
 - **Acceptance criteria:**
-  - [ ] `hyperframes check` without errors; key frames reviewed with snapshots.
+  - [x] No volatile numbers in the narration; no personal data on screen.
 
-### [ ] T4 — Draft with the draft voice (~10 min)
-
-- **Acceptance criteria:**
-  - [ ] Draft MP4 1920×1080 shared with the user.
-
-### [ ] T5 — Docs of part 1 (~5 min)
+### [x] T3 — Scenes (~30 min)
 
 - **Acceptance criteria:**
-  - [ ] `docs/ia/*` and the videos' README updated; the PR says «Refs #192».
+  - [x] `hyperframes check` without errors; key frames reviewed with snapshots.
+
+### [x] T4 — Draft with the draft voice (~10 min)
+
+- **Acceptance criteria:**
+  - [x] Draft MP4 1920×1080 shared with the user.
+
+### [x] T5 — Docs of part 1 (~5 min)
+
+- **Acceptance criteria:**
+  - [x] `docs/ia/*` and the videos' README updated; the PR says «Refs #192».
 
 ### [ ] T6 — Part 2 (January): HeyGen voice, final render, the user's review
 

@@ -1,0 +1,22 @@
+{
+  "usualLengthSeconds": 95,
+  "music": {
+    "source": "music-source-2.mp3",
+    "drop": 187.65,
+    "dropOn": "last-line-end",
+    "credit": "«Epic Hip Hop», de Rockot (Pixabay, id 174662)",
+    "license": "Pixabay Content License: uso gratuito en vídeos, sin atribución obligatoria; no se distribuye el archivo por separado",
+    "note": "La misma música que los vídeos 1, 2, 4 y 5 (decisión del usuario del 02-12-2026), con el golpe justo al acabar la frase final."
+  },
+  "frameMinSeconds": {
+    "1": 9,
+    "2": 10,
+    "3": 8.5,
+    "4": 8.5,
+    "5": 12,
+    "6": 8,
+    "7": 9.5,
+    "8": 14.5
+  },
+  "frameMinNote": "Cada fotograma dura al menos lo que tarda su clip de la app (capture.mjs) en enseñar la acción, aunque la frase sea más corta."
+}
