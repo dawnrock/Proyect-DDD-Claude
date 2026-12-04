@@ -9,34 +9,24 @@
     #f13-port { left: 1530px; top: 196px; font-family: var(--mona-code); font-size: var(--mona-size-code); color: var(--mona-ink-2); }
     #f13-simulated { left: 1530px; top: 742px; }
     .f13-tag { display: block; padding: 10px 40px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink); }
-    #f13-alerts-port { left: 1530px; top: 196px; font-family: var(--mona-code); font-size: var(--mona-size-code); color: var(--mona-ink-2); }
-    #f13-alerts-impl { left: 1530px; top: 860px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
     #f13-texture { left: 1530px; top: 830px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
   </style>
   <div id="root" data-composition-id="f13" data-width="1920" data-height="1080">
     <div id="f13-port" class="f13-at">IncomeVerifier</div>
     <div id="f13-simulated" class="f13-at"><span class="f13-tag mona-slant">simulada</span></div>
     <div id="f13-texture" class="f13-at">FakeTaxAgencyIncomeVerifier</div>
-    <div id="f13-alerts-port" class="f13-at">SecurityAlerts</div>
-    <div id="f13-alerts-impl" class="f13-at">TelegramSecurityAlerts</div>
   </div>
   <script>
     /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
     const D = T.frames[13].end - T.frames[13].start;
-    // Dónde empieza, dentro del fotograma, la frase de los avisos de seguridad (#250); la agencia usa lo de antes.
-    const ALERTS_FROM = 0.6;
     const tl = gsap.timeline({ paused: true });
 
-    tl.fromTo("#f13-port", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, 0.2 * ALERTS_FROM * D);
+    tl.fromTo("#f13-port", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, 0.2 * D);
     // «una agencia tributaria, aquí simulada».
-    tl.fromTo("#f13-simulated .f13-tag", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.78 * ALERTS_FROM * D);
-    tl.fromTo("#f13-texture", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.82 * ALERTS_FROM * D);
+    tl.fromTo("#f13-simulated .f13-tag", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.78 * D);
+    tl.fromTo("#f13-texture", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.82 * D);
 
-    // La cuarta salida (#250): la agencia se aparta y entran el puerto de los avisos y su adaptador de Telegram.
-    tl.to(["#f13-port", "#f13-simulated", "#f13-texture"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, ALERTS_FROM * D - 0.1);
-    tl.fromTo("#f13-alerts-port", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25 }, (ALERTS_FROM + 0.08) * D);
-    tl.fromTo("#f13-alerts-impl", { opacity: 0 }, { opacity: 1, duration: 0.4 }, (ALERTS_FROM + 0.3) * D);
-    tl.to(["#f13-alerts-port", "#f13-alerts-impl"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.05);
+    tl.to(["#f13-port", "#f13-simulated", "#f13-texture"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.05);
 
     window.__timelines["f13"] = tl;
   </script>

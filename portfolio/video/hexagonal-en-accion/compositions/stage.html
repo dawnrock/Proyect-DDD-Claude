@@ -27,7 +27,6 @@
     #st-door-repo { left: 1530px; top: 360px; }
     #st-door-events { left: 1530px; top: 500px; }
     #st-door-tax { left: 1530px; top: 640px; }
-    #st-door-alerts { left: 1530px; top: 780px; }
     #st-logo { position: absolute; left: 64px; top: 52px; width: 220px; opacity: 0.7; }
   </style>
   <div id="root" data-composition-id="stage" data-width="1920" data-height="1080">
@@ -42,13 +41,11 @@
       <line id="st-c-repo" x1="1355" y1="360" x2="1075" y2="300.8" stroke="#5b636b" stroke-width="4" />
       <line id="st-c-events" x1="1355" y1="500" x2="1190" y2="500" stroke="#5b636b" stroke-width="4" />
       <line id="st-c-tax" x1="1355" y1="640" x2="1075" y2="699.2" stroke="#5b636b" stroke-width="4" />
-      <line id="st-c-alerts" x1="1355" y1="780" x2="1132.5" y2="599.6" stroke="#5b636b" stroke-width="4" />
       <circle id="st-s-money" cx="730" cy="500" r="13" fill="#8b949c" />
       <circle id="st-s-segment" cx="845" cy="699.2" r="13" fill="#8b949c" />
       <circle id="st-s-repo" cx="1075" cy="300.8" r="13" fill="#8b949c" />
       <circle id="st-s-events" cx="1190" cy="500" r="13" fill="#8b949c" />
       <circle id="st-s-tax" cx="1075" cy="699.2" r="13" fill="#8b949c" />
-      <circle id="st-s-alerts" cx="1132.5" cy="599.6" r="13" fill="#8b949c" />
       <rect id="st-security" x="215" y="212" width="410" height="560" fill="none" stroke="#1fc8b0" stroke-width="4" stroke-dasharray="14 10" />
     </svg>
     <div id="st-adapters" class="st-label">Adaptadores</div>
@@ -63,15 +60,12 @@
     <div id="st-door-repo" class="st-door"><span class="st-door-face mona-slant">Base de datos</span></div>
     <div id="st-door-events" class="st-door"><span class="st-door-face mona-slant">Eventos</span></div>
     <div id="st-door-tax" class="st-door"><span class="st-door-face mona-slant">Agencia tributaria</span></div>
-    <div id="st-door-alerts" class="st-door"><span class="st-door-face mona-slant">Avisos · Telegram</span></div>
     <img id="st-logo" src="assets/brand/logo-horizontal.svg" alt="monA Bank" />
   </div>
   <script>
     /* timing:begin */ const T = {"total":143.937,"frames":{"1":{"start":0,"end":8.856},"2":{"start":9.206,"end":25.26},"3":{"start":25.61,"end":35.262},"4":{"start":35.612,"end":44.367},"5":{"start":44.717,"end":51.442},"6":{"start":51.792,"end":55.895},"7":{"start":56.245,"end":61.323},"8":{"start":61.673,"end":72.191},"9":{"start":72.541,"end":79.238},"10":{"start":79.588,"end":84.787},"11":{"start":85.137,"end":97.191},"12":{"start":97.541,"end":103.888},"13":{"start":104.238,"end":109.053},"14":{"start":109.403,"end":122.06},"15":{"start":122.41,"end":128.661},"16":{"start":129.011,"end":132.937}}}; /* timing:end */
     // Un instante dentro de un fotograma: f = 0 al empezar su frase, f = 1 al terminarla.
     const at = (n, f) => T.frames[n].start + f * (T.frames[n].end - T.frames[n].start);
-    // Dónde empieza, dentro del fotograma 13, la frase de los avisos de seguridad (#250).
-    const ALERTS_FROM = 0.6;
     const RISE = "#1fc8b0";
     const FLAT = "#8b949c";
     const SURFACE = "#2b3035";
@@ -162,10 +156,6 @@
     tl.to("#st-door-repo", { opacity: 1, duration: 0.3 }, T.frames[11].end + 0.3);
     openDoor("events", 12, "#st-c-events", "#st-s-events");
     openDoor("tax", 13, "#st-c-tax", "#st-s-tax");
-    // La cuarta salida (#250): los avisos de seguridad, un puerto propio en el borde derecho del hexágono de la
-    // aplicación (a mitad de su lado) y Telegram enchufado desde fuera, cuando la voz lo nombra en el mismo fotograma.
-    appear("#st-s-alerts", at(13, ALERTS_FROM), 0.3);
-    openDoor("alerts", 13, "#st-c-alerts", "#st-s-alerts", { from: ALERTS_FROM });
 
     // Fotograma 14 · el contador de f14 ocupa el dominio: su etiqueta se aparta mientras tanto.
     tl.to(["#st-domain", "#st-domain-pkg"], { opacity: 0, duration: 0.2 }, at(14, 0.58));

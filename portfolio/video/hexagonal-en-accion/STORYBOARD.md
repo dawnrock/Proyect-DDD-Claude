@@ -161,8 +161,8 @@ Los eventos son fichas pequeñas con nombres reales (`MoneyWithdrawn`, `MoneyDep
 ## Frame 13 — La agencia tributaria
 
 - duration: 7s
-- scene: El enchufe `IncomeVerifier` → «Agencia tributaria (simulada)». Con la segunda frase (#250, 04-12-2026), la cuarta salida: el enchufe `SecurityAlerts` → «Avisos · Telegram» (`TelegramSecurityAlerts`).
-- voiceover: Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada. Y si un ataque se repite, la aplicación avisa por otro puerto, y Telegram lo entrega.
+- scene: El enchufe `IncomeVerifier` → «Agencia tributaria (simulada)».
+- voiceover: Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada.
 - reads: el enchufe (0-3s); la agencia simulada (3-7s)
 - sound: silencio bajo la voz
 
@@ -181,9 +181,9 @@ El momento grande del vídeo, a unos dos tercios. Las fichas nombran los cambios
 ## Frame 15 — ArchUnit
 
 - duration: 8s
-- scene: Las flechas del hexágono apuntan hacia dentro; «Reglas de ArchUnit» (sin número desde #250: no se queda viejo con la próxima regla).
-- voiceover: Y para que siga así, las reglas de ArchUnit comprueban en cada build que todas las dependencias apuntan hacia el hexágono.
-- reads: las flechas hacia dentro (0-4s); «Reglas de ArchUnit» (4-8s)
+- scene: Las flechas del hexágono apuntan hacia dentro; «21 reglas · ArchUnit».
+- voiceover: Y para que siga así, veintiuna reglas de ArchUnit comprueban en cada build que todas las dependencias apuntan hacia el hexágono.
+- reads: las flechas hacia dentro (0-4s); «21 reglas · ArchUnit» (4-8s)
 - sound: un pulso suave cuando todas las flechas apuntan al centro
 
 Flechas finas desde cada adaptador hacia el centro, dibujándose a la vez. Una flecha que intenta salir del dominio hacia fuera se pone en coral y desaparece.
