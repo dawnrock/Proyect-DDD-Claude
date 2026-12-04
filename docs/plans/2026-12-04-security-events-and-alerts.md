@@ -192,7 +192,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **Acceptance criteria:**
   - [x] The port is called once, on the 10th request and not on the 9th. The default context without variables is covered by `DddLabApplicationTests` and `TelegramSecurityAlertsTests` (an unconfigured adapter sends nothing).
 
-### [ ] T12 — Documentation and status (~10 min)
+### [x] T12 — Documentation and status (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/adr/0031-security-events.md`, `docs/adr/README.md`, ADR 0017 and 0018 (lock warnings amended), `docs/arquitectura/fase-2-hexagonal.md` (new adapter and port), `docs/deploy/render.md` (two variables, how to read `security`, the replaced `Falló el retorno de Auth0` line), `docs/arquitectura/threat-model.md` (W10, P7), `docs/ia/{estado-del-proyecto,decisiones,pendientes,historial}.md`
@@ -201,7 +201,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   1. ADR 0031: format, no personal data, Telegram and its discarded alternatives. Use the next free number if 0030 or 0031 is taken when it is written.
   2. `pendientes.md`: owner step (create the variables in Render, check a real alert), counters lost on restart.
 - **Acceptance criteria:**
-  - [ ] ADR indexed, no document still quotes the removed log lines, and CI's status check passes.
+  - [x] ADR indexed, no document still quotes the removed log lines (only as "the former line" in ADR 0031 and `render.md`), and CI's status check passes (`estado-del-proyecto.md` updated).
 
 ## Global acceptance criteria
 
@@ -234,3 +234,11 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **PMD `CouplingBetweenObjects`** and constructor sizes (`SignUpController`, `CustomerRegistration`) may complain about one more collaborator; fix by design, not with a suppression. Adding `SecurityEvents` changes constructors in about ten test sites.
 - **One bot for three systems (accepted by the user):** the same token lives in GitHub secrets, `.claude/settings.local.json` and Render. A leak from any of them means revoking it and updating all three; ADR 0031 records it as an accepted trade-off and `docs/deploy/render.md` says where else the token must be replaced. Security alerts and CI failures arrive in the same chat, so the alert text starts with a clear prefix (for example `🚨 Seguridad`).
 
+
+## Deviations
+
+- **Extra classes to keep PMD's `CouplingBetweenObjects` (threshold 20) under its limit, by design and without suppressions:** `SecurityEventsSupport` (the event beans, imported by `SecuritySupport`), `SignUpLimitCheck` (the step-1 limit check and its event for `SignUpController`), `ForbiddenOperationEvents` (shared by both error handlers; it takes Spring's `WebRequest`), and in the tests `RecordingSecurityEvents`, `CustomerRegistrationSecurityEventsTests`, `ApiErrorResponsesTests` and `ForbiddenOperationEventsTests`.
+- **`OAuth2LoginFailureHandler` and `ApiErrorResponses` are now beans** imported by their security configurations (`@Import`), instead of being built inside them.
+- **`SIGN_UP_REJECTED` on the web's step 1 is recorded only on the POST;** the GETs still show the notice without recording an event, so reloading the page does not count as an attempt.
+- **The worktree of the plan (`feature-plan-232-…`) was reused** with the branch renamed to `feat/security-events-and-alerts` and recreated from `origin/Hexagonal`.
+- **T11:** the default context without variables is checked by `DddLabApplicationTests` and `TelegramSecurityAlertsTests`, not by a second test in `SecurityEventsFlowTests`. The test passed at once (characterization) and was validated by temporarily removing the `API_TOKEN_REJECTED` event (red: "Wanted but not invoked").

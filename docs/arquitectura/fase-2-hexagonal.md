@@ -22,7 +22,8 @@ com.dawnrock.ddd
 │       ├── event         OutboxDomainEventPublisher, OutboxRelay (outbox, ADR 0021)
 │       ├── persistence   JpaCheckingAccountRepository, JpaCustomerRepository, JpaAccountOwnershipRepository,
 │       │                 JpaCustomerOwnershipRepository, DatabaseAccountNumberSequence, TransactionalUnitOfWork (#150)
-│       └── taxagency     FakeTaxAgencyIncomeVerifier
+│       ├── taxagency     FakeTaxAgencyIncomeVerifier
+│       └── telegram      TelegramSecurityAlerts (security alerts, ADR 0031)
 ├── application           application services and input ports
 │   └── listener          domain event consumers
 ├── config                DomainConfiguration
@@ -48,7 +49,7 @@ com.dawnrock.ddd
   | Domain model (and output ports) | `domain.model` |
   | Domain services | `domain.service` |
   | Application services (input ports, ownership port, listeners) | `application` |
-  | Adapters, one per technology, that do not know each other | `adapter.in.cli`, `adapter.in.rest`, `adapter.in.web`, `adapter.in.scheduler`, `adapter.out.persistence`, `adapter.out.event`, `adapter.out.taxagency` |
+  | Adapters, one per technology, that do not know each other | `adapter.in.cli`, `adapter.in.rest`, `adapter.in.web`, `adapter.in.scheduler`, `adapter.out.persistence`, `adapter.out.event`, `adapter.out.taxagency`, `adapter.out.telegram` |
 
   The shared security support in the root of `adapter.in`, `config` and the boot class sit outside the rings. Explicit rules complete the onion: output adapters only implement ports of the hexagon and know `application` only through interfaces; input ports (`*Commands`, `*Queries`) are interfaces and nobody but `application` and `config` uses a service that implements an input port, and those services are `*Service` classes of `application` (#174); input adapters only know the domain's errors (`DomainException` and its subclasses, `InvalidValueException` and the `Translatable` interface they share; D4 as amended in #224, ADR 0029); nobody outside `adapter.in` depends on it, and its shared security support does not know `cli`, `rest` or `web`; only `adapter.out` knows the output adapters; nobody depends on `config`; only adapters and `config` depend on Spring web, HTTP, MVC or data; the core does not depend on Spring (except `@EventListener` in `application.listener`); the domain only depends on the JDK and has no public setters; data carriers are records (ADR 0028); the ADR 0008 security rules; every class belongs to the hexagon, an adapter or `config`. `DomainIsolationTests` (both phases) and `AdapterTestIsolationTests` (test code, #21) complete them.
 
@@ -120,6 +121,8 @@ State at the end of the phase: adapters behind input and output ports, domain ev
 | `OutboxRelay` | `adapter.out.event` | Scheduled relay (#165): delivers pending outbox events in order to the `@EventListener`s through Spring's `ApplicationEventPublisher`, at least once, with retries; cleans up old published events daily |
 | `DomainEventTypes` | `adapter.out.event` | Registry of the outbox: logical event name ↔ event class, and their JSON with Jackson |
 | `FakeTaxAgencyIncomeVerifier` | `adapter.out.taxagency` | Output adapter (simulated, package-private): implements `IncomeVerifier` with a fixed table |
+| `TelegramSecurityAlerts`, `TelegramProperties` | `adapter.out.telegram` | Output adapter (package-private, #232, ADR 0031): implements the `SecurityAlerts` port of `application` with the Telegram Bot API (JDK `HttpClient`, asynchronous, 5 s timeout); sends nothing without `APP_ALERTS_TELEGRAM_*` |
+| `SecurityEvents`, `SecurityEvent`, `OriginPseudonym`, `SecurityAlertsProperties`, `SecurityEventsSupport`, `ForbiddenOperationEvents`, `SignUpLimitCheck` | `adapter.in` | Support shared by the input adapters (#232, ADR 0031): the only writer of the `security` logger (one line per event, no personal data, origin as a pseudonym); counts each type and alerts once through `SecurityAlerts` when a window reaches the threshold |
 | `AccountOpeningService`, `MoneyMovementService`, `AccountSegmentReviewService`, `CheckingAccountQueryService` | `application` | Application services, one per input port (#174): opening, money movements, periodic segment review and queries. They use the output ports only, apply account ownership, open accounts through `CheckingAccountFactory`, run every use case inside a `UnitOfWork` and publish the domain events of the saved accounts once the unit has finished (#78). `AccountSegmentReviewService` is named so because the domain already has `SegmentReviewService`. No Spring annotations: built in `config`, and nobody else sees them |
 | `AccountOpeningCommands`, `MoneyMovementCommands`, `SegmentReviewCommands`, `CheckingAccountQueries` | `application` | Input ports, one per group of use cases (#174): open accounts (admin opening, sign-up, another account, regenerate an IBAN), move money (deposit, withdraw, transfer), review segments (scheduled) and query (list, detail, is a username taken). Each input adapter depends only on the ports it uses |
 | `AccountUnitOfWork` + `AccountChanges`, `AccountAccess`, `AccountOpener`, `CustomerDirectory`, `UsernameAvailability`, `DueSegmentReview`, `AccountViews` | `application` | Package-private collaborators shared by the services (#174): unit of work that publishes the events of the saved accounts, loading accounts by owner (ADR 0008), the steps of opening an account, customers and their username (R30), the due segment review, and the mapping to views |

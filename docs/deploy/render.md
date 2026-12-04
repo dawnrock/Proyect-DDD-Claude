@@ -14,6 +14,7 @@ Render runs Java only through Docker, so the repository has a [`Dockerfile`](../
 | Users and passwords | you, in Render (`APP_SECURITY_USERS_*`) | Your own password instead of `demo` |
 | API token secret | you, in Render (`APP_JWT_SECRET`, `Hexagonal` only) | A random value of at least 32 bytes (#122, ADR 0015) |
 | Sign in with Auth0 | you, in Auth0 and in Render (`APP_AUTH_AUTH0_*`, `Hexagonal` only) | **Required with `prod`** since #199 (realistic mode: only Auth0, all five variables); optional without `prod`: the «Entrar con Auth0» button (#196, ADR 0024) and, with the audience, Auth0 tokens on the API and in Swagger UI (#197) |
+| Security alerts | you, in Render (`APP_ALERTS_TELEGRAM_*`, `Hexagonal` only) | Optional: a burst of security events alerts on Telegram, with the same bot and chat as CI (#232, ADR 0031); without them, events are only logged |
 
 **Live services** (given by the user, 2026-11-17): `Hexagonal` at <https://proyect-ddd-claude.onrender.com> (also in the `servers` of `docs/api/openapi.yaml`) and `Monolithic` at <https://mon-e-bank-monolithic.onrender.com>. On the free plan they sleep when idle, so the first request may take about a minute. The image also serves the API documentation: Swagger UI at `/api-docs` over the contract at `/openapi.yaml` (#111; the `Dockerfile` copies `docs/api/openapi.yaml` into the build).
 
@@ -190,7 +191,28 @@ The `prod` profile sets `app.auth.local=false`: the service only lets people in 
 
 **Rollback:** add `APP_AUTH_LOCAL=true` to the service's environment and redeploy: the local mode comes back (form login, own tokens, sign-up with a password) without changing code. Remove it to go back to the realistic mode.
 
-**Diagnosing a failed Auth0 sign-in:** the log has a line `Falló el retorno de Auth0: <code>` with the OAuth2 error code (for example `authorization_request_not_found` when the browser comes back to an instance that does not have the session where the sign-in started, which can happen during a redeploy; trying again works).
+**Diagnosing a failed Auth0 sign-in:** look for `event=AUTH0_LOGIN_FAILED` in the log (see section 2 quater); its `reason` is the OAuth2 error code (for example `authorization_request_not_found` when the browser comes back to an instance that does not have the session where the sign-in started, which can happen during a redeploy; trying again works). Since #232 it replaces the former line «Falló el retorno de Auth0: <code>».
+
+## 2 quater. Security events and alerts (`Hexagonal`, optional)
+
+Since #232 (ADR 0031) the application writes one `WARN` line per security event in the `security` logger, with no user, IP, e-mail or token:
+
+```
+WARN ... security : event=LOGIN_LOCKED origin=3f9a1c07b2de reason=too-many-failures
+```
+
+- **Reading them:** in Render, *Logs*, search for `event=`, or for one type, such as `event=API_TOKEN_REJECTED`. The eight types and their reasons are in ADR 0031. `origin` is a pseudonym of the client's IP: the same value within one run means the same client, but it changes on every restart.
+- **Alerts:** when one type repeats 10 times in 10 minutes (`app.security.alerts.threshold` and `.window`), the application sends **one** Telegram message «🚨 Seguridad · <TYPE> se ha repetido <n> veces en 10 min» and stays silent for that type for 10 minutes. Counters are lost on restart.
+- **Turning them on:** in the service's *Environment*, add the two variables with the **same values** as the repository's `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` secrets (the bot of CI and Claude Code, the user's decision):
+
+  ```
+  APP_ALERTS_TELEGRAM_BOT_TOKEN=<the bot's token>
+  APP_ALERTS_TELEGRAM_CHAT_ID=<the chat id>
+  ```
+
+  Without them, events are only logged. With only one of them, the service does **not** start and the log says which is missing (Render keeps the previous version running).
+- **Rotating the token:** the same token lives in three places: the repository's secret `TELEGRAM_BOT_TOKEN`, this variable in Render and `.claude/settings.local.json`. A new token from BotFather must be set in all three.
+- **Manual check:** with the variables set, send ten requests with an invalid token, for example `curl -H "Authorization: Bearer x" https://<your-service>.onrender.com/api/accounts` ten times: all answer 401, the log has ten `event=API_TOKEN_REJECTED` lines and the chat gets one alert.
 
 ## 3. Check it
 
