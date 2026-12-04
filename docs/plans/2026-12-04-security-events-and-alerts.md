@@ -114,7 +114,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   - [x] The 9th event does not alert and the 10th does, once; events older than the window do not count; types count apart; after one window it can alert again.
   - [x] Non-positive threshold or window fails with `IllegalStateException`; a port that throws does not break `record`.
 
-### [ ] T5 — Beans in `SecuritySupport` (~5 min)
+### [x] T5 — Beans in `SecuritySupport` (~5 min)
 
 - **Layer:** adapter.in
 - **Files:** `SecuritySupport.java`, its existing web tests
@@ -122,8 +122,8 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **What to do:**
   1. Beans for `OriginPseudonym` and `SecurityEvents`, with `ObjectProvider<SecurityAlerts>` and `ObjectProvider<Clock>`. Enable both property records.
 - **Acceptance criteria:**
-  - [ ] `./mvnw verify` green: every `@WebMvcTest` starts without the port.
-  - [ ] `DddLabApplicationTests`: the context starts with no Telegram variables, and the adapter is not configured.
+  - [x] `./mvnw verify` green: every `@WebMvcTest` starts without the port.
+  - [x] `DddLabApplicationTests`: the context starts with no Telegram variables, and the adapter is not configured.
 
 ### [ ] T6 — `LOGIN_LOCKED`, once per lock (~10 min)
 

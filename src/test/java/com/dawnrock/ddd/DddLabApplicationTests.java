@@ -29,9 +29,11 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ApplicationContext;
 
+import com.dawnrock.ddd.adapter.in.SecurityEvents;
 import com.dawnrock.ddd.adapter.in.cli.DomainModelRunner;
 import com.dawnrock.ddd.adapter.out.event.OutboxRelay;
 import com.dawnrock.ddd.application.Caller;
+import com.dawnrock.ddd.application.SecurityAlerts;
 import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.MoneyMovementCommands;
 import com.dawnrock.ddd.application.SegmentReviewCommands;
@@ -113,6 +115,15 @@ class DddLabApplicationTests {
 		assertThat(context.getBeansOfType(SegmentReviewCommands.class)).hasSize(1);
 		assertThat(context.getBeansOfType(AuditLogListener.class)).hasSize(1);
 		assertThat(context.getBeansOfType(CustomerNotificationListener.class)).hasSize(1);
+	}
+
+	@Test
+	@DisplayName("Sin las variables de Telegram arranca con los eventos de seguridad y su aviso sin configurar (#232)")
+	void startsWithSecurityEventsAndAnUnconfiguredTelegramAlert() {
+		assertThat(context.getBeansOfType(SecurityEvents.class)).hasSize(1);
+		assertThat(context.getBeansOfType(SecurityAlerts.class)).hasSize(1);
+		assertThat(context.getEnvironment().getProperty("app.security.alerts.telegram.bot-token")).isEmpty();
+		assertThat(context.getEnvironment().getProperty("app.security.alerts.telegram.chat-id")).isEmpty();
 	}
 
 	@Test
