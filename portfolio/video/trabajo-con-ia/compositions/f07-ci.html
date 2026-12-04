@@ -1,0 +1,47 @@
+<template>
+  <!-- Cómo trabajo con IA (#193) · fotograma 7. Los checks del CI (ci.yml y claude-code-review.yml). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .w-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .w-title { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .w-label { font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    .w-code { font-family: var(--mona-code); font-size: 34px; color: var(--mona-ink); }
+    .w-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    .w-card { padding: 28px 40px; background: var(--mona-surface); border: 2px solid var(--mona-line-strong); text-align: left; }
+    .w-chip { display: inline-block; padding: 10px 30px; font-family: var(--mona-code); font-size: 32px; color: var(--mona-ink); background: var(--mona-surface); border: 2px solid var(--mona-line); }
+    .w-rise { color: var(--mona-rise); }
+    .w-drop { color: var(--mona-drop); }
+    .w-on { color: var(--mona-on-accent); }
+    .w-chip.mona-slant-rise { background: transparent; border-color: transparent; }
+    .f07-row { left: 640px; transform: translate(0, -50%); text-align: left; }
+    .f07-mark { position: relative; display: inline-block; width: 60px; font-family: var(--mona-text); font-weight: 700; font-size: 40px; color: var(--mona-flat); }
+    .f07-text { font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink); }
+  </style>
+  <div id="root" data-composition-id="f07" data-width="1920" data-height="1080">
+    <div class="w-at f07-row" style="top:300px"><span class="f07-mark"><span id="f07-o0">○</span><span id="f07-m0" class="w-rise" style="position:absolute;left:0">✓</span></span><span class="f07-text">JUnit + ArchUnit</span></div>
+    <div class="w-at f07-row" style="top:374px"><span class="f07-mark"><span id="f07-o1">○</span><span id="f07-m1" class="w-rise" style="position:absolute;left:0">✓</span></span><span class="f07-text">Análisis estático</span></div>
+    <div class="w-at f07-row" style="top:448px"><span class="f07-mark"><span id="f07-o2">○</span><span id="f07-m2" class="w-rise" style="position:absolute;left:0">✓</span></span><span class="f07-text">Contrato OpenAPI + Schemathesis</span></div>
+    <div class="w-at f07-row" style="top:522px"><span class="f07-mark"><span id="f07-o3">○</span><span id="f07-m3" class="w-rise" style="position:absolute;left:0">✓</span></span><span class="f07-text">Dependencias vulnerables</span></div>
+    <div class="w-at f07-row" style="top:596px"><span class="f07-mark"><span id="f07-o4">○</span><span id="f07-m4" class="w-rise" style="position:absolute;left:0">✓</span></span><span class="f07-text">Acciones fijadas por SHA</span></div>
+    <div class="w-at f07-row" style="top:670px"><span class="f07-mark"><span id="f07-o5">○</span><span id="f07-m5" class="w-rise" style="position:absolute;left:0">✓</span></span><span class="f07-text">Estado del proyecto</span></div>
+    <div class="w-at f07-row" style="top:744px"><span class="f07-mark"><span id="f07-o6">○</span><span id="f07-m6" class="w-rise" style="position:absolute;left:0">✓</span></span><span class="f07-text">Revisión de Claude</span></div>
+    <div id="f07-files" class="w-at w-texture" style="left:960px;top:850px">.github/workflows/ci.yml · claude-code-review.yml</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":75.198,"frames":{"1":{"start":0,"end":3.627},"2":{"start":3.977,"end":11.977},"3":{"start":12.327,"end":17.852},"4":{"start":18.202,"end":25.413},"5":{"start":25.763,"end":35.448},"6":{"start":35.798,"end":41.025},"7":{"start":41.375,"end":49.545},"8":{"start":49.895,"end":57.895},"9":{"start":58.245,"end":64.923},"10":{"start":65.273,"end":69.198}}}; /* timing:end */
+    const D = T.frames[7].end - T.frames[7].start;
+    const tl = gsap.timeline({ paused: true });
+    function show(selector, time, extra) {
+      tl.fromTo(selector, { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out", ...(extra || {}) }, time);
+    }
+    show(".f07-row", 0.02, { stagger: 0.08 });
+    show("#f07-files", 0.2);
+    for (let i = 0; i < 7; i++) {
+      const at = 0.25 * D + i * 0.09 * D;
+      tl.to("#f07-o" + i, { opacity: 0, duration: 0.15 }, at);
+      tl.fromTo("#f07-m" + i, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, at);
+    }
+    tl.to("#root > *", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.1);
+    window.__timelines["f07"] = tl;
+  </script>
+</template>

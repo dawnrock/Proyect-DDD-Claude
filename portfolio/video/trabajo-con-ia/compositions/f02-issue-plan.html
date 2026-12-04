@@ -1,0 +1,53 @@
+<template>
+  <!-- Cómo trabajo con IA (#193) · fotograma 2. La issue y su plan (ejemplo real: #196). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .w-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .w-title { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .w-label { font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    .w-code { font-family: var(--mona-code); font-size: 34px; color: var(--mona-ink); }
+    .w-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    .w-card { padding: 28px 40px; background: var(--mona-surface); border: 2px solid var(--mona-line-strong); text-align: left; }
+    .w-chip { display: inline-block; padding: 10px 30px; font-family: var(--mona-code); font-size: 32px; color: var(--mona-ink); background: var(--mona-surface); border: 2px solid var(--mona-line); }
+    .w-rise { color: var(--mona-rise); }
+    .w-drop { color: var(--mona-drop); }
+    .w-on { color: var(--mona-on-accent); }
+    .w-chip.mona-slant-rise { background: transparent; border-color: transparent; }
+    #f02-issue { left: 470px; top: 500px; width: 620px; white-space: normal; }
+    #f02-plan { left: 1420px; top: 500px; width: 640px; }
+    .f02-line { font-family: var(--mona-code); font-size: 30px; line-height: 1.7; color: var(--mona-ink-2); }
+    .f02-head { color: var(--mona-ink); }
+  </style>
+  <div id="root" data-composition-id="f02" data-width="1920" data-height="1080">
+    <div id="f02-issue" class="w-at w-card">
+      <div class="w-code w-rise">#196 · issue</div>
+      <div class="w-label" style="color:var(--mona-ink);margin-top:14px;font-size:42px">Inicio de sesión web con Auth0</div>
+    </div>
+    <div id="f02-cmd" class="w-at w-code" style="left:945px;top:440px">/plan-feature</div>
+    <div id="f02-arrow" class="w-at w-title w-rise" style="left:945px;top:510px">→</div>
+    <div id="f02-plan" class="w-at w-card">
+      <div class="f02-line f02-head">docs/plans/…-auth0-web-login.md</div>
+      <div class="f02-line" id="f02-l1">## Goal</div>
+      <div class="f02-line" id="f02-l2">## Tasks</div>
+      <div class="f02-line" id="f02-l3">### [ ] T1 · T2 · T3 …</div>
+      <div class="f02-line" id="f02-l4">## Acceptance criteria</div>
+    </div>
+    <div id="f02-back" class="w-at w-label" style="left:960px;top:780px">↩ publicado como comentario en la issue, antes de tocar el código</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":75.198,"frames":{"1":{"start":0,"end":3.627},"2":{"start":3.977,"end":11.977},"3":{"start":12.327,"end":17.852},"4":{"start":18.202,"end":25.413},"5":{"start":25.763,"end":35.448},"6":{"start":35.798,"end":41.025},"7":{"start":41.375,"end":49.545},"8":{"start":49.895,"end":57.895},"9":{"start":58.245,"end":64.923},"10":{"start":65.273,"end":69.198}}}; /* timing:end */
+    const D = T.frames[2].end - T.frames[2].start;
+    const tl = gsap.timeline({ paused: true });
+    function show(selector, time, extra) {
+      tl.fromTo(selector, { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out", ...(extra || {}) }, time);
+    }
+    show("#f02-issue", 0.05);
+    show("#f02-cmd", 0.3 * D);
+    show("#f02-arrow", 0.3 * D + 0.15);
+    show("#f02-plan", 0.36 * D);
+    tl.from(["#f02-l1", "#f02-l2", "#f02-l3", "#f02-l4"], { opacity: 0, x: -12, duration: 0.3, stagger: 0.18 }, 0.36 * D + 0.3);
+    show("#f02-back", 0.62 * D);
+    tl.to("#root > *", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.1);
+    window.__timelines["f02"] = tl;
+  </script>
+</template>

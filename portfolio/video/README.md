@@ -8,6 +8,9 @@ Each video is a [HyperFrames](https://github.com/heygen-com/hyperframes) project
 | ------ | ----- | ----- |
 | `_shared/` | Brand kit shared by every video (tokens, fonts and logos taken from `src/main/resources/static/`) | #189 |
 | `hexagonal-en-accion/` | Hexagonal architecture in action | #190 |
+| `monolito-a-hexagonal/` | From the layered monolith to the hexagonal architecture | #191 |
+| `trabajo-con-ia/` | How I work with AI, from the issue to production | #193 |
+| `ficha-calidad/` | monA Bank's quality card (figures read from the repository by `collect.mjs`) | #194 |
 
 ## Set up a session
 

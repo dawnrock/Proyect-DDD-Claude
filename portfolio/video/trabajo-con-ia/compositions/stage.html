@@ -1,0 +1,47 @@
+<template>
+  <!-- Escena base de «Cómo trabajo con IA» (#193): el logo pequeño en su esquina y, arriba, el carril del ciclo de trabajo, que se enciende paso a paso con la narración. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #st-logo { position: absolute; left: 64px; top: 52px; width: 220px; opacity: 0.7; }
+    #st-rail { position: absolute; left: 0; top: 0; width: 1920px; height: 260px; }
+    #st-line { position: absolute; left: 360px; width: 1200px; top: 165px; height: 3px; background: var(--mona-line); transform-origin: left center; }
+    .st-step { position: absolute; top: 165px; transform: translate(-50%, -50%); padding: 6px 22px; background: var(--mona-ground);
+      border: 2px solid var(--mona-line); font-family: var(--mona-text); font-weight: 600; font-size: 28px; color: var(--mona-ink-3); white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1920" data-height="1080">
+    <img id="st-logo" src="assets/brand/logo-horizontal.svg" alt="monA Bank" />
+    <div id="st-rail">
+      <div id="st-line"></div>
+      <div id="st-s0" class="st-step" style="left:360px">Issue</div>
+      <div id="st-s1" class="st-step" style="left:560px">Plan</div>
+      <div id="st-s2" class="st-step" style="left:760px">TDD</div>
+      <div id="st-s3" class="st-step" style="left:960px">PR</div>
+      <div id="st-s4" class="st-step" style="left:1160px">CI</div>
+      <div id="st-s5" class="st-step" style="left:1360px">Merge</div>
+      <div id="st-s6" class="st-step" style="left:1560px">Render</div>
+    </div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":75.198,"frames":{"1":{"start":0,"end":3.627},"2":{"start":3.977,"end":11.977},"3":{"start":12.327,"end":17.852},"4":{"start":18.202,"end":25.413},"5":{"start":25.763,"end":35.448},"6":{"start":35.798,"end":41.025},"7":{"start":41.375,"end":49.545},"8":{"start":49.895,"end":57.895},"9":{"start":58.245,"end":64.923},"10":{"start":65.273,"end":69.198}}}; /* timing:end */
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#st-logo", { opacity: 0 }, { opacity: 0.7, duration: 0.6 }, 0);
+    // El carril aparece en el gancho, de izquierda a derecha.
+    tl.fromTo("#st-line", { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power2.out" }, 0.4);
+    tl.fromTo(".st-step", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.15 }, 0.5);
+    // Cada paso se enciende cuando la narración llega a él y se queda encendido.
+    const LIT = {"2":[0,1],"3":[2],"5":[3],"7":[4],"9":[5,6]};
+    for (const [frame, idx] of Object.entries(LIT)) {
+      if (!T.frames[frame]) continue;
+      idx.forEach((i, k) => {
+        const at = T.frames[frame].start + 0.2 + k * 0.5;
+        tl.to("#st-s" + i, { color: "var(--mona-on-accent)", backgroundColor: "var(--mona-rise)", borderColor: "var(--mona-rise)", duration: 0.3 }, at);
+      });
+    }
+    // El cierre ocupa la pantalla: el carril y el logo de la esquina se van.
+    if (T.frames[10]) {
+      tl.to("#st-rail", { opacity: 0, duration: 0.5 }, T.frames[10].start);
+      tl.to("#st-logo", { opacity: 0, duration: 0.6 }, T.frames[10].end + 1.2);
+    }
+    window.__timelines["stage"] = tl;
+  </script>
+</template>

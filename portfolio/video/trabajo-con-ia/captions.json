@@ -1,0 +1,345 @@
+[
+  {
+    "frame": 1,
+    "text": "Así trabajo con Claude",
+    "start": 0.15,
+    "end": 1.321,
+    "id": "cap-001"
+  },
+  {
+    "frame": 1,
+    "text": "Code en monA Bank,",
+    "start": 1.321,
+    "end": 2.364,
+    "id": "cap-002"
+  },
+  {
+    "frame": 1,
+    "text": "de la issue a producción.",
+    "start": 2.364,
+    "end": 3.627,
+    "id": "cap-003"
+  },
+  {
+    "frame": 2,
+    "text": "Cada tarea empieza como",
+    "start": 3.977,
+    "end": 5.44,
+    "id": "cap-004"
+  },
+  {
+    "frame": 2,
+    "text": "una issue de GitHub.",
+    "start": 5.44,
+    "end": 6.683,
+    "id": "cap-005"
+  },
+  {
+    "frame": 2,
+    "text": "Claude la analiza",
+    "start": 6.683,
+    "end": 7.824,
+    "id": "cap-006"
+  },
+  {
+    "frame": 2,
+    "text": "y escribe un plan,",
+    "start": 7.824,
+    "end": 8.964,
+    "id": "cap-007"
+  },
+  {
+    "frame": 2,
+    "text": "que se publica en la propia",
+    "start": 8.964,
+    "end": 10.345,
+    "id": "cap-008"
+  },
+  {
+    "frame": 2,
+    "text": "issue antes de tocar el código.",
+    "start": 10.345,
+    "end": 11.977,
+    "id": "cap-009"
+  },
+  {
+    "frame": 3,
+    "text": "Después lo implementa con TDD:",
+    "start": 12.327,
+    "end": 14.229,
+    "id": "cap-010"
+  },
+  {
+    "frame": 3,
+    "text": "primero un test que falla,",
+    "start": 14.229,
+    "end": 15.642,
+    "id": "cap-011"
+  },
+  {
+    "frame": 3,
+    "text": "luego el código,",
+    "start": 15.642,
+    "end": 16.609,
+    "id": "cap-012"
+  },
+  {
+    "frame": 3,
+    "text": "y un commit por tarea.",
+    "start": 16.609,
+    "end": 17.852,
+    "id": "cap-013"
+  },
+  {
+    "frame": 4,
+    "text": "Las skills guardan",
+    "start": 18.202,
+    "end": 19.333,
+    "id": "cap-014"
+  },
+  {
+    "frame": 4,
+    "text": "el método de trabajo,",
+    "start": 19.333,
+    "end": 20.606,
+    "id": "cap-015"
+  },
+  {
+    "frame": 4,
+    "text": "y los agentes",
+    "start": 20.606,
+    "end": 21.327,
+    "id": "cap-016"
+  },
+  {
+    "frame": 4,
+    "text": "se reparten el resto:",
+    "start": 21.327,
+    "end": 22.507,
+    "id": "cap-017"
+  },
+  {
+    "frame": 4,
+    "text": "uno revisa el diseño,",
+    "start": 22.507,
+    "end": 23.928,
+    "id": "cap-018"
+  },
+  {
+    "frame": 4,
+    "text": "otro busca referencias.",
+    "start": 23.928,
+    "end": 25.413,
+    "id": "cap-019"
+  },
+  {
+    "frame": 5,
+    "text": "Cuando una issue toca",
+    "start": 25.763,
+    "end": 26.856,
+    "id": "cap-020"
+  },
+  {
+    "frame": 5,
+    "text": "back y web,",
+    "start": 26.856,
+    "end": 27.402,
+    "id": "cap-021"
+  },
+  {
+    "frame": 5,
+    "text": "dos agentes acuerdan un contrato,",
+    "start": 27.402,
+    "end": 29.508,
+    "id": "cap-022"
+  },
+  {
+    "frame": 5,
+    "text": "lo congelan y cada uno",
+    "start": 29.508,
+    "end": 30.782,
+    "id": "cap-023"
+  },
+  {
+    "frame": 5,
+    "text": "implementa su lado en paralelo.",
+    "start": 30.782,
+    "end": 32.692,
+    "id": "cap-024"
+  },
+  {
+    "frame": 5,
+    "text": "Así se hizo el inicio",
+    "start": 32.692,
+    "end": 34.07,
+    "id": "cap-025"
+  },
+  {
+    "frame": 5,
+    "text": "de sesión con Auth0.",
+    "start": 34.07,
+    "end": 35.448,
+    "id": "cap-026"
+  },
+  {
+    "frame": 6,
+    "text": "Los hooks automatizan lo de siempre:",
+    "start": 35.798,
+    "end": 37.834,
+    "id": "cap-027"
+  },
+  {
+    "frame": 6,
+    "text": "limpian lo que ya se fusionó",
+    "start": 37.834,
+    "end": 39.502,
+    "id": "cap-028"
+  },
+  {
+    "frame": 6,
+    "text": "y me avisan por Telegram.",
+    "start": 39.502,
+    "end": 41.025,
+    "id": "cap-029"
+  },
+  {
+    "frame": 7,
+    "text": "Ninguna PR entra sin",
+    "start": 41.375,
+    "end": 42.57,
+    "id": "cap-030"
+  },
+  {
+    "frame": 7,
+    "text": "pasar la integración continua:",
+    "start": 42.57,
+    "end": 44.468,
+    "id": "cap-031"
+  },
+  {
+    "frame": 7,
+    "text": "tests,",
+    "start": 44.468,
+    "end": 44.958,
+    "id": "cap-032"
+  },
+  {
+    "frame": 7,
+    "text": "arquitectura,",
+    "start": 44.958,
+    "end": 45.89,
+    "id": "cap-033"
+  },
+  {
+    "frame": 7,
+    "text": "análisis estático,",
+    "start": 45.89,
+    "end": 47.108,
+    "id": "cap-034"
+  },
+  {
+    "frame": 7,
+    "text": "el contrato",
+    "start": 47.108,
+    "end": 47.825,
+    "id": "cap-035"
+  },
+  {
+    "frame": 7,
+    "text": "de la API y las dependencias.",
+    "start": 47.825,
+    "end": 49.545,
+    "id": "cap-036"
+  },
+  {
+    "frame": 8,
+    "text": "La seguridad va dentro del ciclo:",
+    "start": 49.895,
+    "end": 51.913,
+    "id": "cap-037"
+  },
+  {
+    "frame": 8,
+    "text": "cada cambio de seguridad revisa",
+    "start": 51.913,
+    "end": 53.811,
+    "id": "cap-038"
+  },
+  {
+    "frame": 8,
+    "text": "el modelo de amenazas,",
+    "start": 53.811,
+    "end": 55.146,
+    "id": "cap-039"
+  },
+  {
+    "frame": 8,
+    "text": "y las acciones del CI",
+    "start": 55.146,
+    "end": 56.409,
+    "id": "cap-040"
+  },
+  {
+    "frame": 8,
+    "text": "van fijadas por su hash.",
+    "start": 56.409,
+    "end": 57.895,
+    "id": "cap-041"
+  },
+  {
+    "frame": 9,
+    "text": "Con todo en verde,",
+    "start": 58.245,
+    "end": 59.257,
+    "id": "cap-042"
+  },
+  {
+    "frame": 9,
+    "text": "se fusiona",
+    "start": 59.257,
+    "end": 59.921,
+    "id": "cap-043"
+  },
+  {
+    "frame": 9,
+    "text": "y se despliega en Render.",
+    "start": 59.921,
+    "end": 61.47,
+    "id": "cap-044"
+  },
+  {
+    "frame": 9,
+    "text": "Y el estado del proyecto queda",
+    "start": 61.47,
+    "end": 63.069,
+    "id": "cap-045"
+  },
+  {
+    "frame": 9,
+    "text": "escrito para la siguiente sesión.",
+    "start": 63.069,
+    "end": 64.923,
+    "id": "cap-046"
+  },
+  {
+    "frame": 10,
+    "text": "La IA escribe el código;",
+    "start": 65.273,
+    "end": 66.878,
+    "id": "cap-047"
+  },
+  {
+    "frame": 10,
+    "text": "las reglas deciden qué",
+    "start": 66.878,
+    "end": 68.102,
+    "id": "cap-048"
+  },
+  {
+    "frame": 10,
+    "text": "llega a producción.",
+    "start": 68.102,
+    "end": 69.198,
+    "id": "cap-049"
+  }
+]

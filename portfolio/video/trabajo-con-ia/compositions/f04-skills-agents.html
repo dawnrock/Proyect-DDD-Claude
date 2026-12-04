@@ -1,0 +1,49 @@
+<template>
+  <!-- Cómo trabajo con IA (#193) · fotograma 4. Las skills y los agentes de .claude/. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .w-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .w-title { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .w-label { font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    .w-code { font-family: var(--mona-code); font-size: 34px; color: var(--mona-ink); }
+    .w-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    .w-card { padding: 28px 40px; background: var(--mona-surface); border: 2px solid var(--mona-line-strong); text-align: left; }
+    .w-chip { display: inline-block; padding: 10px 30px; font-family: var(--mona-code); font-size: 32px; color: var(--mona-ink); background: var(--mona-surface); border: 2px solid var(--mona-line); }
+    .w-rise { color: var(--mona-rise); }
+    .w-drop { color: var(--mona-drop); }
+    .w-on { color: var(--mona-on-accent); }
+    .w-chip.mona-slant-rise { background: transparent; border-color: transparent; }
+    .f04-skill { left: 600px; }
+    .f04-agent { left: 1060px; transform: translate(0, -50%); text-align: left; }
+    .f04-note { font-family: var(--mona-text); font-size: 30px; color: var(--mona-ink-2); margin-left: 18px; }
+  </style>
+  <div id="root" data-composition-id="f04" data-width="1920" data-height="1080">
+    <div id="f04-h1" class="w-at w-label w-rise" style="left:600px;top:290px">skills · el método</div>
+    <div class="w-at w-chip f04-skill" style="top:360px">/plan-feature</div>
+    <div class="w-at w-chip f04-skill" style="top:428px">/implement-plan</div>
+    <div class="w-at w-chip f04-skill" style="top:496px">/implement-plan-team</div>
+    <div class="w-at w-chip f04-skill" style="top:564px">/advance-issues</div>
+    <div class="w-at w-chip f04-skill" style="top:632px">/ddd-building-block</div>
+    <div class="w-at w-chip f04-skill" style="top:700px">/hexagonal-adapter</div>
+    <div class="w-at w-chip f04-skill" style="top:768px">/security-audit</div>
+    <div id="f04-h2" class="w-at w-label w-rise" style="left:1300px;top:290px">agentes · el reparto</div>
+    <div class="w-at f04-agent" style="top:380px"><span class="w-chip">revisor-ddd</span><span class="f04-note">revisa el diseño</span></div>
+    <div class="w-at f04-agent" style="top:490px"><span class="w-chip">buscador-referencias</span><span class="f04-note">busca referencias</span></div>
+    <div class="w-at f04-agent" style="top:600px"><span class="w-chip">backend-dev</span><span class="f04-note">lado back</span></div>
+    <div class="w-at f04-agent" style="top:710px"><span class="w-chip">web-dev</span><span class="f04-note">lado web</span></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":75.198,"frames":{"1":{"start":0,"end":3.627},"2":{"start":3.977,"end":11.977},"3":{"start":12.327,"end":17.852},"4":{"start":18.202,"end":25.413},"5":{"start":25.763,"end":35.448},"6":{"start":35.798,"end":41.025},"7":{"start":41.375,"end":49.545},"8":{"start":49.895,"end":57.895},"9":{"start":58.245,"end":64.923},"10":{"start":65.273,"end":69.198}}}; /* timing:end */
+    const D = T.frames[4].end - T.frames[4].start;
+    const tl = gsap.timeline({ paused: true });
+    function show(selector, time, extra) {
+      tl.fromTo(selector, { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out", ...(extra || {}) }, time);
+    }
+    show("#f04-h1", 0.02);
+    show(".f04-skill", 0.08, { stagger: 0.12 });
+    show("#f04-h2", 0.45 * D);
+    show(".f04-agent", 0.5 * D, { stagger: 0.15 });
+    tl.to("#root > *", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.1);
+    window.__timelines["f04"] = tl;
+  </script>
+</template>

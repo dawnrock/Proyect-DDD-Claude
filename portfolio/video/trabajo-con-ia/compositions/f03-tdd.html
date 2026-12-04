@@ -1,0 +1,51 @@
+<template>
+  <!-- Cómo trabajo con IA (#193) · fotograma 3. TDD y un commit por tarea. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .w-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .w-title { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .w-label { font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    .w-code { font-family: var(--mona-code); font-size: 34px; color: var(--mona-ink); }
+    .w-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    .w-card { padding: 28px 40px; background: var(--mona-surface); border: 2px solid var(--mona-line-strong); text-align: left; }
+    .w-chip { display: inline-block; padding: 10px 30px; font-family: var(--mona-code); font-size: 32px; color: var(--mona-ink); background: var(--mona-surface); border: 2px solid var(--mona-line); }
+    .w-rise { color: var(--mona-rise); }
+    .w-drop { color: var(--mona-drop); }
+    .w-on { color: var(--mona-on-accent); }
+    .w-chip.mona-slant-rise { background: transparent; border-color: transparent; }
+    .f03-commit { left: 1460px; width: 520px; text-align: left; }
+  </style>
+  <div id="root" data-composition-id="f03" data-width="1920" data-height="1080">
+    <div id="f03-cmd" class="w-at w-code" style="left:960px;top:300px">/implement-plan</div>
+    <div id="f03-test" class="w-at w-card" style="left:450px;top:520px;width:520px">
+      <div class="w-code">@Test</div>
+      <div id="f03-red" class="w-label w-drop" style="margin-top:10px">✗ falla</div>
+      <div id="f03-green" class="w-label w-rise" style="margin-top:10px;position:absolute;left:40px;top:76px;opacity:0">✓ pasa</div>
+    </div>
+    <div id="f03-code" class="w-at w-card" style="left:960px;top:520px;width:360px">
+      <div class="w-code">código</div>
+      <div class="w-label" style="margin-top:10px">lo justo</div>
+    </div>
+    <div id="f03-c1" class="w-at w-chip f03-commit" style="top:420px">✓ commit · T1</div>
+    <div id="f03-c2" class="w-at w-chip f03-commit" style="top:520px">✓ commit · T2</div>
+    <div id="f03-c3" class="w-at w-chip f03-commit" style="top:620px">✓ commit · T3</div>
+    <div id="f03-verify" class="w-at w-code" style="left:960px;top:790px">./mvnw verify  →  <span class="w-rise">BUILD SUCCESS</span></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":75.198,"frames":{"1":{"start":0,"end":3.627},"2":{"start":3.977,"end":11.977},"3":{"start":12.327,"end":17.852},"4":{"start":18.202,"end":25.413},"5":{"start":25.763,"end":35.448},"6":{"start":35.798,"end":41.025},"7":{"start":41.375,"end":49.545},"8":{"start":49.895,"end":57.895},"9":{"start":58.245,"end":64.923},"10":{"start":65.273,"end":69.198}}}; /* timing:end */
+    const D = T.frames[3].end - T.frames[3].start;
+    const tl = gsap.timeline({ paused: true });
+    function show(selector, time, extra) {
+      tl.fromTo(selector, { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out", ...(extra || {}) }, time);
+    }
+    show("#f03-cmd", 0.02);
+    show("#f03-test", 0.1);
+    tl.to("#f03-red", { opacity: 0, duration: 0.2 }, 0.42 * D);
+    tl.to("#f03-green", { opacity: 1, duration: 0.25 }, 0.42 * D);
+    show("#f03-code", 0.42 * D);
+    show(["#f03-c1", "#f03-c2", "#f03-c3"], 0.62 * D, { stagger: 0.2 });
+    show("#f03-verify", 0.75 * D);
+    tl.to("#root > *", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.1);
+    window.__timelines["f03"] = tl;
+  </script>
+</template>
