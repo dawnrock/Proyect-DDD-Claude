@@ -1,0 +1,40 @@
+<template>
+  <!-- Cómo trabajo con IA (#193) · fotograma 10 · Cierre, como en los vídeos 1, 2 y 5: la idea palabra a palabra mientras rompe la música; después, fundido al fondo y el logo de monA Bank que se desvanece. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f10-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .f10-idea { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    #f10-line-1 { left: 960px; top: 440px; }
+    #f10-line-2 { left: 960px; top: 520px; }
+    .f10-word { display: inline-block; margin: 0 0.12em; }
+    .f10-accent { color: var(--mona-rise); }
+    #f10-backdrop { position: absolute; inset: 0; background: var(--mona-ground); }
+    #f10-logo-place { left: 960px; top: 520px; }
+    #f10-logo { display: block; width: 640px; }
+  </style>
+  <div id="root" data-composition-id="f10" data-width="1920" data-height="1080">
+    <div id="f10-line-1" class="f10-at f10-idea"><span class="f10-word">La</span><span class="f10-word">IA</span><span class="f10-word">escribe</span><span class="f10-word">el</span><span class="f10-word">código;</span></div>
+    <div id="f10-line-2" class="f10-at f10-idea"><span class="f10-word">las</span><span class="f10-word">reglas</span><span class="f10-word">deciden</span><span class="f10-word">qué</span><span class="f10-word">llega</span><span class="f10-word">a</span><span class="f10-word f10-accent">producción.</span></div>
+    <div id="f10-backdrop"></div>
+    <div id="f10-logo-place" class="f10-at" data-hold="true"><img id="f10-logo" src="assets/brand/logo-stacked.svg" alt="monA Bank" /></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":75.198,"frames":{"1":{"start":0,"end":3.627},"2":{"start":3.977,"end":11.977},"3":{"start":12.327,"end":17.852},"4":{"start":18.202,"end":25.413},"5":{"start":25.763,"end":35.448},"6":{"start":35.798,"end":41.025},"7":{"start":41.375,"end":49.545},"8":{"start":49.895,"end":57.895},"9":{"start":58.245,"end":64.923},"10":{"start":65.273,"end":69.198}}}; /* timing:end */
+    const D = T.frames[10].end - T.frames[10].start;
+    const slot = T.total - T.frames[10].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // La idea, palabra a palabra con la voz.
+    tl.fromTo(".f10-word", { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: D / 13 }, 0.05);
+
+    // Acabada la frase, todo se funde al fondo (también el logo y el carril) y aparece el logo en el centro.
+    tl.fromTo("#f10-backdrop", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.inOut" }, D + 1.2);
+    tl.to([".f10-idea"], { opacity: 0, filter: "blur(6px)", duration: 0.8, ease: "power2.in" }, D + 1.2);
+    tl.fromTo("#f10-logo", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 1.6, ease: "power2.out" }, D + 2.2);
+    // El logo se desvanece con la música hasta el último fotograma.
+    tl.to("#f10-logo", { opacity: 0, duration: 2.5, ease: "power2.inOut" }, slot - 2.6);
+
+    window.__timelines["f10"] = tl;
+  </script>
+</template>

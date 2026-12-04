@@ -1,0 +1,42 @@
+<template>
+  <!-- Cómo trabajo con IA (#193) · fotograma 6. Los hooks de .claude/settings.json. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .w-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .w-title { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .w-label { font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    .w-code { font-family: var(--mona-code); font-size: 34px; color: var(--mona-ink); }
+    .w-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    .w-card { padding: 28px 40px; background: var(--mona-surface); border: 2px solid var(--mona-line-strong); text-align: left; }
+    .w-chip { display: inline-block; padding: 10px 30px; font-family: var(--mona-code); font-size: 32px; color: var(--mona-ink); background: var(--mona-surface); border: 2px solid var(--mona-line); }
+    .w-rise { color: var(--mona-rise); }
+    .w-drop { color: var(--mona-drop); }
+    .w-on { color: var(--mona-on-accent); }
+    .w-chip.mona-slant-rise { background: transparent; border-color: transparent; }
+    .f06-when { left: 860px; transform: translate(-100%, -50%); text-align: right; }
+    .f06-name { left: 900px; transform: translate(0, -50%); }
+  </style>
+  <div id="root" data-composition-id="f06" data-width="1920" data-height="1080">
+    <div id="f06-h" class="w-at w-texture" style="left:960px;top:300px">hooks · .claude/settings.json</div>
+    <div class="w-at w-label f06-when f06-r0" style="top:420px">antes de leer</div>
+    <div class="w-at w-chip f06-name f06-r0" style="top:420px">block-backlog-json</div>
+    <div class="w-at w-label f06-when f06-r1" style="top:540px">tras un comando</div>
+    <div class="w-at w-chip f06-name f06-r1" style="top:540px">clean-merged-worktrees</div>
+    <div class="w-at w-label f06-when f06-r2" style="top:660px">al esperar o acabar</div>
+    <div class="w-at w-chip f06-name f06-r2" style="top:660px">notify-telegram</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":75.198,"frames":{"1":{"start":0,"end":3.627},"2":{"start":3.977,"end":11.977},"3":{"start":12.327,"end":17.852},"4":{"start":18.202,"end":25.413},"5":{"start":25.763,"end":35.448},"6":{"start":35.798,"end":41.025},"7":{"start":41.375,"end":49.545},"8":{"start":49.895,"end":57.895},"9":{"start":58.245,"end":64.923},"10":{"start":65.273,"end":69.198}}}; /* timing:end */
+    const D = T.frames[6].end - T.frames[6].start;
+    const tl = gsap.timeline({ paused: true });
+    function show(selector, time, extra) {
+      tl.fromTo(selector, { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out", ...(extra || {}) }, time);
+    }
+    show("#f06-h", 0.02);
+    show(".f06-r0", 0.1);
+    show(".f06-r1", 0.3 * D);
+    show(".f06-r2", 0.6 * D);
+    tl.to("#root > *", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.1);
+    window.__timelines["f06"] = tl;
+  </script>
+</template>

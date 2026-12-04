@@ -29,25 +29,25 @@ Facts checked in the repository (internal):
 
 ## Tasks
 
-### [ ] T1 — Storyboard (~15 min)
+### [x] T1 — Storyboard (~15 min)
 
 - **Acceptance criteria:**
-  - [ ] Every claim from the table; no secrets or personal data on screen (issue criterion).
+  - [x] Every claim from the table; no secrets or personal data on screen (issue criterion).
 
-### [ ] T2 — Scenes (~35 min)
-
-- **Acceptance criteria:**
-  - [ ] `hyperframes check` without errors; key frames reviewed with snapshots.
-
-### [ ] T3 — Draft with the draft voice (~10 min)
+### [x] T2 — Scenes (~35 min)
 
 - **Acceptance criteria:**
-  - [ ] Draft MP4 1920×1080 shared with the user.
+  - [x] `hyperframes check` without errors; key frames reviewed with snapshots.
 
-### [ ] T4 — Docs of part 1 (~5 min)
+### [x] T3 — Draft with the draft voice (~10 min)
 
 - **Acceptance criteria:**
-  - [ ] `docs/ia/*` updated; the PR says «Refs #193».
+  - [x] Draft MP4 1920×1080 shared with the user.
+
+### [x] T4 — Docs of part 1 (~5 min)
+
+- **Acceptance criteria:**
+  - [x] `docs/ia/*` updated; the PR says «Refs #193».
 
 ### [ ] T5 — Part 2 (January): HeyGen voice and final render; the video's README with links to the evidence (issue criterion)
 

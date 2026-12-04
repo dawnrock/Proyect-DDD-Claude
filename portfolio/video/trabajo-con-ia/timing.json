@@ -1,0 +1,79 @@
+{
+  "source": "draft",
+  "voice": "Kokoro ef_dora",
+  "speed": 1,
+  "gapSeconds": 0.35,
+  "totalSeconds": 69.548,
+  "frames": [
+    {
+      "frame": 1,
+      "title": "Gancho",
+      "start": 0,
+      "end": 3.627,
+      "words": 13
+    },
+    {
+      "frame": 2,
+      "title": "Issue y plan",
+      "start": 3.977,
+      "end": 11.977,
+      "words": 27
+    },
+    {
+      "frame": 3,
+      "title": "TDD",
+      "start": 12.327,
+      "end": 17.852,
+      "words": 18
+    },
+    {
+      "frame": 4,
+      "title": "Skills y agentes",
+      "start": 18.202,
+      "end": 25.413,
+      "words": 21
+    },
+    {
+      "frame": 5,
+      "title": "Back y web en equipo",
+      "start": 25.763,
+      "end": 35.448,
+      "words": 31
+    },
+    {
+      "frame": 6,
+      "title": "Hooks",
+      "start": 35.798,
+      "end": 41.025,
+      "words": 17
+    },
+    {
+      "frame": 7,
+      "title": "Integración continua",
+      "start": 41.375,
+      "end": 49.545,
+      "words": 20
+    },
+    {
+      "frame": 8,
+      "title": "Seguridad en el ciclo",
+      "start": 49.895,
+      "end": 57.895,
+      "words": 25
+    },
+    {
+      "frame": 9,
+      "title": "Merge, Render y memoria",
+      "start": 58.245,
+      "end": 64.923,
+      "words": 22
+    },
+    {
+      "frame": 10,
+      "title": "Cierre",
+      "start": 65.273,
+      "end": 69.198,
+      "words": 12
+    }
+  ]
+}
