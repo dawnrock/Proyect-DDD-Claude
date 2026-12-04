@@ -190,5 +190,12 @@ class SecurityEventsTests {
             assertThatIllegalStateException().isThrownBy(() -> new SecurityAlertsProperties(0, null));
             assertThatIllegalStateException().isThrownBy(() -> new SecurityAlertsProperties(null, Duration.ZERO));
         }
+
+        @Test
+        @DisplayName("un umbral por encima de 1000 impide arrancar, para que la memoria de los contadores quede acotada")
+        void aThresholdAboveOneThousandFailsTheStart() {
+            assertThatIllegalStateException().isThrownBy(() -> new SecurityAlertsProperties(1001, null));
+            assertThat(new SecurityAlertsProperties(1000, null).threshold()).isEqualTo(1000);
+        }
     }
 }

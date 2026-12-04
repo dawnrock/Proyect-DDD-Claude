@@ -203,6 +203,15 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **Acceptance criteria:**
   - [x] ADR indexed, no document still quotes the removed log lines (only as "the former line" in ADR 0031 and `render.md`), and CI's status check passes (`estado-del-proyecto.md` updated).
 
+### [x] T13 — Review fixes (~5 min)
+
+- **Layer:** adapter.in, adapter.out
+- **Files:** `adapter/out/telegram/TelegramProperties.java`, `adapter/in/SecurityAlertsProperties.java`, their tests, ADR 0031
+- **Depends on:** T12
+- **What to do:** fix the `revisor-ddd` findings: the record's `toString()` showed the bot token; cap the threshold at 1000; note in ADR 0031 the conscious port exception and the scope of "one writer".
+- **Acceptance criteria:**
+  - [x] `toString()` never shows the token; a threshold above 1000 fails the start (red first, then green).
+
 ## Global acceptance criteria
 
 **Specific:**

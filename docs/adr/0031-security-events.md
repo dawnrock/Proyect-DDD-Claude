@@ -55,3 +55,6 @@ OWASP A09 (security logging and monitoring failures) asks that attacks leave a t
 - **Accepted:** counters and the pseudonym key are lost on restart; a burst split by a redeploy may not alert.
 - **Accepted:** with several instances each one counts on its own (Render's free plan runs one).
 - A new event type is a new constant of `SecurityEvent`, a call to `SecurityEvents.record` and a test.
+- **A conscious exception in the hexagon:** `SecurityEvents`, in the shared support of `adapter.in`, calls the output port `SecurityAlerts` without going through an application service, like the ownership port (`CustomerOwnershipRepository`). `HexagonalArchitectureTests` allows it only for that support; it is not a new rule for the adapters.
+- **"One writer" is about the `security` logger only.** Other warnings that are not security events (for example the 400 of `RestExceptionHandler`) keep their own loggers.
+- The threshold is capped at 1000, so the memory of the counters stays bounded whatever the configuration. `TelegramProperties.toString()` hides the token.

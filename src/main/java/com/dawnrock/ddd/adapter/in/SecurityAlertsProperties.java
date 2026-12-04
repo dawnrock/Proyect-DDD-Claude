@@ -17,12 +17,17 @@ public record SecurityAlertsProperties(Integer threshold, Duration window) {
 
     static final int DEFAULT_THRESHOLD = 10;
     static final Duration DEFAULT_WINDOW = Duration.ofMinutes(10);
+    /** Cada tipo guarda como mucho este número de instantes: acota la memoria de los contadores. */
+    static final int MAX_THRESHOLD = 1000;
 
     public SecurityAlertsProperties {
         threshold = Objects.requireNonNullElse(threshold, DEFAULT_THRESHOLD);
         window = Objects.requireNonNullElse(window, DEFAULT_WINDOW);
         if (threshold < 1 || window.isNegative() || window.isZero()) {
             throw new IllegalStateException("El umbral y la ventana de los avisos de seguridad deben ser positivos");
+        }
+        if (threshold > MAX_THRESHOLD) {
+            throw new IllegalStateException("El umbral de los avisos de seguridad no puede pasar de " + MAX_THRESHOLD);
         }
     }
 }

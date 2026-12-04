@@ -44,4 +44,12 @@ class TelegramPropertiesTests {
         assertThatIllegalStateException().isThrownBy(() -> new TelegramProperties(malformed, "-100123"))
                 .withMessageNotContaining(malformed);
     }
+
+    @Test
+    @DisplayName("Su texto nunca muestra el token del bot, por si alguien registra la configuración")
+    void itsTextNeverShowsTheBotToken() {
+        String text = new TelegramProperties(TOKEN, "-100123").toString();
+
+        assertThat(text).doesNotContain(TOKEN).doesNotContain("ABC-def_GHI").contains("-100123");
+    }
 }

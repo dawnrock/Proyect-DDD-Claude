@@ -34,4 +34,10 @@ record TelegramProperties(String botToken, String chatId) {
     boolean configured() {
         return !botToken.isEmpty();
     }
+
+    /** Sin el token: el {@code toString()} de un record lo mostraría si alguien registrara la configuración. */
+    @Override
+    public String toString() {
+        return "TelegramProperties[botToken=" + (botToken.isEmpty() ? "" : "***") + ", chatId=" + chatId + "]";
+    }
 }
