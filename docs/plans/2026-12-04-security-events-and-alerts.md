@@ -171,7 +171,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   - [x] Invalid token, unlinked identity and missing role leave one event each, without the token or the URL; no token and 503 leave none.
   - [x] The existing assertions on the answers pass unchanged.
 
-### [ ] T10 — `OPERATION_FORBIDDEN` (~5 min)
+### [x] T10 — `OPERATION_FORBIDDEN` (~5 min)
 
 - **Layer:** adapter.in
 - **Files:** `rest/RestExceptionHandler.java`, `web/WebExceptionHandler.java`, their tests
@@ -179,7 +179,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **What to do:**
   1. Emit only for `ForbiddenOperationException`, not for the other `OperationNotAllowedException` (`NotACustomerException`).
 - **Acceptance criteria:**
-  - [ ] One event with the message code for `ForbiddenOperationException` in the API and in the web, none for `NotACustomerException`; answers unchanged.
+  - [x] One event with the message code for `ForbiddenOperationException` in the API and in the web, none for `NotACustomerException`; answers unchanged.
 
 ### [ ] T11 — End-to-end check (~10 min)
 

@@ -34,6 +34,12 @@ public class SecurityEventsSupport {
                 clock.getIfAvailable(Clock::systemUTC));
     }
 
+    /** El evento de las operaciones reservadas rechazadas, para los manejadores de errores de la API y de la web. */
+    @Bean
+    public ForbiddenOperationEvents forbiddenOperationEvents(SecurityEvents events, ClientIpResolver clientIps) {
+        return new ForbiddenOperationEvents(events, clientIps);
+    }
+
     /** La comprobación del límite de altas del paso 1 de la web, que registra los intentos rechazados. */
     @Bean
     public SignUpLimitCheck signUpLimitCheck(SignUpLimit limit, SecurityEvents events) {
