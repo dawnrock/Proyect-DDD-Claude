@@ -125,7 +125,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   - [x] `./mvnw verify` green: every `@WebMvcTest` starts without the port.
   - [x] `DddLabApplicationTests`: the context starts with no Telegram variables, and the adapter is not configured.
 
-### [ ] T6 — `LOGIN_LOCKED`, once per lock (~10 min)
+### [x] T6 — `LOGIN_LOCKED`, once per lock (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `LoginAttempts.java`, `ThrottledAuthenticationProvider.java`, their tests (and the constructor calls in `CaseInsensitiveLoginTests`, `CustomerRegistrationExternalIdentityTests`, `ExternalIdentityLinkingTests`)
@@ -134,8 +134,8 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   1. `LoginAttempts` answers whether a failure is the one that started the lock (only the first of a burst); pruned with the rest of its state.
   2. Replace `log.warn` and `forLog` with the event.
 - **Acceptance criteria:**
-  - [ ] The failure that reaches the limit leaves one event, later rejections none, and a simultaneous burst exactly one.
-  - [ ] A new lock after the previous one expires leaves another event; the log contains neither the user nor the IP.
+  - [x] The failure that reaches the limit leaves one event, later rejections none, and a simultaneous burst exactly one.
+  - [x] A new lock after the previous one expires leaves another event; the log contains neither the user nor the IP.
 
 ### [ ] T7 — `SIGN_UP_REJECTED` and `SIGN_UP_PROBING_LOCKED` (~10 min)
 

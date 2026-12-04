@@ -49,7 +49,7 @@ class ExternalIdentityLinkingTests {
         credentials.setPasswordEncoder(encoder);
         ObjectProvider<Clock> clockProvider = mock(ObjectProvider.class);
         when(clockProvider.getIfAvailable(any())).thenReturn(clock);
-        linking = new ExternalIdentityLinking(new ThrottledAuthenticationProvider(credentials, attempts), identities,
+        linking = new ExternalIdentityLinking(new ThrottledAuthenticationProvider(credentials, attempts, SecurityEventsFixture.withoutAlerts()), identities,
                 clockProvider);
         pending = new PendingIdentity(ExternalIdentities.AUTH0, SUB, "ada@example.com", true, NOW);
     }

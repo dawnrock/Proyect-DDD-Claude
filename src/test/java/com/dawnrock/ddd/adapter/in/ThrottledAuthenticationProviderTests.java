@@ -19,6 +19,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -42,7 +45,7 @@ class ThrottledAuthenticationProviderTests {
         delegate = new StubDelegate();
         Clock clock = Clock.fixed(Instant.parse("2026-11-20T10:00:00Z"), ZoneOffset.UTC);
         attempts = new LoginAttempts(new LoginAttemptsProperties(3, 10, Duration.ofMinutes(30)), clock);
-        provider = new ThrottledAuthenticationProvider(delegate, attempts);
+        provider = new ThrottledAuthenticationProvider(delegate, attempts, SecurityEventsFixture.withoutAlerts());
     }
 
     private static Authentication login(String username, String password, String ip) {
@@ -162,6 +165,31 @@ class ThrottledAuthenticationProviderTests {
 
         assertThat(attempts.lockedFor("ada", ThrottledAuthenticationProvider.UNKNOWN_IP)).isEmpty();
         assertThat(provider.supports(UsernamePasswordAuthenticationToken.class)).isTrue();
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("El fallo que llega al límite deja un evento LOGIN_LOCKED y los rechazos posteriores ninguno, sin usuario ni IP")
+    void theFailureThatReachesTheLimitLeavesOneEventWithoutUserNorIp(CapturedOutput output) {
+        failTimes("ada", 3);
+        catchLock("ada");
+        catchLock("ada");
+
+        assertThat(lockEvents(output)).isEqualTo(1);
+        assertThat(output.getAll()).contains("reason=too-many-failures").doesNotContain("ada").doesNotContain(IP);
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("Diez intentos simultáneos dejan un único evento LOGIN_LOCKED")
+    void tenConcurrentAttemptsLeaveASingleLockEvent(CapturedOutput output) throws Exception {
+        tenConcurrentAttemptsOnlyThreeReachThePasswordCheck();
+
+        assertThat(lockEvents(output)).isEqualTo(1);
+    }
+
+    private static long lockEvents(CapturedOutput output) {
+        return output.getAll().lines().filter(line -> line.contains("event=LOGIN_LOCKED")).count();
     }
 
     private AuthenticationException catchLock(String username) {

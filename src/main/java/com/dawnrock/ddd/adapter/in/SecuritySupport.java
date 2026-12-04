@@ -87,10 +87,10 @@ public class SecuritySupport {
      */
     @Bean
     public ThrottledAuthenticationProvider authenticationProvider(UserDetailsService users, PasswordEncoder encoder,
-                                                                  LoginAttempts attempts) {
+                                                                  LoginAttempts attempts, SecurityEvents events) {
         DaoAuthenticationProvider credentials = new DaoAuthenticationProvider(users);
         credentials.setPasswordEncoder(encoder);
-        return new ThrottledAuthenticationProvider(credentials, attempts);
+        return new ThrottledAuthenticationProvider(credentials, attempts, events);
     }
 
     /**

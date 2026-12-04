@@ -3,8 +3,6 @@ package com.dawnrock.ddd.adapter.in;
 import java.time.Duration;
 import java.util.Optional;
 
-import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,17 +18,19 @@ import org.springframework.security.web.authentication.WebAuthenticationDetails;
  * comprobar la contraseña, aunque sea la correcta. Un usuario que no existe cuenta igual que uno que existe. Antes de
  * todo normaliza el usuario ({@link Usernames}, #157), así que {@code Elber} entra y falla como {@code elber}.
  */
-@Slf4j
 public class ThrottledAuthenticationProvider implements AuthenticationProvider {
 
     static final String UNKNOWN_IP = "unknown";
 
     private final AuthenticationProvider delegate;
     private final LoginAttempts attempts;
+    private final SecurityEvents events;
 
-    public ThrottledAuthenticationProvider(AuthenticationProvider delegate, LoginAttempts attempts) {
+    public ThrottledAuthenticationProvider(AuthenticationProvider delegate, LoginAttempts attempts,
+                                           SecurityEvents events) {
         this.delegate = delegate;
         this.attempts = attempts;
+        this.events = events;
     }
 
     @Override
@@ -50,9 +50,9 @@ public class ThrottledAuthenticationProvider implements AuthenticationProvider {
             return result;
         } catch (BadCredentialsException e) {
             // Un usuario inexistente también llega como BadCredentialsException (hideUserNotFoundExceptions)
-            if (attempts.lockedFor(username, ip).isPresent()) {
-                log.warn("Bloqueados los inicios de sesión de '{}' desde {} por demasiados intentos fallidos",
-                        forLog(username), ip);
+            // Solo el fallo que inicia el bloqueo deja el evento, aunque una ráfaga termine entera bloqueada (#232)
+            if (attempts.failed(username, ip)) {
+                events.record(SecurityEvent.LOGIN_LOCKED, ip, "too-many-failures");
             }
             throw e;
         } catch (RuntimeException e) {
@@ -84,13 +84,6 @@ public class ThrottledAuthenticationProvider implements AuthenticationProvider {
                 UsernamePasswordAuthenticationToken.unauthenticated(username, token.getCredentials());
         result.setDetails(token.getDetails());
         return result;
-    }
-
-    /** El usuario lo escribe quien intenta entrar: sin caracteres de control y recortado, para no falsear el log. */
-    private static String forLog(String username) {
-        String clean = String.valueOf(username).replaceAll("[\\p{Cntrl}\\u2028\\u2029]", "_");
-        return clean.length() > LoginAttempts.MAX_USERNAME_IN_KEY
-                ? clean.substring(0, LoginAttempts.MAX_USERNAME_IN_KEY) + "…" : clean;
     }
 
     private static String ipOf(Authentication authentication) {
