@@ -60,6 +60,9 @@ jobs:
       - name: Acciones fijadas por SHA (OWASP A08)
         run: node scripts/check-pinned-actions.mjs
 
+      - name: Sin expresiones en los scripts (OWASP A08)
+        run: node scripts/check-workflow-expressions.mjs
+
       - name: Contrato OpenAPI (Redocly)
         run: npx --yes @redocly/cli@2.71.0 lint docs/api/openapi.yaml
 
@@ -88,6 +91,8 @@ jobs:
       - name: Contrato frente a la implementación (Schemathesis)
         run: node scripts/contract-test.mjs
 
+      # Sin ${{ }} en el script (#244, S8): un nombre de rama con metacaracteres se ejecutaría con los secretos del paso.
+      # Las variables que GitHub pone en todos los pasos, entre comillas, llegan a la shell como texto.
       - name: Aviso por Telegram si falla
         if: failure()
         env:
@@ -95,4 +100,4 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: >
           node scripts/notify.mjs
-          "❌ CI fallida en ${{ github.repository }} (${{ github.ref_name }}): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          "❌ CI fallida en $GITHUB_REPOSITORY ($GITHUB_REF_NAME): $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -59,7 +59,7 @@ Technical decisions:
   - [x] The tests pass, and they were red before the implementation.
   - [x] `node scripts/check-workflow-expressions.mjs` fails today and names `ci.yml` and the Telegram line.
 
-### [ ] T2 — Fix the Telegram step and run the guard in the CI (~5 min)
+### [x] T2 — Fix the Telegram step and run the guard in the CI (~5 min)
 
 - **Layer:** build
 - **Files:** `.github/workflows/ci.yml`
@@ -69,8 +69,8 @@ Technical decisions:
   2. Add the step «Sin expresiones en los scripts (OWASP A08)» (`node scripts/check-workflow-expressions.mjs`) after «Acciones fijadas por SHA».
   3. Check that the message is the same: run the new `run:` line locally with those variables set and a branch name with `;` and `$(…)`, and see it printed literally (with `notify.mjs` replaced by `echo`).
 - **Acceptance criteria:**
-  - [ ] `node scripts/check-workflow-expressions.mjs` passes; `node scripts/check-pinned-actions.mjs` still passes.
-  - [ ] The local check prints the hostile branch name as text, without running it.
+  - [x] `node scripts/check-workflow-expressions.mjs` passes; `node scripts/check-pinned-actions.mjs` still passes.
+  - [x] The local check prints the hostile branch name as text, without running it.
 
 ### [ ] T3 — Docs, threat model and project status (~10 min)
 
