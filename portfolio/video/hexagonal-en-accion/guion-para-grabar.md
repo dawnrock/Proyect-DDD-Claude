@@ -56,7 +56,7 @@ Los eventos del dominio salen por otro puerto a una tabla outbox, en la misma tr
 
 ## 13 · La agencia tributaria
 
-Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada.
+Para saber si un cliente tiene ingresos altos, el dominio pregunta a una agencia tributaria simulada. Y si un ataque se repite, la aplicación avisa por otro puerto, y Telegram lo entrega.
 
 ## 14 · La prueba
 
@@ -64,7 +64,7 @@ Otro ejemplo de la abstracción de la arquitectura es la seguridad. Hemos añadi
 
 ## 15 · ArchUnit
 
-Y para que siga así, veintiuna reglas de ArchUnit comprueban en cada build que todas las dependencias apuntan hacia el hexágono.
+Y para que siga así, las reglas de ArchUnit comprueban en cada build que todas las dependencias apuntan hacia el hexágono.
 
 ## 16 · Cierre
 
