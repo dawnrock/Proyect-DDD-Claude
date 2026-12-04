@@ -31,6 +31,7 @@ class CustomerRegistrationRealisticModeTests {
         CustomerRegistration registration = new CustomerRegistration(fixture.accountOpeningService(),
                 fixture.queryService(), users, new SecuritySupport().passwordEncoder(),
                 new SignUpLimit(new SignUpLimitProperties(1_000, 1_000, Duration.ofHours(1), 1_000), Clock.systemUTC()),
+                SecurityEventsFixture.withoutAlerts(),
                 new InMemoryExternalIdentities(users::userExists), Clock.systemUTC(), new AuthProperties(false));
         SignUpCommand command = SignUpCommand.of("Margaret Hamilton", "00000000T", "margaret@example.com", "margaret",
                 new BigDecimal("100.00"));

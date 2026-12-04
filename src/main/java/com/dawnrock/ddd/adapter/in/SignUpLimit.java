@@ -76,16 +76,20 @@ public class SignUpLimit {
     /**
      * Un alta falló porque el usuario o el documento ya existían (#139): cuenta para el límite de fallos de la IP. Solo
      * cuentan los {@link SignUpLimitProperties#maxFailuresPerIp()} últimos.
+     *
+     * @return {@code true} si este fallo es el que llena la ventana e inicia el bloqueo de sondeo (#232)
      */
-    public synchronized void recordFailure(String ip) {
+    public synchronized boolean recordFailure(String ip) {
         Instant now = clock.instant();
         Deque<Instant> recent = failuresByIp.computeIfAbsent(LimitKeys.of(ip), ignored -> new ArrayDeque<>());
         dropExpired(recent, now);
+        boolean wasLocked = recent.size() >= properties.maxFailuresPerIp();
         recent.addLast(now);
         while (recent.size() > properties.maxFailuresPerIp()) {
             recent.removeFirst();
         }
         pruneNowAndThen(now);
+        return !wasLocked && recent.size() >= properties.maxFailuresPerIp();
     }
 
     /** El alta falló: se devuelve su reserva de la IP y del total. */

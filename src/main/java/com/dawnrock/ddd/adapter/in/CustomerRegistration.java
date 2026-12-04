@@ -36,6 +36,9 @@ public class CustomerRegistration {
     /** Contraseña mínima del alta. */
     public static final int MINIMUM_PASSWORD_LENGTH = 8;
 
+    /** Motivo de un alta rechazada por el límite, en el evento de seguridad (#232). */
+    private static final String LIMIT_REACHED = "limit-reached";
+
     private static final int UNUSABLE_PASSWORD_BYTES = 32;
 
     private final AccountOpeningCommands commands;
@@ -43,6 +46,7 @@ public class CustomerRegistration {
     private final UserDetailsManager users;
     private final PasswordEncoder passwordEncoder;
     private final SignUpLimit signUpLimit;
+    private final SecurityEvents events;
     private final ExternalIdentities identities;
     private final Clock clock;
     private final AuthProperties auth;
@@ -118,6 +122,7 @@ public class CustomerRegistration {
      */
     private AccountSummary reserveAndOpen(SignUpCommand command, String clientIp, Runnable passwordCheck) {
         signUpLimit.tryReserve(clientIp).ifPresent(retryAfter -> {
+            recordRejection(events, clientIp);
             throw new TooManySignUpsException(retryAfter);
         });
         try {
@@ -132,10 +137,20 @@ public class CustomerRegistration {
             signUpLimit.release(clientIp);
             if (e instanceof UsernameTakenException || e instanceof DuplicateCustomerException) {
                 // Revela que el usuario o el documento existen: cuenta para el límite de sondeo (#139)
-                signUpLimit.recordFailure(clientIp);
+                if (signUpLimit.recordFailure(clientIp)) {
+                    events.record(SecurityEvent.SIGN_UP_PROBING_LOCKED, clientIp, "too-many-failures");
+                }
             }
             throw e;
         }
+    }
+
+    /**
+     * Registra un alta rechazada por el límite de altas (#232, ADR 0031): la del último paso, aquí, y la del paso 1 de la
+     * web, que lo comprueba antes de reservar. Un solo sitio para el evento y su motivo.
+     */
+    public static void recordRejection(SecurityEvents events, String clientIp) {
+        events.record(SecurityEvent.SIGN_UP_REJECTED, clientIp, LIMIT_REACHED);
     }
 
     private static void checkPassword(String rawPassword) {

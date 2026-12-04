@@ -46,7 +46,7 @@ class CaseInsensitiveLoginTests {
         credentials.setPasswordEncoder(encoder);
         LoginAttempts attempts = new LoginAttempts(new LoginAttemptsProperties(3, 10, Duration.ofMinutes(30)),
                 Clock.systemUTC());
-        return new ThrottledAuthenticationProvider(credentials, attempts);
+        return new ThrottledAuthenticationProvider(credentials, attempts, SecurityEventsFixture.withoutAlerts());
     }
 
     private Authentication login(String username, String password) {

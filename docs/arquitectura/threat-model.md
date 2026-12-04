@@ -140,7 +140,7 @@ Letters:
 | W7 | **T** XSS: injected script steals the session or acts as the user | Thymeleaf escapes by default (`th:text`; `th:utext` only on trusted bundle texts with escaped data); a CSP without `unsafe-inline` or `unsafe-eval` for scripts, with a nonce | covered | ADR 0025, `ContentSecurityPolicies`, `CspNonce`, `TemplatesCspTests` |
 | W8 | **T** Clickjacking | `frame-ancestors 'self'` and `X-Frame-Options` | covered | ADR 0025 |
 | W9 | **T** A spoofed `X-Forwarded-For` dodges the per-IP limits, or a spoofed `X-Forwarded-Proto` drops HSTS | **Per-IP limits:** `ClientIpResolver` trusts `X-Forwarded-For` only from the ranges of `app.security.trusted-proxies` (Cloudflare and the internal ones). **Scheme and HSTS:** Tomcat (`server.forward-headers-strategy=native`) trusts `X-Forwarded-*` only from its default internal proxies. In both cases, a client inside the internal ranges could choose its IP or scheme, but on Render clients only arrive through Cloudflare and Render's proxy | covered / accepted | `ClientIpResolver`, #133, `application.properties`; `pendientes.md` «Login attempt limit» |
-| W10 | **R** A customer denies an operation, or an attack leaves no trace | Every transaction is stored with its instant; lockouts are logged (`log.warn`). There is no security event log or alerting: sign-ins, failures, linkings and admin actions are not recorded as events | **open** | #232 |
+| W10 | **R** A customer denies an operation, or an attack leaves no trace | Every transaction is stored with its instant. Lockouts, rejected sign-ups, failed Auth0 returns and linkings, rejected tokens and denied or forbidden operations are security events in the `security` logger, without personal data (the origin is a pseudonym); a burst of one type alerts once on Telegram | covered | ADR 0031, `SecurityEvents`, #232 |
 | W11 | **I** Errors reveal internals: stack traces, exception messages, SQL | The web error pages and `ProblemDetail` show translated texts, never `getMessage()` (ArchUnit) | covered | `webAndApiNeverShowAnExceptionMessage`, #224 |
 | W12 | **I** A customer sees another customer's account, or finds out whether an IBAN exists | Every query and operation checks ownership (`AccountAccess`), and another customer's account answers 404, not 403. A transfer to an unknown IBAN says it does not exist (enumeration) | covered / accepted | `AccountAccess`; ADR 0008 |
 | W13 | **D** Brute force or sign-up floods; rotating IPv6 addresses | Attempt and sign-up limits per IP (IPv6 counted per /64), per user + IP, and a global sign-up cap. The counters are in memory (one instance; they reset on restart); the global cap can be filled by many IPs | covered / accepted | ADR 0017, ADR 0018, `LimitKeys` (#234); `pendientes.md` «Sign-up limit» |
@@ -159,7 +159,7 @@ Letters:
 | P4 | **S** A public deployment starts without `APP_JWT_SECRET`, or with the `demo` development secret | Without the secret, a random key is used at start (fails open, with a warning). With `demo` and no secret, the public development secret applies. Production runs in realistic mode, where local tokens do not exist | accepted | `pendientes.md` «JWT on the API» |
 | P5 | **T** Malformed or hostile input reaches the domain | Bean Validation on the requests (`@Valid`), records with checks in their compact constructors, domain invariants (`InvalidValueException`, `DomainException`). JPA with parameters, never SQL built from strings | covered | ADR 0028, #224, ADR 0019 |
 | P6 | **T** CSRF against the API | The API chain is stateless (no session) and only accepts `Authorization: Bearer`, which a browser does not attach by itself. CSRF is disabled there on purpose | covered | `ApiSecurityConfig`, ADR 0015 |
-| P7 | **R** An API action cannot be traced to its caller | Transactions are stored, but nothing records who called what | **open** | #232 |
+| P7 | **R** An API action cannot be traced to its caller | Accepted operations are stored transactions; rejected tokens (`API_TOKEN_REJECTED`), missing roles (`API_ACCESS_DENIED`) and reserved operations (`OPERATION_FORBIDDEN`) leave a security event with a pseudonymous origin. Successful calls are not logged one by one | covered | ADR 0031, `ApiErrorResponses`, `ForbiddenOperationEvents`, #232 |
 | P8 | **I** Errors reveal internals, or which accounts exist | `ProblemDetail` with a stable `code` and a translated text, never an exception message; another customer's account is 404 | covered | `RestExceptionHandler`, `ApiProblems`, `webAndApiNeverShowAnExceptionMessage`, `AccountAccess` |
 | P9 | **I** The API answers with security headers missing | Its own CSP (`default-src 'none'; frame-ancestors 'none'`), plus Spring Security's default headers (`nosniff`, `no-store` caching) | covered | ADR 0025, `ContentSecurityPolicies.api` |
 | P10 | **D** Token-endpoint brute force or sign-up floods through the API | `POST /api/auth/token` and `POST /api/customers` share the web's limits. Both exist only in local mode | covered | ADR 0017, ADR 0018 |
@@ -230,13 +230,11 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 | A06 Vulnerable and outdated components | S2, S6, S7 |
 | A07 Identification and authentication failures | W1-W5, W16, P1-P4 |
 | A08 Software and data integrity failures | S1, S4, S5, S8, D5 |
-| A09 Security logging and monitoring failures | W10, P7 (**open**, #232) |
+| A09 Security logging and monitoring failures | W10, P7 (ADR 0031) |
 | A10 Server-side request forgery | Not applicable (above) |
 
 ## Open threats
 
-| Threat | Rows | Follow-up |
-| ------ | ---- | --------- |
-| No security event log or alerting: sign-ins, failures, lockouts, linkings and admin actions are not recorded as events, and nobody is alerted | W10, P7 | #232 (already open) |
+None at the moment: #232 (ADR 0031) closed W10 and P7, the last open rows.
 
 New open threats get their own issue, created with the user's "yes".

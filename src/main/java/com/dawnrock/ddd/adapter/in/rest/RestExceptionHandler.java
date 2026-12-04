@@ -21,6 +21,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.dawnrock.ddd.adapter.in.Durations;
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.ForbiddenOperationEvents;
 import com.dawnrock.ddd.adapter.in.TooManyLoginAttemptsException;
 import com.dawnrock.ddd.adapter.in.TooManySignUpsException;
 import com.dawnrock.ddd.adapter.in.UsernameTakenException;
@@ -52,9 +53,11 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     private static final String MEDIA_TYPE_UNSUPPORTED = "media-type.unsupported";
 
     private final ApiProblems problems;
+    private final ForbiddenOperationEvents forbiddenEvents;
 
-    public RestExceptionHandler(ErrorMessages messages) {
+    public RestExceptionHandler(ErrorMessages messages, ForbiddenOperationEvents forbiddenEvents) {
         this.problems = new ApiProblems(messages);
+        this.forbiddenEvents = forbiddenEvents;
     }
 
     @ExceptionHandler(DomainException.class)
@@ -71,9 +74,13 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         return problems.of(HttpStatus.UNPROCESSABLE_CONTENT, BUSINESS_RULE_TITLE, exception);
     }
 
-    /** Operación reservada a administradores (red de seguridad tras la regla de URL de {@link ApiSecurityConfig}). */
+    /**
+     * Operación reservada a administradores (red de seguridad tras la regla de URL de {@link ApiSecurityConfig}), o de
+     * quien no es cliente. La reservada deja el evento de seguridad {@code OPERATION_FORBIDDEN} (#232).
+     */
     @ExceptionHandler(OperationNotAllowedException.class)
-    ProblemDetail handleNotAllowed(OperationNotAllowedException exception) {
+    ProblemDetail handleNotAllowed(OperationNotAllowedException exception, WebRequest request) {
+        forbiddenEvents.recordIfForbidden(exception, request);
         return problems.of(HttpStatus.FORBIDDEN, FORBIDDEN_TITLE, exception);
     }
 

@@ -3,28 +3,33 @@ package com.dawnrock.ddd.adapter.in;
 import java.time.Clock;
 
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.stereotype.Component;
 
 /**
  * Vincula una identidad de Auth0 pendiente con un usuario local, comprobando una sola vez su usuario y su contraseña
  * con el mismo proveedor limitado en intentos que el inicio de sesión (ADR 0017 y 0024). Contrato:
- * {@code docs/contracts/auth0-web-login.md}.
+ * {@code docs/contracts/auth0-web-login.md}. Un vínculo que falla deja el evento de seguridad {@code IDENTITY_LINK_FAILED}
+ * (#232, ADR 0031) con su motivo; un bloqueo no, porque ya dejó {@code LOGIN_LOCKED}.
  */
 @Component
 public class ExternalIdentityLinking {
 
     private final ThrottledAuthenticationProvider authentication;
     private final ExternalIdentities identities;
+    private final SecurityEvents events;
     private final ObjectProvider<Clock> clock;
 
     /** @param clock el reloj del núcleo; sin él, como en los tests web, el del sistema */
     public ExternalIdentityLinking(ThrottledAuthenticationProvider authentication, ExternalIdentities identities,
-                                   ObjectProvider<Clock> clock) {
+                                   SecurityEvents events, ObjectProvider<Clock> clock) {
         this.authentication = authentication;
         this.identities = identities;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -48,11 +53,32 @@ public class ExternalIdentityLinking {
         UsernamePasswordAuthenticationToken attempt =
                 UsernamePasswordAuthenticationToken.unauthenticated(Usernames.normalize(username), rawPassword);
         attempt.setDetails(new WebAuthenticationDetails(clientIp, null));
-        Authentication result = authentication.authenticate(attempt);
-        if (result == null) {
-            throw new IllegalStateException("El proveedor de autenticación no admite usuario y contraseña");
+        try {
+            Authentication result = authentication.authenticate(attempt);
+            if (result == null) {
+                throw new IllegalStateException("El proveedor de autenticación no admite usuario y contraseña");
+            }
+            identities.link(pending.provider(), pending.subject(), result.getName());
+            return result.getName();
+        } catch (RuntimeException e) {
+            String reason = failureReason(e);
+            if (reason != null) {
+                events.record(SecurityEvent.IDENTITY_LINK_FAILED, clientIp, reason);
+            }
+            throw e;
         }
-        identities.link(pending.provider(), pending.subject(), result.getName());
-        return result.getName();
+    }
+
+    /** El motivo del evento de un vínculo fallido, o {@code null} si el fallo no deja evento. */
+    private static String failureReason(RuntimeException failure) {
+        return switch (failure) {
+            // El bloqueo ya dejó su evento LOGIN_LOCKED al empezar
+            case TooManyLoginAttemptsException ignored -> null;
+            case BadCredentialsException ignored -> "bad-credentials";
+            // Cuenta local deshabilitada, bloqueada o caducada
+            case AuthenticationException ignored -> "account-unusable";
+            case IdentityAlreadyLinkedException ignored -> "already-linked";
+            default -> null;
+        };
     }
 }
