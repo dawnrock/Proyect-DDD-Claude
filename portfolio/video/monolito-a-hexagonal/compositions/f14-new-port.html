@@ -1,0 +1,24 @@
+<template>
+  <!-- Vídeo 2 (#191) · fotograma 14. Un puerto nuevo: SecurityAlerts en la aplicación y su adaptador de Telegram. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f14-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    #f14-port { left: 1000px; top: 830px; }
+    #f14-port { font-family: var(--mona-code); font-size: var(--mona-size-code); color: var(--mona-ink-2); }
+    #f14-impl { left: 1600px; top: 770px; }
+    #f14-impl { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+  </style>
+  <div id="root" data-composition-id="f14" data-width="1920" data-height="1080">
+    <div id="f14-port" class="f14-at">SecurityAlerts</div>
+    <div id="f14-impl" class="f14-at">TelegramSecurityAlerts</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":109.735,"frames":{"1":{"start":0,"end":6.02},"2":{"start":6.37,"end":15.379},"3":{"start":15.729,"end":22.008},"4":{"start":22.358,"end":27.884},"5":{"start":28.234,"end":36.968},"6":{"start":37.318,"end":43.622},"7":{"start":43.972,"end":48.624},"8":{"start":48.974,"end":53.781},"9":{"start":54.131,"end":58.237},"10":{"start":58.587,"end":64.636},"11":{"start":64.986,"end":73.3},"12":{"start":73.65,"end":78.762},"13":{"start":79.112,"end":83.171},"14":{"start":83.521,"end":91.281},"15":{"start":91.631,"end":96.573},"16":{"start":96.923,"end":98.735}}}; /* timing:end */
+    const D = T.frames[14].end - T.frames[14].start;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f14-port", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 0.4 * D);
+    tl.fromTo("#f14-impl", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 0.7 * D);
+    tl.to(["#f14-port", "#f14-impl"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.05);
+    window.__timelines["f14"] = tl;
+  </script>
+</template>

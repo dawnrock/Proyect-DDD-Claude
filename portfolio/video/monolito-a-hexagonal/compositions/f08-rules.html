@@ -1,0 +1,59 @@
+<template>
+  <!--
+    Vídeo 2 (#191) · fotograma 8 · Las reglas nuevas (copiado del fotograma 15 del vídeo 1). Flechas desde las esquinas del anillo de adaptadores hacia las del dominio: todas las dependencias apuntan
+    hacia el hexágono. Una flecha que intenta salir del dominio se pone en coral y desaparece. Las 21 reglas están en
+    HexagonalArchitectureTests; DomainIsolationTests completa el aislamiento del dominio.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #f08-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    .f08-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    #f08-title { left: 960px; top: 150px; font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    #f08-texture { left: 960px; top: 870px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+  </style>
+  <div id="root" data-composition-id="f08" data-width="1920" data-height="1080">
+    <svg id="f08-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <marker id="f08-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 Z" fill="#1fc8b0" />
+        </marker>
+        <marker id="f08-head-out" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 Z" fill="#f0545c" />
+        </marker>
+      </defs>
+      <line class="f08-in" x1="1119" y1="775.4" x2="1035" y2="629.9" stroke="#1fc8b0" stroke-width="6" marker-end="url(#f08-head)" />
+      <line class="f08-in" x1="801" y1="775.4" x2="885" y2="629.9" stroke="#1fc8b0" stroke-width="6" marker-end="url(#f08-head)" />
+      <line class="f08-in" x1="642" y1="500" x2="810" y2="500" stroke="#1fc8b0" stroke-width="6" marker-end="url(#f08-head)" />
+      <line class="f08-in" x1="801" y1="224.6" x2="885" y2="370.1" stroke="#1fc8b0" stroke-width="6" marker-end="url(#f08-head)" />
+      <line class="f08-in" x1="1119" y1="224.6" x2="1035" y2="370.1" stroke="#1fc8b0" stroke-width="6" marker-end="url(#f08-head)" />
+      <line id="f08-out" x1="1085" y1="500" x2="1260" y2="500" stroke="#f0545c" stroke-width="6" marker-end="url(#f08-head-out)" />
+    </svg>
+    <div id="f08-title" class="f08-at">ArchUnit · las dependencias apuntan hacia dentro</div>
+    <div id="f08-texture" class="f08-at">HexagonalArchitectureTests</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":109.735,"frames":{"1":{"start":0,"end":6.02},"2":{"start":6.37,"end":15.379},"3":{"start":15.729,"end":22.008},"4":{"start":22.358,"end":27.884},"5":{"start":28.234,"end":36.968},"6":{"start":37.318,"end":43.622},"7":{"start":43.972,"end":48.624},"8":{"start":48.974,"end":53.781},"9":{"start":54.131,"end":58.237},"10":{"start":58.587,"end":64.636},"11":{"start":64.986,"end":73.3},"12":{"start":73.65,"end":78.762},"13":{"start":79.112,"end":83.171},"14":{"start":83.521,"end":91.281},"15":{"start":91.631,"end":96.573},"16":{"start":96.923,"end":98.735}}}; /* timing:end */
+    const D = T.frames[8].end - T.frames[8].start;
+    const tl = gsap.timeline({ paused: true });
+
+    // Las flechas se dibujan a la vez, desde fuera hacia el centro.
+    document.querySelectorAll("#f08-svg .f08-in").forEach((line) => {
+      const length = line.getTotalLength();
+      tl.fromTo(line, { strokeDasharray: length, strokeDashoffset: length, opacity: 1 },
+        { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 0.12 * D);
+    });
+    // Una flecha intenta salir del dominio: coral, y desaparece.
+    const out = document.querySelector("#f08-out");
+    const outLength = out.getTotalLength();
+    tl.fromTo(out, { strokeDasharray: outLength, strokeDashoffset: outLength, opacity: 1 },
+      { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" }, 0.35 * D);
+    tl.to(out, { opacity: 0, duration: 0.3 }, 0.35 * D + 0.6);
+
+    tl.fromTo("#f08-title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 0.5 * D);
+    tl.fromTo("#f08-texture", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.6 * D);
+
+    tl.to(["#f08-title", "#f08-texture", "#f08-svg"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.05);
+
+    window.__timelines["f08"] = tl;
+  </script>
+</template>

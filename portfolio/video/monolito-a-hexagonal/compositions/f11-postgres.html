@@ -1,0 +1,20 @@
+<template>
+  <!-- Vídeo 2 (#191) · fotograma 11. Segundo cambio: la persistencia. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f11-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    #f11-n { left: 1540px; top: 250px; }
+    #f11-n { font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink-2); }
+  </style>
+  <div id="root" data-composition-id="f11" data-width="1920" data-height="1080">
+    <div id="f11-n" class="f11-at">2 · La persistencia</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":109.735,"frames":{"1":{"start":0,"end":6.02},"2":{"start":6.37,"end":15.379},"3":{"start":15.729,"end":22.008},"4":{"start":22.358,"end":27.884},"5":{"start":28.234,"end":36.968},"6":{"start":37.318,"end":43.622},"7":{"start":43.972,"end":48.624},"8":{"start":48.974,"end":53.781},"9":{"start":54.131,"end":58.237},"10":{"start":58.587,"end":64.636},"11":{"start":64.986,"end":73.3},"12":{"start":73.65,"end":78.762},"13":{"start":79.112,"end":83.171},"14":{"start":83.521,"end":91.281},"15":{"start":91.631,"end":96.573},"16":{"start":96.923,"end":98.735}}}; /* timing:end */
+    const D = T.frames[11].end - T.frames[11].start;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f11-n", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 0.05 * D);
+    tl.to(["#f11-n"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.05);
+    window.__timelines["f11"] = tl;
+  </script>
+</template>

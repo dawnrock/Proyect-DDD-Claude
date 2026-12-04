@@ -1,0 +1,202 @@
+<template>
+  <!--
+    Escena base del vídeo 2 (#191): en la primera parte, las cuatro capas del monolito (v1-monolito) en el centro; en
+    «La inversión» (fotograma 5) se pliegan en el hexágono del vídeo 1 (mismas medidas: hexágonos de vértice lateral
+    centrados en (960, 500) con radios 125, 230 y 330), que ya no se mueve hasta el final. En la segunda parte solo
+    cambian las tarjetas del borde, que giran como cartas, y aparece la salida nueva de los avisos (Telegram). Los
+    tiempos de T salen de timing.json con sync-timing.mjs.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #st-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    .st-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .st-band { position: absolute; left: 360px; width: 1200px; height: 108px; transform: translateY(-50%);
+      background: var(--mona-surface); border: 3px solid var(--mona-line-strong); }
+    .st-band-name { position: absolute; left: 36px; top: 50%; transform: translateY(-50%);
+      font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink); }
+    .st-band-code { position: absolute; right: 36px; top: 50%; transform: translateY(-50%);
+      font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    #st-band-presentation { top: 290px; }
+    #st-band-application { top: 415px; }
+    #st-band-domain { top: 540px; }
+    #st-band-persistence { top: 665px; }
+    #st-rule { left: 960px; top: 790px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    #st-domain { left: 960px; top: 482px; font-family: var(--mona-display); font-weight: 700; font-size: 52px; color: var(--mona-ink); }
+    #st-domain-pkg { left: 960px; top: 540px; font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    #st-app { left: 960px; top: 346px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    #st-adapters { left: 960px; top: 256px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-3); }
+    .st-card { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; align-items: center; }
+    .st-card > span { grid-area: 1 / 1; }
+    .st-card-face { display: block; padding: 16px 40px; white-space: nowrap;
+      font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink); }
+    .st-card .mona-slant-rise { color: var(--mona-on-accent); }
+    #st-card-access { left: 400px; top: 360px; }
+    #st-card-csp { left: 400px; top: 640px; }
+    #st-card-db { left: 1540px; top: 360px; }
+    #st-card-telegram { left: 1540px; top: 700px; }
+    #st-card-web { left: 400px; top: 500px; }
+    .st-sub { font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink-2); }
+    #st-sub-h2 { left: 1540px; top: 450px; }
+    #st-sub-memory { left: 1540px; top: 520px; }
+    #st-logo { position: absolute; left: 64px; top: 52px; width: 220px; opacity: 0.7; }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1920" data-height="1080">
+    <div id="st-layers">
+      <div id="st-band-presentation" class="st-band"><span class="st-band-name">Presentación</span><span id="st-code-presentation" class="st-band-code">TransferController</span></div>
+      <div id="st-band-application" class="st-band"><span class="st-band-name">Aplicación</span><span id="st-code-application" class="st-band-code">CheckingAccountService</span></div>
+      <div id="st-band-domain" class="st-band"><span class="st-band-name">Dominio</span><span id="st-code-domain" class="st-band-code">MoneyTransferService</span></div>
+      <div id="st-band-persistence" class="st-band"><span class="st-band-name">Persistencia</span><span id="st-code-persistence" class="st-band-code">InMemoryCheckingAccountRepository</span></div>
+      <div id="st-rule" class="st-at">LayeredArchitectureTests</div>
+    </div>
+    <svg id="st-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <marker id="st-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 Z" fill="#8b949c" />
+        </marker>
+      </defs>
+      <line id="st-down-1" class="st-down" x1="960" y1="346" x2="960" y2="358" stroke="#8b949c" stroke-width="5" marker-end="url(#st-head)" />
+      <line id="st-down-2" class="st-down" x1="960" y1="471" x2="960" y2="483" stroke="#8b949c" stroke-width="5" marker-end="url(#st-head)" />
+      <line id="st-down-3" class="st-down" x1="960" y1="596" x2="960" y2="608" stroke="#8b949c" stroke-width="5" marker-end="url(#st-head)" />
+      <path id="st-hex-adapters" d="M1290 500 L1125 785.8 L795 785.8 L630 500 L795 214.2 L1125 214.2 Z" fill="none" stroke="#5b636b" stroke-width="3" />
+      <path id="st-hex-app" d="M1190 500 L1075 699.2 L845 699.2 L730 500 L845 300.8 L1075 300.8 Z" fill="#262a2e" stroke="#5b636b" stroke-width="3" />
+      <path id="st-hex-domain" d="M1085 500 L1022.5 608.3 L897.5 608.3 L835 500 L897.5 391.7 L1022.5 391.7 Z" fill="#2b3035" stroke="#8b949c" stroke-width="3" />
+      <line id="st-c-web" x1="560" y1="500" x2="730" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-access" x1="560" y1="360" x2="730" y2="500" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-db" x1="1370" y1="360" x2="1075" y2="300.8" stroke="#5b636b" stroke-width="4" />
+      <line id="st-c-telegram" x1="1400" y1="700" x2="1075" y2="699.2" stroke="#5b636b" stroke-width="4" />
+      <circle id="st-s-in" cx="730" cy="500" r="13" fill="#8b949c" />
+      <circle id="st-s-repo" cx="1075" cy="300.8" r="13" fill="#8b949c" />
+      <circle id="st-s-alerts" cx="1075" cy="699.2" r="13" fill="#8b949c" />
+      <rect id="st-csp-frame" x="170" y="270" width="460" height="460" fill="none" stroke="#1fc8b0" stroke-width="4" stroke-dasharray="14 10" />
+    </svg>
+    <div id="st-adapters" class="st-at">Adaptadores</div>
+    <div id="st-app" class="st-at">Aplicación</div>
+    <div id="st-domain" class="st-at">Dominio</div>
+    <div id="st-domain-pkg" class="st-at">domain</div>
+    <div id="st-card-web" class="st-card"><span class="st-card-face mona-slant">Web</span></div>
+    <div id="st-card-access" class="st-card">
+      <span id="st-access-front" class="st-card-face mona-slant">Formulario</span>
+      <span id="st-access-back" class="st-card-face st-card-back mona-slant mona-slant-rise">Auth0 · OpenID Connect</span>
+    </div>
+    <div id="st-card-csp" class="st-card">
+      <span id="st-csp-front" class="st-card-face mona-slant">Sin política</span>
+      <span id="st-csp-back" class="st-card-face st-card-back mona-slant mona-slant-rise">Content Security Policy</span>
+    </div>
+    <div id="st-card-db" class="st-card">
+      <span id="st-db-front" class="st-card-face mona-slant">En memoria</span>
+      <span id="st-db-back" class="st-card-face st-card-back mona-slant mona-slant-rise">PostgreSQL · Neon</span>
+    </div>
+    <div id="st-sub-h2" class="st-at st-sub">H2 · local</div>
+    <div id="st-sub-memory" class="st-at st-sub">En memoria · tests</div>
+    <div id="st-card-telegram" class="st-card"><span class="st-card-face mona-slant mona-slant-rise">Telegram</span></div>
+    <img id="st-logo" src="assets/brand/logo-horizontal.svg" alt="monA Bank" />
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":109.735,"frames":{"1":{"start":0,"end":6.02},"2":{"start":6.37,"end":15.379},"3":{"start":15.729,"end":22.008},"4":{"start":22.358,"end":27.884},"5":{"start":28.234,"end":36.968},"6":{"start":37.318,"end":43.622},"7":{"start":43.972,"end":48.624},"8":{"start":48.974,"end":53.781},"9":{"start":54.131,"end":58.237},"10":{"start":58.587,"end":64.636},"11":{"start":64.986,"end":73.3},"12":{"start":73.65,"end":78.762},"13":{"start":79.112,"end":83.171},"14":{"start":83.521,"end":91.281},"15":{"start":91.631,"end":96.573},"16":{"start":96.923,"end":98.735}}}; /* timing:end */
+    // Un instante dentro de un fotograma: f = 0 al empezar su frase, f = 1 al terminarla.
+    const at = (n, f) => T.frames[n].start + f * (T.frames[n].end - T.frames[n].start);
+    const RISE = "#1fc8b0";
+    const FLAT = "#8b949c";
+    const DROP = "#f0545c";
+    const LINE = "#5b636b";
+
+    const tl = gsap.timeline({ paused: true });
+    function appear(selector, time, duration = 0.5) {
+      tl.fromTo(selector, { opacity: 0 }, { opacity: 1, duration, ease: "power3.out" }, time);
+    }
+    function draw(selector, time, duration) {
+      const el = document.querySelector(selector);
+      const length = el.getTotalLength();
+      tl.fromTo(el, { strokeDasharray: length, strokeDashoffset: length, opacity: 1 },
+        { strokeDashoffset: 0, duration, ease: "power2.inOut" }, time);
+    }
+    // Una carta que gira: la cara de delante se estrecha hasta desaparecer y la de detrás se abre en su sitio.
+    function flip(front, back, time) {
+      tl.to(front, { scaleX: 0, duration: 0.25, ease: "power2.in" }, time);
+      tl.set(front, { opacity: 0 }, time + 0.25);
+      tl.fromTo(back, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out", immediateRender: false },
+        time + 0.25);
+    }
+
+    // Estado inicial: el logo en su esquina; lo demás aparece cuando la voz lo nombra.
+    tl.fromTo("#st-logo", { opacity: 0 }, { opacity: 0.7, duration: 0.6 }, 0);
+    tl.set([".st-band", ".st-band-code", "#st-rule", ".st-down", "#st-hex-adapters", "#st-hex-app", "#st-hex-domain",
+      "#st-svg line:not(.st-down)", "#st-svg circle", "#st-csp-frame", "#st-adapters", "#st-app", "#st-domain",
+      "#st-domain-pkg", ".st-card", ".st-card-back", ".st-sub"], { opacity: 0 }, 0);
+
+    // Fotograma 2 · las cuatro capas, de arriba abajo, y la regla que las vigila.
+    ["presentation", "application", "domain", "persistence"].forEach((band, i) => {
+      tl.fromTo(`#st-band-${band}`, { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+        at(2, 0.12 + i * 0.07));
+    });
+    appear(".st-down", at(2, 0.55), 0.4);
+    appear("#st-rule", at(2, 0.75));
+
+    // Fotograma 3 · la transferencia baja por clases concretas.
+    ["presentation", "application", "persistence"].forEach((band, i) => {
+      appear(`#st-code-${band}`, at(3, 0.15 + i * 0.25), 0.4);
+      tl.to(`#st-band-${band}`, { borderColor: RISE, duration: 0.3 }, at(3, 0.15 + i * 0.25));
+      tl.to(`#st-band-${band}`, { borderColor: LINE, duration: 0.3 }, at(3, 0.35 + i * 0.25));
+    });
+
+    // Fotograma 4 · el acoplamiento: las dependencias concretas, en coral.
+    tl.to([".st-down"], { stroke: DROP, duration: 0.4 }, at(4, 0.15));
+    tl.to(["#st-code-presentation", "#st-code-application", "#st-code-persistence"], { color: DROP, duration: 0.4 },
+      at(4, 0.15));
+    tl.to("#st-band-application", { borderColor: DROP, duration: 0.4 }, at(4, 0.55));
+
+    // Fotograma 5 · la inversión: las capas se pliegan hacia el centro y nace el hexágono.
+    tl.to(".st-band", { scaleX: 0.3, scaleY: 0.3, y: (i) => 500 - [290, 415, 540, 665][i], opacity: 0, duration: 0.9,
+      ease: "power3.in", stagger: 0.05 }, at(5, 0.08));
+    tl.to([".st-down", "#st-rule"], { opacity: 0, duration: 0.4 }, at(5, 0.08));
+    appear("#st-hex-domain", at(5, 0.25), 0.6);
+    tl.fromTo("#st-hex-domain", { scale: 0.4, svgOrigin: "960 500" }, { scale: 1, duration: 0.8, ease: "expo.out" },
+      at(5, 0.25));
+    appear(["#st-domain", "#st-domain-pkg"], at(5, 0.3));
+    appear("#st-hex-app", at(5, 0.4), 0.6);
+    tl.fromTo("#st-hex-app", { scale: 0.6, svgOrigin: "960 500" }, { scale: 1, duration: 0.8, ease: "expo.out" },
+      at(5, 0.4));
+    appear("#st-app", at(5, 0.45));
+    appear(["#st-s-in", "#st-s-repo"], at(5, 0.6), 0.3);
+    draw("#st-hex-adapters", at(5, 0.78), 1.0);
+    appear("#st-adapters", at(5, 0.82));
+
+    // Fotograma 6 · la misma transferencia: entra por un adaptador y sale por el puerto de la base de datos.
+    appear("#st-card-web", at(6, 0.05), 0.4);
+    draw("#st-c-web", at(6, 0.15), 0.5);
+    tl.to("#st-s-in", { fill: RISE, duration: 0.3 }, at(6, 0.35));
+    appear("#st-card-db", at(6, 0.6), 0.4);
+    draw("#st-c-db", at(6, 0.65), 0.5);
+    tl.to("#st-s-repo", { fill: RISE, duration: 0.3 }, at(6, 0.8));
+    tl.to(["#st-s-in", "#st-s-repo"], { fill: FLAT, duration: 0.4 }, T.frames[6].end + 0.2);
+
+    // Fotograma 9 · la segunda parte: el acceso y la política del navegador se suman al borde, de espaldas.
+    tl.to("#st-card-web", { opacity: 0, duration: 0.3 }, at(9, 0.05));
+    tl.to("#st-c-web", { opacity: 0, duration: 0.3 }, at(9, 0.05));
+    appear("#st-card-access", at(9, 0.3), 0.4);
+    draw("#st-c-access", at(9, 0.35), 0.5);
+    appear("#st-card-csp", at(9, 0.5), 0.4);
+
+    // Fotogramas 10 a 12 · las cartas giran; el centro ni parpadea.
+    flip("#st-access-front", "#st-access-back", at(10, 0.35));
+    flip("#st-db-front", "#st-db-back", at(11, 0.3));
+    appear("#st-sub-h2", at(11, 0.6), 0.4);
+    appear("#st-sub-memory", at(11, 0.75), 0.4);
+    flip("#st-csp-front", "#st-csp-back", at(12, 0.4));
+    draw("#st-csp-frame", at(12, 0.55), 1.0);
+
+    // Fotograma 13 · el contador ocupa el centro: las etiquetas del dominio se apartan mientras tanto.
+    tl.to(["#st-domain", "#st-domain-pkg"], { opacity: 0, duration: 0.3 }, at(13, 0));
+    tl.to(["#st-domain", "#st-domain-pkg"], { opacity: 1, duration: 0.4 }, T.frames[13].end + 0.3);
+
+    // Fotograma 14 · un puerto nuevo en la aplicación y Telegram enchufado desde fuera.
+    tl.to(["#st-sub-h2", "#st-sub-memory"], { opacity: 0, duration: 0.3 }, at(14, 0.05));
+    appear("#st-s-alerts", at(14, 0.35), 0.3);
+    tl.to("#st-s-alerts", { fill: RISE, duration: 0.3 }, at(14, 0.4));
+    appear("#st-card-telegram", at(14, 0.6), 0.4);
+    draw("#st-c-telegram", at(14, 0.65), 0.5);
+    tl.to("#st-s-alerts", { fill: FLAT, duration: 0.4 }, T.frames[14].end + 0.2);
+
+    window.__timelines["stage"] = tl;
+  </script>
+</template>
