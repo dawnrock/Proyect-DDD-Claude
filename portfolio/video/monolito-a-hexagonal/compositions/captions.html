@@ -1,0 +1,97 @@
+<template>
+  <!--
+    Subtítulos incrustados del vídeo (#189): se generan con «node portfolio/video/captions.mjs monolito-a-hexagonal» a partir del
+    storyboard, timing.json y las pausas de la voz. No se editan a mano: se regeneran cuando cambian la voz o el texto.
+  -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .cap-group { position: absolute; left: 0; right: 0; top: 942px; text-align: center; overflow: visible; opacity: 0; }
+    .cap-text {
+      display: inline-block; padding: 8px 26px; background: rgba(33, 37, 41, 0.85);
+      font-family: var(--mona-text); font-weight: 600; font-size: var(--mona-size-caption); line-height: 1.25; color: var(--mona-ink);
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap-001" class="cap-group"><span class="cap-text">monA Bank empezó como</span></div>
+    <div id="cap-002" class="cap-group"><span class="cap-text">un monolito en capas y hoy</span></div>
+    <div id="cap-003" class="cap-group"><span class="cap-text">es una arquitectura hexagonal.</span></div>
+    <div id="cap-004" class="cap-group"><span class="cap-text">Esta es la historia del cambio.</span></div>
+    <div id="cap-005" class="cap-group"><span class="cap-text">En la primera fase</span></div>
+    <div id="cap-006" class="cap-group"><span class="cap-text">había cuatro capas:</span></div>
+    <div id="cap-007" class="cap-group"><span class="cap-text">presentación,</span></div>
+    <div id="cap-008" class="cap-group"><span class="cap-text">aplicación,</span></div>
+    <div id="cap-009" class="cap-group"><span class="cap-text">dominio y persistencia.</span></div>
+    <div id="cap-010" class="cap-group"><span class="cap-text">Cada una solo llama</span></div>
+    <div id="cap-011" class="cap-group"><span class="cap-text">a la de abajo,</span></div>
+    <div id="cap-012" class="cap-group"><span class="cap-text">y ArchUnit lo comprueba</span></div>
+    <div id="cap-013" class="cap-group"><span class="cap-text">en cada build.</span></div>
+    <div id="cap-014" class="cap-group"><span class="cap-text">Una transferencia entraba por el controlador,</span></div>
+    <div id="cap-015" class="cap-group"><span class="cap-text">que llamaba a un servicio concreto,</span></div>
+    <div id="cap-016" class="cap-group"><span class="cap-text">y el servicio,</span></div>
+    <div id="cap-017" class="cap-group"><span class="cap-text">a un repositorio concreto.</span></div>
+    <div id="cap-018" class="cap-group"><span class="cap-text">Todo dependía de clases concretas:</span></div>
+    <div id="cap-019" class="cap-group"><span class="cap-text">cambiar la base de datos</span></div>
+    <div id="cap-020" class="cap-group"><span class="cap-text">o añadir otra entrada obligaba</span></div>
+    <div id="cap-021" class="cap-group"><span class="cap-text">a tocar el servicio.</span></div>
+    <div id="cap-022" class="cap-group"><span class="cap-text">Así que se invirtieron las dependencias.</span></div>
+    <div id="cap-023" class="cap-group"><span class="cap-text">La aplicación declara puertos:</span></div>
+    <div id="cap-024" class="cap-group"><span class="cap-text">interfaces de lo que ofrece</span></div>
+    <div id="cap-025" class="cap-group"><span class="cap-text">y de lo que necesita.</span></div>
+    <div id="cap-026" class="cap-group"><span class="cap-text">Y la tecnología</span></div>
+    <div id="cap-027" class="cap-group"><span class="cap-text">se enchufa desde fuera.</span></div>
+    <div id="cap-028" class="cap-group"><span class="cap-text">La misma transferencia entra</span></div>
+    <div id="cap-029" class="cap-group"><span class="cap-text">ahora por un adaptador,</span></div>
+    <div id="cap-030" class="cap-group"><span class="cap-text">llega a un puerto de entrada</span></div>
+    <div id="cap-031" class="cap-group"><span class="cap-text">y sale a la base</span></div>
+    <div id="cap-032" class="cap-group"><span class="cap-text">de datos por un puerto de salida.</span></div>
+    <div id="cap-033" class="cap-group"><span class="cap-text">Y el servicio de transferencias</span></div>
+    <div id="cap-034" class="cap-group"><span class="cap-text">del dominio pasó</span></div>
+    <div id="cap-035" class="cap-group"><span class="cap-text">de una fase a la otra sin</span></div>
+    <div id="cap-036" class="cap-group"><span class="cap-text">cambiar ni una línea.</span></div>
+    <div id="cap-037" class="cap-group"><span class="cap-text">ArchUnit también cambió de reglas:</span></div>
+    <div id="cap-038" class="cap-group"><span class="cap-text">ahora comprueba que todas</span></div>
+    <div id="cap-039" class="cap-group"><span class="cap-text">las dependencias apuntan hacia el hexágono.</span></div>
+    <div id="cap-040" class="cap-group"><span class="cap-text">Con el hexágono en su sitio,</span></div>
+    <div id="cap-041" class="cap-group"><span class="cap-text">el proyecto siguió creciendo.</span></div>
+    <div id="cap-042" class="cap-group"><span class="cap-text">Y todo cambió por fuera.</span></div>
+    <div id="cap-043" class="cap-group"><span class="cap-text">Primer cambio:</span></div>
+    <div id="cap-044" class="cap-group"><span class="cap-text">el acceso.</span></div>
+    <div id="cap-045" class="cap-group"><span class="cap-text">Del formulario con usuario</span></div>
+    <div id="cap-046" class="cap-group"><span class="cap-text">y contraseña a Auth0,</span></div>
+    <div id="cap-047" class="cap-group"><span class="cap-text">con OpenID Connect.</span></div>
+    <div id="cap-048" class="cap-group"><span class="cap-text">Segundo:</span></div>
+    <div id="cap-049" class="cap-group"><span class="cap-text">la persistencia.</span></div>
+    <div id="cap-050" class="cap-group"><span class="cap-text">De repositorios en memoria</span></div>
+    <div id="cap-051" class="cap-group"><span class="cap-text">a PostgreSQL en Neon,</span></div>
+    <div id="cap-052" class="cap-group"><span class="cap-text">con H2 en local</span></div>
+    <div id="cap-053" class="cap-group"><span class="cap-text">y un doble en memoria en los tests.</span></div>
+    <div id="cap-054" class="cap-group"><span class="cap-text">Tercero:</span></div>
+    <div id="cap-055" class="cap-group"><span class="cap-text">la seguridad del navegador.</span></div>
+    <div id="cap-056" class="cap-group"><span class="cap-text">De no tener política</span></div>
+    <div id="cap-057" class="cap-group"><span class="cap-text">a una Content Security Policy obligatoria.</span></div>
+    <div id="cap-058" class="cap-group"><span class="cap-text">Tres cambios grandes,</span></div>
+    <div id="cap-059" class="cap-group"><span class="cap-text">y en el dominio</span></div>
+    <div id="cap-060" class="cap-group"><span class="cap-text">y la aplicación,</span></div>
+    <div id="cap-061" class="cap-group"><span class="cap-text">cero archivos cambiados.</span></div>
+    <div id="cap-062" class="cap-group"><span class="cap-text">Y cuando hizo falta algo nuevo,</span></div>
+    <div id="cap-063" class="cap-group"><span class="cap-text">avisar de ataques repetidos,</span></div>
+    <div id="cap-064" class="cap-group"><span class="cap-text">bastó un puerto nuevo:</span></div>
+    <div id="cap-065" class="cap-group"><span class="cap-text">la aplicación lo declara</span></div>
+    <div id="cap-066" class="cap-group"><span class="cap-text">y Telegram se enchufa desde fuera.</span></div>
+    <div id="cap-067" class="cap-group"><span class="cap-text">Las dos versiones siguen</span></div>
+    <div id="cap-068" class="cap-group"><span class="cap-text">desplegadas en Render:</span></div>
+    <div id="cap-069" class="cap-group"><span class="cap-text">el monolito y el hexágono,</span></div>
+    <div id="cap-070" class="cap-group"><span class="cap-text">una al lado de la otra.</span></div>
+  </div>
+  <script>
+    const CAPTIONS = [["cap-001",0.15,1.154],["cap-002",1.154,2.499],["cap-003",2.499,4.23],["cap-004",4.23,5.853],["cap-005",6.203,7.101],["cap-006",7.101,8.119],["cap-007",8.119,9.024],["cap-008",9.024,9.954],["cap-009",9.954,11.557],["cap-010",11.557,12.636],["cap-011",12.636,13.377],["cap-012",13.377,14.524],["cap-013",14.524,15.212],["cap-014",15.562,17.848],["cap-015",17.848,19.497],["cap-016",19.497,20.465],["cap-017",20.465,21.841],["cap-018",22.191,24.041],["cap-019",24.041,25.208],["cap-020",25.208,26.725],["cap-021",26.725,27.717],["cap-022",28.067,30.098],["cap-023",30.098,31.911],["cap-024",31.911,33.451],["cap-025",33.451,34.59],["cap-026",34.59,35.461],["cap-027",35.461,36.801],["cap-028",37.151,38.575],["cap-029",38.575,39.715],["cap-030",39.715,41.102],["cap-031",41.102,41.826],["cap-032",41.826,43.455],["cap-033",43.805,45.415],["cap-034",45.415,46.25],["cap-035",46.25,47.383],["cap-036",47.383,48.457],["cap-037",48.807,50.471],["cap-038",50.471,51.623],["cap-039",51.623,53.614],["cap-040",53.964,55.323],["cap-041",55.323,56.771],["cap-042",56.771,58.07],["cap-043",58.42,59.333],["cap-044",59.333,60.322],["cap-045",60.322,62.004],["cap-046",62.004,63.321],["cap-047",63.321,64.469],["cap-048",64.819,65.801],["cap-049",65.801,66.937],["cap-050",66.937,68.729],["cap-051",68.729,70.131],["cap-052",70.131,71.031],["cap-053",71.031,73.133],["cap-054",73.483,74.133],["cap-055",74.133,75.544],["cap-056",75.544,76.505],["cap-057",76.505,78.595],["cap-058",78.945,80.12],["cap-059",80.12,80.855],["cap-060",80.855,81.713],["cap-061",81.713,83.004],["cap-062",83.354,85.057],["cap-063",85.057,87.86],["cap-064",87.86,87.881],["cap-065",87.881,89.239],["cap-066",89.239,91.114],["cap-067",91.464,92.601],["cap-068",92.601,93.684],["cap-069",93.684,95.311],["cap-070",95.311,96.406]];
+    const tl = gsap.timeline({ paused: true });
+    for (const [id, start, end] of CAPTIONS) {
+      const group = "#" + id;
+      tl.set(group, { opacity: 1, visibility: "visible" }, start);
+      tl.to(group, { opacity: 0, duration: 0.08, ease: "power2.in" }, Math.max(start, end - 0.08));
+      tl.set(group, { opacity: 0, visibility: "hidden" }, end);
+    }
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

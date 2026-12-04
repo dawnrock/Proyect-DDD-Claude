@@ -1,0 +1,20 @@
+<template>
+  <!-- Vídeo 2 (#191) · fotograma 3. La transferencia en capas: la tarjeta arriba; las clases concretas las enciende la escena base. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f03-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    #f03-card { left: 960px; top: 170px; }
+    #f03-card > span { display: block; padding: 10px 34px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-on-accent); }
+  </style>
+  <div id="root" data-composition-id="f03" data-width="1920" data-height="1080">
+    <div id="f03-card" class="f03-at"><span class="mona-slant mona-slant-rise">Transferencia</span></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":109.568,"frames":{"1":{"start":0,"end":5.853},"2":{"start":6.203,"end":15.212},"3":{"start":15.562,"end":21.841},"4":{"start":22.191,"end":27.717},"5":{"start":28.067,"end":36.801},"6":{"start":37.151,"end":43.455},"7":{"start":43.805,"end":48.457},"8":{"start":48.807,"end":53.614},"9":{"start":53.964,"end":58.07},"10":{"start":58.42,"end":64.469},"11":{"start":64.819,"end":73.133},"12":{"start":73.483,"end":78.595},"13":{"start":78.945,"end":83.004},"14":{"start":83.354,"end":91.114},"15":{"start":91.464,"end":96.406},"16":{"start":96.756,"end":98.568}}}; /* timing:end */
+    const D = T.frames[3].end - T.frames[3].start;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f03-card", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 0.05 * D);
+    tl.to(["#f03-card"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.05);
+    window.__timelines["f03"] = tl;
+  </script>
+</template>

@@ -25,7 +25,7 @@ const videosDir = dirname(fileURLToPath(import.meta.url));
 
 /** Cómo se escriben, para la voz, los nombres que pronuncia mal (comunes a la serie; video.json → spoken los amplía). */
 const SPOKEN = {
-  'monA Bank': 'Mona Bank',
+  'monA Bank': 'Monei Bank',
   Auth0: 'Auth Zero',
   htmx: 'hache te eme equis',
   JPA: 'jota pe a',

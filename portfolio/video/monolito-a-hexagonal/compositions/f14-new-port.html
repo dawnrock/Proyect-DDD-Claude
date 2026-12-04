@@ -1,0 +1,24 @@
+<template>
+  <!-- Vídeo 2 (#191) · fotograma 14. Un puerto nuevo: SecurityAlerts en la aplicación y su adaptador de Telegram. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .f14-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    #f14-port { left: 1000px; top: 830px; }
+    #f14-port { font-family: var(--mona-code); font-size: var(--mona-size-code); color: var(--mona-ink-2); }
+    #f14-impl { left: 1600px; top: 770px; }
+    #f14-impl { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+  </style>
+  <div id="root" data-composition-id="f14" data-width="1920" data-height="1080">
+    <div id="f14-port" class="f14-at">SecurityAlerts</div>
+    <div id="f14-impl" class="f14-at">TelegramSecurityAlerts</div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":109.568,"frames":{"1":{"start":0,"end":5.853},"2":{"start":6.203,"end":15.212},"3":{"start":15.562,"end":21.841},"4":{"start":22.191,"end":27.717},"5":{"start":28.067,"end":36.801},"6":{"start":37.151,"end":43.455},"7":{"start":43.805,"end":48.457},"8":{"start":48.807,"end":53.614},"9":{"start":53.964,"end":58.07},"10":{"start":58.42,"end":64.469},"11":{"start":64.819,"end":73.133},"12":{"start":73.483,"end":78.595},"13":{"start":78.945,"end":83.004},"14":{"start":83.354,"end":91.114},"15":{"start":91.464,"end":96.406},"16":{"start":96.756,"end":98.568}}}; /* timing:end */
+    const D = T.frames[14].end - T.frames[14].start;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f14-port", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 0.4 * D);
+    tl.fromTo("#f14-impl", { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 0.7 * D);
+    tl.to(["#f14-port", "#f14-impl"], { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.05);
+    window.__timelines["f14"] = tl;
+  </script>
+</template>

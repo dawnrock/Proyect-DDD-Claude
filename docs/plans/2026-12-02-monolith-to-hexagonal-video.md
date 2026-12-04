@@ -68,14 +68,14 @@ Facts checked in the repository (internal, not for the video):
 - **Acceptance criteria:**
   - [ ] 16 blocks; the transcription recognises the technical terms.
 
-### [ ] T4 — Stage and scenes (~40 min)
+### [x] T4 — Stage and scenes (~40 min)
 
 - **Layer:** docs
 - **Files:** `index.html`, `compositions/*.html`
 - **Depends on:** T2
 - **What to do:** a stage with the four layers that fold into the hexagon (part 1) and then stays still while the edge cards flip (part 2); one overlay scene per frame; the brand rules of video 1 (minimum text sizes, slant, colours, logo).
 - **Acceptance criteria:**
-  - [ ] `hyperframes check` without errors; key frames reviewed with snapshots.
+  - [x] `hyperframes check` without errors; key frames reviewed with snapshots (14 instants; overlapping labels in frames 3, 7 and 14 fixed). The remaining contrast warnings are the slanted cards, whose `::before` background the checker cannot see, as in video 1.
 
 ### [ ] T5 — Captions, music and render (~10 min)
 
