@@ -181,7 +181,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
 - **Acceptance criteria:**
   - [x] One event with the message code for `ForbiddenOperationException` in the API and in the web, none for `NotACustomerException`; answers unchanged.
 
-### [ ] T11 — End-to-end check (~10 min)
+### [x] T11 — End-to-end check (~10 min)
 
 - **Layer:** tests
 - **Files:** `src/test/java/com/dawnrock/ddd/SecurityEventsFlowTests.java` (full context, `SecurityAlerts` simulated with Mockito: it is a port)
@@ -190,7 +190,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   1. Ten invalid-token requests through the real chain: ten events and one alert, with the JSON answers intact.
   2. A default context (no variables) makes no outgoing call.
 - **Acceptance criteria:**
-  - [ ] The port is called once, on the 10th request and not on the 9th.
+  - [x] The port is called once, on the 10th request and not on the 9th. The default context without variables is covered by `DddLabApplicationTests` and `TelegramSecurityAlertsTests` (an unconfigured adapter sends nothing).
 
 ### [ ] T12 — Documentation and status (~10 min)
 
