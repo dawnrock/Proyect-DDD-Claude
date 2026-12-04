@@ -2,119 +2,119 @@
   "source": "final",
   "voice": "usuario",
   "gapSeconds": 0.35,
-  "totalSeconds": 133.287,
+  "totalSeconds": 137.495,
   "frames": [
     {
       "frame": 1,
       "title": "Gancho",
       "start": 0,
-      "end": 8.856,
-      "voiceEnd": 8.53
+      "end": 8.6,
+      "voiceEnd": 8.29
     },
     {
       "frame": 2,
       "title": "El hexágono",
-      "start": 9.206,
-      "end": 25.26,
-      "voiceEnd": 25.256
+      "start": 8.95,
+      "end": 25.45,
+      "voiceEnd": 25.13
     },
     {
       "frame": 3,
       "title": "Puerta web",
-      "start": 25.61,
-      "end": 35.262,
-      "voiceEnd": 35.25
+      "start": 25.8,
+      "end": 34.56,
+      "voiceEnd": 34.24
     },
     {
       "frame": 4,
       "title": "Puerta API REST",
-      "start": 35.612,
-      "end": 44.367,
-      "voiceEnd": 44.362
+      "start": 34.91,
+      "end": 44.138,
+      "voiceEnd": 43.91
     },
     {
       "frame": 5,
       "title": "Puerta CLI",
-      "start": 44.717,
-      "end": 51.442,
-      "voiceEnd": 51.347
+      "start": 44.488,
+      "end": 51.212,
+      "voiceEnd": 51.118
     },
     {
       "frame": 6,
       "title": "Un mismo puerto",
-      "start": 51.792,
-      "end": 55.895,
-      "voiceEnd": 55.892
+      "start": 51.562,
+      "end": 55.665,
+      "voiceEnd": 55.662
     },
     {
       "frame": 7,
       "title": "El reloj",
-      "start": 56.245,
-      "end": 61.323,
-      "voiceEnd": 61.225
+      "start": 56.015,
+      "end": 61.094,
+      "voiceEnd": 60.995
     },
     {
       "frame": 8,
       "title": "La seguridad en el borde",
-      "start": 61.673,
-      "end": 72.191,
-      "voiceEnd": 72.183
+      "start": 61.444,
+      "end": 71.962,
+      "voiceEnd": 71.954
     },
     {
       "frame": 9,
       "title": "El núcleo decide",
-      "start": 72.541,
-      "end": 79.238,
-      "voiceEnd": 79.231
+      "start": 72.312,
+      "end": 79.009,
+      "voiceEnd": 79.002
     },
     {
       "frame": 10,
       "title": "La retirada rechazada",
-      "start": 79.588,
-      "end": 84.787,
-      "voiceEnd": 84.728
+      "start": 79.359,
+      "end": 84.557,
+      "voiceEnd": 84.499
     },
     {
       "frame": 11,
       "title": "El repositorio intercambiable",
-      "start": 85.137,
-      "end": 97.191,
-      "voiceEnd": 97.097
+      "start": 84.907,
+      "end": 96.961,
+      "voiceEnd": 96.867
     },
     {
       "frame": 12,
       "title": "El outbox",
-      "start": 97.541,
-      "end": 103.888,
-      "voiceEnd": 103.841
+      "start": 97.311,
+      "end": 103.658,
+      "voiceEnd": 103.611
     },
     {
       "frame": 13,
       "title": "La agencia tributaria",
-      "start": 104.238,
-      "end": 109.053,
-      "voiceEnd": 108.978
+      "start": 104.008,
+      "end": 113.648,
+      "voiceEnd": 113.298
     },
     {
       "frame": 14,
       "title": "La prueba",
-      "start": 109.403,
-      "end": 122.06,
-      "voiceEnd": 122.003
+      "start": 113.998,
+      "end": 126.655,
+      "voiceEnd": 126.598
     },
     {
       "frame": 15,
       "title": "ArchUnit",
-      "start": 122.41,
-      "end": 128.661,
-      "voiceEnd": 128.58
+      "start": 127.005,
+      "end": 132.868,
+      "voiceEnd": 132.575
     },
     {
       "frame": 16,
       "title": "Cierre",
-      "start": 129.011,
-      "end": 132.937,
-      "voiceEnd": 132.701
+      "start": 133.218,
+      "end": 137.145,
+      "voiceEnd": 136.908
     }
   ]
 }

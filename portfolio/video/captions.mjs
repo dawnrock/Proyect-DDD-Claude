@@ -116,9 +116,11 @@ for (const frame of timing.frames) {
     const estimate = frame.start + (done / total) * (frame.end - frame.start);
     const candidates = pauses.filter((p) => !used.has(p) && p > cuts.at(-1) + 0.3);
     const nearest = candidates.sort((a, b) => Math.abs(a - estimate) - Math.abs(b - estimate))[0];
-    const cut = nearest !== undefined && Math.abs(nearest - estimate) < 1.5 ? nearest : estimate;
-    if (nearest === cut) used.add(nearest);
-    cuts.push(cut);
+    const chosen = nearest !== undefined && Math.abs(nearest - estimate) < 1.5 ? nearest : estimate;
+    if (nearest === chosen) used.add(nearest);
+    // Siempre en orden: un corte estimado por letras puede caer antes del anterior si este se movió a una pausa
+    // (#250: un subtítulo acababa antes de empezar).
+    cuts.push(Math.min(Math.max(chosen, cuts.at(-1) + 0.3), frame.end - 0.3));
   }
   cuts.push(frame.end);
 

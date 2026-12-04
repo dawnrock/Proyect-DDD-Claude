@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-04
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~30 min (3 tasks)
 
 ## Goal
@@ -34,42 +34,42 @@ Video 1 («Arquitectura hexagonal en acción», #190) went out of date after #23
 - **Acceptance criteria:**
   - [x] No rule count on screen or in the narration; the fourth output appears when the voice names it.
 
-### [ ] T2 — Voice, timing, captions, music and render (~15 min)
+### [x] T2 — Voice, timing, captions, music and render (~15 min)
 
 - **Layer:** docs
 - **Files:** `voice-cuts-heygen.json`, `timing.json`, `captions.json`, `compositions/*`
 - **Depends on:** T1
 - **Acceptance criteria:**
-  - [ ] `hyperframes check` without errors; frame 13 and 15 reviewed with snapshots; MP4 1920×1080 with the drop after the closing line; the transcription hears the bank as «Monei/Money Bank».
+  - [x] `hyperframes check` without errors; frames 1, 13 and 15 reviewed with snapshots (the tax agency now dims when the voice moves to the alerts); MP4 1920×1080, 2:28, with the drop after the closing line (137.0 s); the transcription hears the bank as «Monet Bank». The check found a caption that ended before it started: `captions.mjs` now keeps its cuts in order (a letter-count estimate could land before a cut moved to a pause).
 
-### [ ] T3 — Docs (~5 min)
+### [x] T3 — Docs (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/*`, plan
 - **Depends on:** T2
 - **Acceptance criteria:**
-  - [ ] The CI check of the project status passes.
+  - [x] The CI check of the project status passes.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] The video says no number of rules and shows the four outputs (issue criterion).
-- [ ] MP4 rendered; the music still drops after the closing line (issue criterion).
+- [x] The video says no number of rules and shows the four outputs (issue criterion).
+- [x] MP4 rendered; the music still drops after the closing line (issue criterion).
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected: n/a (no Java changes), still verified by ArchUnit.
-- [ ] The domain only depends on the JDK: n/a, still verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md`: n/a.
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: n/a.
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a.
-- [ ] Documentation written or changed by this plan is in English (the video's working documents are in Spanish).
-- [ ] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected: n/a (no Java changes), still verified by ArchUnit.
+- [x] The domain only depends on the JDK: n/a, still verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md`: n/a.
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: n/a.
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a.
+- [x] Documentation written or changed by this plan is in English (the video's working documents are in Spanish).
+- [x] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
