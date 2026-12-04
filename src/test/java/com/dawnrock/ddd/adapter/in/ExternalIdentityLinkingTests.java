@@ -13,9 +13,11 @@ import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,21 +38,23 @@ class ExternalIdentityLinkingTests {
     private LoginAttempts attempts;
     private ExternalIdentityLinking linking;
     private PendingIdentity pending;
+    private final RecordingSecurityEvents events = new RecordingSecurityEvents();
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
         users = new InMemoryUserDetailsManager(
                 User.withUsername("ada").password(encoder.encode(PASSWORD)).roles("USER").build(),
-                User.withUsername("grace").password(encoder.encode(PASSWORD)).roles("USER").build());
+                User.withUsername("grace").password(encoder.encode(PASSWORD)).roles("USER").build(),
+                User.withUsername("alan").password(encoder.encode(PASSWORD)).roles("USER").disabled(true).build());
         identities = new InMemoryExternalIdentities(users::userExists);
         attempts = new LoginAttempts(new LoginAttemptsProperties(3, 10, Duration.ofMinutes(30)), clock);
         DaoAuthenticationProvider credentials = new DaoAuthenticationProvider(users);
         credentials.setPasswordEncoder(encoder);
         ObjectProvider<Clock> clockProvider = mock(ObjectProvider.class);
         when(clockProvider.getIfAvailable(any())).thenReturn(clock);
-        linking = new ExternalIdentityLinking(new ThrottledAuthenticationProvider(credentials, attempts, SecurityEventsFixture.withoutAlerts()), identities,
-                clockProvider);
+        linking = new ExternalIdentityLinking(new ThrottledAuthenticationProvider(credentials, attempts, events),
+                identities, events, clockProvider);
         pending = new PendingIdentity(ExternalIdentities.AUTH0, SUB, "ada@example.com", true, NOW);
     }
 
@@ -120,5 +124,58 @@ class ExternalIdentityLinkingTests {
                 .isThrownBy(() -> linking.link(expired, "ada", "mala", IP));
         assertThat(attempts.lockedFor("ada", IP)).isEmpty();
         assertThat(identities.usernameOf(ExternalIdentities.AUTH0, SUB)).isEmpty();
+        assertThat(events.recorded()).isEmpty();
+    }
+
+    @Nested
+    @DisplayName("Un vínculo que falla deja un evento IDENTITY_LINK_FAILED con su motivo (#232)")
+    class FailureEvents {
+
+        private RecordingSecurityEvents.Recorded failure(String reason) {
+            return new RecordingSecurityEvents.Recorded(SecurityEvent.IDENTITY_LINK_FAILED, reason);
+        }
+
+        @Test
+        @DisplayName("bad-credentials con una contraseña incorrecta")
+        void withAWrongPassword() {
+            assertThatExceptionOfType(BadCredentialsException.class)
+                    .isThrownBy(() -> linking.link(pending, "ada", "mala", IP));
+
+            assertThat(events.recorded()).containsExactly(failure("bad-credentials"));
+        }
+
+        @Test
+        @DisplayName("account-unusable con una cuenta local deshabilitada")
+        void withADisabledAccount() {
+            assertThatExceptionOfType(DisabledException.class)
+                    .isThrownBy(() -> linking.link(pending, "alan", PASSWORD, IP));
+
+            assertThat(events.recorded()).containsExactly(failure("account-unusable"));
+        }
+
+        @Test
+        @DisplayName("already-linked si el usuario ya tiene otra identidad")
+        void whenTheUserIsAlreadyLinked() {
+            identities.link(ExternalIdentities.AUTH0, "auth0|otra", "ada");
+
+            assertThatExceptionOfType(IdentityAlreadyLinkedException.class)
+                    .isThrownBy(() -> linking.link(pending, "ada", PASSWORD, IP));
+
+            assertThat(events.recorded()).containsExactly(failure("already-linked"));
+        }
+
+        @Test
+        @DisplayName("ninguno con el bloqueo ya puesto: ese ya fue LOGIN_LOCKED")
+        void noneWhenAlreadyLocked() {
+            for (int i = 0; i < 3; i++) {
+                assertThatExceptionOfType(BadCredentialsException.class)
+                        .isThrownBy(() -> linking.link(pending, "ada", "mala", IP));
+            }
+            assertThatExceptionOfType(TooManyLoginAttemptsException.class)
+                    .isThrownBy(() -> linking.link(pending, "ada", PASSWORD, IP));
+
+            assertThat(events.count(SecurityEvent.IDENTITY_LINK_FAILED)).isEqualTo(3);
+            assertThat(events.count(SecurityEvent.LOGIN_LOCKED)).isEqualTo(1);
+        }
     }
 }

@@ -148,7 +148,7 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   - [x] Each rejected attempt leaves one event and a sign-up that fails for another reason none.
   - [x] The 10th revealing failure leaves one `SIGN_UP_PROBING_LOCKED`; no document, user name, e-mail or IP in the log.
 
-### [ ] T8 — `AUTH0_LOGIN_FAILED` and `IDENTITY_LINK_FAILED` (~10 min)
+### [x] T8 — `AUTH0_LOGIN_FAILED` and `IDENTITY_LINK_FAILED` (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `web/OAuth2LoginFailureHandler.java`, `web/WebSecurityConfig.java`, `ExternalIdentityLinking.java`, their tests
@@ -157,8 +157,8 @@ Properties: `app.security.alerts.threshold=10`, `app.security.alerts.window=10m`
   1. The handler takes `SecurityEvents` and `ClientIpResolver` and replaces its `log.warn`; an unlinked identity emits nothing.
   2. `ExternalIdentityLinking.link` emits and rethrows. `TooManyLoginAttemptsException` and an expired identity emit nothing (the first is `LOGIN_LOCKED`).
 - **Acceptance criteria:**
-  - [ ] `OAuth2LoginFailureHandlerTests`: one event with the code, without e-mail, `sub` or message; unlinked leaves none. `WebSecurityConfigOAuth2Tests` adapted.
-  - [ ] `ExternalIdentityLinkingTests`: one event with its reason for wrong password, disabled account and already linked.
+  - [x] `OAuth2LoginFailureHandlerTests`: one event with the code, without e-mail, `sub` or message; unlinked leaves none. `WebSecurityConfigOAuth2Tests` adapted.
+  - [x] `ExternalIdentityLinkingTests`: one event with its reason for wrong password, disabled account and already linked.
 
 ### [ ] T9 — `API_TOKEN_REJECTED` and `API_ACCESS_DENIED` (~10 min)
 

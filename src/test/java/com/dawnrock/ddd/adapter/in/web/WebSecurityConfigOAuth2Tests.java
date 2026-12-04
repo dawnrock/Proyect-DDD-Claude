@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.List;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -30,8 +31,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import com.dawnrock.ddd.adapter.in.ClientIpResolver;
 import com.dawnrock.ddd.adapter.in.LinkedOidcUserService;
 import com.dawnrock.ddd.adapter.in.PendingIdentity;
+import com.dawnrock.ddd.adapter.in.SecurityEventsFixture;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
 import com.dawnrock.ddd.adapter.in.UnlinkedIdentityException;
@@ -92,7 +95,7 @@ class WebSecurityConfigOAuth2Tests {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        new OAuth2LoginFailureHandler().onAuthenticationFailure(request, response, wrapped);
+        new OAuth2LoginFailureHandler(SecurityEventsFixture.withoutAlerts(), new ClientIpResolver(List.of())).onAuthenticationFailure(request, response, wrapped);
 
         assertThat(response.getRedirectedUrl()).isEqualTo("/login/link");
         HttpSession session = request.getSession(false);
@@ -106,7 +109,7 @@ class WebSecurityConfigOAuth2Tests {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        new OAuth2LoginFailureHandler().onAuthenticationFailure(request, response, new BadCredentialsException("x"));
+        new OAuth2LoginFailureHandler(SecurityEventsFixture.withoutAlerts(), new ClientIpResolver(List.of())).onAuthenticationFailure(request, response, new BadCredentialsException("x"));
 
         assertThat(response.getRedirectedUrl()).isEqualTo("/login?oauth-error");
         assertThat(request.getSession(false)).isNull();
