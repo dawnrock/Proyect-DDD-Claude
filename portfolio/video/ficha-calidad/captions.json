@@ -1,0 +1,135 @@
+[
+  {
+    "frame": 1,
+    "text": "monA Bank en cifras,",
+    "start": 0.15,
+    "end": 1.209,
+    "id": "cap-001"
+  },
+  {
+    "frame": 1,
+    "text": "sacadas del propio repositorio.",
+    "start": 1.209,
+    "end": 3.2,
+    "id": "cap-002"
+  },
+  {
+    "frame": 2,
+    "text": "En cada build pasan todos",
+    "start": 3.55,
+    "end": 4.948,
+    "id": "cap-003"
+  },
+  {
+    "frame": 2,
+    "text": "los tests y las reglas de ArchUnit",
+    "start": 4.948,
+    "end": 6.813,
+    "id": "cap-004"
+  },
+  {
+    "frame": 2,
+    "text": "que vigilan la arquitectura.",
+    "start": 6.813,
+    "end": 8.478,
+    "id": "cap-005"
+  },
+  {
+    "frame": 3,
+    "text": "El análisis estático,",
+    "start": 8.828,
+    "end": 10.141,
+    "id": "cap-006"
+  },
+  {
+    "frame": 3,
+    "text": "con Find Security Bugs,",
+    "start": 10.141,
+    "end": 11.717,
+    "id": "cap-007"
+  },
+  {
+    "frame": 3,
+    "text": "rompe el build ante",
+    "start": 11.717,
+    "end": 12.737,
+    "id": "cap-008"
+  },
+  {
+    "frame": 3,
+    "text": "cualquier aviso nuevo.",
+    "start": 12.737,
+    "end": 14.012,
+    "id": "cap-009"
+  },
+  {
+    "frame": 4,
+    "text": "La seguridad se analiza",
+    "start": 14.362,
+    "end": 15.798,
+    "id": "cap-010"
+  },
+  {
+    "frame": 4,
+    "text": "con el OWASP Top 10 en un modelo",
+    "start": 15.798,
+    "end": 17.594,
+    "id": "cap-011"
+  },
+  {
+    "frame": 4,
+    "text": "de amenazas que se revisa",
+    "start": 17.594,
+    "end": 19.102,
+    "id": "cap-012"
+  },
+  {
+    "frame": 4,
+    "text": "en cada cambio de seguridad.",
+    "start": 19.102,
+    "end": 20.826,
+    "id": "cap-013"
+  },
+  {
+    "frame": 5,
+    "text": "El contrato de la API",
+    "start": 21.176,
+    "end": 22.342,
+    "id": "cap-014"
+  },
+  {
+    "frame": 5,
+    "text": "está versionado y probado,",
+    "start": 22.342,
+    "end": 23.92,
+    "id": "cap-015"
+  },
+  {
+    "frame": 5,
+    "text": "y la web habla",
+    "start": 23.92,
+    "end": 24.686,
+    "id": "cap-016"
+  },
+  {
+    "frame": 5,
+    "text": "el idioma de quien la usa.",
+    "start": 24.686,
+    "end": 26.147,
+    "id": "cap-017"
+  },
+  {
+    "frame": 6,
+    "text": "Y cada decisión queda escrita,",
+    "start": 26.497,
+    "end": 28.292,
+    "id": "cap-018"
+  },
+  {
+    "frame": 6,
+    "text": "issue a issue.",
+    "start": 28.292,
+    "end": 29.121,
+    "id": "cap-019"
+  }
+]

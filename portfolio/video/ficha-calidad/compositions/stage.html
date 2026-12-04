@@ -1,0 +1,18 @@
+<template>
+  <!-- Escena base de la ficha de calidad (#194): solo el logo pequeño en su esquina, como en los vídeos 1 y 2. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #st-logo { position: absolute; left: 64px; top: 52px; width: 220px; opacity: 0.7; }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1920" data-height="1080">
+    <img id="st-logo" src="assets/brand/logo-horizontal.svg" alt="monA Bank" />
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":37.796,"frames":{"1":{"start":0,"end":3.2},"2":{"start":3.55,"end":8.478},"3":{"start":8.828,"end":14.012},"4":{"start":14.362,"end":20.826},"5":{"start":21.176,"end":26.147},"6":{"start":26.497,"end":29.121},"7":{"start":29.471,"end":31.796}}}; /* timing:end */
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#st-logo", { opacity: 0 }, { opacity: 0.7, duration: 0.6 }, 0);
+    // El cierre ocupa la pantalla: el logo de la esquina se va con su fundido.
+    tl.to("#st-logo", { opacity: 0, duration: 0.6 }, T.frames[7] ? T.frames[7].end + 1.2 : 0);
+    window.__timelines["stage"] = tl;
+  </script>
+</template>

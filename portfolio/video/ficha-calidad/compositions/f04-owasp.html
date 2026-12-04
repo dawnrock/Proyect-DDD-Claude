@@ -1,0 +1,59 @@
+<template>
+  <!-- Ficha de calidad (#194) · fotograma 4. OWASP Top 10 en el modelo de amenazas: las categorías analizadas en turquesa y la que no aplica en gris. Las cifras salen de DATA (collect.mjs). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    .c-at { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+    .c-num { font-family: var(--mona-display); font-weight: 700; font-size: 150px; line-height: 1; color: var(--mona-rise); }
+    .c-label { font-family: var(--mona-text); font-weight: 600; font-size: 44px; color: var(--mona-ink-2); }
+    .c-title { font-family: var(--mona-display); font-weight: 700; font-size: 64px; color: var(--mona-ink); }
+    .c-texture { font-family: var(--mona-code); font-size: var(--mona-size-texture); color: var(--mona-flat); }
+    .c-chip { display: inline-block; padding: 12px 36px; font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink); }
+    .c-chip.mona-slant-rise { color: var(--mona-on-accent); }
+    .f04-row { position: absolute; display: flex; align-items: center; gap: 18px; transform: translateY(-50%); white-space: nowrap;
+      font-family: var(--mona-text); font-weight: 600; font-size: 40px; color: var(--mona-ink); }
+    .f04-mark { width: 22px; height: 22px; background: var(--mona-rise); transform: skewX(-12.4deg); }
+    .f04-row.na { color: var(--mona-ink-3); }
+    .f04-row.na .f04-mark { background: var(--mona-line-strong); }
+    .f04-id { font-family: var(--mona-code); font-size: var(--mona-size-code); color: var(--mona-ink-2); }
+  </style>
+  <div id="root" data-composition-id="f04" data-width="1920" data-height="1080">
+    <div id="f04-title" class="c-at c-label" style="left:960px;top:150px">OWASP Top 10 · modelo de amenazas (ADR 0030)</div>
+    <div id="f04-r0" class="f04-row" style="left:480px;top:230px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r1" class="f04-row" style="left:480px;top:294px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r2" class="f04-row" style="left:480px;top:358px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r3" class="f04-row" style="left:480px;top:422px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r4" class="f04-row" style="left:480px;top:486px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r5" class="f04-row" style="left:480px;top:550px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r6" class="f04-row" style="left:480px;top:614px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r7" class="f04-row" style="left:480px;top:678px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r8" class="f04-row" style="left:480px;top:742px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+    <div id="f04-r9" class="f04-row" style="left:480px;top:806px"><span class="f04-mark"></span><span class="f04-id"></span><span class="f04-name"></span></div>
+  </div>
+  <script>
+    /* timing:begin */ const T = {"total":37.796,"frames":{"1":{"start":0,"end":3.2},"2":{"start":3.55,"end":8.478},"3":{"start":8.828,"end":14.012},"4":{"start":14.362,"end":20.826},"5":{"start":21.176,"end":26.147},"6":{"start":26.497,"end":29.121},"7":{"start":29.471,"end":31.796}}}; /* timing:end */
+    /* data:begin */ const DATA = {"tests":1824,"archRules":25,"pmdBaseline":0,"findSecurityBugs":true,"owasp":[{"id":"A01","name":"Broken access control","applies":true},{"id":"A02","name":"Cryptographic failures","applies":true},{"id":"A03","name":"Injection","applies":true},{"id":"A04","name":"Insecure design","applies":true},{"id":"A05","name":"Security misconfiguration","applies":true},{"id":"A06","name":"Vulnerable and outdated components","applies":true},{"id":"A07","name":"Identification and authentication failures","applies":true},{"id":"A08","name":"Software and data integrity failures","applies":true},{"id":"A09","name":"Security logging and monitoring failures","applies":true},{"id":"A10","name":"Server-side request forgery","applies":false}],"apiVersion":"2.5.1","languages":["ca","en","es","eu"],"adrs":30,"closedIssues":100,"mergedPrs":143,"java":"21","springBoot":"4.2.0"}; /* data:end */
+    const D = T.frames[4].end - T.frames[4].start;
+    const tl = gsap.timeline({ paused: true });
+    function show(selector, time) {
+      tl.fromTo(selector, { opacity: 0, y: 16, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, time);
+    }
+    // Una cifra que cuenta hacia arriba hasta su valor, con separador de miles a la española.
+    function count(selector, value, time) {
+      const el = document.querySelector(selector);
+      const state = { v: 0 };
+      show(selector, time);
+      tl.fromTo(state, { v: 0 }, { v: value, duration: 1.0, ease: "power2.out",
+        onUpdate: () => { el.textContent = Math.round(state.v).toLocaleString("es-ES"); } }, time);
+    }
+    show("#f04-title", 0.02);
+    DATA.owasp.forEach((c, i) => {
+      const row = document.querySelector("#f04-r" + i);
+      row.querySelector(".f04-id").textContent = c.id;
+      row.querySelector(".f04-name").textContent = c.applies ? c.name : c.name + " · no aplica";
+      if (!c.applies) row.classList.add("na");
+      show("#f04-r" + i, (0.12 + i * 0.05) * D);
+    });
+    tl.to("#root > *", { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in" }, D + 0.1);
+    window.__timelines["f04"] = tl;
+  </script>
+</template>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Ficha de calidad · monA Bank</title>
+    <link rel="stylesheet" href="assets/brand/brand.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--mona-ground); }
+      #ground { position: absolute; inset: 0; background: var(--mona-ground); }
+    </style>
+  </head>
+  <body>
+    <!--
+      Vídeo 5 de portfolio (#194): la ficha de calidad. Una plantilla con variables: las cifras de cada escena salen
+      de DATA, que escribe `node portfolio/video/ficha-calidad/collect.mjs` desde el repositorio; los tiempos, de
+      timing.json con `node portfolio/video/sync-timing.mjs ficha-calidad`. No se editan a mano.
+    -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="37.796" data-width="1920" data-height="1080">
+      <div id="ground"></div>
+      <div
+        id="stage"
+        data-composition-id="stage"
+        data-composition-src="compositions/stage.html"
+        data-start="0"
+        data-duration="37.796"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f01"
+        data-composition-id="f01"
+        data-composition-src="compositions/f01-hook.html"
+        data-start="0"
+        data-duration="3.55"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f02"
+        data-composition-id="f02"
+        data-composition-src="compositions/f02-tests.html"
+        data-start="3.55"
+        data-duration="5.278"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f03"
+        data-composition-id="f03"
+        data-composition-src="compositions/f03-static.html"
+        data-start="8.828"
+        data-duration="5.534"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f04"
+        data-composition-id="f04"
+        data-composition-src="compositions/f04-owasp.html"
+        data-start="14.362"
+        data-duration="6.814"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f05"
+        data-composition-id="f05"
+        data-composition-src="compositions/f05-contract.html"
+        data-start="21.176"
+        data-duration="5.321"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f06"
+        data-composition-id="f06"
+        data-composition-src="compositions/f06-process.html"
+        data-start="26.497"
+        data-duration="2.974"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="f07"
+        data-composition-id="f07"
+        data-composition-src="compositions/f07-closing.html"
+        data-start="29.471"
+        data-duration="8.325"
+        data-track-index="2"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="captions"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="37.796"
+        data-track-index="3"
+        data-track-kind="captions"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

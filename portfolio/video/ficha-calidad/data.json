@@ -1,0 +1,70 @@
+{
+  "tests": 1824,
+  "archRules": 25,
+  "pmdBaseline": 0,
+  "findSecurityBugs": true,
+  "owasp": [
+    {
+      "id": "A01",
+      "name": "Broken access control",
+      "applies": true
+    },
+    {
+      "id": "A02",
+      "name": "Cryptographic failures",
+      "applies": true
+    },
+    {
+      "id": "A03",
+      "name": "Injection",
+      "applies": true
+    },
+    {
+      "id": "A04",
+      "name": "Insecure design",
+      "applies": true
+    },
+    {
+      "id": "A05",
+      "name": "Security misconfiguration",
+      "applies": true
+    },
+    {
+      "id": "A06",
+      "name": "Vulnerable and outdated components",
+      "applies": true
+    },
+    {
+      "id": "A07",
+      "name": "Identification and authentication failures",
+      "applies": true
+    },
+    {
+      "id": "A08",
+      "name": "Software and data integrity failures",
+      "applies": true
+    },
+    {
+      "id": "A09",
+      "name": "Security logging and monitoring failures",
+      "applies": true
+    },
+    {
+      "id": "A10",
+      "name": "Server-side request forgery",
+      "applies": false
+    }
+  ],
+  "apiVersion": "2.5.1",
+  "languages": [
+    "ca",
+    "en",
+    "es",
+    "eu"
+  ],
+  "adrs": 30,
+  "closedIssues": 100,
+  "mergedPrs": 143,
+  "java": "21",
+  "springBoot": "4.2.0"
+}

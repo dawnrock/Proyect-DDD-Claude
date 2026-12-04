@@ -1,0 +1,58 @@
+{
+  "source": "draft",
+  "voice": "Kokoro ef_dora",
+  "speed": 1,
+  "gapSeconds": 0.35,
+  "totalSeconds": 32.146,
+  "frames": [
+    {
+      "frame": 1,
+      "title": "Gancho",
+      "start": 0,
+      "end": 3.2,
+      "words": 8
+    },
+    {
+      "frame": 2,
+      "title": "Tests y arquitectura",
+      "start": 3.55,
+      "end": 8.478,
+      "words": 16
+    },
+    {
+      "frame": 3,
+      "title": "Análisis estático",
+      "start": 8.828,
+      "end": 14.012,
+      "words": 14
+    },
+    {
+      "frame": 4,
+      "title": "OWASP",
+      "start": 14.362,
+      "end": 20.826,
+      "words": 22
+    },
+    {
+      "frame": 5,
+      "title": "Contrato e idiomas",
+      "start": 21.176,
+      "end": 26.147,
+      "words": 19
+    },
+    {
+      "frame": 6,
+      "title": "Decisiones y proceso",
+      "start": 26.497,
+      "end": 29.121,
+      "words": 8
+    },
+    {
+      "frame": 7,
+      "title": "Cierre",
+      "start": 29.471,
+      "end": 31.796,
+      "words": 8
+    }
+  ]
+}
