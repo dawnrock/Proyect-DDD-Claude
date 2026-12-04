@@ -138,6 +138,18 @@ class SignUpAuth0Tests {
         }
 
         @Test
+        @DisplayName("En inglés, la página de confirmar el correo sale en inglés (#225)")
+        void inEnglishTheConfirmEmailPageComesInEnglish() throws Exception {
+            session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE, unverified());
+
+            String html = mvc.perform(get("/signup?auth0").session(session).header("Accept-Language", "en"))
+                    .andReturn().getResponse().getContentAsString();
+
+            assertThat(html).contains("Confirm your email").contains("Auth0 has sent a message to")
+                    .doesNotContain("Confirma tu correo");
+        }
+
+        @Test
         @DisplayName("GET /signup?auth0 no arranca el asistente: explica que hay que confirmar el correo y volver a entrar")
         void theWizardDoesNotStartAndExplainsHowToConfirmTheEmail() throws Exception {
             session.setAttribute(PendingIdentity.SESSION_ATTRIBUTE, unverified());

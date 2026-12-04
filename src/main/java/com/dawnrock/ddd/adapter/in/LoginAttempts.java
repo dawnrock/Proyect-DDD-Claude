@@ -39,6 +39,9 @@ public class LoginAttempts {
     private final Clock clock;
     private final Map<String, Deque<Instant>> byUserAndIp = new HashMap<>();
     private final Map<String, Deque<Instant>> byIp = new HashMap<>();
+    /** Bloqueos ya anunciados como evento de seguridad, con el instante de su último fallo (#232). */
+    private final Map<String, Instant> announcedPairLocks = new HashMap<>();
+    private final Map<String, Instant> announcedIpLocks = new HashMap<>();
     private int attemptsSincePrune;
 
     public LoginAttempts(LoginAttemptsProperties properties, Clock clock) {
@@ -72,6 +75,31 @@ public class LoginAttempts {
         record(byIp, key, properties.maxPerIp(), now);
         pruneNowAndThen(now);
         return Optional.empty();
+    }
+
+    /**
+     * El intento falló por las credenciales: su reserva ya cuenta como fallo. Dice si este fallo es el que inicia el
+     * bloqueo de la pareja o de la IP (#232): solo el primero que lo encuentra, aunque una ráfaga simultánea termine
+     * entera con el bloqueo ya puesto. Mientras dura un bloqueo no se reserva nada más, así que se reconoce por el
+     * instante de su último fallo; uno nuevo, cuando el anterior caduca, vuelve a contar.
+     *
+     * @return {@code true} si con este fallo empieza un bloqueo que nadie había anunciado
+     */
+    public synchronized boolean failed(String username, String ip) {
+        Instant now = clock.instant();
+        String key = LimitKeys.of(ip);
+        boolean pair = startsLock(byUserAndIp, announcedPairLocks, pairKey(username, key), properties.maxPerUser(), now);
+        boolean address = startsLock(byIp, announcedIpLocks, key, properties.maxPerIp(), now);
+        return pair || address;
+    }
+
+    private boolean startsLock(Map<String, Deque<Instant>> attempts, Map<String, Instant> announced, String key, int max,
+                               Instant now) {
+        if (remaining(attempts, key, max, now).isEmpty()) {
+            return false;
+        }
+        Instant lastFailure = attempts.get(key).peekLast();
+        return !lastFailure.equals(announced.put(key, lastFailure));
     }
 
     /** El intento acertó: se borran los fallos de la pareja y se devuelve la reserva de la IP. */
@@ -139,6 +167,11 @@ public class LoginAttempts {
                 dropExpired(recent, now);
                 return recent.isEmpty();
             });
+        }
+        // Un bloqueo anunciado deja de importar cuando caduca: su clave ya puede volver a bloquearse y anunciarse
+        Instant oldestThatCounts = now.minus(properties.lockout());
+        for (Map<String, Instant> announced : List.of(announcedPairLocks, announcedIpLocks)) {
+            announced.values().removeIf(lastFailure -> !lastFailure.isAfter(oldestThatCounts));
         }
     }
 

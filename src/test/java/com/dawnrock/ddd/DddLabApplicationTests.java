@@ -11,6 +11,8 @@ import java.net.http.HttpResponse;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -27,9 +29,11 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ApplicationContext;
 
+import com.dawnrock.ddd.adapter.in.SecurityEvents;
 import com.dawnrock.ddd.adapter.in.cli.DomainModelRunner;
 import com.dawnrock.ddd.adapter.out.event.OutboxRelay;
 import com.dawnrock.ddd.application.Caller;
+import com.dawnrock.ddd.application.SecurityAlerts;
 import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.MoneyMovementCommands;
 import com.dawnrock.ddd.application.SegmentReviewCommands;
@@ -114,6 +118,15 @@ class DddLabApplicationTests {
 	}
 
 	@Test
+	@DisplayName("Sin las variables de Telegram arranca con los eventos de seguridad y su aviso sin configurar (#232)")
+	void startsWithSecurityEventsAndAnUnconfiguredTelegramAlert() {
+		assertThat(context.getBeansOfType(SecurityEvents.class)).hasSize(1);
+		assertThat(context.getBeansOfType(SecurityAlerts.class)).hasSize(1);
+		assertThat(context.getEnvironment().getProperty("app.security.alerts.telegram.bot-token")).isEmpty();
+		assertThat(context.getEnvironment().getProperty("app.security.alerts.telegram.chat-id")).isEmpty();
+	}
+
+	@Test
 	@DisplayName("Sin el perfil demo no se cargan los datos de demostración")
 	void withoutTheDemoProfileNoDemoDataIsLoaded() {
 		assertThat(context.getBeansOfType(DomainModelRunner.class)).isEmpty();
@@ -180,6 +193,53 @@ class DddLabApplicationTests {
 			assertThat(spanish.body()).contains("\"title\":\"Regla de negocio incumplida\"")
 					.contains("El depósito inicial de 10.00 EUR no alcanza el mínimo exigido de 50.00 EUR")
 					.contains("\"code\":\"error.initial-deposit.insufficient\"");
+		}
+
+		@Test
+		@DisplayName("Con el inglés elegido, las puertas, el acceso y el listado del administrador no tienen textos en español de los ficheros (#225)")
+		void withEnglishChosenTheDoorsLoginAndListHaveNoSpanishTextFromTheBundles() throws Exception {
+			// Con al menos una cuenta, el listado pinta también el saldo total y la tarjeta de cada cuenta
+			assertThat(post("/api/accounts", "application/json", """
+					{"holderName": "Lang Test", "holderTaxId": "00000001R", "holderEmail": "lang@example.com",
+					 "initialDeposit": 100.00, "ownerUsername": "lang-test"}""").statusCode()).isEqualTo(201);
+			HttpClient browser = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+
+			String doors = browser.send(page("/login?lang=en"), HttpResponse.BodyHandlers.ofString()).body();
+			String form = browser.send(page("/login?form"), HttpResponse.BodyHandlers.ofString()).body();
+			Matcher csrf = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)\"").matcher(form);
+			assertThat(csrf.find()).isTrue();
+			browser.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/login"))
+					.header("Content-Type", "application/x-www-form-urlencoded")
+					.POST(HttpRequest.BodyPublishers.ofString("username=admin&password=%s&_csrf=%s"
+							.formatted(PASSWORD, csrf.group(1))))
+					.build(), HttpResponse.BodyHandlers.ofString());
+			String accounts = browser.send(page("/"), HttpResponse.BodyHandlers.ofString()).body();
+
+			assertThat(accounts).contains(">Accounts</h1>").contains("Total balance").contains("Sign out");
+			for (String html : List.of(doors, form, accounts)) {
+				assertThat(spanishOnlyTexts()).as("textos en español en una página en inglés")
+						.noneMatch(html::contains);
+			}
+		}
+
+		/** Los textos del fichero en español que no son iguales en inglés, sin datos y de más de una palabra corta. */
+		private List<String> spanishOnlyTexts() throws Exception {
+			Properties spanish = bundle("messages.properties");
+			Properties english = bundle("messages_en.properties");
+			return spanish.stringPropertyNames().stream()
+					.filter(key -> !key.startsWith("language."))
+					.map(key -> spanish.getProperty(key))
+					.filter(text -> !english.containsValue(text) && !text.contains("{") && text.length() > 6)
+					.toList();
+		}
+
+		private Properties bundle(String name) throws Exception {
+			Properties properties = new Properties();
+			try (var reader = java.nio.file.Files.newBufferedReader(
+					java.nio.file.Path.of("src/main/resources/i18n", name), StandardCharsets.UTF_8)) {
+				properties.load(reader);
+			}
+			return properties;
 		}
 
 		private HttpRequest page(String path) {
@@ -458,6 +518,27 @@ class DddLabApplicationTests {
 			assertThat(send(loginAs("admin"), "/h2-console/").statusCode()).isEqualTo(200);
 			assertThat(health.statusCode()).isEqualTo(200);
 			assertThat(health.body()).contains("\"status\":\"UP\"").doesNotContain("components", "diskSpace");
+		}
+
+		@Test
+		@DisplayName("Los detalles de la salud son solo para el administrador: un cliente con sesión solo ve el estado (#243)")
+		void theHealthDetailsAreForTheAdministratorOnly() throws Exception {
+			HttpResponse<String> anonymous = health(HttpClient.newHttpClient());
+			HttpResponse<String> customer = health(loginAs("ada"));
+			HttpResponse<String> administrator = health(loginAs("admin"));
+
+			assertThat(anonymous.statusCode()).isEqualTo(200);
+			assertThat(anonymous.body()).contains("\"status\":\"UP\"").doesNotContain("components", "diskSpace");
+			assertThat(customer.statusCode()).isEqualTo(200);
+			assertThat(customer.body()).contains("\"status\":\"UP\"").doesNotContain("components", "diskSpace", "\"db\"");
+			assertThat(administrator.statusCode()).isEqualTo(200);
+			assertThat(administrator.body()).contains("\"status\":\"UP\"", "components", "\"db\"", "diskSpace");
+		}
+
+		/** {@code GET /actuator/health} en JSON con las cookies del cliente (el {@code send} de arriba pide HTML). */
+		private HttpResponse<String> health(HttpClient client) throws Exception {
+			return client.send(HttpRequest.newBuilder(URI.create(url("/actuator/health")))
+					.header("Accept", "application/json").GET().build(), HttpResponse.BodyHandlers.ofString());
 		}
 
 		/** Un cliente por usuario (R30): cada propietario tiene su documento. */

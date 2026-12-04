@@ -27,7 +27,9 @@ updates:
         update-types:
           - version-update:semver-major
 
-  # Las acciones de .github/workflows, todas en una PR.
+  # Las acciones de .github/workflows, todas en una PR. Van fijadas por SHA con la versión en un comentario
+  # (`@<sha> # v7.0.1`, #230, OWASP A08): Dependabot actualiza las dos cosas, y scripts/check-pinned-actions.mjs hace
+  # fallar el CI si una acción va por etiqueta.
   - package-ecosystem: github-actions
     directory: "/"
     target-branch: Hexagonal

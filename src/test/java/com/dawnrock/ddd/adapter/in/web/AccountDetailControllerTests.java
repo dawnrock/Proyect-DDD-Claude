@@ -86,6 +86,8 @@ class AccountDetailControllerTests extends AccountWebTestSupport {
 
             mvc.perform(get("/accounts/" + ACCOUNT_ID))
                     .andExpect(content().string(matchesPattern("(?s).*<a [^>]*href=\"/\"><svg [^>]*><use href=\"[^\"]*#arrow-left\"></use></svg>Mis cuentas</a>.*")));
+            mvc.perform(get("/accounts/" + ACCOUNT_ID).header("Accept-Language", "en"))
+                    .andExpect(content().string(matchesPattern("(?s).*<svg [^>]*><use href=\"[^\"]*#arrow-left\"></use></svg>My accounts</a>.*")));
         }
 
         @Test
@@ -99,6 +101,24 @@ class AccountDetailControllerTests extends AccountWebTestSupport {
             mvc.perform(get("/accounts/" + ACCOUNT_ID))
                     .andExpect(status().isOk())
                     .andExpect(content().string(not(containsString("#arrow-left\""))));
+        }
+
+        @Test
+        @DisplayName("En inglés, las páginas 403 y 404 salen en inglés (#225)")
+        void inEnglishThe403And404PagesComeInEnglish() throws Exception {
+            when(movements.deposit(any(Caller.class), any())).thenThrow(ForbiddenOperationException.openAccounts());
+            mvc.perform(post("/accounts/" + ACCOUNT_ID + "/deposits").param("amount", "10.00").param("currency", "EUR")
+                            .header("Accept-Language", "en"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(content().string(containsString("<title>Access denied · monA Bank</title>")))
+                    .andExpect(content().string(containsString("You do not have permission to see this page.")))
+                    .andExpect(content().string(containsString("Back to home")));
+
+            when(queries.findAccount(ADMIN, FOREIGN_ID)).thenThrow(new AccountNotFoundException(FOREIGN_ID));
+            mvc.perform(get("/accounts/" + FOREIGN_ID).header("Accept-Language", "en"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(content().string(containsString("<h1 class=\"h2 mb-2\">Page not found</h1>")))
+                    .andExpect(content().string(containsString("The page you are looking for does not exist")));
         }
 
         @Test
@@ -389,6 +409,47 @@ class AccountDetailControllerTests extends AccountWebTestSupport {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("<details id=\"transfer-action\" open=\"open\">")))
                     .andExpect(content().string(containsString("<details id=\"deposit-action\">")));
+        }
+    }
+
+    @Nested
+    @DisplayName("En inglés (#225)")
+    class InEnglish {
+
+        @Test
+        @DisplayName("El detalle, sus acciones y cada tipo y estado de movimiento salen en inglés")
+        void theDetailItsActionsAndEveryTransactionTypeAndStatusComeInEnglish() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details(
+                    transaction("DEPOSIT", "100.00", "APPROVED"),
+                    transaction("WITHDRAWAL", "20.00", "PENDING"),
+                    transfer("WITHDRAWAL", "30.00", "REJECTED", "ES7921000813610123456789"),
+                    transfer("DEPOSIT", "40.00", "APPROVED", "ES7921000813610123456789")));
+
+            mvc.perform(get("/accounts/" + ACCOUNT_ID).header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("</svg>Deposit</summary>")))
+                    .andExpect(content().string(containsString("</svg>Withdraw</summary>")))
+                    .andExpect(content().string(containsString("</svg>Transfer</summary>")))
+                    .andExpect(content().string(containsString(">Target IBAN</label>")))
+                    .andExpect(content().string(containsString("Generate new IBAN")))
+                    .andExpect(content().string(containsString(">Transactions</h2>")))
+                    .andExpect(content().string(containsString(">Deposit</span>")))
+                    .andExpect(content().string(containsString(">Withdrawal</span>")))
+                    .andExpect(content().string(containsString("Transfer to ES79\u00A0••••\u00A06789")))
+                    .andExpect(content().string(containsString("Transfer from ES79\u00A0••••\u00A06789")))
+                    .andExpect(content().string(containsString(" · Rejected")))
+                    .andExpect(content().string(containsString(" · Pending")))
+                    .andExpect(content().string(not(containsString("Movimientos"))));
+        }
+
+        @Test
+        @DisplayName("Sin movimientos, el estado vacío sale en inglés, también en la respuesta de htmx")
+        void withoutTransactionsTheEmptyStateComesInEnglishAlsoInTheHtmxResponse() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
+
+            mvc.perform(get("/accounts/" + ACCOUNT_ID).header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("There are no transactions yet.")));
+            mvc.perform(get("/accounts/" + ACCOUNT_ID).header("Accept-Language", "en").header("HX-Request", "true"))
+                    .andExpect(content().string(containsString("There are no transactions yet.")));
         }
     }
 }

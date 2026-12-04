@@ -68,6 +68,7 @@ class CustomerRegistrationExternalIdentityTests {
         limit = new SignUpLimit(limits, NOW_CLOCK);
         fixture = ApplicationServicesFixture.builder().accounts(accounts).build();
         return new CustomerRegistration(fixture.accountOpeningService(), fixture.queryService(), users, encoder, limit,
+                SecurityEventsFixture.withoutAlerts(),
                 externalIdentities, NOW_CLOCK, new AuthProperties(true));
     }
 
@@ -142,7 +143,8 @@ class CustomerRegistrationExternalIdentityTests {
         dao.setPasswordEncoder(encoder);
         LoginAttempts attempts = new LoginAttempts(
                 new LoginAttemptsProperties(1_000, 1_000, Duration.ofMinutes(30)), NOW_CLOCK);
-        AuthenticationManager authentication = new ProviderManager(new ThrottledAuthenticationProvider(dao, attempts));
+        AuthenticationManager authentication = new ProviderManager(new ThrottledAuthenticationProvider(dao, attempts,
+                SecurityEventsFixture.withoutAlerts()));
         for (String password : List.of("", " ", PASSWORD, "margaret", "auth0|margaret", "null")) {
             assertThatExceptionOfType(BadCredentialsException.class).as("contraseña '%s'", password)
                     .isThrownBy(() -> authentication.authenticate(

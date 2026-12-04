@@ -6,7 +6,7 @@
      ordenador), el nombre del idioma escrito en ese idioma; el lector de pantalla siempre lee el nombre (aria-label). La
      lista es la de SupportedLocales (lo comprueba LanguageSelectorTests). */-->
 <nav th:fragment="selector" class="language-selector" th:aria-label="#{layout.language}">
-    <th:block th:each="language, iteration : ${ {'es', 'en'} }">
+    <th:block th:each="language, iteration : ${ {'es', 'en', 'ca', 'eu'} }">
         <span class="language-separator" th:unless="${iteration.first}" aria-hidden="true">·</span>
         <a class="language-link" th:href="|?lang=${language}|" th:hreflang="${language}" th:lang="${language}"
            th:aria-label="${#messages.msg('language.' + language)}"

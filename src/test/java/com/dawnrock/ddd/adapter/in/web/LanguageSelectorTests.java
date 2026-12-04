@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -92,6 +94,19 @@ class LanguageSelectorTests {
     @DisplayName("En español, cerrar sesión dice «Cerrar sesión»")
     void inSpanishLogoutSaysCerrarSesion() throws Exception {
         assertThat(page(get("/login").param("form", "").header("Accept-Language", "es"))).contains(">Cerrar sesión</span>");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ca, Vull ser client, Català", "eu, Bezero izan nahi dut, Euskara"})
+    @DisplayName("Con ?lang= de los idiomas añadidos en #226, las puertas salen en ese idioma y el selector lo marca")
+    void withTheAddedLanguagesTheDoorsAreInThatLanguage(String language, String newCustomerDoor, String name)
+            throws Exception {
+        String page = page(get("/login").param("lang", language));
+
+        assertThat(page).contains("<html lang=\"" + language + "\"").contains(newCustomerDoor);
+        assertThat(links(onlySelectorOf(get("/login").param("lang", language))))
+                .filteredOn(link -> link.contains("aria-current=\"true\""))
+                .singleElement().asString().contains("hreflang=\"" + language + "\"").contains(name);
     }
 
     private String onlySelectorOf(MockHttpServletRequestBuilder request) throws Exception {

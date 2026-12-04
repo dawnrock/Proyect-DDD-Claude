@@ -204,6 +204,56 @@ class LoginAttemptsTests {
     }
 
     /** Reloj fijo que el test adelanta a mano. */
+    @Nested
+    @DisplayName("El fallo que inicia el bloqueo (#232)")
+    class FailureThatStartsTheLock {
+
+        @Test
+        @DisplayName("es solo el que llega al límite")
+        void isOnlyTheOneThatReachesTheLimit() {
+            attempts.tryAttempt(ADA, IP);
+            assertThat(attempts.failed(ADA, IP)).isFalse();
+            attempts.tryAttempt(ADA, IP);
+            assertThat(attempts.failed(ADA, IP)).isFalse();
+            attempts.tryAttempt(ADA, IP);
+            assertThat(attempts.failed(ADA, IP)).isTrue();
+        }
+
+        @Test
+        @DisplayName("es uno solo en una ráfaga simultánea, aunque todos terminen con el bloqueo ya puesto")
+        void isOnlyOneInASimultaneousBurst() {
+            failTimes(ADA, IP, 3);
+
+            assertThat(attempts.failed(ADA, IP)).isTrue();
+            assertThat(attempts.failed(ADA, IP)).isFalse();
+            assertThat(attempts.failed(ADA, IP)).isFalse();
+        }
+
+        @Test
+        @DisplayName("vuelve a haberlo con un bloqueo nuevo, cuando el anterior ha caducado")
+        void appearsAgainWithANewLockAfterThePreviousOneExpires() {
+            failTimes(ADA, IP, 3);
+            assertThat(attempts.failed(ADA, IP)).isTrue();
+
+            clock.advance(Duration.ofMinutes(30));
+            failTimes(ADA, IP, 3);
+
+            assertThat(attempts.failed(ADA, IP)).isTrue();
+        }
+
+        @Test
+        @DisplayName("lo es también el que bloquea la IP entera con usuarios distintos")
+        void isAlsoTheOneThatLocksTheWholeIp() {
+            for (int i = 0; i < 9; i++) {
+                attempts.tryAttempt("user" + i, IP);
+                assertThat(attempts.failed("user" + i, IP)).isFalse();
+            }
+            attempts.tryAttempt("user9", IP);
+
+            assertThat(attempts.failed("user9", IP)).isTrue();
+        }
+    }
+
     private static final class MovableClock extends Clock {
 
         private Instant now;

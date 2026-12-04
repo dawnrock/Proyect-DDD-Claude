@@ -1,7 +1,7 @@
 # 0018 · Limit on customer sign-ups
 
 - **Status:** accepted · 2026-11-23
-- **Issues:** #131, #139 (probing limit) · **Amends:** [ADR 0012](0012-customer-self-sign-up.md) (accepted risk "no rate limit") · **Related:** [ADR 0017](0017-login-attempt-limit.md) (client IP and in-memory counters), [ADR 0014](0014-contract-versioning.md) (contract 2.2.0)
+- **Issues:** #131, #139 (probing limit) · **Amends:** [ADR 0012](0012-customer-self-sign-up.md) (accepted risk "no rate limit") · **Related:** [ADR 0017](0017-login-attempt-limit.md) (client IP and in-memory counters), [ADR 0014](0014-contract-versioning.md) (contract 2.2.0) · **Amended by:** [ADR 0031](0031-security-events.md) (#232: a rejected sign-up and the start of the probing lock are security events)
 
 ## Context
 

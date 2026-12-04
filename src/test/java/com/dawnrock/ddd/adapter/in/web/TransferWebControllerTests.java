@@ -53,6 +53,15 @@ class TransferWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("En inglés, el aviso de la transferencia aprobada sale en inglés (#225)")
+        void inEnglishTheApprovedTransferNoticeComesInEnglish() throws Exception {
+            when(movements.transfer(any(Caller.class), any())).thenReturn(transfer("25.00", "APPROVED"));
+
+            mvc.perform(transferenciaDe("es98 7654 3210 9876 5432 1098", "25.00", "EUR").header("Accept-Language", "en"))
+                    .andExpect(flash().attribute("message", "Transfer of €25.00 to ES98\u00A0••••\u00A01098 approved"));
+        }
+
+        @Test
         @DisplayName("Una transferencia a un IBAN escrito llama al servicio con el comando esperado y redirige con un mensaje")
         void aTransferToATypedIbanCallsTheServiceWithTheExpectedCommand()
                 throws Exception {

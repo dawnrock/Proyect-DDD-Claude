@@ -27,6 +27,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -239,6 +242,28 @@ class SignUpControllerTests {
         }
 
         @Test
+        @DisplayName("En inglés, los tres pasos del alta salen en inglés (#225)")
+        void inEnglishTheThreeStepsComeInEnglish() throws Exception {
+            mvc.perform(get("/signup").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("Become a monA Bank customer")))
+                    .andExpect(content().string(containsString("Step 1 of 3")))
+                    .andExpect(content().string(containsString(">Full name</label>")))
+                    .andExpect(content().string(containsString(">DNI or NIE</label>")))
+                    .andExpect(content().string(not(containsString("Nombre y apellidos"))));
+
+            mvc.perform(get("/signup/access").session(sessionAfterStep1()).header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("Create your access")))
+                    .andExpect(content().string(containsString("Step 2 of 3")))
+                    .andExpect(content().string(containsString(">Repeat the password</label>")));
+
+            mvc.perform(get("/signup/account").session(sessionAfterStep2()).header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("Open your account")))
+                    .andExpect(content().string(containsString(">Initial deposit</label>")))
+                    .andExpect(content().string(containsString("I accept the monA Bank terms")))
+                    .andExpect(content().string(not(containsString("Depósito inicial"))));
+        }
+
+        @Test
         @DisplayName("En inglés, los errores del paso 2 salen en inglés, también el de las contraseñas distintas (#224)")
         void inEnglishTheStep2ErrorsComeInEnglish() throws Exception {
             MockHttpSession session = sessionAfterStep1();
@@ -404,6 +429,16 @@ class SignUpControllerTests {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("El depósito inicial debe ser positivo")));
             verifyNoInteractions(registration);
+        }
+
+        @Test
+        @DisplayName("En inglés, la bienvenida sale en inglés (#225)")
+        void inEnglishTheWelcomeComesInEnglish() throws Exception {
+            when(registration.register(any(SignUpCommand.class), eq("clave-secreta-1"), any()))
+                    .thenReturn(openedAccount(UUID.randomUUID()));
+
+            mvc.perform(validStep3(post("/signup/account")).session(sessionAfterStep2()).header("Accept-Language", "en"))
+                    .andExpect(flash().attribute("message", "Welcome to monA Bank. Your IBAN is ES2199990001220000000001"));
         }
 
         @Test
@@ -647,6 +682,20 @@ class SignUpControllerTests {
 
             verify(signUpLimit, never()).tryReserve(any());
             verifyNoInteractions(registration);
+        }
+
+        @Test
+        @ExtendWith(OutputCaptureExtension.class)
+        @DisplayName("Con el límite lleno, enviar el paso 1 deja un evento SIGN_UP_REJECTED sin la IP; solo mirarlo, ninguno (#232)")
+        void withTheLimitFullSubmittingStep1LeavesOneEvent(CapturedOutput output) throws Exception {
+            when(signUpLimit.lockedFor("198.51.100.40")).thenReturn(Optional.of(Duration.ofSeconds(30)));
+
+            mvc.perform(get("/signup").with(from("198.51.100.40"))).andExpect(status().isOk());
+            mvc.perform(validStep1(post("/signup")).with(from("198.51.100.40"))).andExpect(status().isOk());
+
+            assertThat(output.getAll().lines().filter(line -> line.contains("event=SIGN_UP_REJECTED ")).count())
+                    .isEqualTo(1);
+            assertThat(output.getAll()).contains("reason=limit-reached").doesNotContain("198.51.100.40");
         }
 
         @Test

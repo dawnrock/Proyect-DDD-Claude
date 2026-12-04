@@ -85,6 +85,57 @@ Lee los contratos con finales de línea LF o CRLF (#159): en Windows, con `core.
 node --test "scripts/*.test.mjs"
 ```
 
+## check-pinned-actions.mjs
+
+Acciones del CI fijadas por SHA (#230, OWASP A08 · integridad del software). Lo ejecuta el CI en cada PR: falla si alguna `uses:` de `.github/workflows/` va por etiqueta o por rama (`@v7`, `@main`), que se pueden mover, o por una SHA corta. Lista el fichero y la línea de cada una.
+
+Formas válidas:
+
+- `owner/repo@<SHA de 40 caracteres> # vX.Y.Z`: la versión en el comentario es obligatoria, porque Dependabot la actualiza junto con la SHA y quien revisa la PR sabe qué versión es.
+- Una acción local del repositorio: `./…`.
+- Una imagen de Docker por su digest: `docker://imagen@sha256:<64 hex>`.
+
+```bash
+node scripts/check-pinned-actions.mjs                 # .github/workflows
+node scripts/check-pinned-actions.mjs <directorio>
+```
+
+Para añadir o subir una acción a mano, se toma el commit de su versión exacta y se escribe con el comentario. Si la etiqueta es anotada, la línea `^{}` da el commit:
+
+```bash
+git ls-remote --tags https://github.com/actions/checkout 'v7.0.1*'
+# uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+```
+
+Dependabot (`.github/dependabot.yml`, ecosistema `github-actions`) propone cada lunes las versiones nuevas con la SHA y el comentario ya actualizados. Sus tests (`check-pinned-actions.test.mjs`) se ejecutan con `node --test "scripts/*.test.mjs"`.
+
+## check-workflow-expressions.mjs
+
+Sin expresiones en los scripts del CI (#244, OWASP A08 · inyección de script). Lo ejecuta el CI en cada PR: falla si algún `run:` de `.github/workflows/` (en una línea o en un bloque `|` o `>`) lleva una expresión `${{ … }}`, y lista el fichero y la línea de cada una.
+
+GitHub sustituye las expresiones antes de que la shell lea el script: un nombre de rama, un título de issue o el cuerpo de una PR con `";…;"` se ejecutaría como código, con los secretos del paso. Por eso los valores llegan al script como variables de entorno y se usan entre comillas:
+
+```yaml
+- env:
+    HEAD_REF: ${{ github.head_ref }}
+  run: echo "Rama de la PR: $HEAD_REF"
+# o las variables que GitHub pone en todos los pasos: "$GITHUB_REF_NAME", "$GITHUB_REPOSITORY", "$GITHUB_RUN_ID"…
+```
+
+La regla es simple a propósito: ninguna expresión dentro de un `run:`, aunque sea inofensiva (`${{ secrets.X }}`). En `env:`, `with:` e `if:` sí se aceptan, porque GitHub las evalúa sin pasar por la shell. El `run:` de `defaults:` también se comprueba: un `working-directory: ${{ … }}` ahí es un falso positivo, aceptado (nunca un falso verde).
+
+Límites (hoy no hay ninguno de los dos casos):
+
+- Un `with:` que **es código** no se comprueba, como el `script:` de `actions/github-script`: `${{ github.event.issue.title }}` ahí sería inyección de JavaScript. Si se añade, el valor va por `env:` y se lee con `process.env`.
+- Solo mira `.github/workflows/`. Las acciones compuestas (`.github/actions/*/action.yml`) no se comprueban.
+
+```bash
+node scripts/check-workflow-expressions.mjs           # .github/workflows
+node scripts/check-workflow-expressions.mjs <directorio>
+```
+
+Sus tests (`check-workflow-expressions.test.mjs`) se ejecutan con `node --test "scripts/*.test.mjs"`.
+
 ## build-brand.mjs
 
 Genera los SVG del logo de monA Bank (#178, [ADR 0022](../docs/adr/0022-brand-identity.md)) en `src/main/resources/static/brand/`: `monabank-stacked.svg` (bienvenidas), `monabank-horizontal.svg` (cabecera) y `favicon.svg`. Las letras van como trazos, y la gráfica se calcula con `static/js/brand-geometry.js`, el mismo módulo que usa la intro del login; sus tests (`brand-geometry.test.mjs`) también los ejecuta el CI.

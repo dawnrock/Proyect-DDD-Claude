@@ -60,7 +60,7 @@ public class AnotherAccountWebController {
             try {
                 AccountSummary account = commands.openAnotherAccount(caller, command);
                 redirect.addFlashAttribute(AccountDetailView.MESSAGE,
-                        "Nueva cuenta abierta. Tu IBAN es " + account.accountNumber());
+                        messages.text("notice.another-account.opened", account.accountNumber()));
                 return AccountDetailView.redirectToDetail(account.id());
             } catch (DomainException e) {
                 result.reject("domain", messages.of(e));

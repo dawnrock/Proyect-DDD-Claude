@@ -200,6 +200,16 @@ class IdentityLinkControllerTests {
     }
 
     @Test
+    @DisplayName("En inglés, la página del vínculo sale en inglés (#225)")
+    void inEnglishTheLinkPageComesInEnglish() throws Exception {
+        mvc.perform(get("/login/link").session(session).header("Accept-Language", "en"))
+                .andExpect(content().string(containsString("Link your user")))
+                .andExpect(content().string(containsString("Are you already a monA Bank customer?")))
+                .andExpect(content().string(containsString("Not a customer yet?")))
+                .andExpect(content().string(not(containsString("Vincula tu usuario"))));
+    }
+
+    @Test
     @DisplayName("En inglés, los avisos del vínculo salen en inglés (#224)")
     void inEnglishTheLinkNoticesComeInEnglish() throws Exception {
         when(linking.link(any(), anyString(), anyString(), anyString())).thenThrow(new BadCredentialsException("x"));

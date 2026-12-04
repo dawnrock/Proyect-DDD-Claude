@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -31,6 +33,37 @@ class RestErrorsInEnglishTests {
 
     @Autowired
     private MockMvc mvc;
+
+    @Nested
+    @DisplayName("En los idiomas añadidos en #226")
+    class InTheAddedLanguages {
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource(delimiter = '|', value = {
+                "ca | Recurs inexistent  | No existeix el compte 11111111-2222-3333-4444-555555555555",
+                "eu | Baliabidea ez dago | 11111111-2222-3333-4444-555555555555 kontua ez dago"})
+        @DisplayName("una cuenta inexistente da un 404 en ese idioma, con el mismo código")
+        void aMissingAccountGivesA404InThatLanguage(String language, String title, String detail) throws Exception {
+            mvc.perform(get("/test/errors/account-not-found").header("Accept-Language", language))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.title").value(title))
+                    .andExpect(jsonPath("$.detail").value(detail))
+                    .andExpect(jsonPath("$.code").value("error.account.not-found"));
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource(delimiter = '|', value = {
+                "ca | Regla de negoci incomplerta | El dipòsit inicial de 10.00 EUR no arriba al mínim exigit de 50.00 EUR",
+                "eu | Negozio-araua ez da bete    | Hasierako gordailua (10.00 EUR) ez da iristen eskatutako gutxienekora (50.00 EUR)"})
+        @DisplayName("una regla de negocio incumplida da un 422 en ese idioma, con sus datos en el orden del idioma")
+        void aBrokenBusinessRuleGivesA422InThatLanguage(String language, String title, String detail) throws Exception {
+            mvc.perform(get("/test/errors/insufficient-deposit").header("Accept-Language", language + "-ES"))
+                    .andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.title").value(title))
+                    .andExpect(jsonPath("$.detail").value(detail))
+                    .andExpect(jsonPath("$.code").value("error.initial-deposit.insufficient"));
+        }
+    }
 
     @Nested
     @DisplayName("En inglés")

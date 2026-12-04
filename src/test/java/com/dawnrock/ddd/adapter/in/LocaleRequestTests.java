@@ -9,6 +9,8 @@ import jakarta.servlet.http.Cookie;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -68,6 +70,16 @@ class LocaleRequestTests {
                 .andExpect(cookie().value(LocaleConfiguration.COOKIE, "en"))
                 .andExpect(cookie().httpOnly(LocaleConfiguration.COOKIE, true))
                 .andExpect(cookie().sameSite(LocaleConfiguration.COOKIE, "Lax"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ca", "eu"})
+    @DisplayName("Con ?lang= de los idiomas añadidos en #226 trabaja en ese idioma y lo guarda en la cookie")
+    void withLangParameterOfTheAddedLanguagesItWorksInThatLanguage(String language) throws Exception {
+        mvc.perform(get(ECHO).param(LocaleConfiguration.PARAM, language))
+                .andExpect(status().isOk())
+                .andExpect(content().string(language))
+                .andExpect(cookie().value(LocaleConfiguration.COOKIE, language));
     }
 
     @Test

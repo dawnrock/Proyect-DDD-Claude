@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -41,6 +42,7 @@ import com.dawnrock.ddd.adapter.in.TooManyLoginAttemptsException;
  * marca ({@code /brand/**}, ADR 0022), la salud del actuator y las páginas de error. El resto exige sesión.
  */
 @Configuration
+@Import(OAuth2LoginFailureHandler.class)
 public class WebSecurityConfig {
 
     private static final String CONTENT_SECURITY_POLICY_HEADER = "Content-Security-Policy";
@@ -53,11 +55,11 @@ public class WebSecurityConfig {
     public SecurityFilterChain webSecurity(HttpSecurity http, ClientIpAuthenticationDetailsSource clientIp,
                                            ObjectProvider<ClientRegistrationRepository> registrations,
                                            ObjectProvider<LinkedOidcUserService> oidcUsers, AuthProperties auth,
-                                           Auth0Properties auth0Properties)
+                                           Auth0Properties auth0Properties, OAuth2LoginFailureHandler oauth2Failures)
             throws Exception {
         ClientRegistrationRepository auth0 = registrations.getIfAvailable();
         if (auth0 != null) {
-            oauth2Login(http, auth0, oidcUsers.getObject());
+            oauth2Login(http, oidcUsers.getObject(), oauth2Failures);
         }
         if (auth.local()) {
             // La contraseña local (#196): con app.auth.local=false solo se entra con Auth0
@@ -127,13 +129,13 @@ public class WebSecurityConfig {
      * {@link LinkedOidcUserService} (el usuario local vinculado al {@code sub}); si no hay vínculo, el manejador de
      * fallos lleva a {@code /login/link}.
      */
-    private static void oauth2Login(HttpSecurity http, ClientRegistrationRepository registrations,
-                                    LinkedOidcUserService oidcUsers) throws Exception {
+    private static void oauth2Login(HttpSecurity http, LinkedOidcUserService oidcUsers,
+                                    OAuth2LoginFailureHandler failures) throws Exception {
         http.oauth2Login(login -> login
                 .loginPage("/login")
                 .defaultSuccessUrl("/", true)
                 .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUsers))
-                .failureHandler(new OAuth2LoginFailureHandler()));
+                .failureHandler(failures));
     }
 
     /**

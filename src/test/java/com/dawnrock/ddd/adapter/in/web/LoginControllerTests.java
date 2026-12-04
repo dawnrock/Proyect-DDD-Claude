@@ -218,6 +218,32 @@ class LoginControllerTests {
     }
 
     @Test
+    @DisplayName("En inglés, las puertas, el formulario y sus avisos salen en inglés (#225)")
+    void inEnglishTheDoorsTheFormAndItsNoticesComeInEnglish() throws Exception {
+        mvc.perform(get("/login").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString("Welcome to")))
+                .andExpect(content().string(containsString("I want to be a customer")))
+                .andExpect(content().string(containsString("Open your account in three steps.")))
+                .andExpect(content().string(containsString("I am already a customer")))
+                .andExpect(content().string(containsString("Sign in with your username and password.")));
+
+        mvc.perform(get("/login").param("form", "").param("blocked", "").param("logout", "")
+                        .header("Accept-Language", "en"))
+                .andExpect(content().string(containsString(">Username</label>")))
+                .andExpect(content().string(containsString(">Password</label>")))
+                .andExpect(content().string(containsString("You have signed out")))
+                .andExpect(content().string(containsString("Too many failed attempts. Try again in 30 minutes.")))
+                .andExpect(content().string(not(containsString("Usuario"))));
+    }
+
+    @Test
+    @DisplayName("En inglés, el botón de la contraseña dice «Show password» (#225)")
+    void inEnglishThePasswordButtonSaysShowPassword() throws Exception {
+        mvc.perform(get("/login").param("form", "").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString("<span class=\"visually-hidden\">Show password</span>")));
+    }
+
+    @Test
     @DisplayName("La contraseña del login tiene el botón «Mostrar contraseña», oculto sin JavaScript (#146)")
     void theLoginPasswordHasTheShowPasswordButton() throws Exception {
         String html = mvc.perform(get("/login").param("form", "")).andReturn().getResponse().getContentAsString();

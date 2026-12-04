@@ -9,6 +9,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,7 +23,7 @@ import com.dawnrock.ddd.application.OpenAccountCommand;
 
 /**
  * Lo que comparten las dos cadenas de seguridad (web y API, ADR 0008): el cifrado de contraseñas, los usuarios y el
- * cortafuegos HTTP.
+ * cortafuegos HTTP. Importa {@link SecurityEventsSupport}, con los eventos de seguridad y su aviso (#232).
  *
  * <p>Los usuarios los guarda {@link UserStore} en la base de datos (#150). Los configurados salen de
  * {@link SecurityUsersProperties} y, si están definidas, de las variables de entorno {@code APP_ADMIN_USERNAME} y
@@ -32,6 +33,7 @@ import com.dawnrock.ddd.application.OpenAccountCommand;
  * cuenta.
  */
 @Configuration
+@Import(SecurityEventsSupport.class)
 @EnableConfigurationProperties({SecurityUsersProperties.class, AuthProperties.class, Auth0Properties.class,
         LoginAttemptsProperties.class, TrustedProxiesProperties.class, SignUpLimitProperties.class})
 public class SecuritySupport {
@@ -85,10 +87,10 @@ public class SecuritySupport {
      */
     @Bean
     public ThrottledAuthenticationProvider authenticationProvider(UserDetailsService users, PasswordEncoder encoder,
-                                                                  LoginAttempts attempts) {
+                                                                  LoginAttempts attempts, SecurityEvents events) {
         DaoAuthenticationProvider credentials = new DaoAuthenticationProvider(users);
         credentials.setPasswordEncoder(encoder);
-        return new ThrottledAuthenticationProvider(credentials, attempts);
+        return new ThrottledAuthenticationProvider(credentials, attempts, events);
     }
 
     /**

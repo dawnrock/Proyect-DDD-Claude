@@ -30,7 +30,7 @@ import com.dawnrock.ddd.adapter.in.ErrorMessages;
 import com.dawnrock.ddd.adapter.in.IdentityAlreadyLinkedException;
 import com.dawnrock.ddd.adapter.in.PendingIdentity;
 import com.dawnrock.ddd.adapter.in.PendingIdentityExpiredException;
-import com.dawnrock.ddd.adapter.in.SignUpLimit;
+import com.dawnrock.ddd.adapter.in.SignUpLimitCheck;
 import com.dawnrock.ddd.adapter.in.TooManySignUpsException;
 import com.dawnrock.ddd.adapter.in.UsernameTakenException;
 import com.dawnrock.ddd.adapter.in.UnverifiedEmailException;
@@ -81,7 +81,7 @@ public class SignUpController {
 
     private final ClientIpResolver clientIpResolver;
 
-    private final SignUpLimit signUpLimit;
+    private final SignUpLimitCheck signUpLimit;
 
     private final SmartValidator validator;
 
@@ -96,7 +96,7 @@ public class SignUpController {
     private final ErrorMessages messages;
 
     public SignUpController(CustomerRegistration registration, ClientIpResolver clientIpResolver,
-                            SignUpLimit signUpLimit, SmartValidator validator, ObjectProvider<Clock> clock,
+                            SignUpLimitCheck signUpLimit, SmartValidator validator, ObjectProvider<Clock> clock,
                             @Value("${app.auth.local:true}") boolean localSignUp, ErrorMessages messages) {
         this.localSignUp = localSignUp;
         this.messages = messages;
@@ -124,7 +124,7 @@ public class SignUpController {
         if (classicSignUpOff(current)) {
             return AUTH0_LOGIN;
         }
-        warnIfLimitReached(request, model);
+        warnIfLimitReached(request, model, false);
         return DATA_VIEW;
     }
 
@@ -144,7 +144,7 @@ public class SignUpController {
         SignUpForm form = new SignUpForm();
         form.startExternalIdentity(pending.subject(), pending.email(), pendingIdentities.instant());
         model.addAttribute(FORM, form);
-        warnIfLimitReached(request, model);
+        warnIfLimitReached(request, model, false);
         return DATA_VIEW;
     }
 
@@ -165,7 +165,8 @@ public class SignUpController {
             }
             form.setEmail(pending.email());
         }
-        if (warnIfLimitReached(request, model)) {
+        // Enviar el paso 1 es un intento de alta: si el límite está lleno, queda registrado como rechazo (#232)
+        if (warnIfLimitReached(request, model, true)) {
             form.resetProgress();
             return DATA_VIEW;
         }
@@ -211,7 +212,7 @@ public class SignUpController {
             form.clearPassword();
         } else if (!result.hasErrors() && passwordsDiffer(form)) {
             // El código es la clave del mensaje: Thymeleaf lo muestra en el idioma de la petición (#224)
-            result.rejectValue("passwordRepetition", "validation.password.mismatch", "Las contraseñas no coinciden");
+            result.rejectValue("passwordRepetition", "validation.password.mismatch");
         }
         if (result.hasErrors()) {
             form.resetAccess();
@@ -281,7 +282,7 @@ public class SignUpController {
             status.setComplete();
             ProgrammaticSignIn.signIn(username, request, response);
             redirect.addFlashAttribute("message",
-                    "Te damos la bienvenida a monA Bank. Tu IBAN es " + account.accountNumber());
+                    messages.text("notice.sign-up.welcome", account.accountNumber()));
             return "redirect:/accounts/" + account.id();
         } catch (TooManySignUpsException e) {
             result.reject("tooManySignUps", tooManySignUps(e.retryAfter()));
@@ -378,10 +379,12 @@ public class SignUpController {
      * Comprueba el límite de altas en el paso 1 (#131, ADR 0018), sin reservar nada: así nadie rellena los tres pasos
      * para nada. El último paso vuelve a comprobarlo al reservar, porque el límite puede llenarse entretanto.
      *
+     * @param attempt si es un intento de alta (enviar el paso 1), que se registra si se rechaza (#232); mirar no lo es
      * @return si el límite está lleno; entonces deja el aviso en {@code signUpError}
      */
-    private boolean warnIfLimitReached(HttpServletRequest request, Model model) {
-        return signUpLimit.lockedFor(clientIpResolver.resolve(request))
+    private boolean warnIfLimitReached(HttpServletRequest request, Model model, boolean attempt) {
+        String clientIp = clientIpResolver.resolve(request);
+        return (attempt ? signUpLimit.rejectIfLocked(clientIp) : signUpLimit.lockedFor(clientIp))
                 .map(retryAfter -> model.addAttribute("signUpError", tooManySignUps(retryAfter)))
                 .isPresent();
     }

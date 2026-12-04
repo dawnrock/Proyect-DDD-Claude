@@ -85,6 +85,18 @@ class AccountNumberWebControllerTests extends AccountWebTestSupport {
 
     @Test
     @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("En inglés, el aviso del IBAN nuevo sale en inglés (#225)")
+    void inEnglishTheNewIbanNoticeComesInEnglish() throws Exception {
+        when(commands.regenerateAccountNumber(ADMIN, ACCOUNT_ID)).thenReturn(new AccountSummary(ACCOUNT_ID,
+                "ES6499990001810000000002", "Ada Lovelace", "RETAIL", new BigDecimal("100.00"), "EUR"));
+
+        mvc.perform(MockMvcRequestBuilders.post("/accounts/" + ACCOUNT_ID + "/account-number").with(csrf())
+                        .header("Accept-Language", "en"))
+                .andExpect(flash().attribute("message", "New IBAN assigned: ES6499990001810000000002"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     @DisplayName("El administrador cambia el IBAN, vuelve al detalle y ve el aviso con el IBAN nuevo")
     void theAdministratorChangesTheIbanAndReturnsToTheDetailsWithTheNotice() throws Exception {
         when(commands.regenerateAccountNumber(ADMIN, ACCOUNT_ID)).thenReturn(new AccountSummary(ACCOUNT_ID,

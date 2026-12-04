@@ -14,7 +14,7 @@ The domain must stay free of Spring (`DomainIsolationTests`), so it cannot use a
 - **Languages:**
   - `es` is the default and fallback language.
   - `en` is served from #223.
-  - `ca` and `eu` come with #226.
+  - `ca` (Catalan) and `eu` (Basque) are served from #226. Claude wrote their first version, and a native speaker still has to review it.
   - The supported list lives in `adapter.in.SupportedLocales`.
 - **What is translated:** every text the user sees:
   - errors of the domain, of `application` and of the adapters;
@@ -54,6 +54,12 @@ The domain must stay free of Spring (`DomainIsolationTests`), so it cannot use a
   - It is made of plain links `?lang=xx`: no JavaScript, it is CSP-safe, and `hx-boost` swaps the page in place.
   - It shows codes on mobile and full names from the `md` breakpoint up.
   - htmx only swaps the `<body>`, so `app.js` copies the incoming page's `lang` onto `<html>` after each navigation.
+- **Formats by language (#226, English choice by the user on 2026-12-02):**
+  - **Where:** in the web, `WebFormat` formats with a regional locale per language: `es-ES`, `en-GB`, `ca-ES` and `eu-ES`. Any other language is formatted as Spanish.
+  - **Amounts:** `1.000,00 €` in Spanish, Catalan and Basque, and `€1,000.00` in English. Grouping is always on, and the minus sign goes first (`−€25.00`).
+  - **Dates:** `dd/MM/yyyy HH:mm` in Spanish, Catalan and English, and `yyyy/MM/dd HH:mm` in Basque. Both are fixed patterns, because the JDK's localized styles give `26/3/7` in Basque and a US 12-hour clock in `en`. Dates are shown in the server's zone; #238 moves them to Madrid time.
+  - **The API keeps its formats:** JSON numbers and ISO-8601.
+- **Apostrophes:** Spring applies `MessageFormat` whenever a call carries arguments. In texts with `{n}`, apostrophes are doubled (`''`); in texts without it, they are single. `MessageBundlesTests` checks both. `ErrorCatalogueTests` renders every error in every language and checks that its apostrophes survive.
 - **API:** the optional `Accept-Language` header is documented on every operation (contract 2.4.0).
 - **Guard:** `MessageBundlesTests` fails when a bundle lacks a key of `messages.properties`, has an extra one, has a blank value, or is for a language that is not supported.
 

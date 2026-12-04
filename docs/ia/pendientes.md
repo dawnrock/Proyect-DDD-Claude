@@ -24,6 +24,15 @@
 - **Show password (#146 review):** without JavaScript the hidden button stays the input group's last child, so the password input's right corners are square (cosmetic); the step-2 test that checks the input → button → error order with a regex is tied to the markup.
 - **htmx on the account detail (#125):** htmx logs a console error for the 4xx answers it receives (the 404 page swapped in, the 401 of an expired session); harmless, but visible in the browser console. The error page swapped into `body` keeps the URL of the detail.
 - **htmx navigation (#126):** per-field validation on blur (`hx-trigger="blur"` with a validation endpoint) was left out; it fits a field that needs a server answer while typing (for example, whether a username is taken in the sign-up). Without JavaScript, the back button after a POST asks to resend the form, because pages are `no-store` (unchanged behaviour). An expired session on a boosted navigation answers `HX-Redirect: /login` without saving the request, so after logging in the user lands on `/` instead of the page they were going to; `HtmxLoginRedirect.commence` could save GET requests in the request cache (#126 review).
+- **Threat model (#231, ADR 0030):** [`docs/arquitectura/threat-model.md`](../arquitectura/threat-model.md) argues every accepted security risk below («Accepted risks»). When a risk here is fixed, its row in the model moves to «covered». Open threats («Open threats»):
+  - **Security events and alerts (W10, P7, closed by #232, ADR 0031), residual:**
+    - **Same bot as CI (user's decision, 2026-12-04):** the token lives in GitHub, Render and `.claude/settings.local.json`; rotating it means changing all three.
+    - Counters and the pseudonym key are in memory: lost on restart, and with several instances each counts on its own.
+    - Successful API calls are not logged one by one (only rejections and stored transactions).
+  - **CI script injection, limits of the guard (S8, #244 review):** `check-workflow-expressions.mjs` only reads the `run:` keys of `.github/workflows/`. A `with:` input that is code (`actions/github-script`'s `script:`) or a composite action in `.github/actions/` is not checked. Neither exists today; whoever adds one passes values through `env:` (`scripts/README.md`).
+  - **Demo password, residual (W16, #242 review):**
+    - `DemoPasswordCheck` only checks the **configured** users. A user already stored in Neon with the `demo` password but removed from `APP_SECURITY_USERS_*` (or renamed) would still get in. Today the four configured names are the only users with a configured password, so there is none.
+    - Closing it would mean checking the `users` table after Flyway.
 - **Login attempt limit (#130, ADR 0017):**
   - **Cloudflare ranges:** run `node scripts/check-cloudflare-ips.mjs` now and then to keep `app.security.trusted-proxies` in sync (the client IP on Render was checked by the user after #133).
   - **In-memory counters:** they reset on restart and are not shared if the service ever runs several instances.
@@ -48,7 +57,7 @@
   - **Same 401 for an unlinked identity and a disabled user:** the detail asks to link the identity on the web, which does not help a disabled user (on purpose: it reveals nothing).
   - **503 when Auth0's keys cannot be read** is documented only in the status table of the contract, not per operation.
 - **Realistic mode (#199, ADR 0024):**
-  - **Sessions in memory on Render:** an Auth0 sign-in that starts on one instance and returns to another (during a redeploy) loses the authorization request and lands on `/login?oauth-error`; trying again works. Probable cause of the first failed sign-in on 2026-11-27; the log now says `Falló el retorno de Auth0: <code>`. A shared session store (Spring Session JDBC on Neon) would close it.
+  - **Sessions in memory on Render:** an Auth0 sign-in that starts on one instance and returns to another (during a redeploy) loses the authorization request and lands on `/login?oauth-error`; trying again works. Probable cause of the first failed sign-in on 2026-11-27; the log now has `event=AUTH0_LOGIN_FAILED` with the OAuth2 code as its reason (#232). A shared session store (Spring Session JDBC on Neon) would close it.
   - **Auth0 is a single point of failure in production:** an outage blocks every sign-in; the way back is `APP_AUTH_LOCAL=true`.
   - **Anyone who knows the password of a configured user** (`APP_SECURITY_USERS_*` on Render) can link it once to their Auth0 identity; a linked user cannot be linked again and there is no unlinking yet.
   - **Auth0 Management API:** the tenant's policy gives every application user-delegated access with `*:current_user*` scopes, and it cannot be removed per application; changing that API's policy to per-app authorization is a tenant-wide hardening left for later.
@@ -63,21 +72,30 @@
   - **Review of #150:** a unique index violation (document, account number) that got past the checks would reach the user as an untranslated `DataIntegrityViolationException`, and a lost update caught by `@Version` as an `OptimisticLockingFailureException` (500); neither can happen with the lock and one instance. The demo loader skips loading as soon as one account exists, so a start that failed halfway through the demo would leave it incomplete for good (each opening is its own unit). `AccountHolder.reconstitute` cannot check the segment against the balance on its own; the account's `reconstitute` checks what depends on both.
 - **Dependabot (#204):** it does not see Motion (copied into `static/vendor/motion`), Swagger UI loaded from jsDelivr with SRI hashes (#111) or the tools pinned in `ci.yml` (Redocly, oasdiff, Schemathesis): they are still upgraded by hand. Owner steps: turn on **Dependabot alerts** and **security updates** in the repository settings (not part of `dependabot.yml`), and check after the merge that the Dependabot tab lists Maven and GitHub Actions without errors and that `claude-review` shows as skipped on its first pull request.
 - **CSP and security headers (#206, ADR 0025):** owner checks after the deploy: `curl -sI https://<service>/login` shows `Content-Security-Policy` and `Strict-Transport-Security` through Render and Cloudflare (Spring writes HSTS only on secure requests, which depends on the trusted `X-Forwarded-Proto`, #133), and logout and the sign-up with Auth0 still work (`form-action`). Seen during the browser check and already on `Hexagonal` before #206: after several htmx operations, logging out can log a `pageerror` "Transition was aborted… ViewTransition opt-in disabled" on `/login?logout` (the cross-document view transition is aborted; nothing visible), and without Auth0 Swagger UI logs a 404 for `/api-docs/openid-configuration`.
+- **Pinned CI actions (#230):** this PR could not prove that Dependabot keeps SHA-pinned actions up to date.
+  - **Check:** its first `github-actions` PR after the merge (a Monday) must change both the SHA and the `# vX.Y.Z` comment, and still pass `check-pinned-actions.mjs`.
+  - **If it does not:** record it here.
 - **htmx 4 (#214):** waits until htmx 4 is npm's `latest` (on 2026-11-28 `latest` is 2.0.11 and 4.0.2 is `next`). Meanwhile Dependabot ignores htmx major versions (`.github/dependabot.yml`) and `.github/workflows/htmx-latest-check.yml` checks npm on the 1st of each month and comments once on #214 when `latest` is 4.x. When migrating, #214 removes both (the ignore rule and the workflow); the migration analysis is in the issue's comments.
 - **Internationalization (#223, ADR 0029):**
-  - **Texts still hard-coded (#225):**
-    - the templates;
-    - the web's success and outcome messages (`Ingreso … aprobado`, `Retirada … rechazada`, the welcome message);
-    - the segment labels.
-
-    The errors are translated since #224.
   - **Language switch on a page rendered by a POST:** for example, a form with validation errors. `?lang=xx` reloads the path with GET, so typed data is lost, or the user gets a 405 if the path has no GET. If it matters, it can become a `POST /locale` with a redirect.
   - **The `lang` cookie also applies to the API:** a browser that chose English gets English API errors even with `Accept-Language: es`.
   - **An empty `?lang=` removes the cookie:** this is Spring's behaviour, and no test pins it.
   - **`app.js` has no automated test:** the step that keeps `<html lang>` in step after htmx swaps was only checked with Playwright by hand.
-  - **#226:** a native speaker must review the Catalan and Basque translations.
+  - **Native review (#226):** a native speaker must review the Catalan and Basque translations (`messages_ca.properties`, `messages_eu.properties`), especially the Basque, the sign-up terms and the texts with data. Claude wrote the first version. Two Basque wordings to look at:
+    - `login.welcome` is followed by the brand, giving "Ongi etorri monA Bank" without a case ending;
+    - `signup.step` reads `{0}/{1} urratsa`.
+  - **Time zone (#238):** dates are shown in the server's zone (UTC on Render).
+  - **#226 review (minor, not fixed):**
+    - **Rounding:** `WebFormat.money` decides the sign before rounding, so `-0.001` would show `−0,00 €`. It also rounds with `HALF_EVEN` (`1.5` JPY → `2`). Neither can happen while amounts arrive scaled to their currency.
+    - **Line breaks:** the space between number and symbol (`1.000,00 €`) is a normal one, as before, so the amount can wrap.
+    - **Apostrophe guards:** they cannot catch a key without `{n}` that the code calls with arguments. `ErrorCatalogueTests` only renders its error samples, not `notice.*` or `problem.*`. A new key with an apostrophe must be checked against its callers.
+    - **Missing tests:** JPY, and `signedMoney` in ca and eu.
 - **Translated errors (#224 review):**
   - **`ErrorCatalogueTests` copies some texts.** A few samples (the application and sign-up rejections that need ports) are built with a copy of their Spanish text instead of being thrown by the real code. If that code changes its text, the test does not notice.
   - **`webAndApiNeverShowAnExceptionMessage` only watches `getMessage()`.** `getLocalizedMessage()` and `toString()` would slip through.
   - **The `Translatable` rule is open-ended.** `inputAdaptersOnlyKnowTheDomainErrors` would also allow a future translatable domain type without a new decision.
   - **Two texts for too many attempts.** The API's 429 detail (`problem.too-many-attempts.detail`) and the exception's text (`error.login.too-many-attempts`) differ.
+- **Web texts (#225 review):**
+  - **The movement label expression is hard to read.** In `accounts/detail.html` it nests four `#messages.msg(…)` in a double ternary. It works, but a view in Java or a computed key would read better.
+  - **`TemplatesTextTests` has blind spots.** It does not flag a one-word lower-case literal (`'activo'`) or a `value="…"` attribute with text.
+  - **The translator's name.** `ErrorMessages` also builds the web notices, so a more general name (`Messages`) would fit; renaming it is a separate refactor.

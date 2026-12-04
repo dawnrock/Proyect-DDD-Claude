@@ -20,6 +20,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -55,6 +57,43 @@ class AccountListControllerTests extends AccountWebTestSupport {
                     .andExpect(content().string(hashed("src", "/js/app", ".js")))
                     .andExpect(content().string(hashed("href", "/css/app", ".css")))
                     .andExpect(content().string(not(containsString("https://"))));
+        }
+
+        @Test
+        @DisplayName("En inglés, el listado del administrador sale en inglés (#225)")
+        void inEnglishTheAdministratorListComesInEnglish() throws Exception {
+            when(queries.listAccounts(any(Caller.class))).thenReturn(List.of(
+                    summary(UUID.randomUUID(), "ES1234567890123456789012", "Ana Pérez", "150.00")));
+
+            mvc.perform(get("/").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString(">Accounts</h1>")))
+                    .andExpect(content().string(containsString("Total balance")))
+                    .andExpect(content().string(containsString("Retail")))
+                    .andExpect(content().string(containsString("Open account")))
+                    .andExpect(content().string(not(containsString("Saldo total"))));
+
+            when(queries.listAccounts(any(Caller.class))).thenReturn(List.of());
+            mvc.perform(get("/").header("Accept-Language", "en"))
+                    .andExpect(content().string(containsString("There are no accounts yet. Open the first one.")));
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource(delimiter = '|', value = {
+                "en | Accounts | Total balance | Retail      | €1,150.00",
+                "ca | Comptes  | Saldo total   | Minorista   | 1.150,00 €",
+                "eu | Kontuak  | Saldo osoa    | Txikizkakoa | 1.150,00 €"})
+        @DisplayName("Con ?lang=, el listado sale en ese idioma y con sus importes (#226)")
+        void withLangTheListComesInThatLanguageWithItsAmounts(String language, String heading, String total,
+                String segment, String amount) throws Exception {
+            when(queries.listAccounts(any(Caller.class))).thenReturn(List.of(
+                    summary(UUID.randomUUID(), "ES1234567890123456789012", "Ana Pérez", "1150.00")));
+
+            mvc.perform(get("/").param("lang", language))
+                    .andExpect(content().string(containsString("<html lang=\"" + language + "\"")))
+                    .andExpect(content().string(containsString(">" + heading + "</h1>")))
+                    .andExpect(content().string(containsString(total)))
+                    .andExpect(content().string(containsString(segment)))
+                    .andExpect(content().string(containsString(amount)));
         }
 
         @Test

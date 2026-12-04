@@ -3,15 +3,40 @@ package com.dawnrock.ddd.adapter.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Locale;
+import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.ResourceBundleMessageSource;
+
+import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.SupportedLocales;
 
 class WebFormatTests {
 
-    private final WebFormat fmt = new WebFormat();
+    private final WebFormat fmt = new WebFormat(new ErrorMessages(bundles()));
+
+    @AfterEach
+    void resetLocale() {
+        LocaleContextHolder.resetLocaleContext();
+    }
+
+    /** Igual que {@code spring.messages.*} de {@code application.properties}. */
+    private static ResourceBundleMessageSource bundles() {
+        ResourceBundleMessageSource source = new ResourceBundleMessageSource();
+        source.setBasename("i18n/messages");
+        source.setDefaultEncoding("UTF-8");
+        source.setFallbackToSystemLocale(false);
+        return source;
+    }
 
     @ParameterizedTest(name = "{0} {1} → {2}")
     @CsvSource(delimiter = '|', value = {
@@ -22,20 +47,93 @@ class WebFormatTests {
             "-970.00  | EUR | −970,00 €"})
     @DisplayName("Un importe se muestra en formato español, con separador de miles y el símbolo de la divisa")
     void anAmountIsShownInSpanishFormat(String amount, String currency, String expected) {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
         assertThat(fmt.money(new BigDecimal(amount.strip()), currency.strip())).isEqualTo(expected);
     }
 
     @Test
     @DisplayName("Un importe en otra divisa usa su símbolo")
     void anAmountInAnotherCurrencyUsesItsSymbol() {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
         assertThat(fmt.money(new BigDecimal("5.5"), "USD")).startsWith("5,50 ").doesNotContain("€");
     }
 
     @Test
     @DisplayName("Un movimiento muestra el importe con signo: + si suma y − si resta")
     void aTransactionShowsTheSignedAmount() {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
         assertThat(fmt.signedMoney(new BigDecimal("25.00"), "EUR", true)).isEqualTo("+25,00 €");
         assertThat(fmt.signedMoney(new BigDecimal("1200.00"), "EUR", false)).isEqualTo("−1.200,00 €");
+    }
+
+    @ParameterizedTest(name = "{0}: {1} → {2}")
+    @CsvSource(delimiter = '|', value = {
+            "en | 1000.00 | €1,000.00",
+            "en | -25.00  | −€25.00",
+            "en | 0.5     | €0.50",
+            "ca | 1000.00 | 1.000,00 €",
+            "ca | -25.00  | −25,00 €",
+            "eu | 1000.00 | 1.000,00 €",
+            "eu | -25.00  | −25,00 €",
+            "fr | 1000.00 | 1.000,00 €"})
+    @DisplayName("Un importe sigue el formato del idioma: en inglés, el británico; en otro idioma, el español (#226)")
+    void anAmountFollowsTheFormatOfTheLanguage(String language, String amount, String expected) {
+        LocaleContextHolder.setLocale(Locale.of(language));
+
+        assertThat(fmt.money(new BigDecimal(amount), "EUR")).isEqualTo(expected);
+    }
+
+    @Test
+    @DisplayName("Cada idioma soportado tiene su país de formato: uno nuevo no se queda en español sin avisar (#226)")
+    void everySupportedLanguageHasItsFormattingCountry() {
+        assertThat(SupportedLocales.all()).allSatisfy(locale ->
+                assertThat(WebFormat.regional(locale.getLanguage()).getLanguage()).as(locale.getLanguage())
+                        .isEqualTo(locale.getLanguage()));
+    }
+
+    @Test
+    @DisplayName("Cada idioma soportado tiene su importe esperado (#226)")
+    void everySupportedLanguageHasItsExpectedAmount() {
+        Map<String, String> expected = Map.of("es", "1.000,50 €", "en", "€1,000.50", "ca", "1.000,50 €",
+                "eu", "1.000,50 €");
+
+        assertThat(SupportedLocales.all()).extracting(Locale::getLanguage)
+                .containsExactlyInAnyOrderElementsOf(expected.keySet());
+        expected.forEach((language, amount) -> {
+            LocaleContextHolder.setLocale(Locale.of(language));
+            assertThat(fmt.money(new BigDecimal("1000.50"), "EUR")).as(language).isEqualTo(amount);
+        });
+    }
+
+    @Test
+    @DisplayName("Un símbolo de letras delante del número lleva un espacio sin ruptura: CHF 1,000.00 (#226)")
+    void aLetterSymbolBeforeTheNumberCarriesANonBreakingSpace() {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+
+        assertThat(fmt.money(new BigDecimal("1000"), "CHF")).isEqualTo("CHF\u00A01,000.00");
+    }
+
+    @Test
+    @DisplayName("En inglés, un movimiento lleva el signo delante del símbolo (#226)")
+    void inEnglishATransactionCarriesTheSignBeforeTheSymbol() {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+
+        assertThat(fmt.signedMoney(new BigDecimal("25.00"), "EUR", true)).isEqualTo("+€25.00");
+        assertThat(fmt.signedMoney(new BigDecimal("1200.00"), "EUR", false)).isEqualTo("−€1,200.00");
+    }
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource({"es, 07/03/2026 09:05", "ca, 07/03/2026 09:05", "en, 07/03/2026 09:05", "eu, 2026/03/07 09:05",
+            "fr, 07/03/2026 09:05"})
+    @DisplayName("Una fecha sigue el formato del idioma, en la zona del servidor: en euskera, el año primero (#226)")
+    void aDateFollowsTheFormatOfTheLanguage(String language, String expected) {
+        LocaleContextHolder.setLocale(Locale.of(language));
+        Instant occurredOn = LocalDateTime.of(2026, 3, 7, 9, 5).atZone(ZoneId.systemDefault()).toInstant();
+
+        assertThat(fmt.dateTime(occurredOn)).isEqualTo(expected);
     }
 
     @Test
@@ -48,6 +146,17 @@ class WebFormatTests {
     @CsvSource({"RETAIL, Minorista", "HIGH_NET_WORTH, Alto patrimonio", "OTHER, OTHER"})
     @DisplayName("El segmento se muestra con su etiqueta en español y un código desconocido se muestra tal cual")
     void theSegmentIsShownWithItsSpanishLabel(String segment, String expected) {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
+        assertThat(fmt.segment(segment)).isEqualTo(expected);
+    }
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource({"RETAIL, Retail", "HIGH_NET_WORTH, High net worth", "OTHER, OTHER"})
+    @DisplayName("En inglés, el segmento se muestra con su etiqueta en inglés (#225)")
+    void inEnglishTheSegmentIsShownWithItsEnglishLabel(String segment, String expected) {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+
         assertThat(fmt.segment(segment)).isEqualTo(expected);
     }
 

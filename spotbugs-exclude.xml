@@ -33,4 +33,12 @@
         <Method name="onAuthenticationFailure"/>
         <Bug pattern="UNVALIDATED_REDIRECT"/>
     </Match>
+
+    <!-- DemoPasswordCheck (#242): «demo» no es una credencial con la que la aplicación entre en ningún sitio, sino la
+         contraseña pública del README que se busca para impedir que un despliegue con el perfil prod arranque con ella. -->
+    <Match>
+        <Class name="com.dawnrock.ddd.adapter.in.DemoPasswordCheck"/>
+        <Bug pattern="HARD_CODE_PASSWORD"/>
+    </Match>
+
 </FindBugsFilter>

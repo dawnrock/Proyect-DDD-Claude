@@ -169,6 +169,18 @@ class SignUpLimitTests {
         }
 
         @Test
+        @DisplayName("Solo el fallo que llena la ventana dice que inicia el bloqueo, también tras caducar el anterior (#232)")
+        void onlyTheFailureThatFillsTheWindowStartsTheLock() {
+            assertThat(limit.recordFailure(IP)).isFalse();
+            assertThat(limit.recordFailure(IP)).isTrue();
+            assertThat(limit.recordFailure(IP)).isFalse();
+
+            clock.advance(Duration.ofHours(1));
+            assertThat(limit.recordFailure(IP)).isFalse();
+            assertThat(limit.recordFailure(IP)).isTrue();
+        }
+
+        @Test
         @DisplayName("Un solo fallo no bloquea, y los fallos de una IP no afectan a otra")
         void oneFailureDoesNotLockAndIpsAreIndependent() {
             limit.recordFailure(IP);
