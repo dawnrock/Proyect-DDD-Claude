@@ -1,0 +1,492 @@
+[
+  {
+    "frame": 1,
+    "text": "monA Bank empezó como",
+    "start": 0.15,
+    "end": 1.154,
+    "id": "cap-001"
+  },
+  {
+    "frame": 1,
+    "text": "un monolito en capas y hoy",
+    "start": 1.154,
+    "end": 2.499,
+    "id": "cap-002"
+  },
+  {
+    "frame": 1,
+    "text": "es una arquitectura hexagonal.",
+    "start": 2.499,
+    "end": 4.23,
+    "id": "cap-003"
+  },
+  {
+    "frame": 1,
+    "text": "Esta es la historia del cambio.",
+    "start": 4.23,
+    "end": 5.853,
+    "id": "cap-004"
+  },
+  {
+    "frame": 2,
+    "text": "En la primera fase",
+    "start": 6.203,
+    "end": 7.101,
+    "id": "cap-005"
+  },
+  {
+    "frame": 2,
+    "text": "había cuatro capas:",
+    "start": 7.101,
+    "end": 8.119,
+    "id": "cap-006"
+  },
+  {
+    "frame": 2,
+    "text": "presentación,",
+    "start": 8.119,
+    "end": 9.024,
+    "id": "cap-007"
+  },
+  {
+    "frame": 2,
+    "text": "aplicación,",
+    "start": 9.024,
+    "end": 9.954,
+    "id": "cap-008"
+  },
+  {
+    "frame": 2,
+    "text": "dominio y persistencia.",
+    "start": 9.954,
+    "end": 11.557,
+    "id": "cap-009"
+  },
+  {
+    "frame": 2,
+    "text": "Cada una solo llama",
+    "start": 11.557,
+    "end": 12.636,
+    "id": "cap-010"
+  },
+  {
+    "frame": 2,
+    "text": "a la de abajo,",
+    "start": 12.636,
+    "end": 13.377,
+    "id": "cap-011"
+  },
+  {
+    "frame": 2,
+    "text": "y ArchUnit lo comprueba",
+    "start": 13.377,
+    "end": 14.524,
+    "id": "cap-012"
+  },
+  {
+    "frame": 2,
+    "text": "en cada build.",
+    "start": 14.524,
+    "end": 15.212,
+    "id": "cap-013"
+  },
+  {
+    "frame": 3,
+    "text": "Una transferencia entraba por el controlador,",
+    "start": 15.562,
+    "end": 17.848,
+    "id": "cap-014"
+  },
+  {
+    "frame": 3,
+    "text": "que llamaba a un servicio concreto,",
+    "start": 17.848,
+    "end": 19.497,
+    "id": "cap-015"
+  },
+  {
+    "frame": 3,
+    "text": "y el servicio,",
+    "start": 19.497,
+    "end": 20.465,
+    "id": "cap-016"
+  },
+  {
+    "frame": 3,
+    "text": "a un repositorio concreto.",
+    "start": 20.465,
+    "end": 21.841,
+    "id": "cap-017"
+  },
+  {
+    "frame": 4,
+    "text": "Todo dependía de clases concretas:",
+    "start": 22.191,
+    "end": 24.041,
+    "id": "cap-018"
+  },
+  {
+    "frame": 4,
+    "text": "cambiar la base de datos",
+    "start": 24.041,
+    "end": 25.208,
+    "id": "cap-019"
+  },
+  {
+    "frame": 4,
+    "text": "o añadir otra entrada obligaba",
+    "start": 25.208,
+    "end": 26.725,
+    "id": "cap-020"
+  },
+  {
+    "frame": 4,
+    "text": "a tocar el servicio.",
+    "start": 26.725,
+    "end": 27.717,
+    "id": "cap-021"
+  },
+  {
+    "frame": 5,
+    "text": "Así que se invirtieron las dependencias.",
+    "start": 28.067,
+    "end": 30.098,
+    "id": "cap-022"
+  },
+  {
+    "frame": 5,
+    "text": "La aplicación declara puertos:",
+    "start": 30.098,
+    "end": 31.911,
+    "id": "cap-023"
+  },
+  {
+    "frame": 5,
+    "text": "interfaces de lo que ofrece",
+    "start": 31.911,
+    "end": 33.451,
+    "id": "cap-024"
+  },
+  {
+    "frame": 5,
+    "text": "y de lo que necesita.",
+    "start": 33.451,
+    "end": 34.59,
+    "id": "cap-025"
+  },
+  {
+    "frame": 5,
+    "text": "Y la tecnología",
+    "start": 34.59,
+    "end": 35.461,
+    "id": "cap-026"
+  },
+  {
+    "frame": 5,
+    "text": "se enchufa desde fuera.",
+    "start": 35.461,
+    "end": 36.801,
+    "id": "cap-027"
+  },
+  {
+    "frame": 6,
+    "text": "La misma transferencia entra",
+    "start": 37.151,
+    "end": 38.575,
+    "id": "cap-028"
+  },
+  {
+    "frame": 6,
+    "text": "ahora por un adaptador,",
+    "start": 38.575,
+    "end": 39.715,
+    "id": "cap-029"
+  },
+  {
+    "frame": 6,
+    "text": "llega a un puerto de entrada",
+    "start": 39.715,
+    "end": 41.102,
+    "id": "cap-030"
+  },
+  {
+    "frame": 6,
+    "text": "y sale a la base",
+    "start": 41.102,
+    "end": 41.826,
+    "id": "cap-031"
+  },
+  {
+    "frame": 6,
+    "text": "de datos por un puerto de salida.",
+    "start": 41.826,
+    "end": 43.455,
+    "id": "cap-032"
+  },
+  {
+    "frame": 7,
+    "text": "Y el servicio de transferencias",
+    "start": 43.805,
+    "end": 45.415,
+    "id": "cap-033"
+  },
+  {
+    "frame": 7,
+    "text": "del dominio pasó",
+    "start": 45.415,
+    "end": 46.25,
+    "id": "cap-034"
+  },
+  {
+    "frame": 7,
+    "text": "de una fase a la otra sin",
+    "start": 46.25,
+    "end": 47.383,
+    "id": "cap-035"
+  },
+  {
+    "frame": 7,
+    "text": "cambiar ni una línea.",
+    "start": 47.383,
+    "end": 48.457,
+    "id": "cap-036"
+  },
+  {
+    "frame": 8,
+    "text": "ArchUnit también cambió de reglas:",
+    "start": 48.807,
+    "end": 50.471,
+    "id": "cap-037"
+  },
+  {
+    "frame": 8,
+    "text": "ahora comprueba que todas",
+    "start": 50.471,
+    "end": 51.623,
+    "id": "cap-038"
+  },
+  {
+    "frame": 8,
+    "text": "las dependencias apuntan hacia el hexágono.",
+    "start": 51.623,
+    "end": 53.614,
+    "id": "cap-039"
+  },
+  {
+    "frame": 9,
+    "text": "Con el hexágono en su sitio,",
+    "start": 53.964,
+    "end": 55.323,
+    "id": "cap-040"
+  },
+  {
+    "frame": 9,
+    "text": "el proyecto siguió creciendo.",
+    "start": 55.323,
+    "end": 56.771,
+    "id": "cap-041"
+  },
+  {
+    "frame": 9,
+    "text": "Y todo cambió por fuera.",
+    "start": 56.771,
+    "end": 58.07,
+    "id": "cap-042"
+  },
+  {
+    "frame": 10,
+    "text": "Primer cambio:",
+    "start": 58.42,
+    "end": 59.333,
+    "id": "cap-043"
+  },
+  {
+    "frame": 10,
+    "text": "el acceso.",
+    "start": 59.333,
+    "end": 60.322,
+    "id": "cap-044"
+  },
+  {
+    "frame": 10,
+    "text": "Del formulario con usuario",
+    "start": 60.322,
+    "end": 62.004,
+    "id": "cap-045"
+  },
+  {
+    "frame": 10,
+    "text": "y contraseña a Auth0,",
+    "start": 62.004,
+    "end": 63.321,
+    "id": "cap-046"
+  },
+  {
+    "frame": 10,
+    "text": "con OpenID Connect.",
+    "start": 63.321,
+    "end": 64.469,
+    "id": "cap-047"
+  },
+  {
+    "frame": 11,
+    "text": "Segundo:",
+    "start": 64.819,
+    "end": 65.801,
+    "id": "cap-048"
+  },
+  {
+    "frame": 11,
+    "text": "la persistencia.",
+    "start": 65.801,
+    "end": 66.937,
+    "id": "cap-049"
+  },
+  {
+    "frame": 11,
+    "text": "De repositorios en memoria",
+    "start": 66.937,
+    "end": 68.729,
+    "id": "cap-050"
+  },
+  {
+    "frame": 11,
+    "text": "a PostgreSQL en Neon,",
+    "start": 68.729,
+    "end": 70.131,
+    "id": "cap-051"
+  },
+  {
+    "frame": 11,
+    "text": "con H2 en local",
+    "start": 70.131,
+    "end": 71.031,
+    "id": "cap-052"
+  },
+  {
+    "frame": 11,
+    "text": "y un doble en memoria en los tests.",
+    "start": 71.031,
+    "end": 73.133,
+    "id": "cap-053"
+  },
+  {
+    "frame": 12,
+    "text": "Tercero:",
+    "start": 73.483,
+    "end": 74.133,
+    "id": "cap-054"
+  },
+  {
+    "frame": 12,
+    "text": "la seguridad del navegador.",
+    "start": 74.133,
+    "end": 75.544,
+    "id": "cap-055"
+  },
+  {
+    "frame": 12,
+    "text": "De no tener política",
+    "start": 75.544,
+    "end": 76.505,
+    "id": "cap-056"
+  },
+  {
+    "frame": 12,
+    "text": "a una Content Security Policy obligatoria.",
+    "start": 76.505,
+    "end": 78.595,
+    "id": "cap-057"
+  },
+  {
+    "frame": 13,
+    "text": "Tres cambios grandes,",
+    "start": 78.945,
+    "end": 80.12,
+    "id": "cap-058"
+  },
+  {
+    "frame": 13,
+    "text": "y en el dominio",
+    "start": 80.12,
+    "end": 80.855,
+    "id": "cap-059"
+  },
+  {
+    "frame": 13,
+    "text": "y la aplicación,",
+    "start": 80.855,
+    "end": 81.713,
+    "id": "cap-060"
+  },
+  {
+    "frame": 13,
+    "text": "cero archivos cambiados.",
+    "start": 81.713,
+    "end": 83.004,
+    "id": "cap-061"
+  },
+  {
+    "frame": 14,
+    "text": "Y cuando hizo falta algo nuevo,",
+    "start": 83.354,
+    "end": 85.057,
+    "id": "cap-062"
+  },
+  {
+    "frame": 14,
+    "text": "avisar de ataques repetidos,",
+    "start": 85.057,
+    "end": 87.86,
+    "id": "cap-063"
+  },
+  {
+    "frame": 14,
+    "text": "bastó un puerto nuevo:",
+    "start": 87.86,
+    "end": 87.881,
+    "id": "cap-064"
+  },
+  {
+    "frame": 14,
+    "text": "la aplicación lo declara",
+    "start": 87.881,
+    "end": 89.239,
+    "id": "cap-065"
+  },
+  {
+    "frame": 14,
+    "text": "y Telegram se enchufa desde fuera.",
+    "start": 89.239,
+    "end": 91.114,
+    "id": "cap-066"
+  },
+  {
+    "frame": 15,
+    "text": "Las dos versiones siguen",
+    "start": 91.464,
+    "end": 92.601,
+    "id": "cap-067"
+  },
+  {
+    "frame": 15,
+    "text": "desplegadas en Render:",
+    "start": 92.601,
+    "end": 93.684,
+    "id": "cap-068"
+  },
+  {
+    "frame": 15,
+    "text": "el monolito y el hexágono,",
+    "start": 93.684,
+    "end": 95.311,
+    "id": "cap-069"
+  },
+  {
+    "frame": 15,
+    "text": "una al lado de la otra.",
+    "start": 95.311,
+    "end": 96.406,
+    "id": "cap-070"
+  }
+]

@@ -1,0 +1,120 @@
+{
+  "source": "final",
+  "voice": "usuario",
+  "gapSeconds": 0.35,
+  "totalSeconds": 98.918,
+  "frames": [
+    {
+      "frame": 1,
+      "title": "Gancho",
+      "start": 0,
+      "end": 5.853,
+      "voiceEnd": 5.61
+    },
+    {
+      "frame": 2,
+      "title": "Las capas",
+      "start": 6.203,
+      "end": 15.212,
+      "voiceEnd": 15.183
+    },
+    {
+      "frame": 3,
+      "title": "La transferencia en capas",
+      "start": 15.562,
+      "end": 21.841,
+      "voiceEnd": 21.762
+    },
+    {
+      "frame": 4,
+      "title": "El acoplamiento",
+      "start": 22.191,
+      "end": 27.717,
+      "voiceEnd": 27.641
+    },
+    {
+      "frame": 5,
+      "title": "La inversión",
+      "start": 28.067,
+      "end": 36.801,
+      "voiceEnd": 36.747
+    },
+    {
+      "frame": 6,
+      "title": "La transferencia en el hexágono",
+      "start": 37.151,
+      "end": 43.455,
+      "voiceEnd": 43.371
+    },
+    {
+      "frame": 7,
+      "title": "Lo que no cambió",
+      "start": 43.805,
+      "end": 48.457,
+      "voiceEnd": 48.275
+    },
+    {
+      "frame": 8,
+      "title": "Las reglas nuevas",
+      "start": 48.807,
+      "end": 53.614,
+      "voiceEnd": 53.517
+    },
+    {
+      "frame": 9,
+      "title": "Cambia el borde",
+      "start": 53.964,
+      "end": 58.07,
+      "voiceEnd": 58.034
+    },
+    {
+      "frame": 10,
+      "title": "Primer cambio: el acceso",
+      "start": 58.42,
+      "end": 64.469,
+      "voiceEnd": 64.35
+    },
+    {
+      "frame": 11,
+      "title": "Segundo cambio: la persistencia",
+      "start": 64.819,
+      "end": 73.133,
+      "voiceEnd": 73.059
+    },
+    {
+      "frame": 12,
+      "title": "Tercer cambio: la seguridad del navegador",
+      "start": 73.483,
+      "end": 78.595,
+      "voiceEnd": 78.563
+    },
+    {
+      "frame": 13,
+      "title": "El contador",
+      "start": 78.945,
+      "end": 83.004,
+      "voiceEnd": 82.905
+    },
+    {
+      "frame": 14,
+      "title": "Un puerto nuevo",
+      "start": 83.354,
+      "end": 91.114,
+      "voiceEnd": 90.944
+    },
+    {
+      "frame": 15,
+      "title": "Las dos versiones",
+      "start": 91.464,
+      "end": 96.406,
+      "voiceEnd": 96.384
+    },
+    {
+      "frame": 16,
+      "title": "Cierre",
+      "start": 96.756,
+      "end": 98.568,
+      "voiceEnd": 98.376
+    }
+  ]
+}
