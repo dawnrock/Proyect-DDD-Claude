@@ -279,7 +279,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Test: the rendered page shows the GBP row and the totals; with no entries, the empty-state message.
 
-### [ ] T15 — Header link for the administrator (~5 min)
+### [x] T15 — Header link for the administrator (~5 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -288,7 +288,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. «Libro mayor» in the header only for `ADMIN`.
 - **Acceptance criteria:**
-  - [ ] Test: the administrator sees the link; a customer does not.
+  - [x] Test: the administrator sees the link; a customer does not.
 
 ### [ ] T16 — Integration of both sides (~5 min)
 
