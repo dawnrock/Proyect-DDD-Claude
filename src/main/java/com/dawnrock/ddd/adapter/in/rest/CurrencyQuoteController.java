@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.application.ConvertedDepositCommand;
 import com.dawnrock.ddd.application.CurrencyQuoteSummary;
 import com.dawnrock.ddd.application.ForeignCurrencyDepositCommands;
 import com.dawnrock.ddd.application.QuoteDepositCommand;
@@ -21,7 +22,7 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * API REST del ingreso en otra divisa (#257): cotizar con {@code POST /api/accounts/{id}/currency-quotes} e ingresar con
- * la cotización. Delega en el puerto de entrada {@link ForeignCurrencyDepositCommands}; los errores los traduce
+ * la cotización con {@code POST /api/accounts/{id}/converted-deposits}. Delega en el puerto de entrada {@link ForeignCurrencyDepositCommands}; los errores los traduce
  * {@link RestExceptionHandler}. Una cotización no se puede leer después (no hay {@code GET}), así que el 201 no lleva
  * {@code Location}. Contrato: {@code docs/contracts/foreign-currency-deposit.md}.
  */
@@ -39,6 +40,14 @@ public class CurrencyQuoteController {
         QuoteDepositCommand command = new QuoteDepositCommand(id, request.amount(), request.currency());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(toResponse(foreignDeposits.quote(CurrentCaller.from(authentication), command)));
+    }
+
+    @PostMapping("/converted-deposits")
+    public ResponseEntity<TransactionResponse> deposit(
+            Authentication authentication, @PathVariable UUID id, @Valid @RequestBody ConvertedDepositRequest request) {
+        ConvertedDepositCommand command = new ConvertedDepositCommand(id, request.quoteId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(AccountController.toResponse(foreignDeposits.deposit(CurrentCaller.from(authentication), command)));
     }
 
     private static CurrencyQuoteResponse toResponse(CurrencyQuoteSummary quote) {

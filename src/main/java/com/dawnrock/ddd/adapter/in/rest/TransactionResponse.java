@@ -17,11 +17,15 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
  * @param counterpartAccountNumber IBAN normalizado de la otra cuenta si el movimiento es de una transferencia; se omite
  *                                 si no (#72). Es {@code @Nullable} y no {@code Optional} porque Jackson 3 escribe un
  *                                 {@code Optional} vacío como {@code null}
+ * @param conversion               el cambio de divisa de un ingreso convertido (#257); se omite en los demás, como
+ *                                 {@code counterpartAccountNumber}
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({"amount", "counterpartAccountNumber", "currency", "id", "occurredOn", "status", "type"})
+@JsonPropertyOrder({"amount", "conversion", "counterpartAccountNumber", "currency", "id", "occurredOn", "status",
+        "type"})
 public record TransactionResponse(UUID id, String type, BigDecimal amount, String currency, Instant occurredOn,
-                                  String status, @Nullable String counterpartAccountNumber) {
+                                  String status, @Nullable String counterpartAccountNumber,
+                                  @Nullable ConversionResponse conversion) {
 
     public TransactionResponse {
         Objects.requireNonNull(id, "id");

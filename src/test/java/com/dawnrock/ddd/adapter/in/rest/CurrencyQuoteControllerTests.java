@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Currency;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -39,10 +40,16 @@ import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
 import com.dawnrock.ddd.application.AccountNotFoundException;
 import com.dawnrock.ddd.application.Caller;
+import com.dawnrock.ddd.application.ConversionSummary;
+import com.dawnrock.ddd.application.ConvertedDepositCommand;
+import com.dawnrock.ddd.application.CurrencyQuoteNotFoundException;
 import com.dawnrock.ddd.application.CurrencyQuoteSummary;
 import com.dawnrock.ddd.application.ForeignCurrencyDepositCommands;
 import com.dawnrock.ddd.application.QuoteDepositCommand;
+import com.dawnrock.ddd.application.TransactionSummary;
 import com.dawnrock.ddd.domain.model.ExchangeRateUnavailableException;
+import com.dawnrock.ddd.domain.model.QuoteAlreadyRedeemedException;
+import com.dawnrock.ddd.domain.model.QuoteExpiredException;
 import com.dawnrock.ddd.domain.model.UnsupportedCurrencyPairException;
 
 @WithMockUser(username = "admin", roles = "ADMIN")
@@ -216,6 +223,120 @@ class CurrencyQuoteControllerTests {
                     .andExpect(jsonPath("$.code").value("error.exchange-rate.unavailable"))
                     .andExpect(jsonPath("$.detail").value(
                             "El servicio de tipos de cambio no está disponible: inténtalo de nuevo más tarde"));
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/accounts/{id}/converted-deposits")
+    class ConvertedDeposit {
+
+        private static final String BODY = "{\"quoteId\": \"" + QUOTE + "\"}";
+
+        private ResultActions depositWith(String body) throws Exception {
+            return mvc.perform(post("/api/accounts/{id}/converted-deposits", ACCOUNT)
+                    .contentType(MediaType.APPLICATION_JSON).content(body));
+        }
+
+        private TransactionSummary convertedDeposit() {
+            return new TransactionSummary(UUID.fromString("66666666-7777-8888-9999-000000000000"), "DEPOSIT",
+                    new BigDecimal("116.42"), "EUR", Instant.parse("2026-12-06T10:00:10Z"), "APPROVED",
+                    Optional.empty(), Optional.of(new ConversionSummary(new BigDecimal("100.00"), "GBP",
+                            new BigDecimal("1.16415000"))));
+        }
+
+        @Test
+        @WithAnonymousUser
+        @DisplayName("Sin credenciales responde 401 No autenticado y no llama al servicio")
+        void withoutCredentialsResponds401AndDoesNotCallTheService() throws Exception {
+            depositWith(BODY).andExpect(status().isUnauthorized());
+
+            verifyNoInteractions(foreignDeposits);
+        }
+
+        @Test
+        @DisplayName("Una petición válida responde 201 con el movimiento y su conversion, sin Location")
+        void aValidRequestResponds201WithTheTransactionAndItsConversion() throws Exception {
+            given(foreignDeposits.deposit(any(Caller.class), any())).willReturn(convertedDeposit());
+
+            depositWith(BODY)
+                    .andExpect(status().isCreated())
+                    .andExpect(header().doesNotExist("Location"))
+                    .andExpect(jsonPath("$.type").value("DEPOSIT"))
+                    .andExpect(jsonPath("$.amount").value(116.42))
+                    .andExpect(jsonPath("$.currency").value("EUR"))
+                    .andExpect(jsonPath("$.status").value("APPROVED"))
+                    .andExpect(jsonPath("$.conversion.originalAmount").value(100.00))
+                    .andExpect(jsonPath("$.conversion.originalCurrency").value("GBP"))
+                    .andExpect(jsonPath("$.conversion.appliedRate").value(1.16415));
+
+            ArgumentCaptor<ConvertedDepositCommand> captor = ArgumentCaptor.forClass(ConvertedDepositCommand.class);
+            verify(foreignDeposits).deposit(any(Caller.class), captor.capture());
+            assertThat(captor.getValue().accountId()).isEqualTo(ACCOUNT);
+            assertThat(captor.getValue().quoteId()).isEqualTo(QUOTE);
+        }
+
+        @Test
+        @WithMockUser(username = "ada", roles = "USER")
+        @DisplayName("Un usuario puede ingresar: el servicio recibe su Caller de usuario")
+        void aUserCanDepositWithTheirCaller() throws Exception {
+            given(foreignDeposits.deposit(any(Caller.class), any())).willReturn(convertedDeposit());
+
+            depositWith(BODY).andExpect(status().isCreated());
+
+            verify(foreignDeposits).deposit(eq(Caller.customer("ada")), any());
+        }
+
+        @ParameterizedTest(name = "cuerpo {0}")
+        @DisplayName("Sin quoteId, o con uno que no es un UUID, responde 400")
+        @ValueSource(strings = {"{}", "{\"quoteId\": null}", "{\"quoteId\": \"no-es-un-uuid\"}"})
+        void aMissingOrMalformedQuoteIdResponds400(String body) throws Exception {
+            depositWith(body)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("Petición no válida"));
+
+            verifyNoInteractions(foreignDeposits);
+        }
+
+        @Test
+        @DisplayName("Una cotización desconocida o de otra cuenta responde 404 Recurso inexistente")
+        void anUnknownOrForeignQuoteResponds404() throws Exception {
+            given(foreignDeposits.deposit(any(Caller.class), any())).willThrow(new CurrencyQuoteNotFoundException(QUOTE));
+
+            depositWith(BODY)
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.title").value("Recurso inexistente"))
+                    .andExpect(jsonPath("$.code").value("error.currency-quote.not-found"));
+        }
+
+        @Test
+        @DisplayName("Una cuenta ajena o desconocida responde 404 Recurso inexistente")
+        void aForeignOrUnknownAccountResponds404() throws Exception {
+            given(foreignDeposits.deposit(any(Caller.class), any())).willThrow(new AccountNotFoundException(ACCOUNT));
+
+            depositWith(BODY)
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("error.account.not-found"));
+        }
+
+        @Test
+        @DisplayName("Una cotización caducada responde 422 Regla de negocio incumplida")
+        void anExpiredQuoteResponds422() throws Exception {
+            given(foreignDeposits.deposit(any(Caller.class), any())).willThrow(new QuoteExpiredException(QUOTE));
+
+            depositWith(BODY)
+                    .andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.title").value("Regla de negocio incumplida"))
+                    .andExpect(jsonPath("$.code").value("error.currency-quote.expired"));
+        }
+
+        @Test
+        @DisplayName("Una cotización ya usada responde 422 Regla de negocio incumplida")
+        void anAlreadyRedeemedQuoteResponds422() throws Exception {
+            given(foreignDeposits.deposit(any(Caller.class), any())).willThrow(new QuoteAlreadyRedeemedException(QUOTE));
+
+            depositWith(BODY)
+                    .andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.code").value("error.currency-quote.redeemed"));
         }
     }
 }

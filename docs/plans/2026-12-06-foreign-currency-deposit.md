@@ -270,7 +270,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] WebMvc tests for the 201, 400, 404, 422 and 503 responses with a stub of the input port (no full context, `AdapterTestIsolationTests`).
 
-### [ ] T13 — REST: converted deposit (~5 min)
+### [x] T13 — REST: converted deposit (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.in
@@ -280,7 +280,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. `POST /api/accounts/{id}/converted-deposits` → 201 with `conversion`.
   2. `TransactionResponse` gains the optional `conversion` (additive; absent in the rest).
 - **Acceptance criteria:**
-  - [ ] WebMvc tests for the 201 (with `conversion`), 404 (unknown quote) and 422 (expired) responses.
+  - [x] WebMvc tests for the 201 (with `conversion`), 404 (unknown quote) and 422 (expired) responses.
 
 ### [ ] T14 — OpenAPI 2.6.0 (~10 min)
 
