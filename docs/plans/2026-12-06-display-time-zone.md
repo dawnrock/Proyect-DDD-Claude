@@ -5,8 +5,8 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-06
-- **Status:** in progress
-- **Total estimate:** ~25 min (3 tasks)
+- **Status:** done
+- **Total estimate:** ~27 min (4 tasks; T4 from the review)
 
 ## Goal
 
@@ -88,24 +88,24 @@ Building blocks: none from the domain; it is an inbound web adapter (`adapter.in
 
 **Specific:**
 
-- [ ] A transaction at 09:00 UTC is shown as 10:00 in winter and 11:00 in summer, with tests for both.
-- [ ] The zone is read from `app.display-time-zone`, `Europe/Madrid` by default.
-- [ ] Tests do not depend on the zone of the machine that runs them.
-- [ ] The REST API still returns ISO-8601 instants (no change in `adapter.in.rest`).
+- [x] A transaction at 09:00 UTC is shown as 10:00 in winter and 11:00 in summer, with tests for both.
+- [x] The zone is read from `app.display-time-zone`, `Europe/Madrid` by default.
+- [x] Tests do not depend on the zone of the machine that runs them.
+- [x] The REST API still returns ISO-8601 instants (no change in `adapter.in.rest`).
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: n/a (the REST API does not change).
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a (display zone is a presentation setting, not a business term).
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: n/a (the REST API does not change).
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a (display zone is a presentation setting, not a business term).
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
