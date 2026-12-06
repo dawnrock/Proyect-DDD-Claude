@@ -1,10 +1,12 @@
 package com.dawnrock.ddd.adapter.in.web;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -39,6 +41,10 @@ public class WebFormat {
     private static final DateTimeFormatter DAY_FIRST = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Map<String, DateTimeFormatter> DATE_TIMES = Map.of(
             "eu", DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm"));
+    private static final DateTimeFormatter DAY_FIRST_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final Map<String, DateTimeFormatter> DATES = Map.of(
+            "eu", DateTimeFormatter.ofPattern("yyyy/MM/dd"));
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final String MINUS = "−";
     private static final String NBSP = "\u00A0";
     /** Caracteres del IBAN que quedan a la vista en cada extremo al abreviarlo. */
@@ -81,6 +87,34 @@ public class WebFormat {
     public String dateTime(Instant instant) {
         String language = LocaleContextHolder.getLocale().getLanguage();
         return DATE_TIMES.getOrDefault(language, DAY_FIRST).format(instant.atZone(displayZone));
+    }
+
+    /** Día de un tipo de cambio en el formato del idioma ({@code 05/12/2026}; en euskera, {@code 2026/12/05}). */
+    public String date(LocalDate date) {
+        String language = LocaleContextHolder.getLocale().getLanguage();
+        return DATES.getOrDefault(language, DAY_FIRST_DATE).format(date);
+    }
+
+    /** Hora con segundos ({@code 10:00:30}) en la zona de presentación (#238): la caducidad de una cotización. */
+    public String time(Instant instant) {
+        return TIME.format(instant.atZone(displayZone));
+    }
+
+    /**
+     * Tipo de cambio con al menos dos decimales y hasta ocho ({@code 1,16415}), con los separadores del idioma. No
+     * redondea los ocho decimales que ya trae el tipo aplicado.
+     */
+    public String rate(BigDecimal rate) {
+        DecimalFormat format = new DecimalFormat("#,##0.00######", DecimalFormatSymbols.getInstance(regional()));
+        format.setRoundingMode(RoundingMode.HALF_DOWN);
+        return format.format(rate);
+    }
+
+    /** Una fracción como porcentaje en el formato del idioma: {@code 0.005} → {@code 0,5 %} (hasta dos decimales). */
+    public String percent(BigDecimal fraction) {
+        NumberFormat format = NumberFormat.getPercentInstance(regional());
+        format.setMaximumFractionDigits(2);
+        return format.format(fraction);
     }
 
     /**
