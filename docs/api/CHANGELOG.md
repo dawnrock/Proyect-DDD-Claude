@@ -6,12 +6,12 @@ Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](
 
 Compatible addition.
 
-- **New `POST /api/accounts/{id}/currency-quotes`** (`quoteForeignCurrencyDeposit`): quotes the deposit of an amount in another currency. It reads the market rate of the provider, applies the bank's margin and fixes an expiry; the 201 carries a `CurrencyQuote` and has no `Location`. Errors: 400, 401, 404, 415, 422 (the account's own currency, or a pair the provider does not publish) and **503** (provider down, no `Retry-After`).
+- **New `POST /api/accounts/{id}/currency-quotes`** (`quoteForeignCurrencyDeposit`): quotes the deposit of an amount in another currency. It reads the market rate of the provider, applies the bank's margin and fixes an expiry; the 201 carries a `CurrencyQuote` and has no `Location`. Errors: 400, 401, 404, 415, 422 (the account's own currency, a pair the provider does not publish, or an amount that converts to zero) and **503** (provider down, no `Retry-After`).
 - **New `POST /api/accounts/{id}/converted-deposits`** (`depositConvertedAmount`): accepts a quote and deposits its converted amount at the quoted rate; the 201 is a `Transaction` with `conversion`. Errors: 400, 401, 404 (unknown quote, or another account's), 415, 422 (expired or already used).
 - **`Transaction` gains the optional property `conversion`** (`originalAmount`, `originalCurrency`, `appliedRate`), present only on a converted deposit and omitted otherwise.
 - **New schemas** `QuoteRequest`, `CurrencyQuote`, `ConvertedDepositRequest` and `Conversion`, and the response `ServiceUnavailable`; new examples in `NotFound` and `UnprocessableContent`.
 - **New row 503 in the status table** of `info.description`.
-- **New error codes:** `error.currency-quote.not-found`, `error.currency-quote.expired`, `error.currency-quote.redeemed`, `error.currency-pair.unsupported` and `error.exchange-rate.unavailable`.
+- **New error codes:** `error.currency-quote.not-found`, `error.currency-quote.expired`, `error.currency-quote.redeemed`, `error.currency-quote.too-small`, `error.currency-pair.unsupported` and `error.exchange-rate.unavailable`.
 
 ## 2.5.1 · 2026-12-02 (#226)
 

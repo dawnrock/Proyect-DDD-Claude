@@ -1,6 +1,7 @@
 package com.dawnrock.ddd.domain.model;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Currency;
 import java.util.Objects;
@@ -11,10 +12,14 @@ import java.util.Objects;
  *
  * @param from divisa de origen
  * @param to   divisa de destino
- * @param rate unidades de {@code to} por unidad de {@code from}; mayor que cero
+ * @param rate unidades de {@code to} por unidad de {@code from}; mayor que cero y con 12 decimales como mucho (los demás
+ *             se redondean)
  * @param date día al que corresponde el tipo (los del BCE son diarios)
  */
 public record ExchangeRate(Currency from, Currency to, BigDecimal rate, LocalDate date) {
+
+    /** Decimales máximos de un tipo de cambio: los demás se redondean con HALF_EVEN. */
+    public static final int MAX_RATE_DIGITS = 12;
 
     public ExchangeRate {
         Objects.requireNonNull(from, "La divisa de origen es obligatoria");
@@ -26,6 +31,10 @@ public record ExchangeRate(Currency from, Currency to, BigDecimal rate, LocalDat
         }
         if (rate.signum() <= 0) {
             throw new IllegalArgumentException("El tipo de cambio debe ser positivo: " + rate);
+        }
+        // Lo que cabe en numeric(24, 12): así una cotización guardada se reconstruye igual que se emitió
+        if (rate.scale() > MAX_RATE_DIGITS) {
+            rate = rate.setScale(MAX_RATE_DIGITS, RoundingMode.HALF_EVEN);
         }
     }
 

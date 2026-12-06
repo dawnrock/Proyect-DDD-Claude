@@ -54,6 +54,9 @@ public final class CurrencyQuote {
                 .setScale(RATE_DIGITS, RoundingMode.HALF_DOWN);
         this.convertedAmount = new ExchangeRate(marketRate.from(), marketRate.to(), appliedRate, marketRate.date())
                 .convert(originalAmount);
+        if (!convertedAmount.isPositive()) {
+            throw new QuoteAmountTooSmallException(originalAmount, convertedAmount);
+        }
     }
 
     /**
@@ -62,7 +65,8 @@ public final class CurrencyQuote {
      * @param original   importe en la divisa de origen
      * @param marketRate tipo de mercado del proveedor, de la divisa del importe a la de la cuenta
      * @param margin     margen del banco como fracción ({@code 0.005} es un 0,5 %)
-     * @throws CurrencyMismatchException si el importe no está en la divisa de origen del tipo (R33)
+     * @throws CurrencyMismatchException    si el importe no está en la divisa de origen del tipo (R33)
+     * @throws QuoteAmountTooSmallException si el importe convertido se queda en cero (R34)
      */
     public static CurrencyQuote issue(UUID accountId, MonetaryAmount original, ExchangeRate marketRate,
                                       BigDecimal margin, Instant now, Duration validity) {

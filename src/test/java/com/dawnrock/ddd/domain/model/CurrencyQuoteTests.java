@@ -137,6 +137,15 @@ class CurrencyQuoteTests {
         }
 
         @Test
+        @DisplayName("No se cotiza un importe que, cambiado, se queda en cero en la divisa de la cuenta")
+        void anAmountThatConvertsToZeroIsNotQuoted() {
+            assertThatExceptionOfType(QuoteAmountTooSmallException.class).isThrownBy(
+                    () -> CurrencyQuote.issue(ACCOUNT, amount("0.01", DOLLAR), rate(DOLLAR, "0.4"), MARGIN, NOW,
+                            VALIDITY))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("error.currency-quote.too-small"));
+        }
+
+        @Test
         @DisplayName("Todos los datos son obligatorios")
         void allTheDataIsRequired() {
             MonetaryAmount original = amount("100.00", POUND);

@@ -8,7 +8,14 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -107,6 +114,34 @@ class ForeignCurrencyDepositIntegrationTests {
         AccountDetails details = queries.findAccount(Caller.system(), accountId);
         assertThat(details.balance()).isEqualByComparingTo("100.00");
         assertThat(details.transactions()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Dos aceptaciones simultáneas de la misma cotización: solo una ingresa, la otra recibe 422 (R36)")
+    void twoSimultaneousAcceptsOfOneQuoteDepositOnlyOnce() throws Exception {
+        UUID accountId = openAccount("Alan Turing", "11111111H", "alan");
+        String body = "{\"quoteId\": \"" + quoteId(post(accountId, "currency-quotes",
+                "{\"amount\": 100, \"currency\": \"GBP\"}")) + "\"}";
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            CountDownLatch start = new CountDownLatch(1);
+            Callable<Integer> accept = () -> {
+                start.await();
+                return post(accountId, "converted-deposits", body).statusCode();
+            };
+            Future<Integer> first = pool.submit(accept);
+            Future<Integer> second = pool.submit(accept);
+            start.countDown();
+
+            assertThat(List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(201, 422);
+        } finally {
+            pool.shutdownNow();
+        }
+        AccountDetails details = queries.findAccount(Caller.system(), accountId);
+        assertThat(details.balance()).isEqualByComparingTo("216.42");
+        assertThat(details.transactions()).hasSize(2);
     }
 
     private UUID openAccount(String holder, String taxId, String username) {

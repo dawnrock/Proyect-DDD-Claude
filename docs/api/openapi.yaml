@@ -1296,6 +1296,14 @@ components:
                 status: 422
                 detail: No se puede cambiar JPY a EUR
                 code: error.currency-pair.unsupported
+            quoteTooSmall:
+              summary: An amount that converts to zero in the account's currency (R34)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: 'El importe 0.01 USD es demasiado pequeño para cambiarlo: serían 0.00 EUR'
+                code: error.currency-quote.too-small
     ServiceUnavailable:
       description: The exchange-rate provider cannot answer right now; try again later. There is no `Retry-After` header.
       content:

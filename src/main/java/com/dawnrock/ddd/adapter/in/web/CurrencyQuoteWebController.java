@@ -27,6 +27,7 @@ import com.dawnrock.ddd.application.QuoteDepositCommand;
 import com.dawnrock.ddd.application.TransactionSummary;
 import com.dawnrock.ddd.domain.model.DomainException;
 import com.dawnrock.ddd.domain.model.ExchangeRateUnavailableException;
+import com.dawnrock.ddd.domain.model.InvalidValueException;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -113,7 +114,7 @@ public class CurrencyQuoteWebController {
     private QuoteDepositCommand toCommand(UUID id, MovementForm form, BindingResult result) {
         try {
             return new QuoteDepositCommand(id, form.getAmount(), form.getCurrency());
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidValueException e) {
             result.reject("invalid", messages.of(e));
             return null;
         }

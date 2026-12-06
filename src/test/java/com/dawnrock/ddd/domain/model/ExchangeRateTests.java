@@ -29,6 +29,16 @@ class ExchangeRateTests {
     }
 
     @Test
+    @DisplayName("Un tipo de cambio guarda como mucho 12 decimales, redondeados con HALF_EVEN")
+    void anExchangeRateKeepsAtMostTwelveDecimals() {
+        ExchangeRate rate = new ExchangeRate(POUND, EURO, new BigDecimal("1.1712345678905"), DATE);
+
+        assertThat(rate.rate()).isEqualByComparingTo("1.171234567890");
+        assertThat(rate.rate().scale()).isEqualTo(12);
+        assertThat(new ExchangeRate(POUND, EURO, new BigDecimal("1.17"), DATE).rate()).isEqualTo(new BigDecimal("1.17"));
+    }
+
+    @Test
     @DisplayName("Un tipo de cambio es entre dos divisas distintas (R33)")
     void anExchangeRateIsBetweenTwoDifferentCurrencies() {
         assertThatExceptionOfType(IllegalArgumentException.class)
