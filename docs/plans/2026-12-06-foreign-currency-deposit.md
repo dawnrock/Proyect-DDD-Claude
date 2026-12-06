@@ -121,7 +121,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] Tests: applied rate with the margin (R34), converted amount, expiry exactly at `expiresAt`, double redemption, and another account.
 
-### [ ] T3 — Converted deposit in the account (~10 min)
+### [x] T3 — Converted deposit in the account (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -133,8 +133,8 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - Same rules as `deposit` (R4 on the converted amount).
      - Records `MoneyDeposited` and reviews the segment as usual.
 - **Acceptance criteria:**
-  - [ ] Tests: the balance grows by the converted amount, the transaction keeps the original amount and rate (R37), and a conversion into another currency is rejected (R4).
-  - [ ] `DomainIsolationTests` stays green.
+  - [x] Tests: the balance grows by the converted amount, the transaction keeps the original amount and rate (R37), and a conversion into another currency is rejected (R4).
+  - [x] `DomainIsolationTests` stays green.
 
 ### [ ] T4 — Ports and `CurrencyQuoteFactory` (~10 min)
 
