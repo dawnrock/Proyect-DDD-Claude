@@ -1,6 +1,7 @@
 package com.dawnrock.ddd.domain.model;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -41,6 +42,41 @@ public final class JournalEntry {
      */
     static JournalEntry post(JournalSource source, UUID accountId, Instant bookedAt, List<JournalLine> lines) {
         return new JournalEntry(UUID.randomUUID(), source, accountId, bookedAt, lines);
+    }
+
+    /** El asiento de un ingreso (R42): debe en caja y haber en depósitos de clientes. La fuente es el movimiento. */
+    public static JournalEntry forDeposit(MoneyDeposited event) {
+        Objects.requireNonNull(event, "El evento del ingreso es obligatorio");
+        return post(new JournalSource(JournalSource.Kind.DEPOSIT, event.transactionId()), event.accountId(),
+                event.occurredOn(), List.of(
+                        JournalLine.debit(LedgerAccount.CASH, event.amount()),
+                        JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, event.amount())));
+    }
+
+    /** El asiento de una retirada aprobada (R42): lo inverso de un ingreso. La fuente es el movimiento. */
+    public static JournalEntry forWithdrawal(MoneyWithdrawn event) {
+        Objects.requireNonNull(event, "El evento de la retirada es obligatorio");
+        return post(new JournalSource(JournalSource.Kind.WITHDRAWAL, event.transactionId()), event.accountId(),
+                event.occurredOn(), List.of(
+                        JournalLine.debit(LedgerAccount.CUSTOMER_DEPOSITS, event.amount()),
+                        JournalLine.credit(LedgerAccount.CASH, event.amount())));
+    }
+
+    /**
+     * El asiento de un cambio de divisa (R39): debe en la posición en divisa al valor de mercado (con el importe
+     * original en su divisa), haber en caja por lo convertido y haber en ingresos por cambio por el margen ganado. Con
+     * margen cero solo tiene dos líneas. La fuente es la cotización.
+     */
+    public static JournalEntry forCurrencyExchange(CurrencyExchanged event) {
+        Objects.requireNonNull(event, "El evento del cambio es obligatorio");
+        List<JournalLine> lines = new ArrayList<>();
+        lines.add(JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, event.marketValue(), event.original()));
+        lines.add(JournalLine.credit(LedgerAccount.CASH, event.converted()));
+        if (event.marginEarned().isPositive()) {
+            lines.add(JournalLine.credit(LedgerAccount.FX_INCOME, event.marginEarned()));
+        }
+        return post(new JournalSource(JournalSource.Kind.CURRENCY_EXCHANGE, event.quoteId()), event.accountId(),
+                event.occurredOn(), lines);
     }
 
     /**

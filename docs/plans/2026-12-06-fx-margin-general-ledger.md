@@ -160,7 +160,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Tests: an unbalanced entry, a single line, a non-positive amount and a line in another currency are rejected; a balanced one is accepted.
 
-### [ ] T5 — Entries for a deposit, a withdrawal and an exchange (~10 min)
+### [x] T5 — Entries for a deposit, a withdrawal and an exchange (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -170,7 +170,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. `JournalEntry.forDeposit(MoneyDeposited)` and `forWithdrawal(MoneyWithdrawn)` (R42): source = transaction id, cash against customer deposits.
   2. `JournalEntry.forCurrencyExchange(CurrencyExchanged)` (R39): source = quote id, three lines (two if the margin is zero).
 - **Acceptance criteria:**
-  - [ ] Tests: a 50 € deposit debits cash and credits customer deposits; a withdrawal the reverse; the exchange of the goal gives 117.00 debit / 116.42 + 0.58 credit and keeps 100 GBP on the position line; a zero margin gives two lines.
+  - [x] Tests: a 50 € deposit debits cash and credits customer deposits; a withdrawal the reverse; the exchange of the goal gives 117.00 debit / 116.42 + 0.58 credit and keeps 100 GBP on the position line; a zero margin gives two lines.
 
 ### [ ] T6 — General ledger report (~10 min)
 

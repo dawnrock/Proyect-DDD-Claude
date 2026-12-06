@@ -91,6 +91,73 @@ class JournalEntryTests {
     }
 
     @Nested
+    @DisplayName("Asientos de los sucesos (R39, R42)")
+    class ForEvents {
+
+        private final UUID transaction = UUID.randomUUID();
+        private final MonetaryAmount fifty = MonetaryAmount.euros("50.00");
+
+        @Test
+        @DisplayName("Un ingreso de 50 € debita caja y acredita depósitos de clientes (R42)")
+        void aDepositDebitsCashAndCreditsCustomerDeposits() {
+            JournalEntry entry = JournalEntry.forDeposit(new MoneyDeposited(ACCOUNT, transaction, fifty, NOW));
+
+            assertThat(entry.source()).isEqualTo(new JournalSource(Kind.DEPOSIT, transaction));
+            assertThat(entry.accountId()).isEqualTo(ACCOUNT);
+            assertThat(entry.bookedAt()).isEqualTo(NOW);
+            assertThat(entry.lines()).containsExactly(
+                    JournalLine.debit(LedgerAccount.CASH, fifty),
+                    JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, fifty));
+        }
+
+        @Test
+        @DisplayName("Una retirada de 50 € debita depósitos de clientes y acredita caja (R42)")
+        void aWithdrawalDebitsCustomerDepositsAndCreditsCash() {
+            JournalEntry entry = JournalEntry.forWithdrawal(new MoneyWithdrawn(ACCOUNT, transaction, fifty, NOW));
+
+            assertThat(entry.source()).isEqualTo(new JournalSource(Kind.WITHDRAWAL, transaction));
+            assertThat(entry.lines()).containsExactly(
+                    JournalLine.debit(LedgerAccount.CUSTOMER_DEPOSITS, fifty),
+                    JournalLine.credit(LedgerAccount.CASH, fifty));
+        }
+
+        @Test
+        @DisplayName("El cambio de 100 GBP debita 117,00 y acredita 116,42 en caja y 0,58 en ingresos, con las 100 GBP")
+        void theExchangeOfTheGoalDebitsTheMarketValueAndCreditsCashAndFxIncome() {
+            UUID quote = UUID.randomUUID();
+            MonetaryAmount pounds = new MonetaryAmount(new BigDecimal("100.00"), Currency.getInstance("GBP"));
+
+            JournalEntry entry = JournalEntry.forCurrencyExchange(exchange(quote, pounds, "117.00", "116.42", "0.58"));
+
+            assertThat(entry.source()).isEqualTo(new JournalSource(Kind.CURRENCY_EXCHANGE, quote));
+            assertThat(entry.lines()).containsExactly(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"), pounds),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("116.42")),
+                    JournalLine.credit(LedgerAccount.FX_INCOME, MonetaryAmount.euros("0.58")));
+            assertThat(entry.debits()).isEqualTo(entry.credits());
+        }
+
+        @Test
+        @DisplayName("Un cambio sin margen solo tiene dos líneas")
+        void anExchangeWithoutMarginHasOnlyTwoLines() {
+            MonetaryAmount pounds = new MonetaryAmount(new BigDecimal("100.00"), Currency.getInstance("GBP"));
+
+            JournalEntry entry = JournalEntry.forCurrencyExchange(
+                    exchange(UUID.randomUUID(), pounds, "117.00", "117.00", "0.00"));
+
+            assertThat(entry.lines()).extracting(JournalLine::account)
+                    .containsExactly(LedgerAccount.FOREIGN_CURRENCY_POSITION, LedgerAccount.CASH);
+        }
+
+        private CurrencyExchanged exchange(UUID quote, MonetaryAmount original, String marketValue, String converted,
+                                           String margin) {
+            return new CurrencyExchanged(ACCOUNT, quote, original, new BigDecimal("1.17"),
+                    new BigDecimal("1.16415000"), MonetaryAmount.euros(marketValue), MonetaryAmount.euros(converted),
+                    MonetaryAmount.euros(margin), NOW);
+        }
+    }
+
+    @Nested
     @DisplayName("Una línea de asiento (R38)")
     class Line {
 
