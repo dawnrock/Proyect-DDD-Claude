@@ -109,7 +109,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
-### [ ] T1 — Market value and margin earned of a quote (~5 min)
+### [x] T1 — Market value and margin earned of a quote (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -118,7 +118,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. `marketValue()` = `marketRate.convert(originalAmount)`; `marginEarned()` = market value − converted amount (R40).
 - **Acceptance criteria:**
-  - [ ] Tests: 100 GBP at 1.17 with 0.5 % → 117.00 €, 116.42 €, 0.58 €; a zero margin gives 0.00 €; market value = converted + margin for several amounts (never negative).
+  - [x] Tests: 100 GBP at 1.17 with 0.5 % → 117.00 €, 116.42 €, 0.58 €; a zero margin gives 0.00 €; market value = converted + margin for several amounts (never negative).
 
 ### [ ] T2 — `CurrencyExchanged` event (~10 min)
 

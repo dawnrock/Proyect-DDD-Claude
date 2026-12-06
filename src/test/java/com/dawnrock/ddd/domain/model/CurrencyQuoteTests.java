@@ -304,4 +304,40 @@ class CurrencyQuoteTests {
                     original.quotedAt().minusSeconds(1), false))).isInstanceOf(IllegalStateException.class);
         }
     }
+
+    @Nested
+    @DisplayName("Margen ganado de una cotización (R40)")
+    class MarginEarned {
+
+        @Test
+        @DisplayName("100 GBP al 1,17 con un 0,5 % valen 117,00 al mercado, 116,42 convertidos y 0,58 de margen")
+        void oneHundredPoundsAtTheMarketRateEarnFiftyEightCents() {
+            CurrencyQuote quote = hundredPounds();
+
+            assertThat(quote.marketValue()).isEqualTo(MonetaryAmount.euros("117.00"));
+            assertThat(quote.convertedAmount()).isEqualTo(MonetaryAmount.euros("116.42"));
+            assertThat(quote.marginEarned()).isEqualTo(MonetaryAmount.euros("0.58"));
+        }
+
+        @Test
+        @DisplayName("Sin margen el banco no gana nada")
+        void aZeroMarginEarnsNothing() {
+            CurrencyQuote quote = CurrencyQuote.issue(ACCOUNT, amount("100.00", POUND), rate(POUND, "1.17"),
+                    BigDecimal.ZERO, NOW, VALIDITY);
+
+            assertThat(quote.marketValue()).isEqualTo(MonetaryAmount.euros("117.00"));
+            assertThat(quote.marginEarned()).isEqualTo(MonetaryAmount.euros("0.00"));
+        }
+
+        @ParameterizedTest
+        @CsvSource({"0.01, 1.17", "1.00, 1.17", "37.45, 0.857143", "100.00, 1.17", "999.99, 0.93", "12345.67, 1.0831"})
+        @DisplayName("El valor de mercado es el convertido más el margen, y el margen nunca es negativo")
+        void theMarketValueIsTheConvertedAmountPlusTheMarginAndNeverNegative(String original, String marketRate) {
+            CurrencyQuote quote = CurrencyQuote.issue(ACCOUNT, amount(original, POUND), rate(POUND, marketRate),
+                    MARGIN, NOW, VALIDITY);
+
+            assertThat(quote.marginEarned().isNegative()).isFalse();
+            assertThat(quote.convertedAmount().add(quote.marginEarned())).isEqualTo(quote.marketValue());
+        }
+    }
 }

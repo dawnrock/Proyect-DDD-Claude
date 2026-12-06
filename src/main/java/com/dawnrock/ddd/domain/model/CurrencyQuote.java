@@ -162,6 +162,19 @@ public final class CurrencyQuote {
         return convertedAmount;
     }
 
+    /** Lo que valen el importe original al tipo de mercado, redondeado a la divisa de la cuenta (R12). */
+    public MonetaryAmount marketValue() {
+        return marketRate.convert(originalAmount);
+    }
+
+    /**
+     * El margen ganado por el banco: el valor de mercado menos el importe convertido (R40). Nunca es negativo, porque el
+     * tipo aplicado no supera al de mercado y ambos importes se redondean igual.
+     */
+    public MonetaryAmount marginEarned() {
+        return marketValue().subtract(convertedAmount);
+    }
+
     public Instant quotedAt() {
         return quotedAt;
     }
