@@ -93,7 +93,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
-### [ ] T1 — `ExchangeRate` value object (~5 min)
+### [x] T1 — `ExchangeRate` value object (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -103,7 +103,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. `record ExchangeRate(Currency from, Currency to, BigDecimal rate, LocalDate date)` with validation (R33: rate > 0, different currencies).
   2. `convert(MonetaryAmount)`: requires `from` (`CurrencyMismatchException` otherwise) and rounds to `to`'s digits.
 - **Acceptance criteria:**
-  - [ ] Tests for a non-positive rate, equal currencies, conversion with rounding (GBP → EUR, USD → EUR) and conversion of an amount in another currency.
+  - [x] Tests for a non-positive rate, equal currencies, conversion with rounding (GBP → EUR, USD → EUR) and conversion of an amount in another currency.
 
 ### [ ] T2 — `CurrencyQuote` and its errors (~10 min)
 
