@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-06
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~165 min (18 tasks: T0 + 12 back + 3 web + 2 both)
 
 ## Goal
@@ -85,7 +85,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 
 ## Tasks
 
-### [ ] T0 — Contract (~10 min)
+### [x] T0 — Contract (~10 min)
 
 - **Side:** both
 - **Layer:** application · docs
@@ -107,7 +107,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   3. REST: `GET /api/bank/general-ledger` → 200 + `GeneralLedgerResponse` (same fields). Screen: `GET /bank/general-ledger`, one table (one row per currency, a total row with debits = credits, FX income and customer deposits next to the accounts' balances), an empty state, link in the administrator's header.
   4. backend-dev and web-dev review and agree on it.
 - **Acceptance criteria:**
-  - [ ] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
+  - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
 ### [ ] T1 — Market value and margin earned of a quote (~5 min)
 
@@ -241,7 +241,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Files:** `GeneralLedgerController.java`, `GeneralLedgerResponse.java`, `ApiSecurityConfig.java`, `GeneralLedgerControllerTests.java`
 - **Depends on:** T9
 - **What to do:**
-  1. `GET /api/bank/general-ledger` → 200 + `GeneralLedgerResponse`; `/api/bank/**` `hasRole("ADMIN")`.
+  1. `GET /api/bank/general-ledger` → 200 + `GeneralLedgerResponse` (schema `GeneralLedger`, with `reconciled` as a component); `/api/bank/**` `hasRole("ADMIN")`; `ApiErrorResponses` maps a forbidden `/api/bank/**` to `viewGeneralLedger()`.
 - **Acceptance criteria:**
   - [ ] Tests: administrator 200 with the totals; customer 403; no token 401.
 
@@ -252,7 +252,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Files:** `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md`
 - **Depends on:** T11
 - **What to do:**
-  1. Path, `GeneralLedgerResponse` schema with examples, 401/403; `info.version` 2.6.0 → **2.7.0** (only additions, ADR 0014); changelog entry.
+  1. Path and the `GeneralLedger` schemas (already added with T0): review the examples, 401/403; `info.version` 2.6.0 → **2.7.0** (only additions, ADR 0014); changelog entry.
 - **Acceptance criteria:**
   - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
 

@@ -70,6 +70,8 @@ tags:
     description: monA Bank customer sign-up (#95).
   - name: auth
     description: Access tokens for the API (#122).
+  - name: bank
+    description: The bank's own books, for the administrator (#259).
 paths:
   /api/auth/token:
     post:
@@ -609,6 +611,73 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+  /api/bank/general-ledger:
+    get:
+      tags: [bank]
+      operationId: getGeneralLedger
+      summary: Totals of the double-entry general ledger (admin only)
+      description: >-
+        Every approved deposit and withdrawal and every currency exchange is booked in a double-entry general ledger
+        kept in EUR (R38, R39, R42). One row per currency (the ledger currency first, then the others by code) and the
+        ledger total, where debits always equal credits and customer deposits are shown next to the sum of the
+        accounts' balances (they match except for the seconds a movement waits in the outbox). Only the administrator,
+        the manager of the general ledger, sees it (R41).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: The general ledger's totals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneralLedger'
+              examples:
+                exchange:
+                  summary: A 50 EUR deposit and 100 GBP exchanged at 1.17 with a 0.5 % margin
+                  value:
+                    ledgerCurrency: "EUR"
+                    currencies:
+                      - currency: "EUR"
+                        amountIn: 166.42
+                        amountOut: 0.00
+                        ledgerValue: 166.42
+                        marginEarned: 0.00
+                        operations: 2
+                      - currency: "GBP"
+                        amountIn: 100.00
+                        amountOut: 0.00
+                        ledgerValue: 117.00
+                        marginEarned: 0.58
+                        operations: 1
+                    total:
+                      debits: 283.42
+                      credits: 283.42
+                      cash: 50.00
+                      foreignCurrencyPosition: 117.00
+                      customerDeposits: 166.42
+                      accountBalances: 166.42
+                      fxIncome: 0.58
+                      entries: 3
+                      reconciled: true
+                empty:
+                  summary: Nothing booked yet
+                  value:
+                    ledgerCurrency: "EUR"
+                    currencies: []
+                    total:
+                      debits: 0.00
+                      credits: 0.00
+                      cash: 0.00
+                      foreignCurrencyPosition: 0.00
+                      customerDeposits: 0.00
+                      accountBalances: 0.00
+                      fxIncome: 0.00
+                      entries: 0
+                      reconciled: true
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/transfers:
     post:
       tags: [transfers]
@@ -949,6 +1018,88 @@ components:
           minimum: 1
           description: Seconds until the token expires (900 by default).
           examples: [900]
+    GeneralLedger:
+      type: object
+      required: [ledgerCurrency, currencies, total]
+      properties:
+        ledgerCurrency:
+          type: string
+          description: Currency the ledger is kept in (ISO 4217).
+          examples: [EUR]
+        currencies:
+          type: array
+          description: One row per currency, the ledger currency first and then the others by code; empty with no entries.
+          items:
+            $ref: '#/components/schemas/CurrencyLedgerTotals'
+        total:
+          $ref: '#/components/schemas/LedgerTotals'
+    CurrencyLedgerTotals:
+      type: object
+      required: [currency, amountIn, amountOut, ledgerValue, marginEarned, operations]
+      properties:
+        currency:
+          type: string
+          examples: [GBP]
+        amountIn:
+          type: number
+          description: In this currency. Ledger currency, deposits (transfers and converted deposits included); another currency, the amount received in exchanges.
+          examples: [100.00]
+        amountOut:
+          type: number
+          description: In this currency. Ledger currency, withdrawals (transfers included); zero for another currency.
+          examples: [0.00]
+        ledgerValue:
+          type: number
+          description: In the ledger currency. Ledger currency, `amountIn − amountOut`; another currency, its value at the market rate of each exchange.
+          examples: [117.00]
+        marginEarned:
+          type: number
+          description: In the ledger currency, the bank's margin on the exchanges (R40); zero for the ledger currency.
+          examples: [0.58]
+        operations:
+          type: integer
+          format: int64
+          description: Number of journal entries in this currency.
+          examples: [1]
+    LedgerTotals:
+      type: object
+      required: [debits, credits, cash, foreignCurrencyPosition, customerDeposits, accountBalances, fxIncome, entries, reconciled]
+      properties:
+        debits:
+          type: number
+          description: Sum of the debits of every entry; always equal to `credits` (R38).
+          examples: [283.42]
+        credits:
+          type: number
+          examples: [283.42]
+        cash:
+          type: number
+          description: Balance of cash (EUR); exchanges and transfers net to zero in it.
+          examples: [50.00]
+        foreignCurrencyPosition:
+          type: number
+          description: Balance of the foreign-currency position, at the market rate of each exchange.
+          examples: [117.00]
+        customerDeposits:
+          type: number
+          description: Balance of customer deposits (what the bank owes its customers).
+          examples: [166.42]
+        accountBalances:
+          type: number
+          description: Sum of the balances of every checking account, to reconcile with `customerDeposits` (R42).
+          examples: [166.42]
+        fxIncome:
+          type: number
+          description: Balance of FX income, the margin earned on exchanges.
+          examples: [0.58]
+        entries:
+          type: integer
+          format: int64
+          examples: [3]
+        reconciled:
+          type: boolean
+          description: Whether `customerDeposits` equals `accountBalances`.
+          examples: [true]
     AccountSummary:
       type: object
       required: [id, accountNumber, holderName, segment, balance, currency]
