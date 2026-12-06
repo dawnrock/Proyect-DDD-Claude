@@ -1,7 +1,7 @@
 # Contract: double-entry general ledger
 
 - **Issue:** [#259](https://github.com/dawnrock/Proyect-DDD-Claude/issues/259) · **Plan:** `docs/plans/2026-12-06-fx-margin-general-ledger.md`
-- **Status:** agreed
+- **Status:** frozen at `aaaf94f`
 - **Agreed by:** backend-dev, web-dev (rounds: 1; both agreed with clarifications that did not conflict; the teammates could not message each other, so the lead merged both reviews)
 
 Builds on the frozen contracts of #6 (`deposits-withdrawals.md`), #7 (`money-transfers.md`), #224 (`internationalization.md`) and #257 (`foreign-currency-deposit.md`): `Caller`, `ForbiddenOperationException`, the web 403 page, `ErrorMessages` and the `ProblemDetail` with `code` are reused as they are. Booking the entries (events → journal entries) is internal to the back side and is not part of this contract: the web only reads the summary.
