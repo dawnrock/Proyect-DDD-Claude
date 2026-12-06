@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-06
-- **Status:** in progress (approved 2026-12-06, with the proposed answers to the open questions)
+- **Status:** done (approved 2026-12-06, with the proposed answers to the open questions)
 - **Total estimate:** ~150 min (19 tasks: T0 + 12 back + 4 web + 2 both)
 
 ## Goal
@@ -352,7 +352,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] The test is green within `./mvnw verify`.
 
-### [ ] T19 — Documentation and status (~10 min)
+### [x] T19 — Documentation and status (~10 min)
 
 - **Side:** both
 - **Layer:** docs
@@ -368,31 +368,46 @@ Note: the issue body was written before #219; commands and views are `record`s (
   3. Glossary: the terms (exchange rate, quote, margin, applied rate, expiry, converted deposit) and R33-R37 with their tests.
   4. Add the adapter to the phase-2 table, and update `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and `historial.md`.
 - **Acceptance criteria:**
-  - [ ] The documents are in English; the CI status check passes.
+  - [x] The documents are in English; the CI status check passes.
+
+### [x] T20 — Fixes from the review (~15 min)
+
+- **Side:** both (lead)
+- **Layer:** domain · tests · docs
+- **Files:** `CurrencyQuote.java`, `QuoteAmountTooSmallException.java`, `ExchangeRate.java`, `CurrencyQuoteWebController.java`, `messages*.properties`, their tests, `ForeignCurrencyDepositIntegrationTests.java`, `openapi.yaml`, `CHANGELOG.md`, contract, glossary
+- **Depends on:** T19
+- **What to do:**
+  1. A quote whose converted amount rounds to zero is rejected when issued (`QuoteAmountTooSmallException`, 422), not when accepted.
+  2. `ExchangeRate` keeps at most 12 decimals, as `numeric(24, 12)`, so a stored quote is reconstituted as issued.
+  3. End-to-end test of two simultaneous accepts of one quote (R36).
+  4. The web only catches `InvalidValueException` when building the quote command.
+- **Acceptance criteria:**
+  - [x] Tests red first and then green; the concurrency test fails when `redeem` does not mark the quote as used.
+  - [x] The minor findings are in `pendientes.md`.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] A customer can quote and pay 100 GBP into a EUR account, and the deposit uses the quoted rate even if the market moves.
-- [ ] An expired or already-redeemed quote is rejected (422) and leaves no transaction.
-- [ ] The transaction shows the original amount and the applied rate (REST and web).
-- [ ] With the provider down, the quote answers 503 (REST) or a clear message (web), and nothing else breaks.
-- [ ] No test calls the real Internet; `prod` uses Frankfurter.
+- [x] A customer can quote and pay 100 GBP into a EUR account, and the deposit uses the quoted rate even if the market moves.
+- [x] An expired or already-redeemed quote is rejected (422) and leaves no transaction.
+- [x] The transaction shows the original amount and the applied rate (REST and web).
+- [x] With the provider down, the quote answers 503 (REST) or a clear message (web), and nothing else breaks.
+- [x] No test calls the real Internet; `prod` uses Frankfurter.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR): the JDK `HttpClient` and the existing Jackson only.
-- [ ] `docs/api/openapi.yaml` reflects the API with `info.version` 2.6.0 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
-- [ ] Any new business term is in `docs/dominio/glosario.md`.
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR): the JDK `HttpClient` and the existing Jackson only.
+- [x] `docs/api/openapi.yaml` reflects the API with `info.version` 2.6.0 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
+- [x] Any new business term is in `docs/dominio/glosario.md`.
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
