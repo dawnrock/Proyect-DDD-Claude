@@ -511,4 +511,75 @@ class CheckingAccountTests {
                     .withMessage("El número de cuenta es obligatorio");
         }
     }
+
+    @Nested
+    @DisplayName("Ingreso convertido de otra divisa (R37)")
+    class ConvertedDeposit {
+
+        private static final Currency POUND = Currency.getInstance("GBP");
+        private final CurrencyConversion conversion = new CurrencyConversion(
+                new MonetaryAmount(new BigDecimal("100.00"), POUND), new BigDecimal("1.16415"),
+                MonetaryAmount.euros("116.42"));
+
+        @Test
+        @DisplayName("El saldo crece en el importe convertido y el ingreso queda aprobado")
+        void theBalanceGrowsByTheConvertedAmountAndTheDepositIsApproved() {
+            CheckingAccount cuenta = TestAccounts.anAccount().initialDeposit("500.00").open();
+
+            Transaction ingreso = cuenta.deposit(conversion);
+
+            assertThat(ingreso.isApproved()).isTrue();
+            assertThat(ingreso.type()).isEqualTo(TransactionType.DEPOSIT);
+            assertThat(ingreso.amount()).isEqualTo(MonetaryAmount.euros("116.42"));
+            assertThat(cuenta.currentBalance()).isEqualTo(MonetaryAmount.euros("616.42"));
+            assertThat(cuenta.transactions()).hasSize(2).last().isSameAs(ingreso);
+        }
+
+        @Test
+        @DisplayName("El movimiento guarda el importe original y el tipo aplicado")
+        void theTransactionKeepsTheOriginalAmountAndTheAppliedRate() {
+            CheckingAccount cuenta = TestAccounts.anAccount().initialDeposit("500.00").open();
+
+            Transaction ingreso = cuenta.deposit(conversion);
+
+            assertThat(ingreso.conversion()).contains(conversion);
+            assertThat(cuenta.transactions().get(0).conversion()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Registra el evento MoneyDeposited con el importe convertido")
+        void itRecordsAMoneyDepositedEventWithTheConvertedAmount() {
+            CheckingAccount cuenta = TestAccounts.anAccount().initialDeposit("500.00").open();
+            cuenta.pullDomainEvents();
+
+            Transaction ingreso = cuenta.deposit(conversion);
+
+            assertThat(cuenta.pullDomainEvents()).containsExactly(
+                    new MoneyDeposited(cuenta.id(), ingreso.id(), MonetaryAmount.euros("116.42"), ingreso.occurredOn()));
+        }
+
+        @Test
+        @DisplayName("Un cambio a otra divisa que la de la cuenta se rechaza y no deja ningún movimiento (R4)")
+        void aConversionIntoAnotherCurrencyThanTheAccountsIsRejected() {
+            CheckingAccount cuenta = TestAccounts.anAccount().initialDeposit("500.00").open();
+            CurrencyConversion intoDollars = new CurrencyConversion(MonetaryAmount.euros("100.00"),
+                    new BigDecimal("1.10"), new MonetaryAmount(new BigDecimal("110.00"), Currency.getInstance("USD")));
+            cuenta.pullDomainEvents();
+
+            assertThatExceptionOfType(CurrencyMismatchException.class).isThrownBy(() -> cuenta.deposit(intoDollars));
+
+            assertThat(cuenta.transactions()).hasSize(1);
+            assertThat(cuenta.currentBalance()).isEqualTo(MonetaryAmount.euros("500.00"));
+            assertThat(cuenta.pullDomainEvents()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("El cambio es obligatorio")
+        void theConversionIsRequired() {
+            CheckingAccount cuenta = TestAccounts.anAccount().initialDeposit("500.00").open();
+
+            assertThatExceptionOfType(NullPointerException.class)
+                    .isThrownBy(() -> cuenta.deposit((CurrencyConversion) null));
+        }
+    }
 }

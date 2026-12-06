@@ -1,0 +1,43 @@
+package com.dawnrock.ddd.config;
+
+import java.time.Clock;
+
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.dawnrock.ddd.application.AccountOwnershipRepository;
+import com.dawnrock.ddd.application.ForeignCurrencyDepositService;
+import com.dawnrock.ddd.application.UnitOfWork;
+import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
+import com.dawnrock.ddd.domain.model.CurrencyQuoteFactory;
+import com.dawnrock.ddd.domain.model.CurrencyQuoteRepository;
+import com.dawnrock.ddd.domain.model.DomainEventPublisher;
+import com.dawnrock.ddd.domain.model.ExchangeRateProvider;
+
+/**
+ * Construye el ingreso en otra divisa (#257), como {@link DomainConfiguration} el resto del núcleo: el dominio y la
+ * aplicación no llevan anotaciones de Spring. El proveedor de tipos de cambio y el repositorio de cotizaciones se
+ * reciben por el tipo de su puerto; el proveedor lo elige {@code app.exchange-rates.provider}.
+ */
+@Configuration
+@EnableConfigurationProperties(QuotePolicyProperties.class)
+public class ForeignCurrencyDepositConfiguration {
+
+    /** El tipo de mercado sale del proveedor elegido; el margen y la validez, de la política del banco. */
+    @Bean
+    public CurrencyQuoteFactory currencyQuoteFactory(ExchangeRateProvider provider, QuotePolicyProperties policy) {
+        return new CurrencyQuoteFactory(provider, policy.margin(), policy.quoteValidity());
+    }
+
+    /** Implementa {@code ForeignCurrencyDepositCommands}: cotizar un ingreso en otra divisa y canjear la cotización. */
+    @Bean
+    public ForeignCurrencyDepositService foreignCurrencyDepositService(CheckingAccountRepository repository,
+                                                                       AccountOwnershipRepository ownership,
+                                                                       CurrencyQuoteRepository quotes,
+                                                                       DomainEventPublisher publisher,
+                                                                       CurrencyQuoteFactory factory, Clock clock,
+                                                                       UnitOfWork unitOfWork) {
+        return new ForeignCurrencyDepositService(repository, ownership, quotes, publisher, factory, clock, unitOfWork);
+    }
+}

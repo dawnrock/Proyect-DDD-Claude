@@ -6,6 +6,7 @@ import java.util.List;
 import com.dawnrock.ddd.domain.model.AccountHolder;
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CheckingAccount;
+import com.dawnrock.ddd.domain.model.CurrencyConversion;
 import com.dawnrock.ddd.domain.model.CustomerSegment;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.TaxId;
@@ -55,10 +56,20 @@ final class CheckingAccountMapper {
     }
 
     private static Transaction toDomain(TransactionEntity entity) {
-        return Transaction.reconstitute(entity.id, entity.account.id, TransactionType.valueOf(entity.type),
-                new MonetaryAmount(entity.amount, Currency.getInstance(entity.currency)), entity.occurredOn,
-                entity.counterpart == null ? null : new AccountNumber(entity.counterpart),
-                TransactionStatus.valueOf(entity.status));
+        MonetaryAmount amount = new MonetaryAmount(entity.amount, Currency.getInstance(entity.currency));
+        return Transaction.reconstitute(entity.id, entity.account.id, TransactionType.valueOf(entity.type), amount,
+                entity.occurredOn, entity.counterpart == null ? null : new AccountNumber(entity.counterpart),
+                TransactionStatus.valueOf(entity.status), conversionOf(entity, amount));
+    }
+
+    /** El cambio de divisa de la fila, o {@code null} si no tiene (los movimientos anteriores a #257). */
+    private static CurrencyConversion conversionOf(TransactionEntity entity, MonetaryAmount converted) {
+        if (entity.originalAmount == null) {
+            return null;
+        }
+        return new CurrencyConversion(
+                new MonetaryAmount(entity.originalAmount, Currency.getInstance(entity.originalCurrency)),
+                entity.exchangeRate, converted);
     }
 
     private static TransactionEntity toEntity(Transaction transaction, int position, CheckingAccountEntity account) {
@@ -71,6 +82,10 @@ final class CheckingAccountMapper {
         entity.occurredOn = transaction.occurredOn();
         entity.counterpart = transaction.counterpart().map(AccountNumber::value).orElse(null);
         entity.status = transaction.status().name();
+        CurrencyConversion conversion = transaction.conversion().orElse(null);
+        entity.originalAmount = conversion == null ? null : conversion.original().amount();
+        entity.originalCurrency = conversion == null ? null : conversion.original().currency().getCurrencyCode();
+        entity.exchangeRate = conversion == null ? null : conversion.appliedRate();
         return entity;
     }
 }

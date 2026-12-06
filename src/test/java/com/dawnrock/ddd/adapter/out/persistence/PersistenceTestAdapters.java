@@ -5,6 +5,7 @@ import com.dawnrock.ddd.application.CustomerOwnershipRepository;
 import com.dawnrock.ddd.application.UnitOfWork;
 import com.dawnrock.ddd.domain.model.AccountNumberSequence;
 import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
+import com.dawnrock.ddd.domain.model.CurrencyQuoteRepository;
 import com.dawnrock.ddd.domain.model.CustomerRepository;
 
 /**
@@ -44,5 +45,10 @@ public final class PersistenceTestAdapters {
     /** Un repositorio de propietarios de cuentas en memoria, vacío. */
     public static AccountOwnershipRepository ownership() {
         return new InMemoryAccountOwnershipRepository();
+    }
+
+    /** Un repositorio de cotizaciones de cambio en memoria, vacío. */
+    public static CurrencyQuoteRepository quotes() {
+        return new InMemoryCurrencyQuoteRepository();
     }
 }

@@ -87,6 +87,16 @@ public class CheckingAccount {
         return deposit(Transaction.deposit(id, amount));
     }
 
+    /**
+     * Ingreso del importe convertido de otra divisa (#257, R37): mismas reglas que {@link #deposit(MonetaryAmount)}
+     * sobre el importe convertido, que debe estar en la divisa de la cuenta (R4); el movimiento guarda el cambio.
+     */
+    public Transaction deposit(CurrencyConversion conversion) {
+        Objects.requireNonNull(conversion, "El cambio de divisa es obligatorio");
+        requirePositive(conversion.converted());
+        return deposit(Transaction.convertedDeposit(id, conversion));
+    }
+
     /** Ingreso que llega por una transferencia desde {@code source}; mismas reglas que {@link #deposit}. */
     public Transaction depositFromTransfer(MonetaryAmount amount, AccountNumber source) {
         requirePositive(amount);

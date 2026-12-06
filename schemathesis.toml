@@ -52,3 +52,16 @@ expected-statuses = ["2xx", "3xx", 401, 403, 404, 409, 422, 429, "5xx"]
 include-operation-id = "transfer"
 [operations.checks.positive_data_acceptance]
 expected-statuses = ["2xx", "3xx", 401, 403, 404, 409, 422, 429, "5xx"]
+
+# Ingreso en otra divisa (#257). Cotizar: la divisa es obligatoria y el contrato no puede decir cuál es la de la cuenta
+# (422, R34), ni cuáles son códigos ISO 4217 (400, como al abrir una cuenta); con el proveedor caído responde 503 (5xx).
+# Ingresar con una cotización: una cotización inventada no existe (404), y una caducada o usada es un 422 (R35, R36).
+[[operations]]
+include-operation-id = "quoteForeignCurrencyDeposit"
+[operations.checks.positive_data_acceptance]
+expected-statuses = ["2xx", "3xx", 400, 401, 403, 404, 409, 422, 429, "5xx"]
+
+[[operations]]
+include-operation-id = "depositConvertedAmount"
+[operations.checks.positive_data_acceptance]
+expected-statuses = ["2xx", "3xx", 401, 403, 404, 409, 422, 429, "5xx"]

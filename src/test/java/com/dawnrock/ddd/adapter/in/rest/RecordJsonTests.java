@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -47,9 +48,9 @@ class RecordJsonTests {
     @DisplayName("Un movimiento sin contrapartida omite counterpartAccountNumber y uno de transferencia lo incluye")
     void aTransactionOmitsTheMissingCounterpart() {
         TransactionResponse deposit = new TransactionResponse(TRANSACTION_ID, "DEPOSIT", new BigDecimal("200.00"),
-                "EUR", WHEN, "APPROVED", null);
+                "EUR", WHEN, "APPROVED", null, null);
         TransactionResponse transfer = new TransactionResponse(TRANSACTION_ID, "WITHDRAWAL", new BigDecimal("1.00"),
-                "EUR", WHEN, "REJECTED", OTHER_IBAN);
+                "EUR", WHEN, "REJECTED", OTHER_IBAN, null);
 
         assertThat(json.writeValueAsString(deposit)).isEqualTo(
                 "{\"amount\":200.00,\"currency\":\"EUR\",\"id\":\"66666666-7777-8888-9999-000000000000\","
@@ -61,10 +62,39 @@ class RecordJsonTests {
     }
 
     @Test
+    @DisplayName("Un ingreso convertido lleva conversion con sus tres campos, en orden alfabético")
+    void aConvertedDepositCarriesItsConversion() {
+        TransactionResponse converted = new TransactionResponse(TRANSACTION_ID, "DEPOSIT", new BigDecimal("116.42"),
+                "EUR", WHEN, "APPROVED", null,
+                new ConversionResponse(new BigDecimal("100.00"), "GBP", new BigDecimal("1.16415000")));
+
+        assertThat(json.writeValueAsString(converted)).isEqualTo(
+                "{\"amount\":116.42,\"conversion\":{\"appliedRate\":1.16415000,\"originalAmount\":100.00,"
+                        + "\"originalCurrency\":\"GBP\"},\"currency\":\"EUR\","
+                        + "\"id\":\"66666666-7777-8888-9999-000000000000\",\"occurredOn\":\"2026-11-28T10:15:30Z\","
+                        + "\"status\":\"APPROVED\",\"type\":\"DEPOSIT\"}");
+    }
+
+    @Test
+    @DisplayName("Una cotización se escribe con sus doce campos en el orden del contrato")
+    void aQuoteKeepsItsJsonInTheOrderOfTheContract() {
+        CurrencyQuoteResponse quote = new CurrencyQuoteResponse(ID, TRANSACTION_ID, new BigDecimal("100.00"), "GBP",
+                new BigDecimal("116.42"), "EUR", new BigDecimal("1.17"), new BigDecimal("0.005"),
+                new BigDecimal("1.16415000"), LocalDate.of(2026, 12, 4), WHEN, WHEN.plusSeconds(30));
+
+        assertThat(json.writeValueAsString(quote)).isEqualTo(
+                "{\"id\":\"11111111-2222-3333-4444-555555555555\",\"accountId\":\"66666666-7777-8888-9999-000000000000\","
+                        + "\"originalAmount\":100.00,\"originalCurrency\":\"GBP\",\"convertedAmount\":116.42,"
+                        + "\"accountCurrency\":\"EUR\",\"marketRate\":1.17,\"margin\":0.005,"
+                        + "\"appliedRate\":1.16415000,\"rateDate\":\"2026-12-04\","
+                        + "\"quotedAt\":\"2026-11-28T10:15:30Z\",\"expiresAt\":\"2026-11-28T10:16:00Z\"}");
+    }
+
+    @Test
     @DisplayName("El detalle de una cuenta lleva sus movimientos como lista, también vacía")
     void accountDetailsKeepTheirJson() {
         TransactionResponse deposit = new TransactionResponse(TRANSACTION_ID, "DEPOSIT", new BigDecimal("200.00"),
-                "EUR", WHEN, "APPROVED", null);
+                "EUR", WHEN, "APPROVED", null, null);
         AccountDetailsResponse details = new AccountDetailsResponse(ID, IBAN, "Ada Lovelace", "12345678Z",
                 "ada@example.com", "RETAIL", new BigDecimal("1200.00"), "EUR", List.of(deposit));
         AccountDetailsResponse empty = new AccountDetailsResponse(ID, IBAN, "Ada Lovelace", "12345678Z", "", "RETAIL",

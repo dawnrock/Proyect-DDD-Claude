@@ -93,7 +93,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
-### [ ] T1 — `ExchangeRate` value object (~5 min)
+### [x] T1 — `ExchangeRate` value object (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -103,9 +103,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. `record ExchangeRate(Currency from, Currency to, BigDecimal rate, LocalDate date)` with validation (R33: rate > 0, different currencies).
   2. `convert(MonetaryAmount)`: requires `from` (`CurrencyMismatchException` otherwise) and rounds to `to`'s digits.
 - **Acceptance criteria:**
-  - [ ] Tests for a non-positive rate, equal currencies, conversion with rounding (GBP → EUR, USD → EUR) and conversion of an amount in another currency.
+  - [x] Tests for a non-positive rate, equal currencies, conversion with rounding (GBP → EUR, USD → EUR) and conversion of an amount in another currency.
 
-### [ ] T2 — `CurrencyQuote` and its errors (~10 min)
+### [x] T2 — `CurrencyQuote` and its errors (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -119,9 +119,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - Already redeemed → `QuoteAlreadyRedeemedException` (R36).
   3. Exceptions with `error.*` codes.
 - **Acceptance criteria:**
-  - [ ] Tests: applied rate with the margin (R34), converted amount, expiry exactly at `expiresAt`, double redemption, and another account.
+  - [x] Tests: applied rate with the margin (R34), converted amount, expiry exactly at `expiresAt`, double redemption, and another account.
 
-### [ ] T3 — Converted deposit in the account (~10 min)
+### [x] T3 — Converted deposit in the account (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -133,10 +133,10 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - Same rules as `deposit` (R4 on the converted amount).
      - Records `MoneyDeposited` and reviews the segment as usual.
 - **Acceptance criteria:**
-  - [ ] Tests: the balance grows by the converted amount, the transaction keeps the original amount and rate (R37), and a conversion into another currency is rejected (R4).
-  - [ ] `DomainIsolationTests` stays green.
+  - [x] Tests: the balance grows by the converted amount, the transaction keeps the original amount and rate (R37), and a conversion into another currency is rejected (R4).
+  - [x] `DomainIsolationTests` stays green.
 
-### [ ] T4 — Ports and `CurrencyQuoteFactory` (~10 min)
+### [x] T4 — Ports and `CurrencyQuoteFactory` (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -150,9 +150,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - An unknown pair → the same exception.
      - Uses the margin and validity received in its constructor.
 - **Acceptance criteria:**
-  - [ ] Tests with a stub of the port: quote issued, same currency, unknown pair, provider unavailable propagated.
+  - [x] Tests with a stub of the port: quote issued, same currency, unknown pair, provider unavailable propagated.
 
-### [ ] T5 — Use case: quote (~10 min)
+### [x] T5 — Use case: quote (~10 min)
 
 - **Side:** back
 - **Layer:** application
@@ -162,9 +162,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. `quote(...)` loads the account with `AccountAccess` (ownership, ADR 0008), asks the factory and saves the quote in a unit of work.
   2. Maps it to `CurrencyQuoteSummary`.
 - **Acceptance criteria:**
-  - [ ] Tests: the owner gets a quote, someone else's account → `AccountNotFoundException`, the quote is saved.
+  - [x] Tests: the owner gets a quote, someone else's account → `AccountNotFoundException`, the quote is saved.
 
-### [ ] T6 — Use case: converted deposit (~10 min)
+### [x] T6 — Use case: converted deposit (~10 min)
 
 - **Side:** back
 - **Layer:** application
@@ -177,14 +177,14 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - `redeem` with the `Clock`, `account.deposit(conversion)`, save both.
   2. `AccountViews.toTransaction` fills `conversion`.
 - **Acceptance criteria:**
-  - [ ] Tests:
+  - [x] Tests:
     - Deposit within the validity.
     - Expired after advancing the clock.
     - Double redemption.
     - Another account's quote.
     - Nothing is saved when it fails.
 
-### [ ] T7 — Fake provider (~5 min)
+### [x] T7 — Fake provider (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -194,10 +194,10 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. Fixed table (USD, GBP, CHF → EUR, with the date of the table), `@ConditionalOnProperty(app.exchange-rates.provider=fake, matchIfMissing = true)`.
   2. Register `.adapter("exchangerate", "..adapter.out.exchangerate..")` in ArchUnit.
 - **Acceptance criteria:**
-  - [ ] Test of the table and of an unknown pair (empty).
-  - [ ] ArchUnit is green, and it goes red if the adapter imports `adapter.in` (check by breaking it).
+  - [x] Test of the table and of an unknown pair (empty).
+  - [x] ArchUnit is green, and it goes red if the adapter imports `adapter.in` (check by breaking it).
 
-### [ ] T8 — Frankfurter provider (~10 min)
+### [x] T8 — Frankfurter provider (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -211,9 +211,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - Timeout, I/O or 5xx → `ExchangeRateUnavailableException`.
   4. Check the current base URL and response shape in the Frankfurter docs when implementing (the ADR records it).
 - **Acceptance criteria:**
-  - [ ] Tests against a local `com.sun.net.httpserver.HttpServer`: rate read, pair unknown, 500 and timeout. No test calls the real Internet.
+  - [x] Tests against a local `com.sun.net.httpserver.HttpServer`: rate read, pair unknown, 500 and timeout. No test calls the real Internet.
 
-### [ ] T9 — Quote persistence (~10 min)
+### [x] T9 — Quote persistence (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -227,9 +227,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - `quoted_at`, `expires_at`, `redeemed`.
   2. Adapter with `reconstitute`.
 - **Acceptance criteria:**
-  - [ ] The repository contract passes on H2; Flyway migrates from V3 without errors.
+  - [x] The repository contract passes on H2; Flyway migrates from V3 without errors.
 
-### [ ] T10 — Conversion in the stored transaction (~5 min)
+### [x] T10 — Conversion in the stored transaction (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -239,9 +239,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. Nullable columns `original_amount`, `original_currency`, `exchange_rate` on `account_transaction`.
   2. Map the conversion both ways.
 - **Acceptance criteria:**
-  - [ ] Round-trip test of an account with a converted deposit; old transactions without conversion still load.
+  - [x] Round-trip test of an account with a converted deposit; old transactions without conversion still load.
 
-### [ ] T11 — Wiring and properties (~5 min)
+### [x] T11 — Wiring and properties (~5 min)
 
 - **Side:** back
 - **Layer:** config
@@ -253,9 +253,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - `app.exchange-rates.provider=fake` (`frankfurter` in `prod`).
      - `margin=0.005`, `quote-validity=30s`, `base-url`, `timeout=5s`.
 - **Acceptance criteria:**
-  - [ ] The context starts with each provider (`@SpringBootTest` with the property); `GET /actuator/health` is `UP`.
+  - [x] The context starts with each provider (`@SpringBootTest` with the property); `GET /actuator/health` is `UP`.
 
-### [ ] T12 — REST: quotes (~10 min)
+### [x] T12 — REST: quotes (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in
@@ -268,9 +268,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - `ExchangeRateUnavailable` → 503.
   3. Error codes in the four languages.
 - **Acceptance criteria:**
-  - [ ] WebMvc tests for the 201, 400, 404, 422 and 503 responses with a stub of the input port (no full context, `AdapterTestIsolationTests`).
+  - [x] WebMvc tests for the 201, 400, 404, 422 and 503 responses with a stub of the input port (no full context, `AdapterTestIsolationTests`).
 
-### [ ] T13 — REST: converted deposit (~5 min)
+### [x] T13 — REST: converted deposit (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.in
@@ -280,9 +280,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. `POST /api/accounts/{id}/converted-deposits` → 201 with `conversion`.
   2. `TransactionResponse` gains the optional `conversion` (additive; absent in the rest).
 - **Acceptance criteria:**
-  - [ ] WebMvc tests for the 201 (with `conversion`), 404 (unknown quote) and 422 (expired) responses.
+  - [x] WebMvc tests for the 201 (with `conversion`), 404 (unknown quote) and 422 (expired) responses.
 
-### [ ] T14 — OpenAPI 2.6.0 (~10 min)
+### [x] T14 — OpenAPI 2.6.0 (~10 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -293,8 +293,8 @@ Note: the issue body was written before #219; commands and views are `record`s (
   2. Add the 503 response, examples (#110) and the style guide (#109).
   3. Bump `info.version` to 2.6.0 (minor, ADR 0014).
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors.
-  - [ ] `node scripts/contract-test.mjs` passes (fake provider).
+  - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors.
+  - [x] `node scripts/contract-test.mjs` passes (fake provider).
 
 ### [ ] T15 — Web: currency selector and quote panel (~10 min)
 

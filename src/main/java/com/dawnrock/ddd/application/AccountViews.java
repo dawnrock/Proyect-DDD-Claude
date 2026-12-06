@@ -2,10 +2,11 @@ package com.dawnrock.ddd.application;
 
 import java.math.BigDecimal;
 import java.util.Currency;
-import java.util.Optional;
 
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CheckingAccount;
+import com.dawnrock.ddd.domain.model.CurrencyConversion;
+import com.dawnrock.ddd.domain.model.CurrencyQuote;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.Transaction;
 
@@ -40,7 +41,21 @@ final class AccountViews {
     static TransactionSummary toTransaction(Transaction transaction) {
         return new TransactionSummary(transaction.id(), transaction.type().name(), transaction.amount().amount(),
                 transaction.amount().currency().getCurrencyCode(), transaction.occurredOn(),
-                transaction.status().name(), transaction.counterpart().map(AccountNumber::value), Optional.empty());
+                transaction.status().name(), transaction.counterpart().map(AccountNumber::value),
+                transaction.conversion().map(AccountViews::toConversion));
+    }
+
+    private static ConversionSummary toConversion(CurrencyConversion conversion) {
+        return new ConversionSummary(conversion.original().amount(),
+                conversion.original().currency().getCurrencyCode(), conversion.appliedRate());
+    }
+
+    /** La cotización de un cambio de divisa; la divisa de la cuenta es la de su importe convertido. */
+    static CurrencyQuoteSummary toQuote(CurrencyQuote quote) {
+        return new CurrencyQuoteSummary(quote.id(), quote.accountId(), quote.originalAmount().amount(),
+                quote.originalAmount().currency().getCurrencyCode(), quote.convertedAmount().amount(),
+                quote.convertedAmount().currency().getCurrencyCode(), quote.marketRate().rate(), quote.margin(),
+                quote.appliedRate(), quote.marketRate().date(), quote.quotedAt(), quote.expiresAt());
     }
 
     /** La transferencia vista desde el origen: el movimiento de retirada da importe, fecha y estado. */
