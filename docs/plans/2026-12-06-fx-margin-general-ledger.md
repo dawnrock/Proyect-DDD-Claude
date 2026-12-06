@@ -134,7 +134,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   - [x] Tests: a redemption records one event with the right figures; a rejected one (expired, redeemed, another account) records none.
   - [x] The outbox JSON round trip of the event passes.
 
-### [ ] T3 — Publish the quote's event with the deposit (~10 min)
+### [x] T3 — Publish the quote's event with the deposit (~10 min)
 
 - **Side:** back
 - **Layer:** application
@@ -144,7 +144,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. `AccountChanges.collect(List<DomainEvent>)` adds a batch to publish at the end of the unit, in order.
   2. `deposit` collects `quote.pullDomainEvents()` after saving the quote: `CurrencyExchanged` then `MoneyDeposited`.
 - **Acceptance criteria:**
-  - [ ] Test: a converted deposit publishes `CurrencyExchanged` and `MoneyDeposited`; a failed one publishes nothing.
+  - [x] Test: a converted deposit publishes `CurrencyExchanged` and `MoneyDeposited`; a failed one publishes nothing.
 
 ### [ ] T4 — Chart of accounts, journal line and journal entry (~10 min)
 

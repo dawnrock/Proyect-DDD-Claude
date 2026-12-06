@@ -64,6 +64,7 @@ public class ForeignCurrencyDepositService implements ForeignCurrencyDepositComm
             CurrencyConversion conversion = quote.redeem(account.id(), clock.instant());
             Transaction transaction = account.deposit(conversion);
             quotes.save(quote);
+            changes.collect(quote.pullDomainEvents());
             changes.save(account);
             return AccountViews.toTransaction(transaction);
         });

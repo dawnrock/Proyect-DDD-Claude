@@ -27,12 +27,17 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.dawnrock.ddd.adapter.out.persistence.PersistenceTestAdapters;
+import com.dawnrock.ddd.domain.model.CheckingAccountOpened;
 import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
+import com.dawnrock.ddd.domain.model.CurrencyExchanged;
 import com.dawnrock.ddd.domain.model.CurrencyQuoteRepository;
+import com.dawnrock.ddd.domain.model.CustomerSegmentChanged;
+import com.dawnrock.ddd.domain.model.DomainEvent;
 import com.dawnrock.ddd.domain.model.DomainEventPublisher;
 import com.dawnrock.ddd.domain.model.ExchangeRate;
 import com.dawnrock.ddd.domain.model.ExchangeRateProvider;
 import com.dawnrock.ddd.domain.model.ExchangeRateUnavailableException;
+import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.MoneyDeposited;
 import com.dawnrock.ddd.domain.model.QuoteAlreadyRedeemedException;
 import com.dawnrock.ddd.domain.model.QuoteExpiredException;
@@ -240,6 +245,37 @@ class ForeignCurrencyDepositServiceTests {
                     .map(MoneyDeposited.class::cast)
                     .extracting(event -> event.amount().amount())
                     .contains(new BigDecimal("116.42"));
+        }
+
+        @Test
+        @DisplayName("Un ingreso convertido publica CurrencyExchanged y después MoneyDeposited, con las cifras del cambio")
+        void aConvertedDepositPublishesCurrencyExchangedThenMoneyDeposited() {
+            accept();
+
+            List<DomainEvent> published = publishedBatches(publisher).stream().flatMap(List::stream).toList();
+            assertThat(published).filteredOn(event -> !(event instanceof CheckingAccountOpened)
+                    && !(event instanceof CustomerSegmentChanged))
+                    .extracting(event -> event.getClass().getSimpleName())
+                    .endsWith("CurrencyExchanged", "MoneyDeposited");
+            assertThat(published).filteredOn(CurrencyExchanged.class::isInstance)
+                    .map(CurrencyExchanged.class::cast)
+                    .singleElement()
+                    .satisfies(event -> {
+                        assertThat(event.quoteId()).isEqualTo(quote.id());
+                        assertThat(event.marginEarned()).isEqualTo(MonetaryAmount.euros("0.58"));
+                        assertThat(event.converted()).isEqualTo(MonetaryAmount.euros("116.42"));
+                    });
+        }
+
+        @Test
+        @DisplayName("Un ingreso que falla no publica ningún evento del cambio")
+        void aFailedDepositPublishesNoExchangeEvent() {
+            clock.advance(Duration.ofSeconds(30));
+            clearInvocations(publisher);
+
+            assertThatExceptionOfType(QuoteExpiredException.class).isThrownBy(this::accept);
+
+            assertThat(publishedBatches(publisher)).isEmpty();
         }
 
         @Test
