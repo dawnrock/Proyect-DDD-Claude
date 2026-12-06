@@ -49,17 +49,17 @@ Building blocks: none from the domain; it is an inbound web adapter (`adapter.in
   - [x] It also passes with `-Duser.timezone=America/New_York` (no test depends on the machine's zone).
   - [x] `grep -rn systemDefault src` finds nothing.
 
-### [ ] T2 — The display zone comes from the configuration (~10 min)
+### [x] T2 — The display zone comes from the configuration (~10 min)
 
 - **Layer:** config
 - **Files:** `src/main/resources/application.properties`, `src/test/java/com/dawnrock/ddd/adapter/in/web/WebFormatZoneConfigTests.java` (new)
 - **Depends on:** T1
 - **What to do:**
-  1. Test first: an `ApplicationContextRunner` with `WebFormat`, `ErrorMessages` and a `MessageSource` bean (same basename as `WebFormatTests`). With `app.display-time-zone=Atlantic/Canary`, `2026-01-15T09:00:00Z` → `15/01/2026 09:00`; without the property → `10:00` (`Europe/Madrid` default). An invalid zone (`Mars/Olympus`) makes the context fail to start.
+  1. Test first: an `ApplicationContextRunner` with `WebFormat`, `ErrorMessages` and a `MessageSource` bean (same basename as `WebFormatTests`). With `app.display-time-zone=America/New_York`, `2026-01-15T09:00:00Z` → `15/01/2026 04:00` (a zone that differs from UTC, so the test cannot pass by chance); without the property → `10:00` (`Europe/Madrid` default). An invalid zone (`Mars/Olympus`) makes the context fail to start.
   2. Add to `application.properties`, with a Spanish comment like the others: `app.display-time-zone=${APP_DISPLAY_TIME_ZONE:Europe/Madrid}` (#238: zone in which the web shows dates; domain and API stay in UTC).
 - **Acceptance criteria:**
-  - [ ] `./mvnw test -Dtest=WebFormatZoneConfigTests` passes (configured zone, default zone, invalid zone fails at startup).
-  - [ ] `./mvnw verify` is green (the web slice tests that `@Import(WebFormat.class)` still start: the `@Value` default covers them).
+  - [x] `./mvnw test -Dtest=WebFormatZoneConfigTests` passes (configured zone, default zone, invalid zone fails at startup).
+  - [x] `./mvnw verify` is green (the web slice tests that `@Import(WebFormat.class)` still start: the `@Value` default covers them).
 
 ### [ ] T3 — Documentation and project status (~5 min)
 
