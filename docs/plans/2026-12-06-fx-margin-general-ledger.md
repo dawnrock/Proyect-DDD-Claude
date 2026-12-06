@@ -256,7 +256,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
 
-### [ ] T13 — Web controller (~10 min)
+### [x] T13 — Web controller (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -265,7 +265,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. `GET /bank/general-ledger` against a stub of `GeneralLedgerQueries`; `/bank/**` `hasRole("ADMIN")`; htmx navigation like the other screens.
 - **Acceptance criteria:**
-  - [ ] Tests: administrator 200 with the model; customer 403 page; anonymous redirected to login.
+  - [x] Tests: administrator 200 with the model; customer 403 page; anonymous redirected to login.
 
 ### [ ] T14 — Screen and texts (~10 min)
 
