@@ -172,7 +172,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Tests: a 50 € deposit debits cash and credits customer deposits; a withdrawal the reverse; the exchange of the goal gives 117.00 debit / 116.42 + 0.58 credit and keeps 100 GBP on the position line; a zero margin gives two lines.
 
-### [ ] T6 — General ledger report (~10 min)
+### [x] T6 — General ledger report (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -181,7 +181,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. `GeneralLedgerReport.of(Collection<JournalEntry>)`: the balance of each ledger account (debit-normal for assets, credit-normal for liabilities and income), per currency (EUR: in and out; foreign: received, market value, margin, number of exchanges) and the ledger total (debits, credits, entries).
 - **Acceptance criteria:**
-  - [ ] Tests: deposits, a withdrawal, two GBP and one USD exchange give three rows, debits = credits, cash and customer deposits with the right balances; no entries give an empty report with zero totals.
+  - [x] Tests: deposits, a withdrawal, two GBP and one USD exchange give three rows, debits = credits, cash and customer deposits with the right balances; no entries give an empty report with zero totals.
 
 ### [ ] T7 — Persistence of journal entries (~10 min)
 
