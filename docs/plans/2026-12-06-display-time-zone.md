@@ -61,7 +61,7 @@ Building blocks: none from the domain; it is an inbound web adapter (`adapter.in
   - [x] `./mvnw test -Dtest=WebFormatZoneConfigTests` passes (configured zone, default zone, invalid zone fails at startup).
   - [x] `./mvnw verify` is green (the web slice tests that `@Import(WebFormat.class)` still start: the `@Value` default covers them).
 
-### [ ] T3 — Documentation and project status (~5 min)
+### [x] T3 — Documentation and project status (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/estado-del-proyecto.md`, `docs/ia/pendientes.md`, `docs/ia/decisiones.md`, `docs/ia/historial.md`, `docs/deploy/render.md`
@@ -72,7 +72,7 @@ Building blocks: none from the domain; it is an inbound web adapter (`adapter.in
   3. `render.md`: mention the optional `APP_DISPLAY_TIME_ZONE` variable (not needed for Madrid).
   4. `estado-del-proyecto.md` and a row in `historial.md` with the PR.
 - **Acceptance criteria:**
-  - [ ] The CI status-file check passes; the new text is in English.
+  - [x] The CI status-file check passes; the new text is in English.
 
 ## Global acceptance criteria
 

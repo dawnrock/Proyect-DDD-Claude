@@ -151,6 +151,7 @@
     - Amounts: `1.000,00 €` in es, ca and eu, and `€1,000.00` in en.
     - Dates: `dd/MM/yyyy HH:mm` in es, ca and en, and `yyyy/MM/dd HH:mm` in eu.
     - Templates format dates with `@fmt.dateTime`, never with `#temporals` and a fixed pattern.
+    - Time zone (#238): dates are shown in `app.display-time-zone` (`APP_DISPLAY_TIME_ZONE`, `Europe/Madrid` by default, with daylight saving time), never in the server's zone. The JVM zone is not changed; the domain, the database and the API stay in UTC (`Instant`, ISO-8601).
   - **Apostrophes:** a text with `{n}` doubles them; a text without `{n}` must not. This holds even for a call that passes arguments, because Spring then applies `MessageFormat` (`MessageBundlesTests`, `ErrorCatalogueTests`).
   - **Basque word order:** texts with data are whole sentences, and no suffix is glued to a value. Write `Diru-sarrera onartu da: {0}`, not `{0}ko`.
   - **A new key** needs its text in all four bundles. `MessageBundlesTests` fails otherwise.

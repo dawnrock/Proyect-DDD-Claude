@@ -15,6 +15,7 @@ Render runs Java only through Docker, so the repository has a [`Dockerfile`](../
 | API token secret | you, in Render (`APP_JWT_SECRET`, `Hexagonal` only) | A random value of at least 32 bytes (#122, ADR 0015) |
 | Sign in with Auth0 | you, in Auth0 and in Render (`APP_AUTH_AUTH0_*`, `Hexagonal` only) | **Required with `prod`** since #199 (realistic mode: only Auth0, all five variables); optional without `prod`: the «Entrar con Auth0» button (#196, ADR 0024) and, with the audience, Auth0 tokens on the API and in Swagger UI (#197) |
 | Security alerts | you, in Render (`APP_ALERTS_TELEGRAM_*`, `Hexagonal` only) | Optional: a burst of security events alerts on Telegram, with the same bot and chat as CI (#232, ADR 0031); without them, events are only logged |
+| Time zone of the web | you, in Render (`APP_DISPLAY_TIME_ZONE`, `Hexagonal` only) | Optional: the zone in which the web shows dates (#238); `Europe/Madrid` by default, so it is not needed for Madrid |
 
 **Live services** (given by the user, 2026-11-17): `Hexagonal` at <https://proyect-ddd-claude.onrender.com> (also in the `servers` of `docs/api/openapi.yaml`) and `Monolithic` at <https://mon-e-bank-monolithic.onrender.com>. On the free plan they sleep when idle, so the first request may take about a minute. The image also serves the API documentation: Swagger UI at `/api-docs` over the contract at `/openapi.yaml` (#111; the `Dockerfile` copies `docs/api/openapi.yaml` into the build).
 
