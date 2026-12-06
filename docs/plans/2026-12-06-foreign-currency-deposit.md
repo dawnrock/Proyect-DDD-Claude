@@ -105,7 +105,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] Tests for a non-positive rate, equal currencies, conversion with rounding (GBP → EUR, USD → EUR) and conversion of an amount in another currency.
 
-### [ ] T2 — `CurrencyQuote` and its errors (~10 min)
+### [x] T2 — `CurrencyQuote` and its errors (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -119,7 +119,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - Already redeemed → `QuoteAlreadyRedeemedException` (R36).
   3. Exceptions with `error.*` codes.
 - **Acceptance criteria:**
-  - [ ] Tests: applied rate with the margin (R34), converted amount, expiry exactly at `expiresAt`, double redemption, and another account.
+  - [x] Tests: applied rate with the margin (R34), converted amount, expiry exactly at `expiresAt`, double redemption, and another account.
 
 ### [ ] T3 — Converted deposit in the account (~10 min)
 
