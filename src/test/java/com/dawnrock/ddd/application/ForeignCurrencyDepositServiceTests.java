@@ -1,16 +1,20 @@
 package com.dawnrock.ddd.application;
 
 import static com.dawnrock.ddd.application.ServiceTestSupport.ADMIN;
+import static com.dawnrock.ddd.application.ServiceTestSupport.highNetWorthOpening;
+import static com.dawnrock.ddd.application.ServiceTestSupport.publishedBatches;
 import static com.dawnrock.ddd.application.ServiceTestSupport.retailOpening;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +33,9 @@ import com.dawnrock.ddd.domain.model.DomainEventPublisher;
 import com.dawnrock.ddd.domain.model.ExchangeRate;
 import com.dawnrock.ddd.domain.model.ExchangeRateProvider;
 import com.dawnrock.ddd.domain.model.ExchangeRateUnavailableException;
+import com.dawnrock.ddd.domain.model.MoneyDeposited;
+import com.dawnrock.ddd.domain.model.QuoteAlreadyRedeemedException;
+import com.dawnrock.ddd.domain.model.QuoteExpiredException;
 import com.dawnrock.ddd.domain.model.UnsupportedCurrencyPairException;
 import com.dawnrock.ddd.support.ApplicationServicesFixture;
 import com.dawnrock.ddd.support.MutableClock;
@@ -173,6 +180,140 @@ class ForeignCurrencyDepositServiceTests {
                     .isThrownBy(() -> foreign.quote(ADA, hundredPounds(adaAccount)));
 
             verify(quotes, never()).save(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("Ingresar con una cotización")
+    class Deposit {
+
+        private CurrencyQuoteSummary quote;
+
+        @BeforeEach
+        void quoteHundredPounds() {
+            quote = foreign.quote(ADA, hundredPounds(adaAccount));
+        }
+
+        private TransactionSummary accept() {
+            return foreign.deposit(ADA, new ConvertedDepositCommand(adaAccount, quote.id()));
+        }
+
+        @Test
+        @DisplayName("Dentro de la validez ingresa el importe convertido y el movimiento lleva el cambio (R37)")
+        void withinTheValidityItDepositsTheConvertedAmountAndTheTransactionCarriesTheConversion() {
+            clock.advance(Duration.ofSeconds(29));
+
+            TransactionSummary transaction = accept();
+
+            assertThat(transaction.type()).isEqualTo("DEPOSIT");
+            assertThat(transaction.status()).isEqualTo("APPROVED");
+            assertThat(transaction.amount()).isEqualByComparingTo("116.42");
+            assertThat(transaction.currency()).isEqualTo("EUR");
+            assertThat(transaction.conversion()).hasValueSatisfying(conversion -> {
+                assertThat(conversion.originalAmount()).isEqualByComparingTo("100.00");
+                assertThat(conversion.originalCurrency()).isEqualTo("GBP");
+                assertThat(conversion.appliedRate()).isEqualByComparingTo("1.16415");
+            });
+            assertThat(queries.findAccount(ADMIN, adaAccount).balance()).isEqualByComparingTo("216.42");
+        }
+
+        @Test
+        @DisplayName("El detalle de la cuenta muestra el cambio del ingreso convertido y no el de los demás")
+        void theAccountDetailsShowTheConversionOfTheConvertedDepositOnly() {
+            accept();
+
+            List<TransactionSummary> transactions = queries.findAccount(ADA, adaAccount).transactions();
+            assertThat(transactions).hasSize(2);
+            assertThat(transactions.get(0).conversion()).isEmpty();
+            assertThat(transactions.get(1).conversion()).hasValueSatisfying(
+                    conversion -> assertThat(conversion.originalCurrency()).isEqualTo("GBP"));
+        }
+
+        @Test
+        @DisplayName("La cotización queda usada y el ingreso publica su evento MoneyDeposited")
+        void theQuoteIsMarkedUsedAndTheDepositPublishesItsEvent() {
+            accept();
+
+            assertThat(quotes.findById(quote.id()).orElseThrow().isRedeemed()).isTrue();
+            assertThat(publishedBatches(publisher).stream().flatMap(List::stream))
+                    .filteredOn(MoneyDeposited.class::isInstance)
+                    .map(MoneyDeposited.class::cast)
+                    .extracting(event -> event.amount().amount())
+                    .contains(new BigDecimal("116.42"));
+        }
+
+        @Test
+        @DisplayName("Con una cotización caducada lanza QuoteExpiredException y no cambia nada (R35)")
+        void anExpiredQuoteThrowsQuoteExpiredExceptionAndChangesNothing() {
+            clock.advance(Duration.ofSeconds(30));
+            clearInvocations(accounts, quotes);
+
+            assertThatExceptionOfType(QuoteExpiredException.class).isThrownBy(this::accept);
+
+            assertThat(queries.findAccount(ADMIN, adaAccount).balance()).isEqualByComparingTo("100.00");
+            assertThat(queries.findAccount(ADMIN, adaAccount).transactions()).hasSize(1);
+            assertThat(quotes.findById(quote.id()).orElseThrow().isRedeemed()).isFalse();
+            verify(accounts, never()).save(any());
+            verify(quotes, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Una cotización solo se usa una vez: la segunda lanza QuoteAlreadyRedeemedException (R36)")
+        void aQuoteIsUsedOnlyOnceTheSecondThrowsQuoteAlreadyRedeemedException() {
+            accept();
+
+            assertThatExceptionOfType(QuoteAlreadyRedeemedException.class).isThrownBy(this::accept);
+
+            AccountDetails details = queries.findAccount(ADMIN, adaAccount);
+            assertThat(details.balance()).isEqualByComparingTo("216.42");
+            assertThat(details.transactions()).hasSize(2);
+        }
+
+        @Test
+        @DisplayName("La cotización de otra cuenta es inexistente y no cambia ninguna de las dos")
+        void anotherAccountsQuoteIsNotFoundAndChangesNeitherAccount() {
+            UUID otherAccount = opening.openAccount(ADMIN, highNetWorthOpening().build()).id();
+
+            assertThatExceptionOfType(CurrencyQuoteNotFoundException.class)
+                    .isThrownBy(() -> foreign.deposit(GRACE, new ConvertedDepositCommand(otherAccount, quote.id())))
+                    .satisfies(error -> assertThat(error.messageCode()).isEqualTo("error.currency-quote.not-found"));
+
+            assertThat(queries.findAccount(ADMIN, otherAccount).balance()).isEqualByComparingTo("100.00");
+            assertThat(queries.findAccount(ADMIN, adaAccount).balance()).isEqualByComparingTo("100.00");
+            assertThat(quotes.findById(quote.id()).orElseThrow().isRedeemed()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Una cotización desconocida lanza CurrencyQuoteNotFoundException")
+        void anUnknownQuoteThrowsCurrencyQuoteNotFoundException() {
+            UUID unknown = UUID.randomUUID();
+
+            assertThatExceptionOfType(CurrencyQuoteNotFoundException.class)
+                    .isThrownBy(() -> foreign.deposit(ADA, new ConvertedDepositCommand(adaAccount, unknown)))
+                    .withMessageContaining(unknown.toString());
+        }
+
+        @Test
+        @DisplayName("Quien no es el titular de la cuenta recibe AccountNotFoundException y la cotización sigue sin usar")
+        void someoneWhoDoesNotOwnTheAccountGetsAccountNotFoundException() {
+            assertThatExceptionOfType(AccountNotFoundException.class)
+                    .isThrownBy(() -> foreign.deposit(GRACE, new ConvertedDepositCommand(adaAccount, quote.id())));
+
+            assertThat(quotes.findById(quote.id()).orElseThrow().isRedeemed()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Una cuenta desconocida lanza AccountNotFoundException")
+        void anUnknownAccountThrowsAccountNotFoundException() {
+            assertThatExceptionOfType(AccountNotFoundException.class)
+                    .isThrownBy(() -> foreign.deposit(ADMIN, new ConvertedDepositCommand(UUID.randomUUID(), quote.id())));
+        }
+
+        @Test
+        @DisplayName("Un administrador también puede canjear la cotización de cualquier cuenta")
+        void anAdministratorCanAlsoRedeemAnyAccountsQuote() {
+            assertThat(foreign.deposit(ADMIN, new ConvertedDepositCommand(adaAccount, quote.id())).conversion())
+                    .isPresent();
         }
     }
 

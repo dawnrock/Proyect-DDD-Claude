@@ -4,10 +4,12 @@ import java.time.Clock;
 
 import com.dawnrock.ddd.domain.model.CheckingAccount;
 import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
+import com.dawnrock.ddd.domain.model.CurrencyConversion;
 import com.dawnrock.ddd.domain.model.CurrencyQuote;
 import com.dawnrock.ddd.domain.model.CurrencyQuoteFactory;
 import com.dawnrock.ddd.domain.model.CurrencyQuoteRepository;
 import com.dawnrock.ddd.domain.model.DomainEventPublisher;
+import com.dawnrock.ddd.domain.model.Transaction;
 
 /**
  * Casos de uso del ingreso en otra divisa (#257): cotizar y canjear la cotización. Las reglas de negocio (R33 a R37)
@@ -28,6 +30,7 @@ public class ForeignCurrencyDepositService implements ForeignCurrencyDepositComm
     private final CurrencyQuoteFactory factory;
     private final Clock clock;
     private final UnitOfWork unitOfWork;
+    private final AccountUnitOfWork accountUnit;
     private final AccountAccess access;
 
     /** Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}. */
@@ -38,6 +41,7 @@ public class ForeignCurrencyDepositService implements ForeignCurrencyDepositComm
         this.factory = factory;
         this.clock = clock;
         this.unitOfWork = unitOfWork;
+        this.accountUnit = new AccountUnitOfWork(unitOfWork, accounts, publisher);
         this.access = new AccountAccess(accounts, ownership);
     }
 
@@ -52,6 +56,16 @@ public class ForeignCurrencyDepositService implements ForeignCurrencyDepositComm
 
     @Override
     public TransactionSummary deposit(Caller caller, ConvertedDepositCommand command) {
-        throw new UnsupportedOperationException("pendiente: T6");
+        return accountUnit.execute(changes -> {
+            CheckingAccount account = access.loadFor(caller, command.accountId());
+            CurrencyQuote quote = quotes.findById(command.quoteId())
+                    .filter(found -> found.accountId().equals(account.id()))
+                    .orElseThrow(() -> new CurrencyQuoteNotFoundException(command.quoteId()));
+            CurrencyConversion conversion = quote.redeem(account.id(), clock.instant());
+            Transaction transaction = account.deposit(conversion);
+            quotes.save(quote);
+            changes.save(account);
+            return AccountViews.toTransaction(transaction);
+        });
     }
 }

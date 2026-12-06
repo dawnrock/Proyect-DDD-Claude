@@ -2,10 +2,10 @@ package com.dawnrock.ddd.application;
 
 import java.math.BigDecimal;
 import java.util.Currency;
-import java.util.Optional;
 
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CheckingAccount;
+import com.dawnrock.ddd.domain.model.CurrencyConversion;
 import com.dawnrock.ddd.domain.model.CurrencyQuote;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.Transaction;
@@ -42,8 +42,12 @@ final class AccountViews {
         return new TransactionSummary(transaction.id(), transaction.type().name(), transaction.amount().amount(),
                 transaction.amount().currency().getCurrencyCode(), transaction.occurredOn(),
                 transaction.status().name(), transaction.counterpart().map(AccountNumber::value),
-                Optional.empty());
+                transaction.conversion().map(AccountViews::toConversion));
+    }
 
+    private static ConversionSummary toConversion(CurrencyConversion conversion) {
+        return new ConversionSummary(conversion.original().amount(),
+                conversion.original().currency().getCurrencyCode(), conversion.appliedRate());
     }
 
     /** La cotización de un cambio de divisa; la divisa de la cuenta es la de su importe convertido. */

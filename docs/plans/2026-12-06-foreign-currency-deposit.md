@@ -164,7 +164,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] Tests: the owner gets a quote, someone else's account → `AccountNotFoundException`, the quote is saved.
 
-### [ ] T6 — Use case: converted deposit (~10 min)
+### [x] T6 — Use case: converted deposit (~10 min)
 
 - **Side:** back
 - **Layer:** application
@@ -177,7 +177,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - `redeem` with the `Clock`, `account.deposit(conversion)`, save both.
   2. `AccountViews.toTransaction` fills `conversion`.
 - **Acceptance criteria:**
-  - [ ] Tests:
+  - [x] Tests:
     - Deposit within the validity.
     - Expired after advancing the clock.
     - Double redemption.
