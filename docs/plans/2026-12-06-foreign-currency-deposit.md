@@ -296,7 +296,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors.
   - [x] `node scripts/contract-test.mjs` passes (fake provider).
 
-### [ ] T15 — Web: currency selector and quote panel (~10 min)
+### [x] T15 — Web: currency selector and quote panel (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in
@@ -311,10 +311,10 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - «Aceptar» and «Cancelar».
   3. Domain errors go on the form (same pattern as `DepositWebController`).
 - **Acceptance criteria:**
-  - [ ] Controller tests with a stub of the input port: panel shown, unsupported currency message, provider unavailable message.
-  - [ ] `TemplatesTextTests` and `TemplatesCspTests` stay green.
+  - [x] Controller tests with a stub of the input port: panel shown, unsupported currency message, provider unavailable message.
+  - [x] `TemplatesTextTests` and `TemplatesCspTests` stay green.
 
-### [ ] T16 — Web: accept the quote (~10 min)
+### [x] T16 — Web: accept the quote (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in
@@ -324,9 +324,9 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. `POST /accounts/{id}/converted-deposits` with the `quoteId` → notice "Ingresados X € (Y £ al tipo Z)" and the detail refreshed (htmx and PRG without htmx).
   2. Expired / already redeemed → message with a «Volver a cotizar» button.
 - **Acceptance criteria:**
-  - [ ] Controller tests: accepted, expired, already redeemed.
+  - [x] Controller tests: accepted, expired, already redeemed.
 
-### [ ] T17 — Web: countdown and conversion in the history (~10 min)
+### [x] T17 — Web: countdown and conversion in the history (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in
@@ -336,8 +336,8 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. Countdown in a static script (no inline script; CSP ADR 0025) that disables «Aceptar» when the quote expires (the server still decides: R35).
   2. The transaction list shows the original amount and the rate of a converted deposit.
 - **Acceptance criteria:**
-  - [ ] Template test: a converted deposit shows its original amount.
-  - [ ] Without JavaScript the panel still works: the server rejects an expired quote.
+  - [x] Template test: a converted deposit shows its original amount.
+  - [x] Without JavaScript the panel still works: the server rejects an expired quote.
 
 ### [ ] T18 — End-to-end test (~10 min)
 
