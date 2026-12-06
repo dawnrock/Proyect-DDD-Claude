@@ -197,7 +197,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   - [x] Test of the table and of an unknown pair (empty).
   - [x] ArchUnit is green, and it goes red if the adapter imports `adapter.in` (check by breaking it).
 
-### [ ] T8 — Frankfurter provider (~10 min)
+### [x] T8 — Frankfurter provider (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -211,7 +211,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - Timeout, I/O or 5xx → `ExchangeRateUnavailableException`.
   4. Check the current base URL and response shape in the Frankfurter docs when implementing (the ADR records it).
 - **Acceptance criteria:**
-  - [ ] Tests against a local `com.sun.net.httpserver.HttpServer`: rate read, pair unknown, 500 and timeout. No test calls the real Internet.
+  - [x] Tests against a local `com.sun.net.httpserver.HttpServer`: rate read, pair unknown, 500 and timeout. No test calls the real Internet.
 
 ### [ ] T9 — Quote persistence (~10 min)
 
