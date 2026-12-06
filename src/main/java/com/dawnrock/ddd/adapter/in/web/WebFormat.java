@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -44,9 +45,12 @@ public class WebFormat {
     private static final int VISIBLE_IBAN_CHARACTERS = 4;
 
     private final ErrorMessages messages;
+    /** Zona en la que se muestran las fechas ({@code app.display-time-zone}, Madrid por defecto, #238). */
+    private final ZoneId displayZone;
 
-    public WebFormat(ErrorMessages messages) {
+    public WebFormat(ErrorMessages messages, @Value("${app.display-time-zone:Europe/Madrid}") ZoneId displayZone) {
         this.messages = messages;
+        this.displayZone = displayZone;
     }
 
     /**
@@ -71,11 +75,12 @@ public class WebFormat {
 
     /**
      * Fecha y hora de un movimiento en el formato del idioma ({@code 07/03/2026 09:05}; en euskera,
-     * {@code 2026/03/07 09:05}), en la zona del servidor, como hasta ahora (#238 la cambiará).
+     * {@code 2026/03/07 09:05}), en la zona de presentación (hora de Madrid, con su horario de verano, #238), no en la
+     * del servidor.
      */
     public String dateTime(Instant instant) {
         String language = LocaleContextHolder.getLocale().getLanguage();
-        return DATE_TIMES.getOrDefault(language, DAY_FIRST).format(instant.atZone(ZoneId.systemDefault()));
+        return DATE_TIMES.getOrDefault(language, DAY_FIRST).format(instant.atZone(displayZone));
     }
 
     /**

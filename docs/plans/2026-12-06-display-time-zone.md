@@ -36,7 +36,7 @@ Building blocks: none from the domain; it is an inbound web adapter (`adapter.in
 
 ## Tasks
 
-### [ ] T1 — `WebFormat` shows dates in a given zone (~10 min)
+### [x] T1 — `WebFormat` shows dates in a given zone (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/web/WebFormat.java`, `src/test/java/com/dawnrock/ddd/adapter/in/web/WebFormatTests.java`
@@ -45,9 +45,9 @@ Building blocks: none from the domain; it is an inbound web adapter (`adapter.in
   1. Test first in `WebFormatTests`: build `WebFormat` with `ZoneId.of("Europe/Madrid")`. Add `aWinterTransactionIsShownInMadridTime` (`2026-01-15T09:00:00Z` → `15/01/2026 10:00`) and `aSummerTransactionIsShownInMadridSummerTime` (`2026-07-15T09:00:00Z` → `15/07/2026 11:00`). Rewrite `aDateFollowsTheFormatOfTheLanguage` with a fixed instant (`2026-03-07T08:05:00Z` keeps the expected `07/03/2026 09:05`) instead of `ZoneId.systemDefault()`, and drop "en la zona del servidor" from its `@DisplayName`.
   2. Add a `ZoneId displayZone` field and constructor parameter `@Value("${app.display-time-zone:Europe/Madrid}") ZoneId displayZone`; `dateTime` formats `instant.atZone(displayZone)`. Update the Javadoc (no more "#238 la cambiará").
 - **Acceptance criteria:**
-  - [ ] `./mvnw test -Dtest=WebFormatTests` passes, including 09:00 UTC → 10:00 in January and 11:00 in July.
-  - [ ] It also passes with `-Duser.timezone=America/New_York` (no test depends on the machine's zone).
-  - [ ] `grep -rn systemDefault src` finds nothing.
+  - [x] `./mvnw test -Dtest=WebFormatTests` passes, including 09:00 UTC → 10:00 in January and 11:00 in July.
+  - [x] It also passes with `-Duser.timezone=America/New_York` (no test depends on the machine's zone).
+  - [x] `grep -rn systemDefault src` finds nothing.
 
 ### [ ] T2 — The display zone comes from the configuration (~10 min)
 

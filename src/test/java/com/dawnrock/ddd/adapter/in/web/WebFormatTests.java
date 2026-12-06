@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Locale;
 import java.util.Map;
@@ -22,7 +21,7 @@ import com.dawnrock.ddd.adapter.in.SupportedLocales;
 
 class WebFormatTests {
 
-    private final WebFormat fmt = new WebFormat(new ErrorMessages(bundles()));
+    private final WebFormat fmt = new WebFormat(new ErrorMessages(bundles()), ZoneId.of("Europe/Madrid"));
 
     @AfterEach
     void resetLocale() {
@@ -128,12 +127,27 @@ class WebFormatTests {
     @ParameterizedTest(name = "{0} → {1}")
     @CsvSource({"es, 07/03/2026 09:05", "ca, 07/03/2026 09:05", "en, 07/03/2026 09:05", "eu, 2026/03/07 09:05",
             "fr, 07/03/2026 09:05"})
-    @DisplayName("Una fecha sigue el formato del idioma, en la zona del servidor: en euskera, el año primero (#226)")
+    @DisplayName("Una fecha sigue el formato del idioma: en euskera, el año primero (#226)")
     void aDateFollowsTheFormatOfTheLanguage(String language, String expected) {
         LocaleContextHolder.setLocale(Locale.of(language));
-        Instant occurredOn = LocalDateTime.of(2026, 3, 7, 9, 5).atZone(ZoneId.systemDefault()).toInstant();
 
-        assertThat(fmt.dateTime(occurredOn)).isEqualTo(expected);
+        assertThat(fmt.dateTime(Instant.parse("2026-03-07T08:05:00Z"))).isEqualTo(expected);
+    }
+
+    @Test
+    @DisplayName("Un movimiento de las 09:00 UTC en invierno se muestra a las 10:00, hora de Madrid (#238)")
+    void aWinterTransactionIsShownInMadridTime() {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
+        assertThat(fmt.dateTime(Instant.parse("2026-01-15T09:00:00Z"))).isEqualTo("15/01/2026 10:00");
+    }
+
+    @Test
+    @DisplayName("Un movimiento de las 09:00 UTC en verano se muestra a las 11:00, hora de verano de Madrid (#238)")
+    void aSummerTransactionIsShownInMadridSummerTime() {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
+        assertThat(fmt.dateTime(Instant.parse("2026-07-15T09:00:00Z"))).isEqualTo("15/07/2026 11:00");
     }
 
     @Test
