@@ -229,7 +229,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] The repository contract passes on H2; Flyway migrates from V3 without errors.
 
-### [ ] T10 — Conversion in the stored transaction (~5 min)
+### [x] T10 — Conversion in the stored transaction (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -239,7 +239,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. Nullable columns `original_amount`, `original_currency`, `exchange_rate` on `account_transaction`.
   2. Map the conversion both ways.
 - **Acceptance criteria:**
-  - [ ] Round-trip test of an account with a converted deposit; old transactions without conversion still load.
+  - [x] Round-trip test of an account with a converted deposit; old transactions without conversion still load.
 
 ### [ ] T11 — Wiring and properties (~5 min)
 

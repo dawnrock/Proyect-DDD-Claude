@@ -31,6 +31,11 @@ class TransactionEntity {
     String counterpart;
     String status;
 
+    /** El cambio de divisa de un ingreso convertido (#257, R37): los tres a la vez o ninguno. */
+    BigDecimal originalAmount;
+    String originalCurrency;
+    BigDecimal exchangeRate;
+
     protected TransactionEntity() {
     }
 
