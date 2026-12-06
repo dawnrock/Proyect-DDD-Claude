@@ -255,7 +255,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] The context starts with each provider (`@SpringBootTest` with the property); `GET /actuator/health` is `UP`.
 
-### [ ] T12 — REST: quotes (~10 min)
+### [x] T12 — REST: quotes (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in
@@ -268,7 +268,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - `ExchangeRateUnavailable` → 503.
   3. Error codes in the four languages.
 - **Acceptance criteria:**
-  - [ ] WebMvc tests for the 201, 400, 404, 422 and 503 responses with a stub of the input port (no full context, `AdapterTestIsolationTests`).
+  - [x] WebMvc tests for the 201, 400, 404, 422 and 503 responses with a stub of the input port (no full context, `AdapterTestIsolationTests`).
 
 ### [ ] T13 — REST: converted deposit (~5 min)
 

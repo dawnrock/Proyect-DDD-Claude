@@ -1,0 +1,49 @@
+package com.dawnrock.ddd.adapter.in.rest;
+
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.application.CurrencyQuoteSummary;
+import com.dawnrock.ddd.application.ForeignCurrencyDepositCommands;
+import com.dawnrock.ddd.application.QuoteDepositCommand;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * API REST del ingreso en otra divisa (#257): cotizar con {@code POST /api/accounts/{id}/currency-quotes} e ingresar con
+ * la cotización. Delega en el puerto de entrada {@link ForeignCurrencyDepositCommands}; los errores los traduce
+ * {@link RestExceptionHandler}. Una cotización no se puede leer después (no hay {@code GET}), así que el 201 no lleva
+ * {@code Location}. Contrato: {@code docs/contracts/foreign-currency-deposit.md}.
+ */
+@RestController
+@RequestMapping("/api/accounts/{id}")
+@RequiredArgsConstructor
+public class CurrencyQuoteController {
+
+    private final ForeignCurrencyDepositCommands foreignDeposits;
+
+    @PostMapping("/currency-quotes")
+    public ResponseEntity<CurrencyQuoteResponse> quote(
+            Authentication authentication, @PathVariable UUID id, @Valid @RequestBody QuoteRequest request) {
+        // La divisa ISO 4217 inexistente la rechaza el command (400); que sea la de la cuenta, el dominio (422)
+        QuoteDepositCommand command = new QuoteDepositCommand(id, request.amount(), request.currency());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(toResponse(foreignDeposits.quote(CurrentCaller.from(authentication), command)));
+    }
+
+    private static CurrencyQuoteResponse toResponse(CurrencyQuoteSummary quote) {
+        return new CurrencyQuoteResponse(quote.id(), quote.accountId(), quote.originalAmount(),
+                quote.originalCurrency(), quote.convertedAmount(), quote.accountCurrency(), quote.marketRate(),
+                quote.margin(), quote.appliedRate(), quote.rateDate(), quote.quotedAt(), quote.expiresAt());
+    }
+}
