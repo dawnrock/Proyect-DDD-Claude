@@ -53,7 +53,10 @@ public abstract class CurrencyQuoteRepositoryContract {
         assertThat(found).isEqualTo(quote);
         assertThat(found.accountId()).isEqualTo(ACCOUNT);
         assertThat(found.originalAmount()).isEqualTo(quote.originalAmount());
-        assertThat(found.marketRate()).isEqualTo(quote.marketRate());
+        assertThat(found.marketRate().from()).isEqualTo(quote.marketRate().from());
+        assertThat(found.marketRate().to()).isEqualTo(quote.marketRate().to());
+        assertThat(found.marketRate().rate()).isEqualByComparingTo(quote.marketRate().rate());
+        assertThat(found.marketRate().date()).isEqualTo(quote.marketRate().date());
         assertThat(found.margin()).isEqualByComparingTo(quote.margin());
         assertThat(found.appliedRate()).isEqualByComparingTo(quote.appliedRate());
         assertThat(found.convertedAmount()).isEqualTo(quote.convertedAmount());

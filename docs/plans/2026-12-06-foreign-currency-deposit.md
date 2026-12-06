@@ -213,7 +213,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] Tests against a local `com.sun.net.httpserver.HttpServer`: rate read, pair unknown, 500 and timeout. No test calls the real Internet.
 
-### [ ] T9 — Quote persistence (~10 min)
+### [x] T9 — Quote persistence (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -227,7 +227,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - `quoted_at`, `expires_at`, `redeemed`.
   2. Adapter with `reconstitute`.
 - **Acceptance criteria:**
-  - [ ] The repository contract passes on H2; Flyway migrates from V3 without errors.
+  - [x] The repository contract passes on H2; Flyway migrates from V3 without errors.
 
 ### [ ] T10 — Conversion in the stored transaction (~5 min)
 
