@@ -5,6 +5,58 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="app-container mx-auto w-100 px-3 pb-5">
     <h1 class="h3 mb-3" th:text="#{bank.ledger.title}">Libro mayor</h1>
+
+    <p th:if="${ledger.currencies().isEmpty()}" class="text-body-secondary" th:text="#{bank.ledger.empty}">Todavía no hay asientos en el libro mayor.</p>
+
+    <!--/* Una fila por divisa: en la del libro, ingresos y retiradas; en otra, lo recibido en los cambios. Los importes de
+         entrada y salida van en la divisa de la fila; el valor, el margen y los totales, en la del libro. */-->
+    <div class="table-responsive mb-4" th:unless="${ledger.currencies().isEmpty()}">
+        <table class="table align-middle mb-0">
+            <caption class="visually-hidden" th:text="#{bank.ledger.caption}">Totales del libro mayor por divisa</caption>
+            <thead>
+            <tr>
+                <th scope="col" th:text="#{bank.ledger.currency}">Divisa</th>
+                <th scope="col" class="text-end" th:text="#{bank.ledger.in}">Entradas</th>
+                <th scope="col" class="text-end" th:text="#{bank.ledger.out}">Salidas</th>
+                <th scope="col" class="text-end" th:text="#{bank.ledger.value(${ledger.ledgerCurrency()})}">Valor en EUR</th>
+                <th scope="col" class="text-end" th:text="#{bank.ledger.margin}">Margen ganado</th>
+                <th scope="col" class="text-end" th:text="#{bank.ledger.operations}">Operaciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${ledger.currencies()}">
+                <th scope="row" th:text="${row.currency()}">EUR</th>
+                <td class="amount text-end" th:text="${@fmt.money(row.amountIn(), row.currency())}">0,00 €</td>
+                <td class="amount text-end" th:text="${@fmt.money(row.amountOut(), row.currency())}">0,00 €</td>
+                <td class="amount text-end" th:text="${@fmt.money(row.ledgerValue(), ledger.ledgerCurrency())}">0,00 €</td>
+                <td class="amount text-end" th:text="${@fmt.money(row.marginEarned(), ledger.ledgerCurrency())}">0,00 €</td>
+                <td class="text-end" th:text="${row.operations()}">0</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr class="fw-semibold">
+                <th scope="row" th:text="#{bank.ledger.total}">Total</th>
+                <td colspan="3" class="amount text-end" th:text="#{bank.ledger.debits-credits(${@fmt.money(ledger.total().debits(), ledger.ledgerCurrency())}, ${@fmt.money(ledger.total().credits(), ledger.ledgerCurrency())})}">Debe 0,00 € · Haber 0,00 €</td>
+                <td class="amount text-end" th:text="${@fmt.money(ledger.total().fxIncome(), ledger.ledgerCurrency())}">0,00 €</td>
+                <td class="text-end" th:text="${ledger.total().entries()}">0</td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!--/* Conciliación (R42): los depósitos de clientes del libro frente a la suma de los saldos de las cuentas. Se
+         distingue por el icono y el texto, no solo por el color. */-->
+    <section aria-labelledby="reconciliation-title">
+        <h2 id="reconciliation-title" class="h5 mb-3" th:text="#{bank.ledger.reconciliation}">Conciliación</h2>
+        <dl class="row mb-2">
+            <dt class="col-sm-4 col-md-3 fw-normal text-body-secondary" th:text="#{bank.ledger.customer-deposits}">Depósitos de clientes</dt>
+            <dd class="col-sm-8 col-md-9 amount" th:text="${@fmt.money(ledger.total().customerDeposits(), ledger.ledgerCurrency())}">0,00 €</dd>
+            <dt class="col-sm-4 col-md-3 fw-normal text-body-secondary" th:text="#{bank.ledger.account-balances}">Saldos de las cuentas</dt>
+            <dd class="col-sm-8 col-md-9 amount" th:text="${@fmt.money(ledger.total().accountBalances(), ledger.ledgerCurrency())}">0,00 €</dd>
+        </dl>
+        <p class="d-flex align-items-center gap-2 text-success" th:if="${ledger.total().reconciled()}"><svg th:replace="~{fragments/icons :: icon('circle-check')}"></svg><span th:text="#{bank.ledger.reconciled}">Cuadran</span></p>
+        <p class="d-flex align-items-center gap-2 text-warning" th:unless="${ledger.total().reconciled()}"><svg th:replace="~{fragments/icons :: icon('clock')}"></svg><span th:text="#{bank.ledger.pending}">Pendiente de conciliar</span></p>
+    </section>
 </main>
 </body>
 </html>

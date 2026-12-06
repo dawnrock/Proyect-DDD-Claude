@@ -1,9 +1,12 @@
 package com.dawnrock.ddd.adapter.in.web;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -97,5 +100,74 @@ class GeneralLedgerWebControllerTests {
                 .andExpect(redirectedUrl("/login"));
 
         verifyNoInteractions(ledger);
+    }
+
+    private static GeneralLedgerSummary summaryWith(BigDecimal customerDeposits, BigDecimal accountBalances) {
+        GeneralLedgerSummary base = summary();
+        LedgerTotals t = base.total();
+        return new GeneralLedgerSummary("EUR", base.currencies(), new LedgerTotals(t.debits(), t.credits(), t.cash(),
+                t.foreignCurrencyPosition(), customerDeposits, accountBalances, t.fxIncome(), t.entries()));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("La página muestra la fila de la libra y los totales, con los importes en el idioma elegido")
+    void thePageShowsTheGbpRowAndTheTotals() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(summary());
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(containsString("<h1 class=\"h3 mb-3\">Libro mayor</h1>")))
+                .andExpect(content().string(containsString("<caption")))
+                .andExpect(content().string(containsString("scope=\"col\"")))
+                .andExpect(content().string(containsString("scope=\"row\"")))
+                .andExpect(content().string(containsString(">GBP<")))
+                .andExpect(content().string(containsString("50,00 GBP")))
+                .andExpect(content().string(containsString("58,00 €")))
+                .andExpect(content().string(containsString("0,58 €")))
+                .andExpect(content().string(containsString("Valor en EUR")))
+                .andExpect(content().string(containsString("Debe 158,58 € · Haber 158,58 €")))
+                .andExpect(content().string(containsString("Depósitos de clientes")))
+                .andExpect(content().string(containsString("138,00 €")))
+                .andExpect(content().string(not(containsString("Pendiente de conciliar"))))
+                .andExpect(content().string(not(containsString("No hay asientos"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("En inglés, el libro mayor sale en inglés y con los importes británicos")
+    void inEnglishTheLedgerComesInEnglish() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(summary());
+
+        mvc.perform(get("/bank/general-ledger").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString(">General ledger</h1>")))
+                .andExpect(content().string(containsString("Margin earned")))
+                .andExpect(content().string(containsString("£50.00")))
+                .andExpect(content().string(containsString("€0.58")))
+                .andExpect(content().string(not(containsString("Libro mayor"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Si los depósitos no cuadran con los saldos de las cuentas, marca «Pendiente de conciliar»")
+    void whenTheyDoNotMatchItShowsPendingReconciliation() throws Exception {
+        when(ledger.summary(any(Caller.class)))
+                .thenReturn(summaryWith(new BigDecimal("138.00"), new BigDecimal("140.00")));
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(containsString("Pendiente de conciliar")))
+                .andExpect(content().string(containsString("140,00 €")));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Sin asientos, muestra el mensaje de libro vacío en lugar de la tabla")
+    void withoutEntriesItShowsTheEmptyState() throws Exception {
+        BigDecimal zero = new BigDecimal("0.00");
+        when(ledger.summary(any(Caller.class))).thenReturn(new GeneralLedgerSummary("EUR", List.of(),
+                new LedgerTotals(zero, zero, zero, zero, zero, zero, zero, 0)));
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(containsString("Todavía no hay asientos en el libro mayor.")))
+                .andExpect(content().string(not(containsString("<table"))));
     }
 }
