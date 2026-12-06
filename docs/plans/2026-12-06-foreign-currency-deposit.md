@@ -184,7 +184,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
     - Another account's quote.
     - Nothing is saved when it fails.
 
-### [ ] T7 — Fake provider (~5 min)
+### [x] T7 — Fake provider (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -194,8 +194,8 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. Fixed table (USD, GBP, CHF → EUR, with the date of the table), `@ConditionalOnProperty(app.exchange-rates.provider=fake, matchIfMissing = true)`.
   2. Register `.adapter("exchangerate", "..adapter.out.exchangerate..")` in ArchUnit.
 - **Acceptance criteria:**
-  - [ ] Test of the table and of an unknown pair (empty).
-  - [ ] ArchUnit is green, and it goes red if the adapter imports `adapter.in` (check by breaking it).
+  - [x] Test of the table and of an unknown pair (empty).
+  - [x] ArchUnit is green, and it goes red if the adapter imports `adapter.in` (check by breaking it).
 
 ### [ ] T8 — Frankfurter provider (~10 min)
 
