@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Currency;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -252,6 +253,56 @@ class CurrencyQuoteTests {
 
             assertThatNullPointerException().isThrownBy(() -> quote.redeem(null, NOW));
             assertThatNullPointerException().isThrownBy(() -> quote.redeem(ACCOUNT, null));
+        }
+    }
+
+    @Nested
+    @DisplayName("Evento del cambio de divisa (R39)")
+    class ExchangeEvent {
+
+        @Test
+        @DisplayName("Un canje registra un evento con las cifras del cambio y lo entrega una sola vez")
+        void aRedemptionRecordsOneEventWithTheFiguresOfTheExchange() {
+            CurrencyQuote quote = hundredPounds();
+            Instant redeemedAt = NOW.plusSeconds(10);
+
+            quote.redeem(ACCOUNT, redeemedAt);
+
+            assertThat(quote.pullDomainEvents()).containsExactly(new CurrencyExchanged(ACCOUNT, quote.id(),
+                    amount("100.00", POUND), new BigDecimal("1.17"), quote.appliedRate(),
+                    MonetaryAmount.euros("117.00"), MonetaryAmount.euros("116.42"), MonetaryAmount.euros("0.58"),
+                    redeemedAt));
+            assertThat(quote.pullDomainEvents()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Una cotización nueva o reconstituida no trae eventos")
+        void aNewOrReconstitutedQuoteHasNoEvents() {
+            CurrencyQuote quote = hundredPounds();
+
+            CurrencyQuote restored = CurrencyQuote.reconstitute(quote.id(), quote.accountId(), quote.originalAmount(),
+                    quote.marketRate(), quote.margin(), quote.appliedRate(), quote.convertedAmount(),
+                    quote.quotedAt(), quote.expiresAt(), true);
+
+            assertThat(quote.pullDomainEvents()).isEmpty();
+            assertThat(restored.pullDomainEvents()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Un canje rechazado (caducada, usada o de otra cuenta) no registra nada")
+        void aRejectedRedemptionRecordsNothing() {
+            CurrencyQuote expired = hundredPounds();
+            CurrencyQuote used = hundredPounds();
+            used.redeem(ACCOUNT, NOW.plusSeconds(1));
+            used.pullDomainEvents();
+            CurrencyQuote other = hundredPounds();
+
+            catchThrowable(() -> expired.redeem(ACCOUNT, NOW.plusSeconds(30)));
+            catchThrowable(() -> used.redeem(ACCOUNT, NOW.plusSeconds(2)));
+            catchThrowable(() -> other.redeem(UUID.randomUUID(), NOW.plusSeconds(1)));
+
+            assertThat(List.of(expired, used, other)).allSatisfy(quote ->
+                    assertThat(quote.pullDomainEvents()).isEmpty());
         }
     }
 

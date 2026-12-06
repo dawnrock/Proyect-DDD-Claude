@@ -120,7 +120,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Tests: 100 GBP at 1.17 with 0.5 % → 117.00 €, 116.42 €, 0.58 €; a zero margin gives 0.00 €; market value = converted + margin for several amounts (never negative).
 
-### [ ] T2 — `CurrencyExchanged` event (~10 min)
+### [x] T2 — `CurrencyExchanged` event (~10 min)
 
 - **Side:** back
 - **Layer:** domain (+ registration in `adapter.out.event`)
@@ -131,8 +131,8 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   2. `CurrencyQuote.redeem` records it at `now`; `pullDomainEvents()` like `CheckingAccount`. A failed redemption records nothing; `reconstitute` starts with no events.
   3. Register it in `DomainEventTypes` (the existing test fails otherwise).
 - **Acceptance criteria:**
-  - [ ] Tests: a redemption records one event with the right figures; a rejected one (expired, redeemed, another account) records none.
-  - [ ] The outbox JSON round trip of the event passes.
+  - [x] Tests: a redemption records one event with the right figures; a rejected one (expired, redeemed, another account) records none.
+  - [x] The outbox JSON round trip of the event passes.
 
 ### [ ] T3 — Publish the quote's event with the deposit (~10 min)
 
