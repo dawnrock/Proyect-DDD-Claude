@@ -241,7 +241,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] Round-trip test of an account with a converted deposit; old transactions without conversion still load.
 
-### [ ] T11 — Wiring and properties (~5 min)
+### [x] T11 — Wiring and properties (~5 min)
 
 - **Side:** back
 - **Layer:** config
@@ -253,7 +253,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - `app.exchange-rates.provider=fake` (`frankfurter` in `prod`).
      - `margin=0.005`, `quote-validity=30s`, `base-url`, `timeout=5s`.
 - **Acceptance criteria:**
-  - [ ] The context starts with each provider (`@SpringBootTest` with the property); `GET /actuator/health` is `UP`.
+  - [x] The context starts with each provider (`@SpringBootTest` with the property); `GET /actuator/health` is `UP`.
 
 ### [ ] T12 — REST: quotes (~10 min)
 
