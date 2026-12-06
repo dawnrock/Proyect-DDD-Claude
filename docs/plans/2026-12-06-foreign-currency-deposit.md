@@ -136,7 +136,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   - [x] Tests: the balance grows by the converted amount, the transaction keeps the original amount and rate (R37), and a conversion into another currency is rejected (R4).
   - [x] `DomainIsolationTests` stays green.
 
-### [ ] T4 — Ports and `CurrencyQuoteFactory` (~10 min)
+### [x] T4 — Ports and `CurrencyQuoteFactory` (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -150,7 +150,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - An unknown pair → the same exception.
      - Uses the margin and validity received in its constructor.
 - **Acceptance criteria:**
-  - [ ] Tests with a stub of the port: quote issued, same currency, unknown pair, provider unavailable propagated.
+  - [x] Tests with a stub of the port: quote issued, same currency, unknown pair, provider unavailable propagated.
 
 ### [ ] T5 — Use case: quote (~10 min)
 
