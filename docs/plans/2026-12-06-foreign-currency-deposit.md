@@ -339,7 +339,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   - [x] Template test: a converted deposit shows its original amount.
   - [x] Without JavaScript the panel still works: the server rejects an expired quote.
 
-### [ ] T18 — End-to-end test (~10 min)
+### [x] T18 — End-to-end test (~10 min)
 
 - **Side:** both
 - **Layer:** tests
@@ -350,7 +350,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
      - Quote 100 GBP, deposit, check the balance and the transaction.
      - Quote again, advance 31 s, check the 422.
 - **Acceptance criteria:**
-  - [ ] The test is green within `./mvnw verify`.
+  - [x] The test is green within `./mvnw verify`.
 
 ### [ ] T19 — Documentation and status (~10 min)
 
