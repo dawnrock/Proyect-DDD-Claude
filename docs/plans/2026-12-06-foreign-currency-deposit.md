@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-06
-- **Status:** approved (2026-12-06, with the proposed answers to the open questions)
+- **Status:** in progress (approved 2026-12-06, with the proposed answers to the open questions)
 - **Total estimate:** ~150 min (19 tasks: T0 + 12 back + 4 web + 2 both)
 
 ## Goal
@@ -64,7 +64,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 
 ## Tasks
 
-### [ ] T0 — Contract (~10 min)
+### [x] T0 — Contract (~10 min)
 
 - **Side:** both
 - **Layer:** application · docs
@@ -91,7 +91,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   4. Screens: deposit form with a currency selector; the quote panel (htmx) with the amounts, rate, margin, countdown and «Aceptar»/«Cancelar».
   5. backend-dev and web-dev review and agree on the contract.
 - **Acceptance criteria:**
-  - [ ] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
+  - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
 ### [ ] T1 — `ExchangeRate` value object (~5 min)
 

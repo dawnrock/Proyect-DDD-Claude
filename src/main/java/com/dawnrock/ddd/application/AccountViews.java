@@ -2,6 +2,7 @@ package com.dawnrock.ddd.application;
 
 import java.math.BigDecimal;
 import java.util.Currency;
+import java.util.Optional;
 
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CheckingAccount;
@@ -39,7 +40,7 @@ final class AccountViews {
     static TransactionSummary toTransaction(Transaction transaction) {
         return new TransactionSummary(transaction.id(), transaction.type().name(), transaction.amount().amount(),
                 transaction.amount().currency().getCurrencyCode(), transaction.occurredOn(),
-                transaction.status().name(), transaction.counterpart().map(AccountNumber::value));
+                transaction.status().name(), transaction.counterpart().map(AccountNumber::value), Optional.empty());
     }
 
     /** La transferencia vista desde el origen: el movimiento de retirada da importe, fecha y estado. */
