@@ -85,7 +85,6 @@
   - **Native review (#226):** a native speaker must review the Catalan and Basque translations (`messages_ca.properties`, `messages_eu.properties`), especially the Basque, the sign-up terms and the texts with data. Claude wrote the first version. Two Basque wordings to look at:
     - `login.welcome` is followed by the brand, giving "Ongi etorri monA Bank" without a case ending;
     - `signup.step` reads `{0}/{1} urratsa`.
-  - **Time zone (#238):** dates are shown in the server's zone (UTC on Render).
   - **#226 review (minor, not fixed):**
     - **Rounding:** `WebFormat.money` decides the sign before rounding, so `-0.001` would show `−0,00 €`. It also rounds with `HALF_EVEN` (`1.5` JPY → `2`). Neither can happen while amounts arrive scaled to their currency.
     - **Line breaks:** the space between number and symbol (`1.000,00 €`) is a normal one, as before, so the amount can wrap.
