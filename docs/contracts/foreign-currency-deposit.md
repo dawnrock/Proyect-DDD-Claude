@@ -1,7 +1,7 @@
 # Contract: foreign-currency deposit with an exchange-rate quote
 
 - **Issue:** [#257](https://github.com/dawnrock/Proyect-DDD-Claude/issues/257) · **Plan:** `docs/plans/2026-12-06-foreign-currency-deposit.md`
-- **Status:** agreed (frozen at the commit that adds it; see `git log -- docs/contracts/foreign-currency-deposit.md`)
+- **Status:** frozen at `27da7c3`
 - **Agreed by:** backend-dev, web-dev (rounds: 1; both agreed with changes that did not conflict; the teammates could not message each other, so the lead merged both reviews and settled their questions)
 
 Builds on the frozen contracts of #6 (`deposits-withdrawals.md`), #7 (`money-transfers.md`) and #224 (`internationalization.md`): `Caller`, `TransactionSummary`, `AccountNotFoundException`, the web 404 advice, `ErrorMessages` and the `ProblemDetail` with `code` are reused as they are. R4 is unchanged: an account only moves money in its own currency; the conversion happens **before** the deposit.
@@ -158,3 +158,4 @@ The form posts to `/deposits` or `/currency-quotes` depending on the chosen curr
 <!-- Each renegotiation: date, who asked, what changed and why. -->
 
 - 2026-12-06, review round 1 (before freezing). backend-dev: no `Location` on the quote's 201 (there is no `GET`); optimistic locking on the quote and translation to `QuoteAlreadyRedeemedException` (R36 under concurrency); no `Retry-After` on the 503; the 503 in the OpenAPI status table; `UnsupportedCurrencyPairException` only in `quote`; order of the checks; rounding of the applied rate first. web-dev: separate list of deposit currencies; which exceptions the web catches; hidden fields for «Volver a cotizar»; countdown from the server `Clock`; `WebFormat.rate/percent`; the `notice.deposit.converted` key; behaviour without htmx; CSP. The lead accepted all of them; none needed a second round.
+- 2026-12-06, implementation notes (no renegotiation; the behaviour seen by the other side is the contract's). backend-dev: the 503 lives in its own `ExchangeRateRestExceptionHandler` and the new beans in `ForeignCurrencyDepositConfiguration`, not in `RestExceptionHandler` and `DomainConfiguration`, to stay under PMD's coupling threshold; `TransactionResponse` gains `conversion` as its last, nullable component. web-dev: the quote form reuses `MovementForm` (`depositForm`) instead of a `QuoteForm`; `ConvertedDepositForm` carries `quoteId`, `amount` and `currency`; `WebFormat` also gains `date` and `time`.

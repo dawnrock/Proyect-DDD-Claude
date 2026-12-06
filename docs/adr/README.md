@@ -32,6 +32,7 @@
 | [0029](0029-internationalization.md) | Internationalization: message bundles, locale per request, the domain carries codes | Accepted |
 | [0030](0030-threat-model.md) | A threat model for the application (OWASP A04) | Accepted |
 | [0031](0031-security-events.md) | Security events in the `security` logger and Telegram alerts (OWASP A09) | Accepted |
+| [0032](0032-exchange-rate-provider.md) | Exchange-rate provider (Frankfurter, ECB rates) and quoted foreign-currency deposits | Accepted |
 
 ADR 0011 (the `integration` layer) only exists on `Monolithic`: it applies to phase 1.
 

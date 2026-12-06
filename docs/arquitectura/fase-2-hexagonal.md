@@ -20,8 +20,10 @@ com.dawnrock.ddd
 │   │   └── web           Thymeleaf + Bootstrap, htmx, Motion (ADR 0016, 0025)
 │   └── out
 │       ├── event         OutboxDomainEventPublisher, OutboxRelay (outbox, ADR 0021)
+│       ├── exchangerate  FakeExchangeRateProvider, FrankfurterExchangeRateProvider (exchange rates, ADR 0032)
 │       ├── persistence   JpaCheckingAccountRepository, JpaCustomerRepository, JpaAccountOwnershipRepository,
-│       │                 JpaCustomerOwnershipRepository, DatabaseAccountNumberSequence, TransactionalUnitOfWork (#150)
+│       │                 JpaCustomerOwnershipRepository, JpaCurrencyQuoteRepository, DatabaseAccountNumberSequence,
+│       │                 TransactionalUnitOfWork (#150)
 │       ├── taxagency     FakeTaxAgencyIncomeVerifier
 │       └── telegram      TelegramSecurityAlerts (security alerts, ADR 0031)
 ├── application           application services and input ports
@@ -49,7 +51,7 @@ com.dawnrock.ddd
   | Domain model (and output ports) | `domain.model` |
   | Domain services | `domain.service` |
   | Application services (input ports, ownership port, listeners) | `application` |
-  | Adapters, one per technology, that do not know each other | `adapter.in.cli`, `adapter.in.rest`, `adapter.in.web`, `adapter.in.scheduler`, `adapter.out.persistence`, `adapter.out.event`, `adapter.out.taxagency`, `adapter.out.telegram` |
+  | Adapters, one per technology, that do not know each other | `adapter.in.cli`, `adapter.in.rest`, `adapter.in.web`, `adapter.in.scheduler`, `adapter.out.persistence`, `adapter.out.event`, `adapter.out.exchangerate`, `adapter.out.taxagency`, `adapter.out.telegram` |
 
   The shared security support in the root of `adapter.in`, `config` and the boot class sit outside the rings. Explicit rules complete the onion: output adapters only implement ports of the hexagon and know `application` only through interfaces; input ports (`*Commands`, `*Queries`) are interfaces and nobody but `application` and `config` uses a service that implements an input port, and those services are `*Service` classes of `application` (#174); input adapters only know the domain's errors (`DomainException` and its subclasses, `InvalidValueException` and the `Translatable` interface they share; D4 as amended in #224, ADR 0029); nobody outside `adapter.in` depends on it, and its shared security support does not know `cli`, `rest` or `web`; only `adapter.out` knows the output adapters; nobody depends on `config`; only adapters and `config` depend on Spring web, HTTP, MVC or data; the core does not depend on Spring (except `@EventListener` in `application.listener`); the domain only depends on the JDK and has no public setters; data carriers are records (ADR 0028); the ADR 0008 security rules; every class belongs to the hexagon, an adapter or `config`. `DomainIsolationTests` (both phases) and `AdapterTestIsolationTests` (test code, #21) complete them.
 
@@ -121,6 +123,9 @@ State at the end of the phase: adapters behind input and output ports, domain ev
 | `OutboxRelay` | `adapter.out.event` | Scheduled relay (#165): delivers pending outbox events in order to the `@EventListener`s through Spring's `ApplicationEventPublisher`, at least once, with retries; cleans up old published events daily |
 | `DomainEventTypes` | `adapter.out.event` | Registry of the outbox: logical event name ↔ event class, and their JSON with Jackson |
 | `FakeTaxAgencyIncomeVerifier` | `adapter.out.taxagency` | Output adapter (simulated, package-private): implements `IncomeVerifier` with a fixed table |
+| `FakeExchangeRateProvider`, `FrankfurterExchangeRateProvider`, `ExchangeRateProperties` | `adapter.out.exchangerate` | Output adapters (#257, ADR 0032): implement `ExchangeRateProvider`. The fake one (default, `app.exchange-rates.provider=fake`) has a fixed USD/GBP/CHF → EUR table; Frankfurter (`prod`) reads the ECB daily rates with the JDK `HttpClient`, a 5 s timeout and no key |
+| `JpaCurrencyQuoteRepository`, `CurrencyQuoteEntity` | `adapter.out.persistence` | Output adapter (#257): implements `CurrencyQuoteRepository` on `currency_quote` (Flyway V4) with optimistic locking; a concurrent redemption becomes `QuoteAlreadyRedeemedException` |
+| `ForeignCurrencyDepositService` | `application` | Implements the input port `ForeignCurrencyDepositCommands` (#257): quote outside any unit of work, converted deposit in one (quote + account) |
 | `TelegramSecurityAlerts`, `TelegramProperties` | `adapter.out.telegram` | Output adapter (package-private, #232, ADR 0031): implements the `SecurityAlerts` port of `application` with the Telegram Bot API (JDK `HttpClient`, asynchronous, 5 s timeout); sends nothing without `APP_ALERTS_TELEGRAM_*` |
 | `SecurityEvents`, `SecurityEvent`, `OriginPseudonym`, `SecurityAlertsProperties`, `SecurityEventsSupport`, `ForbiddenOperationEvents`, `SignUpLimitCheck` | `adapter.in` | Support shared by the input adapters (#232, ADR 0031): the only writer of the `security` logger (one line per event, no personal data, origin as a pseudonym); counts each type and alerts once through `SecurityAlerts` when a window reaches the threshold |
 | `AccountOpeningService`, `MoneyMovementService`, `AccountSegmentReviewService`, `CheckingAccountQueryService` | `application` | Application services, one per input port (#174): opening, money movements, periodic segment review and queries. They use the output ports only, apply account ownership, open accounts through `CheckingAccountFactory`, run every use case inside a `UnitOfWork` and publish the domain events of the saved accounts once the unit has finished (#78). `AccountSegmentReviewService` is named so because the domain already has `SegmentReviewService`. No Spring annotations: built in `config`, and nobody else sees them |
