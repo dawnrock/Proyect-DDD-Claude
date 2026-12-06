@@ -282,7 +282,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] WebMvc tests for the 201 (with `conversion`), 404 (unknown quote) and 422 (expired) responses.
 
-### [ ] T14 — OpenAPI 2.6.0 (~10 min)
+### [x] T14 — OpenAPI 2.6.0 (~10 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -293,8 +293,8 @@ Note: the issue body was written before #219; commands and views are `record`s (
   2. Add the 503 response, examples (#110) and the style guide (#109).
   3. Bump `info.version` to 2.6.0 (minor, ADR 0014).
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors.
-  - [ ] `node scripts/contract-test.mjs` passes (fake provider).
+  - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors.
+  - [x] `node scripts/contract-test.mjs` passes (fake provider).
 
 ### [ ] T15 — Web: currency selector and quote panel (~10 min)
 

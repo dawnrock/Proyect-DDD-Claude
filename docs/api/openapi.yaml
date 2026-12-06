@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Proyect-DDD-Claude · Checking accounts API
-  version: 2.5.1
+  version: 2.6.0
   description: |
     Versioned with SemVer (ADR 0014); the changes are in `docs/api/CHANGELOG.md`.
 
@@ -42,6 +42,7 @@ info:
     | 422 | A domain business rule is violated | Regla de negocio incumplida |
     | 429 | Too many requests from one IP, with a `Retry-After` header in seconds: failed login attempts when asking for a token (ADR 0017) or customer sign-ups (ADR 0018) | Demasiados intentos / Demasiadas altas |
     | 503 | An Auth0 access token was sent but Auth0's public keys cannot be read right now, so the token cannot be checked: try again later (the token is not rejected) | Servicio no disponible |
+    | 503 | The exchange-rate provider cannot answer right now, so a foreign-currency deposit cannot be quoted: try again later (there is no `Retry-After`: the provider does not give one) | Servicio no disponible |
   contact:
     name: Proyect-DDD-Claude
     url: https://github.com/dawnrock/Proyect-DDD-Claude/issues
@@ -430,6 +431,131 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+  /api/accounts/{id}/currency-quotes:
+    post:
+      tags: [accounts]
+      operationId: quoteForeignCurrencyDeposit
+      summary: Quote the deposit of an amount in another currency (#257)
+      description: |
+        The first step of a foreign-currency deposit. The bank reads the market rate of an external provider (the
+        ECB reference rates, published once per working day), applies its margin (`appliedRate = marketRate × (1 − margin)`,
+        rounded to 8 decimals) and fixes an expiry. `convertedAmount` is `originalAmount × appliedRate`, rounded
+        half-up to the account currency's decimals. Nothing is deposited yet: the quote is **single use** and lasts
+        only until `expiresAt`; to deposit, send its `id` to `POST /api/accounts/{id}/converted-deposits` before then.
+
+        The `currency` must be a currency other than the account's that the provider publishes (422 otherwise).
+        A currency that is not an ISO 4217 code is a 400. With the provider down the answer is a 503.
+
+        There is no operation to read a quote, so the 201 has no `Location` header.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+            examples:
+              hundredPounds:
+                summary: 100 pounds into a euro account
+                value:
+                  amount: 100.00
+                  currency: GBP
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '201':
+          description: Quote issued (not yet deposited).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrencyQuote'
+              examples:
+                hundredPounds:
+                  summary: 100 GBP quoted into a euro account, with a 0.5 % margin
+                  value:
+                    id: "0e6a8c1e-52c4-4f0b-8d0a-3a5f6a2f7b11"
+                    accountId: "8016d0d2-d7cf-44cf-bf9f-aa62a253892e"
+                    originalAmount: 100.00
+                    originalCurrency: "GBP"
+                    convertedAmount: 116.42
+                    accountCurrency: "EUR"
+                    marketRate: 1.17
+                    margin: 0.005
+                    appliedRate: 1.16415
+                    rateDate: "2026-12-04"
+                    quotedAt: "2026-12-06T10:00:00Z"
+                    expiresAt: "2026-12-06T10:00:30Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/accounts/{id}/converted-deposits:
+    post:
+      tags: [accounts]
+      operationId: depositConvertedAmount
+      summary: Deposit the converted amount of an accepted quote (#257)
+      description: |
+        The second step of a foreign-currency deposit: accepts a quote of this account, redeems it and deposits its
+        `convertedAmount` in the account's currency at the **quoted** rate, even if the market has moved since. The
+        returned transaction carries `conversion` (original amount and currency and the applied rate); its `amount`
+        and `currency` are the account's.
+
+        A quote is single use and expires at `expiresAt` (the instant itself is already expired). An unknown quote, or
+        one issued for another account, is a 404. An expired or already used quote is a 422 and leaves no transaction:
+        ask for a new quote.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConvertedDepositRequest'
+            examples:
+              acceptQuote:
+                summary: Accept the quote of the previous operation
+                value:
+                  quoteId: "0e6a8c1e-52c4-4f0b-8d0a-3a5f6a2f7b11"
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '201':
+          description: Deposit recorded (always `APPROVED`), with its `conversion`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+              examples:
+                converted:
+                  summary: 100 GBP deposited as 116.42 EUR at the quoted rate
+                  value:
+                    id: "c1d9d7a4-6a2e-4d2f-9a53-0b6d55f1c9a2"
+                    type: "DEPOSIT"
+                    amount: 116.42
+                    currency: "EUR"
+                    occurredOn: "2026-12-06T10:00:12.301Z"
+                    status: "APPROVED"
+                    conversion:
+                      originalAmount: 100.00
+                      originalCurrency: "GBP"
+                      appliedRate: 1.16415
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
   /api/accounts/{id}/withdrawals:
     post:
       tags: [accounts]
@@ -587,6 +713,92 @@ components:
           enum: [EUR, null]
           default: EUR
           description: Every account is in EUR. Absent or `null` means EUR; another ISO 4217 currency fails with 422 and an invalid code with 400.
+    QuoteRequest:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: number
+          minimum: 0.005
+          maximum: 999999999.99
+          description: "Amount in the source currency, rounded half-up to its decimals: from 0.005 (rounded to 0.01) to 999,999,999.99; outside that range the request fails with 400."
+          examples: [100.00]
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: ISO 4217 source currency, required (there is no default). The account's own currency, or one the provider does not publish, fails with 422; a code that is not ISO 4217, with 400.
+          examples: [GBP]
+    CurrencyQuote:
+      type: object
+      required: [id, accountId, originalAmount, originalCurrency, convertedAmount, accountCurrency, marketRate, margin, appliedRate, rateDate, quotedAt, expiresAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Send it to `POST /api/accounts/{id}/converted-deposits` to accept the quote.
+        accountId:
+          type: string
+          format: uuid
+        originalAmount:
+          type: number
+          description: Amount handed in, in the source currency.
+          examples: [100.00]
+        originalCurrency:
+          type: string
+          examples: [GBP]
+        convertedAmount:
+          type: number
+          description: What will be deposited, in the account's currency, rounded half-up to its decimals.
+          examples: [116.42]
+        accountCurrency:
+          type: string
+          examples: [EUR]
+        marketRate:
+          type: number
+          description: Rate of the provider, in units of the account's currency per unit of the source currency.
+          examples: [1.17]
+        margin:
+          type: number
+          description: The bank's margin as a fraction, 0.005 is 0.5 %.
+          examples: [0.005]
+        appliedRate:
+          type: number
+          description: "`marketRate × (1 − margin)`, 8 decimals, rounded half-down. The rate the deposit will use."
+          examples: [1.16415]
+        rateDate:
+          type: string
+          format: date
+          description: Day of the market rate (the ECB publishes one per working day, so it can be earlier than today).
+        quotedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: From this instant on the quote can no longer be used.
+    ConvertedDepositRequest:
+      type: object
+      required: [quoteId]
+      properties:
+        quoteId:
+          type: string
+          format: uuid
+          description: A quote of this account, not expired and not yet used (404 if unknown or another account's, 422 if expired or used).
+    Conversion:
+      type: object
+      description: The currency conversion of a converted deposit.
+      required: [originalAmount, originalCurrency, appliedRate]
+      properties:
+        originalAmount:
+          type: number
+          description: Amount handed in, in the source currency.
+          examples: [100.00]
+        originalCurrency:
+          type: string
+          examples: [GBP]
+        appliedRate:
+          type: number
+          examples: [1.16415]
     TransferRequest:
       type: object
       required: [sourceAccountId, targetAccountNumber, amount]
@@ -808,6 +1020,9 @@ components:
             Normalised IBAN of the other account when the transaction belongs to a transfer
             (target on the source's withdrawal, source on the target's deposit). Omitted otherwise.
           examples: [ES7921000418450200051332]
+        conversion:
+          $ref: '#/components/schemas/Conversion'
+          description: Present only on a deposit made from another currency (`POST /api/accounts/{id}/converted-deposits`); `amount` and `currency` are then the account's. Omitted otherwise.
     ProblemDetail:
       type: object
       description: Error in RFC 9457 format.
@@ -1001,12 +1216,23 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
-          example:
-            type: about:blank
-            title: Recurso inexistente
-            status: 404
-            detail: No existe la cuenta 9f1c…
-            code: error.account.not-found
+          examples:
+            account:
+              summary: An unknown account, or another customer's
+              value:
+                type: about:blank
+                title: Recurso inexistente
+                status: 404
+                detail: No existe la cuenta 9f1c…
+                code: error.account.not-found
+            currencyQuote:
+              summary: An unknown quote, or one issued for another account
+              value:
+                type: about:blank
+                title: Recurso inexistente
+                status: 404
+                detail: No existe la cotización 0e6a8c1e-52c4-4f0b-8d0a-3a5f6a2f7b11
+                code: error.currency-quote.not-found
     UnprocessableContent:
       description: A business rule is violated.
       content:
@@ -1046,6 +1272,42 @@ components:
                 status: 422
                 detail: 'Ya eres cliente de monA Bank: ya hay un cliente con el documento 12345678Z. Entra con tu usuario'
                 code: error.customer.duplicate
+            currencyQuoteExpired:
+              summary: A quote redeemed at or after its expiry (R35)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: 'La cotización 0e6a8c1e-52c4-4f0b-8d0a-3a5f6a2f7b11 ha caducado: vuelve a cotizar'
+                code: error.currency-quote.expired
+            currencyQuoteRedeemed:
+              summary: A quote that was already used (R36)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: 'La cotización 0e6a8c1e-52c4-4f0b-8d0a-3a5f6a2f7b11 ya se ha usado: vuelve a cotizar'
+                code: error.currency-quote.redeemed
+            currencyPairUnsupported:
+              summary: The account's own currency, or a pair the provider does not publish (R34)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: No se puede cambiar JPY a EUR
+                code: error.currency-pair.unsupported
+    ServiceUnavailable:
+      description: The exchange-rate provider cannot answer right now; try again later. There is no `Retry-After` header.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: about:blank
+            title: Servicio no disponible
+            status: 503
+            detail: 'El servicio de tipos de cambio no está disponible: inténtalo de nuevo más tarde'
+            code: error.exchange-rate.unavailable
     UnsupportedMediaType:
       description: The request body is not JSON.
       content:
