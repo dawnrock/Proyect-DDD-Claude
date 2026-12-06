@@ -256,7 +256,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
 
-### [ ] T13 — Web controller (~10 min)
+### [x] T13 — Web controller (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -265,9 +265,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. `GET /bank/general-ledger` against a stub of `GeneralLedgerQueries`; `/bank/**` `hasRole("ADMIN")`; htmx navigation like the other screens.
 - **Acceptance criteria:**
-  - [ ] Tests: administrator 200 with the model; customer 403 page; anonymous redirected to login.
+  - [x] Tests: administrator 200 with the model; customer 403 page; anonymous redirected to login.
 
-### [ ] T14 — Screen and texts (~10 min)
+### [x] T14 — Screen and texts (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -277,9 +277,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. One table: currency, in, out, value in EUR, margin earned, operations; a total row (debits, credits, FX income, customer deposits and the accounts' balances, marked when they match); an empty state. Amounts with `WebFormat.money` per language.
   2. Texts first in Spanish, then translated (ADR 0029); `TemplatesTextTests` stays green.
 - **Acceptance criteria:**
-  - [ ] Test: the rendered page shows the GBP row and the totals; with no entries, the empty-state message.
+  - [x] Test: the rendered page shows the GBP row and the totals; with no entries, the empty-state message.
 
-### [ ] T15 — Header link for the administrator (~5 min)
+### [x] T15 — Header link for the administrator (~5 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -288,7 +288,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. «Libro mayor» in the header only for `ADMIN`.
 - **Acceptance criteria:**
-  - [ ] Test: the administrator sees the link; a customer does not.
+  - [x] Test: the administrator sees the link; a customer does not.
 
 ### [ ] T16 — Integration of both sides (~5 min)
 

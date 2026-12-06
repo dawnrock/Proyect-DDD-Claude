@@ -36,6 +36,8 @@
              baja a otra línea: ms-auto lo deja a la derecha. */-->
         <div class="d-flex align-items-center gap-3 ms-auto">
             <nav th:replace="~{fragments/language :: selector}"></nav>
+            <!--/* Solo el administrador (#259, R41): lo decide WebModelAdvice, y WebExceptionHandler en las páginas de error. */-->
+            <a class="small d-inline-flex align-items-center gap-1" th:if="${showGeneralLedger}" th:href="@{/bank/general-ledger}"><svg th:replace="~{fragments/icons :: icon('book-open')}"></svg><span th:text="#{layout.general-ledger}">Libro mayor</span></a>
             <!--/* Sin hx-boost: con Auth0, cerrar la sesión termina en el dominio de Auth0, que htmx no puede navegar. */-->
             <form class="d-flex align-items-center gap-3 m-0 small text-body-secondary" th:if="${currentUser != null}" th:action="@{/logout}" method="post" hx-boost="false">
                 <span class="d-inline-flex align-items-center gap-1"><svg th:replace="~{fragments/icons :: icon('user-round')}"></svg><span th:text="${currentUser}">usuario</span></span>

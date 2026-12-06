@@ -33,6 +33,7 @@ public class WebExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public String handleNotFound(Authentication authentication, Model model) {
         model.addAttribute(WebModelAdvice.CURRENT_USER, WebModelAdvice.usernameOf(authentication));
+        model.addAttribute(WebModelAdvice.SHOW_GENERAL_LEDGER, WebModelAdvice.isAdministrator(authentication));
         return "error/404";
     }
 
@@ -42,6 +43,7 @@ public class WebExceptionHandler {
                                    Authentication authentication, Model model) {
         forbiddenEvents.recordIfForbidden(exception, request);
         model.addAttribute(WebModelAdvice.CURRENT_USER, WebModelAdvice.usernameOf(authentication));
+        model.addAttribute(WebModelAdvice.SHOW_GENERAL_LEDGER, WebModelAdvice.isAdministrator(authentication));
         return "error/403";
     }
 }
