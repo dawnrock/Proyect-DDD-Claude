@@ -152,7 +152,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
 - **Acceptance criteria:**
   - [x] Tests with a stub of the port: quote issued, same currency, unknown pair, provider unavailable propagated.
 
-### [ ] T5 — Use case: quote (~10 min)
+### [x] T5 — Use case: quote (~10 min)
 
 - **Side:** back
 - **Layer:** application
@@ -162,7 +162,7 @@ Note: the issue body was written before #219; commands and views are `record`s (
   1. `quote(...)` loads the account with `AccountAccess` (ownership, ADR 0008), asks the factory and saves the quote in a unit of work.
   2. Maps it to `CurrencyQuoteSummary`.
 - **Acceptance criteria:**
-  - [ ] Tests: the owner gets a quote, someone else's account → `AccountNotFoundException`, the quote is saved.
+  - [x] Tests: the owner gets a quote, someone else's account → `AccountNotFoundException`, the quote is saved.
 
 ### [ ] T6 — Use case: converted deposit (~10 min)
 
