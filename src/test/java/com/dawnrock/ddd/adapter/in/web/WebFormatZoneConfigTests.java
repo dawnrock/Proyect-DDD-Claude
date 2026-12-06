@@ -59,6 +59,6 @@ class WebFormatZoneConfigTests {
     @DisplayName("Una zona que no existe impide arrancar la aplicación")
     void anUnknownZonePreventsTheApplicationFromStarting() {
         context.withPropertyValues("app.display-time-zone=Mars/Olympus").run(ctx ->
-                assertThat(ctx).hasFailed());
+                assertThat(ctx).hasFailed().getFailure().rootCause().hasMessageContaining("Mars/Olympus"));
     }
 }

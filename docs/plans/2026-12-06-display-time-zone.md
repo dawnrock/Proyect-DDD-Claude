@@ -74,6 +74,16 @@ Building blocks: none from the domain; it is an inbound web adapter (`adapter.in
 - **Acceptance criteria:**
   - [x] The CI status-file check passes; the new text is in English.
 
+### [x] T4 — Review fixes (~2 min)
+
+- **Layer:** tests
+- **Files:** `src/test/java/com/dawnrock/ddd/adapter/in/web/WebFormatZoneConfigTests.java`
+- **Depends on:** T3
+- **What to do:**
+  1. `revisor-ddd` (minor): the unknown-zone test only checked `hasFailed()`, so any other startup failure would also pass it. It now checks that the root cause names `Mars/Olympus`.
+- **Acceptance criteria:**
+  - [x] `./mvnw test -Dtest=WebFormatZoneConfigTests` passes.
+
 ## Global acceptance criteria
 
 **Specific:**
