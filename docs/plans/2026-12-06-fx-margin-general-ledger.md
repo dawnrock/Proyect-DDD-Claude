@@ -146,7 +146,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Test: a converted deposit publishes `CurrencyExchanged` and `MoneyDeposited`; a failed one publishes nothing.
 
-### [ ] T4 — Chart of accounts, journal line and journal entry (~10 min)
+### [x] T4 — Chart of accounts, journal line and journal entry (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -158,7 +158,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   3. `record JournalSource(SourceKind kind, UUID id)` with `SourceKind { DEPOSIT, WITHDRAWAL, CURRENCY_EXCHANGE }`.
   4. `JournalEntry`: private constructor, `reconstitute(...)`, accessors in record style, equality by id; R38 checked on creation and on reconstitution.
 - **Acceptance criteria:**
-  - [ ] Tests: an unbalanced entry, a single line, a non-positive amount and a line in another currency are rejected; a balanced one is accepted.
+  - [x] Tests: an unbalanced entry, a single line, a non-positive amount and a line in another currency are rejected; a balanced one is accepted.
 
 ### [ ] T5 — Entries for a deposit, a withdrawal and an exchange (~10 min)
 

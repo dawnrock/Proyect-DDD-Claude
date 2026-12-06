@@ -1,0 +1,42 @@
+package com.dawnrock.ddd.domain.model;
+
+/**
+ * El plan de cuentas del libro mayor (#259): las cuentas contables en las que se asientan los movimientos. Es un
+ * enum, no una tabla: añadir una cuenta es un cambio de código que se revisa como cualquier otro.
+ */
+public enum LedgerAccount {
+
+    /** Caja y bancos en euros: los euros que entran y salen del banco. */
+    CASH(Nature.ASSET),
+    /** Posición en divisa: lo que el banco recibe de los clientes en otras divisas, al tipo de mercado. */
+    FOREIGN_CURRENCY_POSITION(Nature.ASSET),
+    /** Depósitos de clientes: lo que el banco debe a los titulares de las cuentas corrientes. */
+    CUSTOMER_DEPOSITS(Nature.LIABILITY),
+    /** Ingresos por cambio de divisa: el margen ganado por el banco (R40). */
+    FX_INCOME(Nature.INCOME);
+
+    /** La naturaleza de una cuenta contable: decide en qué lado aumenta su saldo. */
+    public enum Nature {
+        /** Activo: aumenta con el debe. */
+        ASSET,
+        /** Pasivo: aumenta con el haber. */
+        LIABILITY,
+        /** Ingreso: aumenta con el haber. */
+        INCOME
+    }
+
+    private final Nature nature;
+
+    LedgerAccount(Nature nature) {
+        this.nature = nature;
+    }
+
+    public Nature nature() {
+        return nature;
+    }
+
+    /** Si el saldo de la cuenta aumenta con el debe (activo) y no con el haber (pasivo e ingreso). */
+    public boolean isDebitNormal() {
+        return nature == Nature.ASSET;
+    }
+}
