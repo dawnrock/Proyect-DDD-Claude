@@ -100,9 +100,13 @@ public class AccountController {
                 details.transactions().stream().map(AccountController::toResponse).toList());
     }
 
-    private static TransactionResponse toResponse(TransactionSummary transaction) {
+    static TransactionResponse toResponse(TransactionSummary transaction) {
         return new TransactionResponse(transaction.id(), transaction.type(), transaction.amount(),
                 transaction.currency(), transaction.occurredOn(), transaction.status(),
-                transaction.counterpartAccountNumber().orElse(null));
+                transaction.counterpartAccountNumber().orElse(null),
+                transaction.conversion()
+                        .map(conversion -> new ConversionResponse(conversion.originalAmount(),
+                                conversion.originalCurrency(), conversion.appliedRate()))
+                        .orElse(null));
     }
 }

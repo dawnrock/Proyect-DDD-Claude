@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Cotización de un ingreso en otra divisa (#257). Los segundos de data-seconds los calcula el servidor con su reloj:
+     quote-countdown.js solo los cuenta hacia atrás para deshabilitar «Aceptar»; quien decide la caducidad es el servidor
+     (R35). Sin JavaScript se ve la hora de caducidad, en la zona de presentación. */-->
+<section th:fragment="panel" id="quote-panel" class="card card-body action-form" aria-labelledby="quote-title" data-quote-countdown th:attr="data-seconds=${quoteSeconds}">
+    <h3 class="h6" id="quote-title" th:text="#{quote.title}">Cotización del cambio</h3>
+    <dl class="row mb-3">
+        <dt class="col-sm-5" th:text="#{quote.original}">Entregas</dt>
+        <dd class="col-sm-7" th:text="${@fmt.money(quote.originalAmount(), quote.originalCurrency())}">100,00 £</dd>
+        <dt class="col-sm-5" th:text="#{quote.converted}">Se ingresará</dt>
+        <dd class="col-sm-7 fw-semibold" th:text="${@fmt.money(quote.convertedAmount(), quote.accountCurrency())}">116,42 €</dd>
+        <dt class="col-sm-5" th:text="#{quote.rate}">Tipo aplicado</dt>
+        <dd class="col-sm-7" th:text="#{quote.rate-value(${@fmt.rate(quote.appliedRate())}, ${@fmt.date(quote.rateDate())})}">1,16415 (tipo del 05/12/2026)</dd>
+        <dt class="col-sm-5" th:text="#{quote.margin}">Margen del banco</dt>
+        <dd class="col-sm-7" th:text="${@fmt.percent(quote.margin())}">0,5 %</dd>
+        <dt class="col-sm-5" th:text="#{quote.expires}">Válida hasta</dt>
+        <dd class="col-sm-7"><span th:text="${@fmt.time(quote.expiresAt())}">10:00:30</span> <span class="text-body-secondary" data-quote-remaining th:attr="data-pattern=#{quote.remaining('{0}')}" th:text="#{quote.remaining(${quoteSeconds})}">Quedan 30 s</span></dd>
+    </dl>
+    <p class="alert alert-warning" role="alert" hidden data-quote-expired th:text="#{quote.expired-notice}">La cotización ha caducado: vuelve a cotizar.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <form class="m-0" th:action="@{/accounts/{id}/converted-deposits(id=${account.id()})}" th:hx-post="@{/accounts/{id}/converted-deposits(id=${account.id()})}" method="post">
+            <input type="hidden" name="quoteId" th:value="${quote.id()}">
+            <input type="hidden" name="amount" th:value="${quote.originalAmount()}">
+            <input type="hidden" name="currency" th:value="${quote.originalCurrency()}">
+            <button class="btn-slant btn-slant-rise" type="submit" data-quote-accept th:text="#{quote.accept}">Aceptar</button>
+        </form>
+        <form class="m-0" th:action="@{/accounts/{id}/currency-quotes(id=${account.id()})}" th:hx-post="@{/accounts/{id}/currency-quotes(id=${account.id()})}" method="post" hidden data-quote-expired>
+            <input type="hidden" name="amount" th:value="${quote.originalAmount()}">
+            <input type="hidden" name="currency" th:value="${quote.originalCurrency()}">
+            <button class="btn-slant btn-slant-light" type="submit" th:text="#{quote.requote}">Volver a cotizar</button>
+        </form>
+        <!--/* Enlace dentro del panel: sin destino propio heredaría el del panel y se pintaría dentro de él (#126) */-->
+        <a class="btn-slant btn-slant-surface" th:href="@{/accounts/{id}(id=${account.id()})}" hx-target="body" hx-swap="innerHTML transition:true" th:text="#{quote.cancel}">Cancelar</a>
+    </div>
+</section>
+
+<!--/* Cotización caducada, ya usada o desconocida: el mensaje del servidor y, si se puede, volver a cotizar con lo mismo. */-->
+<section th:fragment="failed" id="quote-panel" class="card card-body action-form" aria-labelledby="quote-title">
+    <h3 class="h6" id="quote-title" th:text="#{quote.title}">Cotización del cambio</h3>
+    <p class="alert alert-warning d-flex align-items-center gap-2" role="alert"><svg th:replace="~{fragments/icons :: icon('triangle-alert')}"></svg><span th:text="${quoteError}">La cotización ha caducado: vuelve a cotizar.</span></p>
+    <form class="m-0" th:if="${quoteRetry != null and quoteRetry.canRequote()}" th:action="@{/accounts/{id}/currency-quotes(id=${account.id()})}" th:hx-post="@{/accounts/{id}/currency-quotes(id=${account.id()})}" method="post">
+        <input type="hidden" name="amount" th:value="${quoteRetry.amount}">
+        <input type="hidden" name="currency" th:value="${quoteRetry.currency}">
+        <button class="btn-slant btn-slant-light" type="submit" th:text="#{quote.requote}">Volver a cotizar</button>
+    </form>
+</section>
+</body>
+</html>

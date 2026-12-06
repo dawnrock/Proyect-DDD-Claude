@@ -73,6 +73,7 @@ class HexagonalArchitectureTests {
                 .adapter("persistence", "..adapter.out.persistence..")
                 .adapter("event", "..adapter.out.event..")
                 .adapter("taxagency", "..adapter.out.taxagency..")
+                .adapter("exchangerate", "..adapter.out.exchangerate..")
                 .adapter("telegram", "..adapter.out.telegram..")
                 .ignoreDependency(resideInAnyPackage(ADAPTER_IN_SUPPORT, "com.dawnrock.ddd.config.."), alwaysTrue())
                 .check(classes);

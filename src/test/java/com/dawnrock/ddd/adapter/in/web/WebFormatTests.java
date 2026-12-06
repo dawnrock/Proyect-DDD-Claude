@@ -150,6 +150,49 @@ class WebFormatTests {
         assertThat(fmt.dateTime(Instant.parse("2026-07-15T09:00:00Z"))).isEqualTo("15/07/2026 11:00");
     }
 
+    @ParameterizedTest(name = "{0}: {1} → {2}")
+    @CsvSource(delimiter = '|', value = {
+            "es | 1.16415    | 1,16415",
+            "es | 1.17       | 1,17",
+            "es | 0.123456789 | 0,12345679",
+            "en | 1.16415    | 1.16415",
+            "en | 1234.5     | 1,234.50"})
+    @DisplayName("Un tipo de cambio se muestra con al menos dos decimales y hasta ocho, según el idioma (#257)")
+    void anExchangeRateIsShownWithTwoToEightDecimals(String language, String rate, String expected) {
+        LocaleContextHolder.setLocale(Locale.of(language));
+
+        assertThat(fmt.rate(new BigDecimal(rate.strip()))).isEqualTo(expected);
+    }
+
+    @ParameterizedTest(name = "{0}: {1} → {2}")
+    @CsvSource(delimiter = '|', value = {
+            "es | 0.005 | 0,5 %",
+            "es | 0.02  | 2 %",
+            "en | 0.005 | 0.5%"})
+    @DisplayName("Un margen en forma de fracción se muestra como porcentaje (#257)")
+    void aMarginIsShownAsAPercentage(String language, String margin, String expected) {
+        LocaleContextHolder.setLocale(Locale.of(language));
+
+        assertThat(fmt.percent(new BigDecimal(margin.strip())).replace('\u00A0', ' ')).isEqualTo(expected);
+    }
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource({"es, 05/12/2026", "en, 05/12/2026", "eu, 2026/12/05"})
+    @DisplayName("El día de un tipo de cambio sigue el formato del idioma (#257)")
+    void theDayOfAnExchangeRateFollowsTheFormatOfTheLanguage(String language, String expected) {
+        LocaleContextHolder.setLocale(Locale.of(language));
+
+        assertThat(fmt.date(java.time.LocalDate.of(2026, 12, 5))).isEqualTo(expected);
+    }
+
+    @Test
+    @DisplayName("La hora de caducidad de una cotización se muestra con segundos en la zona de presentación (#257, #238)")
+    void theExpiryTimeIsShownWithSecondsInThePresentationZone() {
+        LocaleContextHolder.setLocale(Locale.of("es"));
+
+        assertThat(fmt.time(Instant.parse("2026-12-06T09:00:30Z"))).isEqualTo("10:00:30");
+    }
+
     @Test
     @DisplayName("El IBAN abreviado muestra los cuatro primeros y los cuatro últimos caracteres")
     void theMaskedIbanShowsTheFirstFourAndTheLastFour() {

@@ -75,7 +75,7 @@ abstract class AccountWebTestSupport {
 
     protected static TransactionSummary transfer(String type, String amount, String status, String counterpart) {
         return new TransactionSummary(UUID.randomUUID(), type, new BigDecimal(amount), "EUR",
-                Instant.parse("2026-10-23T10:15:00Z"), status, Optional.of(counterpart));
+                Instant.parse("2026-10-23T10:15:00Z"), status, Optional.of(counterpart), Optional.empty());
     }
 
     protected static AccountDetails details(TransactionSummary... transactions) {

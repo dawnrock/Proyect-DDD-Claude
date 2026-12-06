@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-04 (#244)
+- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-06 (#257)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -61,6 +61,7 @@ The simulated tax agency and the outbox consumers run inside the application pro
 | **F7** | Application → tax agency (simulated) | A customer's document, answered with their verified income | In process (`FakeTaxAgencyIncomeVerifier`); a real adapter would cross B3 | — |
 | **F8** | Cloudflare → Render → application | `X-Forwarded-For`: the client IP that the limits count. `X-Forwarded-Proto`: HTTPS, which decides HSTS | Client IP: `ClientIpResolver` with the Cloudflare and internal ranges of `app.security.trusted-proxies` (#133). Scheme: Tomcat's remote-IP handling (`server.forward-headers-strategy=native`), with its default internal proxies | B1, B2 |
 | **F9** | GitHub ↔ CI runners | Source code, third-party actions, Maven and npm packages, repository secrets | GitHub's `GITHUB_TOKEN` with per-job `permissions`; secrets absent on Dependabot PRs | B4 |
+| **F10** | Application → Frankfurter (ECB exchange rates, `prod`) | A currency pair out, a rate and a date back; no customer data | None (public service, no key), TLS | B3 |
 
 ```mermaid
 flowchart TB
@@ -166,7 +167,7 @@ Letters:
 | P11 | **D** Auth0's keys cannot be read | 503 with `auth.unavailable`; no cached fallback beyond the decoder's own cache | accepted | `Auth0UnavailableException`, `ApiErrorResponses`; `pendientes.md` «The API with Auth0 tokens» |
 | P12 | **E** A customer calls an administrator operation, or operates on someone else's account | `hasRole("ADMIN")` on `POST /api/accounts` and the IBAN regeneration; the use cases check `Caller` (`caller.admin()`, `AccountAccess`); no method security, with the checks in `application` (ArchUnit) | covered | `ApiSecurityConfig`, `AccountAccess`, `nobodyUsesMethodSecurity` |
 
-### Data and background work: F5 Neon, F6 outbox, F7 tax agency
+### Data and background work: F5 Neon, F6 outbox, F7 tax agency, F10 exchange rates
 
 | # | Threat | Measure | Status | Link |
 | - | ------ | ------- | ------ | ---- |
@@ -177,6 +178,9 @@ Letters:
 | D5 | **T/R** An event is lost or delivered twice | Outbox in the same transaction as its aggregate; at-least-once delivery, five attempts, failed rows kept and logged. Consumers must be idempotent. With several instances the relay would need `SKIP LOCKED` | covered / accepted | ADR 0021, `OutboxRelay`; `pendientes.md` «Event outbox» |
 | D6 | **D** A tax agency failure aborts the withdrawal or transfer that triggered a segment review, and stops the daily review | The simulated agency never fails; the behaviour is to be decided when a real adapter exists | accepted | `FakeTaxAgencyIncomeVerifier`; `pendientes.md` «Tax agency failures» |
 | D7 | **I** A real tax agency adapter would send customers' documents out of the process | Not applicable today (in process). A real adapter must define its authentication, TLS and data minimisation, and update this model | n/a (future) | ADR 0030 |
+| D8 | **T** A tampered or broken answer of the exchange-rate provider (F10) sets a wrong rate | TLS, no redirects followed; a rate ≤ 0, a bad date or broken JSON is rejected as unavailable, never used; the bank's margin and the quote's lock are applied in the domain. A plausible but wrong rate from the provider itself is trusted (ECB data). The response body size is not limited | covered / accepted | ADR 0032, `FrankfurterExchangeRateProvider`; `pendientes.md` «Exchange rates» |
+| D9 | **D** The exchange-rate provider is down or slow | 5-second timeout, outside any unit of work (the global lock is not held); quoting answers 503 / a clear message and everything else keeps working, accepting issued quotes included | covered | ADR 0032, `ExchangeRateRestExceptionHandler` |
+| D10 | **T** Two simultaneous accepts redeem one quote twice | Optimistic lock (`@Version`) on `currency_quote`; the loser gets `QuoteAlreadyRedeemedException` and its unit of work rolls back | covered | ADR 0032, R36, `JpaCurrencyQuoteRepositoryTests` |
 
 ### Supply chain and CI: F9
 

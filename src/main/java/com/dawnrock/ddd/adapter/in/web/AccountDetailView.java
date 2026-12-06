@@ -36,6 +36,9 @@ class AccountDetailView {
 
     static final List<String> CURRENCIES = List.of("EUR", "USD", "GBP");
 
+    /** Divisas en las que se puede ingresar además de la de la cuenta, con cotización (#257); solo para este formulario. */
+    static final List<String> DEPOSIT_CURRENCIES = List.of("USD", "GBP", "CHF");
+
     private static final String DETAIL_VIEW = "accounts/detail";
 
     /** Fragmento que se devuelve a htmx: solo el panel de la cuenta, que sustituye al que tiene la página (#125). */
@@ -94,7 +97,16 @@ class AccountDetailView {
         model.addAttribute("backLabel", backLabel(caller, own));
         model.addAttribute("customer", isCustomer(caller, own));
         model.addAttribute("currencies", CURRENCIES);
+        model.addAttribute("depositCurrencies", depositCurrencies(account.currency()));
         return htmx ? DETAIL_PANEL : DETAIL_VIEW;
+    }
+
+    /** La divisa de la cuenta primero, que no cotiza, y después las que se cotizan. */
+    private static List<String> depositCurrencies(String accountCurrency) {
+        List<String> currencies = new ArrayList<>();
+        currencies.add(accountCurrency);
+        DEPOSIT_CURRENCIES.stream().filter(currency -> !currency.equals(accountCurrency)).forEach(currencies::add);
+        return currencies;
     }
 
     /** Si quien pide es cliente; al administrador no se le consulta el listado. */

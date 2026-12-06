@@ -20,6 +20,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.dawnrock.ddd.adapter.in.AuthProperties;
+import com.dawnrock.ddd.domain.model.ExchangeRateProvider;
 import com.dawnrock.ddd.support.TestAuth0Tenant;
 
 /**
@@ -58,6 +59,17 @@ class ProdProfileTests {
                 "--SPRING_DATASOURCE_USERNAME=sa", "--SPRING_DATASOURCE_PASSWORD=")) {
             assertThat(context.getEnvironment().getProperty("spring.datasource.url")).isEqualTo(url);
             assertThat(context.getEnvironment().getProperty("spring.h2.console.enabled")).isEqualTo("false");
+        }
+    }
+
+    @Test
+    @DisplayName("Con el perfil prod los tipos de cambio salen de Frankfurter, no de la tabla simulada (#257)")
+    void withTheProdProfileTheExchangeRatesComeFromFrankfurter() {
+        String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1";
+        try (ConfigurableApplicationContext context = prod().run("--SPRING_DATASOURCE_URL=" + url,
+                "--SPRING_DATASOURCE_USERNAME=sa", "--SPRING_DATASOURCE_PASSWORD=")) {
+            assertThat(context.getBean(ExchangeRateProvider.class)).extracting(provider -> provider.getClass().getSimpleName())
+                    .isEqualTo("FrankfurterExchangeRateProvider");
         }
     }
 

@@ -99,3 +99,9 @@
   - **The movement label expression is hard to read.** In `accounts/detail.html` it nests four `#messages.msg(…)` in a double ternary. It works, but a view in Java or a computed key would read better.
   - **`TemplatesTextTests` has blind spots.** It does not flag a one-word lower-case literal (`'activo'`) or a `value="…"` attribute with text.
   - **The translator's name.** `ErrorMessages` also builds the web notices, so a more general name (`Messages`) would fit; renaming it is a separate refactor.
+- **Exchange rates (#257, ADR 0032):**
+  - **Owner check after the deploy:** the cloud session could not reach `api.frankfurter.dev` (the proxy refused it), so the adapter's URL (`https://api.frankfurter.dev/v1/latest?base=GBP&symbols=EUR`) and response shape (`date`, `rates.EUR`) come from the documentation. On Render, quote 100 GBP on the web or with `POST /api/accounts/{id}/currency-quotes`: a 201 with today's (or the last working day's) ECB rate confirms it; a 503 means the URL or the shape changed (`APP_EXCHANGE_RATES_BASE_URL`).
+  - The Frankfurter response body size is not limited (threat model D8), and expired quotes are never deleted from `currency_quote`.
+  - The threat model's diagram does not draw F10 yet (diagrams are shown to the user before they are committed).
+  - In es and en the web shows GBP as «GBP», not «£» (that is how the JDK formats it); `WebFormat.money` was not changed.
+  - **Review leftovers (`revisor-ddd`, minor):** `Transaction` takes `Instant.now()` while `CurrencyQuote.redeem` uses the `Clock`, so a converted deposit's instant can differ slightly from its redemption's; the margin is validated both in `CurrencyQuoteFactory` and in `CurrencyQuote`; `redeem` on another account throws `IllegalArgumentException` (the service filters it first, as a 404); a provider rate is accepted however old its date is (ECB rates skip weekends and holidays).

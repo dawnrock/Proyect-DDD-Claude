@@ -11,12 +11,15 @@ import com.dawnrock.ddd.application.AccountOwnershipRepository;
 import com.dawnrock.ddd.application.AccountSegmentReviewService;
 import com.dawnrock.ddd.application.CheckingAccountQueryService;
 import com.dawnrock.ddd.application.CustomerOwnershipRepository;
+import com.dawnrock.ddd.application.ForeignCurrencyDepositService;
 import com.dawnrock.ddd.application.MoneyMovementService;
 import com.dawnrock.ddd.application.UnitOfWork;
 import com.dawnrock.ddd.domain.model.CheckingAccountFactory;
 import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
+import com.dawnrock.ddd.domain.model.CurrencyQuoteRepository;
 import com.dawnrock.ddd.domain.model.CustomerRepository;
 import com.dawnrock.ddd.domain.model.DomainEventPublisher;
+import com.dawnrock.ddd.domain.model.ExchangeRateProvider;
 import com.dawnrock.ddd.domain.service.MoneyTransferService;
 import com.dawnrock.ddd.domain.service.SegmentReviewService;
 
@@ -53,6 +56,10 @@ public final class ApplicationServicesFixture {
     private final CustomerRepository customers = PersistenceTestAdapters.customers();
     @Builder.Default
     private final CustomerOwnershipRepository customerOwnership = PersistenceTestAdapters.customerOwnership();
+    @Builder.Default
+    private final CurrencyQuoteRepository quotes = PersistenceTestAdapters.quotes();
+    @Builder.Default
+    private final ExchangeRateProvider exchangeRates = FixedExchangeRates.provider();
 
     /** Las consultas de cuentas sobre estos colaboradores. */
     public CheckingAccountQueryService queryService() {
@@ -74,5 +81,11 @@ public final class ApplicationServicesFixture {
     /** La revisión periódica de segmentos sobre los mismos colaboradores. */
     public AccountSegmentReviewService segmentReviewService() {
         return new AccountSegmentReviewService(accounts, publisher, segmentReview, clock, unitOfWork);
+    }
+
+    /** El ingreso en otra divisa (cotizar y canjear) sobre los mismos colaboradores. */
+    public ForeignCurrencyDepositService foreignCurrencyDepositService() {
+        return new ForeignCurrencyDepositService(accounts, ownership, quotes, publisher,
+                FixedExchangeRates.factory(exchangeRates), clock, unitOfWork);
     }
 }

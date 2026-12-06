@@ -451,7 +451,7 @@ class AccountControllerTests {
         void aTransferTransactionCarriesTheCounterpartAndTheOthersOmitTheKey() throws Exception {
             given(queries.findAccount(any(Caller.class), eq(ID))).willReturn(new AccountDetails(ID, IBAN,
                     "Ada Lovelace", "", "", "RETAIL", new BigDecimal("0.00"), "EUR",
-                    List.of(TransactionSummary.of(UUID.randomUUID(), "DEPOSIT", new BigDecimal("100.00"), "EUR", Instant.parse("2026-10-23T10:15:30Z"), "APPROVED"), new TransactionSummary(UUID.randomUUID(), "WITHDRAWAL", new BigDecimal("100.00"), "EUR", Instant.parse("2026-10-23T10:16:30Z"), "APPROVED", Optional.of("ES7921000813610123456789")))));
+                    List.of(TransactionSummary.of(UUID.randomUUID(), "DEPOSIT", new BigDecimal("100.00"), "EUR", Instant.parse("2026-10-23T10:15:30Z"), "APPROVED"), new TransactionSummary(UUID.randomUUID(), "WITHDRAWAL", new BigDecimal("100.00"), "EUR", Instant.parse("2026-10-23T10:16:30Z"), "APPROVED", Optional.of("ES7921000813610123456789"), Optional.empty()))));
 
             mvc.perform(get("/api/accounts/{id}", ID))
                     .andExpect(status().isOk())
