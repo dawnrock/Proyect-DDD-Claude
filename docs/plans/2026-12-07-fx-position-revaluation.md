@@ -195,7 +195,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `node scripts/contract-test.mjs` passes.
 
-### [ ] T9 — Web: «Revalorizar ahora» (~10 min)
+### [x] T9 — Web: «Revalorizar ahora» (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -204,7 +204,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **What to do:**
   1. `POST /bank/general-ledger/revaluations` against a stub of `RevaluationCommands`; back to the ledger with a notice: how many currencies were revalued, or that nothing changed, or the error notice when the provider is down.
 - **Acceptance criteria:**
-  - [ ] Tests: success notice, nothing-to-do notice, provider-down notice, 403 page for a customer.
+  - [x] Tests: success notice, nothing-to-do notice, provider-down notice, 403 page for a customer.
 
 ### [ ] T10 — Web: columns, totals and texts (~10 min)
 
