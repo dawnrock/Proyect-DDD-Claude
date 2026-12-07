@@ -95,7 +95,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Test: each account has its nature and normal side; neither is offered for manual entries.
 
-### [ ] T2 — The revaluation entry (~10 min)
+### [x] T2 — The revaluation entry (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -106,7 +106,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   2. `Revaluation(Currency currency, BigDecimal rate, LocalDate rateDate)`, positive rate, not EUR, with `source()`: the deterministic id.
   3. `JournalEntry.forRevaluation(...)` returns `Optional<JournalEntry>` (R45); its shape is checked again on `reconstitute`.
 - **Acceptance criteria:**
-  - [ ] Tests:
+  - [x] Tests:
     - 100 GBP booked at 117.00 € and revalued at 1.19 → +2.00 € gain;
     - revalued at 1.15 → 2.00 € loss;
     - at 1.17 → no entry;

@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
@@ -614,6 +615,137 @@ class JournalEntryTests {
             JournalSource withdrawal = new JournalSource(Kind.WITHDRAWAL, UUID.randomUUID());
             assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(),
                     withdrawal, Optional.of(ACCOUNT), NOW, balanced().lines(), Optional.empty(), Optional.empty()));
+        }
+    }
+
+    @Nested
+    @DisplayName("La revalorización de la posición en divisa (R45)")
+    class Revaluations {
+
+        private final LocalDate day = LocalDate.of(2026, 12, 7);
+
+        private Optional<JournalEntry> revalue(String rate, String bookedValue) {
+            return JournalEntry.forRevaluation(new Revaluation(Currency.getInstance("GBP"), new BigDecimal(rate), day),
+                    POUNDS, MonetaryAmount.euros(bookedValue), NOW);
+        }
+
+        @Test
+        @DisplayName("100 libras asentadas a 117,00 € y revalorizadas a 1,19 dan una ganancia de 2,00 €: debe en la posición y haber en ganancias")
+        void aGainDebitsThePositionAndCreditsTheUnrealizedGains() {
+            JournalEntry entry = revalue("1.19", "117.00").orElseThrow();
+
+            assertThat(entry.lines()).containsExactly(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("2.00")),
+                    JournalLine.credit(LedgerAccount.UNREALIZED_FX_GAINS, MonetaryAmount.euros("2.00")));
+            assertThat(entry.debits()).isEqualTo(entry.credits());
+        }
+
+        @Test
+        @DisplayName("Revalorizadas a 1,15 dan una pérdida de 2,00 €: debe en pérdidas y haber en la posición")
+        void aLossDebitsTheUnrealizedLossesAndCreditsThePosition() {
+            JournalEntry entry = revalue("1.15", "117.00").orElseThrow();
+
+            assertThat(entry.lines()).containsExactly(
+                    JournalLine.debit(LedgerAccount.UNREALIZED_FX_LOSSES, MonetaryAmount.euros("2.00")),
+                    JournalLine.credit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("2.00")));
+        }
+
+        @Test
+        @DisplayName("Al mismo tipo con el que están asentadas no hay diferencia y no hay asiento")
+        void withoutDifferenceThereIsNoEntry() {
+            assertThat(revalue("1.17", "117.00")).isEmpty();
+        }
+
+        @Test
+        @DisplayName("El valor objetivo se redondea a céntimos (R12) antes de restar el valor asentado")
+        void theTargetValueIsRoundedToCents() {
+            // 100 GBP x 1,17004 = 117,004 -> 117,00: sin diferencia
+            assertThat(revalue("1.17004", "117.00")).isEmpty();
+            // 100 GBP x 1,17005 = 117,005 -> 117,01: ganancia de 0,01
+            assertThat(revalue("1.17005", "117.00").orElseThrow().debits()).isEqualTo(MonetaryAmount.euros("0.01"));
+        }
+
+        @Test
+        @DisplayName("El asiento es un asiento del banco: sin cuenta de cliente, motivo ni autor, con su fuente por divisa y fecha y sin importe en divisa")
+        void theEntryHasItsOwnShape() {
+            Revaluation revaluation = new Revaluation(Currency.getInstance("GBP"), new BigDecimal("1.19"), day);
+
+            JournalEntry entry = revalue("1.19", "117.00").orElseThrow();
+
+            assertThat(entry.source()).isEqualTo(revaluation.source());
+            assertThat(entry.revaluation()).contains(revaluation);
+            assertThat(entry.customerAccount()).isEmpty();
+            assertThat(entry.reason()).isEmpty();
+            assertThat(entry.postedBy()).isEmpty();
+            assertThat(entry.bookedAt()).isEqualTo(NOW);
+            assertThat(entry.lines()).allSatisfy(line -> assertThat(line.foreignAmount()).isEmpty());
+        }
+
+        @Test
+        @DisplayName("El saldo en divisa debe estar en la divisa revalorizada y el valor asentado, en euros")
+        void theBalanceAndTheBookedValueMustBeInTheirCurrencies() {
+            Revaluation revaluation = new Revaluation(Currency.getInstance("GBP"), new BigDecimal("1.19"), day);
+
+            assertThatExceptionOfType(CurrencyMismatchException.class).isThrownBy(() -> JournalEntry.forRevaluation(
+                    revaluation, MonetaryAmount.euros("100.00"), MonetaryAmount.euros("117.00"), NOW));
+            assertThatExceptionOfType(CurrencyMismatchException.class).isThrownBy(() -> JournalEntry.forRevaluation(
+                    revaluation, POUNDS, POUNDS, NOW));
+        }
+
+        @Test
+        @DisplayName("Un asiento de revalorización guardado se reconstituye con su revalorización")
+        void aStoredRevaluationIsReconstituted() {
+            JournalEntry entry = revalue("1.19", "117.00").orElseThrow();
+
+            JournalEntry same = JournalEntry.reconstitute(entry.id(), entry.source(), entry.customerAccount(),
+                    entry.bookedAt(), entry.lines(), entry.reason(), entry.postedBy(), entry.revaluation());
+
+            assertThat(same).isEqualTo(entry);
+            assertThat(same.revaluation()).isEqualTo(entry.revaluation());
+        }
+
+        @Test
+        @DisplayName("Un asiento de revalorización guardado sin su revalorización, con otra fuente o con una forma ajena no se reconstituye")
+        void aStoredRevaluationWithAnIncoherentShapeIsNotReconstituted() {
+            JournalEntry entry = revalue("1.19", "117.00").orElseThrow();
+            Revaluation other = new Revaluation(Currency.getInstance("GBP"), new BigDecimal("1.19"), day.plusDays(1));
+
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(entry.id(), entry.source(),
+                    entry.customerAccount(), NOW, entry.lines(), Optional.empty(), Optional.empty(), Optional.empty()));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(entry.id(), entry.source(),
+                    entry.customerAccount(), NOW, entry.lines(), Optional.empty(), Optional.empty(), Optional.of(other)));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(entry.id(), entry.source(),
+                    Optional.of(ACCOUNT), NOW, entry.lines(), Optional.empty(), Optional.empty(), entry.revaluation()));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(entry.id(), entry.source(),
+                    entry.customerAccount(), NOW, List.of(
+                            JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("2.00")),
+                            JournalLine.credit(LedgerAccount.UNREALIZED_FX_GAINS, MonetaryAmount.euros("2.00"))),
+                    Optional.empty(), Optional.empty(), entry.revaluation()));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(entry.id(), entry.source(),
+                    entry.customerAccount(), NOW, List.of(
+                            JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("2.00"), POUNDS),
+                            JournalLine.credit(LedgerAccount.UNREALIZED_FX_GAINS, MonetaryAmount.euros("2.00"))),
+                    Optional.empty(), Optional.empty(), entry.revaluation()));
+        }
+
+        @Test
+        @DisplayName("Un asiento que no es de revalorización no admite una revalorización")
+        void anEntryThatIsNotARevaluationDoesNotAcceptOne() {
+            Revaluation revaluation = new Revaluation(Currency.getInstance("GBP"), new BigDecimal("1.19"), day);
+            JournalEntry deposit = balanced();
+
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(deposit.id(),
+                    deposit.source(), deposit.customerAccount(), NOW, deposit.lines(), Optional.empty(),
+                    Optional.empty(), Optional.of(revaluation)));
+        }
+
+        @Test
+        @DisplayName("Un asiento manual no lleva revalorización")
+        void aManualEntryHasNoRevaluation() {
+            assertThat(JournalEntry.postManual(List.of(
+                    JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("5.00")),
+                    JournalLine.credit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("5.00"))), "ajuste", "admin", NOW)
+                    .revaluation()).isEmpty();
         }
     }
 }

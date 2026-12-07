@@ -99,6 +99,7 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
             }
             case CURRENCY_EXCHANGE -> addExchange(foreign, entry);
             case MANUAL, REVERSAL -> addManual(euro, foreign, entry);
+            case REVALUATION -> { }
         }
     }
 
