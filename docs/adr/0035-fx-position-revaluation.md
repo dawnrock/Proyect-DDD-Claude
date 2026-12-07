@@ -23,7 +23,8 @@ Since #259 the general ledger keeps the bank's position in each foreign currency
 ## Consequences
 
 - The ledger shows what the position is worth at the last published rate, and its income and expenses show the unrealized result.
-- The value can be at most one business day old; within the day it does not follow the market.
+- The value can be at most one business day old; within the day it does not follow the market. Pounds that come in after the day's revaluation are not revalued again until the next rate date, which loses nothing: an exchange is booked at that same day's market rate.
+- A rate with a date earlier than the last revaluation would be booked as a revaluation back to that rate. The provider gives the latest rate, so it does not happen today; a guard is left in `pendientes.md`.
 - The REST contract grows to 2.9.0 (one operation and new fields, only additions).
 - A wrong rate from the provider is booked; the next revaluation corrects it, because each one brings the booked value to the day's rate whatever happened before.
 

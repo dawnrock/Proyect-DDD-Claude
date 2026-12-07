@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-07
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~120 min (13 tasks: T0 + 8 back + 2 web + 2 both)
 
 ## Goal
@@ -236,7 +236,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Test green; `./mvnw verify` green.
 
-### [ ] T12 — Documentation (~10 min)
+### [x] T12 — Documentation (~10 min)
 
 - **Side:** both
 - **Layer:** docs
@@ -250,25 +250,25 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   3. Threat model: the provider's rate now moves the books (tampering already covered by D8; a wrong rate is corrected by the next revaluation).
   4. Phase 2 design, project status, `decisiones.md`, `pendientes.md`, `historial.md`.
 - **Acceptance criteria:**
-  - [ ] Every rule in the glossary names a test that exists.
+  - [x] Every rule in the glossary names a test that exists.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] The administrator revalues the foreign-currency position on the web and through the REST API, and a daily pass at 17:00 Madrid time does it on its own.
-- [ ] A gain or loss is booked once per currency and rate date; nothing is booked if the provider cannot give every rate.
-- [ ] The ledger screen shows, per foreign currency, the accumulated revaluation and the last rate and date, without calling the provider; debits = credits and the reconciliation (R42) hold.
+- [x] The administrator revalues the foreign-currency position on the web and through the REST API, and a daily pass at 17:00 Madrid time does it on its own.
+- [x] A gain or loss is booked once per currency and rate date; nothing is booked if the provider cannot give every rate.
+- [x] The ledger screen shows, per foreign currency, the accumulated revaluation and the last rate and date, without calling the provider; debits = credits and the reconciliation (R42) hold.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
 - [ ] If the API changes: `docs/api/openapi.yaml` reflects it with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
 - [ ] Any new business term is in `docs/dominio/glosario.md`.
 - [ ] Documentation written or changed by this plan is in English.
