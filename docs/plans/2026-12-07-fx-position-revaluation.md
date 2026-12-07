@@ -206,7 +206,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Tests: success notice, nothing-to-do notice, provider-down notice, 403 page for a customer.
 
-### [ ] T10 — Web: columns, totals and texts (~10 min)
+### [x] T10 — Web: columns, totals and texts (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -217,7 +217,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   2. «Revalorizar ahora» button, and the two new totals in «Cuentas del banco».
   3. Texts first in Spanish, then translated (ADR 0029).
 - **Acceptance criteria:**
-  - [ ] Tests: the page shows the columns, the button and the totals; `TemplatesTextTests` and `TemplatesCspTests` green.
+  - [x] Tests: the page shows the columns, the button and the totals; `TemplatesTextTests` and `TemplatesCspTests` green.
 
 ### [ ] T11 — Integration of both sides (~10 min)
 

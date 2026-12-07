@@ -9,6 +9,8 @@
     <div th:if="${message}" class="alert alert-success d-flex align-items-center gap-2" role="status"><svg th:replace="~{fragments/icons :: icon('circle-check')}"></svg><span th:text="${message}">Asiento asentado</span></div>
     <div th:if="${rejection}" class="alert alert-warning d-flex align-items-center gap-2" role="alert"><svg th:replace="~{fragments/icons :: icon('triangle-alert')}"></svg><span th:text="${rejection}">Anulación rechazada</span></div>
 
+    <div th:if="${noRate}" class="alert alert-warning d-flex align-items-center gap-2" role="alert"><svg th:replace="~{fragments/icons :: icon('triangle-alert')}"></svg><span th:text="${noRate}">Divisas sin tipo</span></div>
+
     <p th:if="${ledger.currencies().isEmpty()}" class="text-body-secondary" th:text="#{bank.ledger.empty}">Todavía no hay asientos en el libro mayor.</p>
 
     <!--/* Una fila por divisa: en la del libro, ingresos y retiradas; en otra, lo recibido en los cambios. Los importes de
@@ -23,6 +25,8 @@
                 <th scope="col" class="text-end" th:text="#{bank.ledger.out}">Salidas</th>
                 <th scope="col" class="text-end" th:text="#{bank.ledger.value(${ledger.ledgerCurrency()})}">Valor en EUR</th>
                 <th scope="col" class="text-end" th:text="#{bank.ledger.margin}">Margen ganado</th>
+                <th scope="col" class="text-end" th:text="#{bank.ledger.revaluation}">Revalorización</th>
+                <th scope="col" class="text-end" th:text="#{bank.ledger.last-rate}">Último tipo</th>
                 <th scope="col" class="text-end" th:text="#{bank.ledger.operations}">Operaciones</th>
             </tr>
             </thead>
@@ -33,6 +37,15 @@
                 <td class="amount text-end" th:text="${@fmt.money(row.amountOut(), row.currency())}">0,00 €</td>
                 <td class="amount text-end" th:text="${@fmt.money(row.ledgerValue(), ledger.ledgerCurrency())}">0,00 €</td>
                 <td class="amount text-end" th:text="${@fmt.money(row.marginEarned(), ledger.ledgerCurrency())}">0,00 €</td>
+                <!--/* La revalorización (#261) solo existe en una divisa extranjera: la fila de la del libro va vacía. */-->
+                <td class="amount text-end" th:with="foreign=${row.currency() != ledger.ledgerCurrency()}" th:text="${foreign} ? ${@fmt.money(row.revaluation(), ledger.ledgerCurrency())} : ''">0,00 €</td>
+                <td class="text-end" th:with="foreign=${row.currency() != ledger.ledgerCurrency()}">
+                    <th:block th:if="${foreign and row.lastRevaluationRate().isPresent()}">
+                        <span th:text="${@fmt.rate(row.lastRevaluationRate().get())}">1,1900</span>
+                        <span class="text-body-secondary" th:text="|(${@fmt.date(row.lastRevaluationDate().get())})|">(07/12/2026)</span>
+                    </th:block>
+                    <span class="text-body-secondary" th:if="${foreign and row.lastRevaluationRate().isEmpty()}" th:text="#{bank.ledger.not-revalued}">Sin revalorizar</span>
+                </td>
                 <td class="text-end" th:text="${row.operations()}">0</td>
             </tr>
             </tbody>
@@ -41,6 +54,8 @@
                 <th scope="row" th:text="#{bank.ledger.total}">Total</th>
                 <td colspan="3" class="amount text-end" th:text="#{bank.ledger.debits-credits(${@fmt.money(ledger.total().debits(), ledger.ledgerCurrency())}, ${@fmt.money(ledger.total().credits(), ledger.ledgerCurrency())})}">Debe 0,00 € · Haber 0,00 €</td>
                 <td class="amount text-end" th:text="${@fmt.money(ledger.total().fxIncome(), ledger.ledgerCurrency())}">0,00 €</td>
+                <td class="amount text-end" th:text="${@fmt.money(ledger.total().unrealizedFxGains().subtract(ledger.total().unrealizedFxLosses()), ledger.ledgerCurrency())}">0,00 €</td>
+                <td></td>
                 <td class="text-end" th:text="${ledger.total().entries()}">0</td>
             </tr>
             </tfoot>
@@ -55,7 +70,15 @@
             <dd class="col-sm-8 col-md-9 amount" th:text="${@fmt.money(ledger.total().operatingExpenses(), ledger.ledgerCurrency())}">0,00 €</dd>
             <dt class="col-sm-4 col-md-3 fw-normal text-body-secondary" th:text="#{bank.ledger.account.BANK_EQUITY}">Capital del banco</dt>
             <dd class="col-sm-8 col-md-9 amount" th:text="${@fmt.money(ledger.total().bankEquity(), ledger.ledgerCurrency())}">0,00 €</dd>
+            <dt class="col-sm-4 col-md-3 fw-normal text-body-secondary" th:text="#{bank.ledger.account.UNREALIZED_FX_GAINS}">Ganancias no realizadas por cambio</dt>
+            <dd class="col-sm-8 col-md-9 amount" th:text="${@fmt.money(ledger.total().unrealizedFxGains(), ledger.ledgerCurrency())}">0,00 €</dd>
+            <dt class="col-sm-4 col-md-3 fw-normal text-body-secondary" th:text="#{bank.ledger.account.UNREALIZED_FX_LOSSES}">Pérdidas no realizadas por cambio</dt>
+            <dd class="col-sm-8 col-md-9 amount" th:text="${@fmt.money(ledger.total().unrealizedFxLosses(), ledger.ledgerCurrency())}">0,00 €</dd>
         </dl>
+        <!--/* Revalorización de la posición en divisa (#261): sin JavaScript se envía igual; vuelve aquí con el aviso. */-->
+        <form method="post" th:action="@{/bank/general-ledger/revaluations}">
+            <button class="btn btn-outline-primary" type="submit" th:text="#{bank.ledger.revalue}">Revalorizar ahora</button>
+        </form>
     </section>
 
     <!--/* Conciliación (R42): los depósitos de clientes del libro frente a la suma de los saldos de las cuentas. Se

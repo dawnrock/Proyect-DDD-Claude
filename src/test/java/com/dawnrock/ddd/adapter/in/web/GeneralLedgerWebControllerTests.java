@@ -1,6 +1,7 @@
 package com.dawnrock.ddd.adapter.in.web;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -15,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -258,6 +260,79 @@ class GeneralLedgerWebControllerTests {
                 .andExpect(content().string(containsString("Debit account")))
                 .andExpect(content().string(containsString("Operating expenses")))
                 .andExpect(content().string(not(containsString("Asientos manuales"))));
+    }
+
+    private static GeneralLedgerSummary revaluedSummary() {
+        GeneralLedgerSummary base = summary();
+        CurrencyLedgerTotals gbp = new CurrencyLedgerTotals("GBP", new BigDecimal("50.00"), new BigDecimal("0.00"),
+                new BigDecimal("59.50"), new BigDecimal("0.58"), 2, new BigDecimal("1.50"),
+                Optional.of(new BigDecimal("1.19")), Optional.of(LocalDate.of(2026, 12, 7)));
+        CurrencyLedgerTotals usd = new CurrencyLedgerTotals("USD", new BigDecimal("10.00"), new BigDecimal("0.00"),
+                new BigDecimal("9.00"), new BigDecimal("0.10"), 1);
+        LedgerTotals t = base.total();
+        return new GeneralLedgerSummary("EUR", List.of(base.currencies().get(0), gbp, usd),
+                new LedgerTotals(t.debits(), t.credits(), t.cash(), t.foreignCurrencyPosition(), t.customerDeposits(),
+                        t.accountBalances(), t.fxIncome(), t.operatingExpenses(), t.bankEquity(),
+                        new BigDecimal("7.77"), new BigDecimal("4.44"), t.entries()));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("La página muestra la revalorización y el último tipo de cada divisa, «Sin revalorizar» si no la hay, y la fila del euro vacía")
+    void thePageShowsTheRevaluationColumns() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(revaluedSummary());
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(containsString(">Revalorización<")))
+                .andExpect(content().string(containsString(">Último tipo<")))
+                .andExpect(content().string(containsString("1,50 €")))
+                .andExpect(content().string(containsString("1,19")))
+                .andExpect(content().string(containsString("07/12/2026")))
+                .andExpect(content().string(containsString("Sin revalorizar")))
+                // solo USD está sin revalorizar: ni el euro ni la libra muestran el texto
+                .andExpect(content().string(matchesPattern("(?s)(?:(?!Sin revalorizar).)*Sin revalorizar(?:(?!Sin revalorizar).)*")));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("La página muestra los totales de ganancias y pérdidas no realizadas y el botón «Revalorizar ahora» con CSRF")
+    void thePageShowsTheUnrealizedTotalsAndTheRevalueButton() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(revaluedSummary());
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(containsString("Ganancias no realizadas por cambio")))
+                .andExpect(content().string(containsString("7,77 €")))
+                .andExpect(content().string(containsString("Pérdidas no realizadas por cambio")))
+                .andExpect(content().string(containsString("4,44 €")))
+                .andExpect(content().string(containsString("action=\"/bank/general-ledger/revaluations\"")))
+                .andExpect(content().string(containsString("name=\"_csrf\"")))
+                .andExpect(content().string(containsString("Revalorizar ahora")));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Los avisos de la revalorización, el de las divisas sin tipo y el error, se pintan en la página")
+    void theRevaluationNoticesArePainted() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(summary());
+
+        mvc.perform(get("/bank/general-ledger").flashAttr("message", "Divisas revalorizadas: 2")
+                        .flashAttr("noRate", "Sin tipo: JPY").flashAttr("rejection", "Proveedor caído"))
+                .andExpect(content().string(containsString("Divisas revalorizadas: 2")))
+                .andExpect(content().string(containsString("Sin tipo: JPY")))
+                .andExpect(content().string(containsString("Proveedor caído")));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("En inglés, las columnas, los totales y el botón de la revalorización salen en inglés")
+    void inEnglishTheRevaluationTextsComeInEnglish() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(revaluedSummary());
+
+        mvc.perform(get("/bank/general-ledger").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString(">Revaluation<")))
+                .andExpect(content().string(containsString("Unrealized FX gains")))
+                .andExpect(content().string(containsString("Revalue now")))
+                .andExpect(content().string(not(containsString("Revalorizar ahora"))));
     }
 
     private static GeneralLedgerSummary summaryWithExpensesAndEquity() {
