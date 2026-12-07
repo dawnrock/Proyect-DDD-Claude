@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import com.dawnrock.ddd.domain.model.InvalidValueException;
+
 /**
  * Una línea de un asiento manual (#260). Valida su formato al construirse, antes de llegar al dominio: cuenta y lado
  * conocidos, importe en euros positivo y, si lleva importe en divisa, positivo y con una divisa ISO 4217. Que la línea
@@ -36,7 +38,20 @@ public record ManualLineCommand(String account, String side, BigDecimal amount, 
         Objects.requireNonNull(amount, "amount");
         Objects.requireNonNull(foreignAmount, "foreignAmount");
         Objects.requireNonNull(foreignCurrency, "foreignCurrency");
-        // pendiente: backend-dev (T6), las comprobaciones de formato con CommandValidation
+        if (!ACCOUNTS.contains(account)) {
+            throw new InvalidValueException("validation.journal-entry.account",
+                    "La cuenta contable no existe o no admite asientos manuales");
+        }
+        if (!SIDES.contains(side)) {
+            throw new InvalidValueException("validation.journal-entry.side", "El lado debe ser el debe o el haber");
+        }
+        CommandValidation.requireValidMovement(amount, CommandValidation.DEFAULT_CURRENCY);
+        if (foreignAmount.isPresent() != foreignCurrency.isPresent()) {
+            throw new InvalidValueException("validation.journal-entry.foreign-amount",
+                    "El importe en divisa y su divisa van juntos");
+        }
+        foreignCurrency.ifPresent(CommandValidation::requireIsoCurrency);
+        foreignAmount.ifPresent(foreign -> CommandValidation.requireValidForeignAmount(foreign, foreignCurrency.get()));
     }
 
     /** Una línea en euros, sin importe en divisa. */

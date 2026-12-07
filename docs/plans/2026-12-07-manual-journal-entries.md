@@ -141,7 +141,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: a manual entry and its reversal are saved and reloaded with reason and author; a second reversal of the same entry is rejected by the unique index.
 
-### [ ] T6 — Use cases (~10 min)
+### [x] T6 — Use cases (~10 min)
 
 - **Side:** back
 - **Layer:** application · config
@@ -150,7 +150,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. `post`, `reverse` (404 for an unknown entry; `error.journal-entry.already-reversed` if `existsFor(REVERSAL, id)`), `manualEntries` (with `reverses`/`reversedBy`), each in one unit of work, administrator only; the summary with the two new totals; an audit log line per posting.
 - **Acceptance criteria:**
-  - [ ] Tests: the administrator posts and reverses; a second reversal, an unknown entry and a customer are rejected; the list is newest first with the links between entry and reversal; the summary stays reconciled.
+  - [x] Tests: the administrator posts and reverses; a second reversal, an unknown entry and a customer are rejected; the list is newest first with the links between entry and reversal; the summary stays reconciled.
 
 ### [ ] T7 — REST endpoints (~10 min)
 

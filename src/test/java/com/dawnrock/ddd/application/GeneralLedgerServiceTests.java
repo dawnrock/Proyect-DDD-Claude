@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Currency;
 import java.util.UUID;
 
@@ -34,7 +36,12 @@ class GeneralLedgerServiceTests {
     void setUp() {
         journal = PersistenceTestAdapters.journal();
         accounts = PersistenceTestAdapters.accounts();
-        service = new GeneralLedgerService(journal, accounts, PersistenceTestAdapters.unitOfWork());
+        service = newService(journal);
+    }
+
+    private GeneralLedgerService newService(JournalEntryRepository repository) {
+        return new GeneralLedgerService(repository, accounts, PersistenceTestAdapters.unitOfWork(),
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private static CurrencyExchanged hundredPounds(UUID account) {

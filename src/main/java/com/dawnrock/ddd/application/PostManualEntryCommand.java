@@ -3,6 +3,8 @@ package com.dawnrock.ddd.application;
 import java.util.List;
 import java.util.Objects;
 
+import com.dawnrock.ddd.domain.model.InvalidValueException;
+
 /**
  * Orden de asentar un asiento manual (#260). Valida su formato al construirse: motivo no en blanco y de 500 caracteres
  * como mucho, y como mucho {@link #MAX_LINES} líneas (un límite técnico de la entrada). Que haya al menos dos líneas y
@@ -22,7 +24,11 @@ public record PostManualEntryCommand(String reason, List<ManualLineCommand> line
     public PostManualEntryCommand {
         Objects.requireNonNull(reason, "reason");
         lines = List.copyOf(Objects.requireNonNull(lines, "lines"));
-        // pendiente: backend-dev (T6), las comprobaciones de formato con CommandValidation
+        CommandValidation.requireReason(reason, MAX_REASON_LENGTH);
+        if (lines.size() > MAX_LINES) {
+            throw new InvalidValueException("validation.journal-entry.lines-max",
+                    "Un asiento manual tiene como mucho %d líneas".formatted(MAX_LINES));
+        }
     }
 
     /** El asiento de dos líneas de la web: una al debe y otra al haber por el mismo importe. */

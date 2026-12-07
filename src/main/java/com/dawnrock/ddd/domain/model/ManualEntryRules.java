@@ -1,0 +1,55 @@
+package com.dawnrock.ddd.domain.model;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * R43 en los asientos manuales y las anulaciones (#260), fuera de {@link JournalEntry} para que el agregado quede corto.
+ * Un código por regla en {@link InvalidJournalEntryException}.
+ */
+final class ManualEntryRules {
+
+    private ManualEntryRules() {
+    }
+
+    /** R43, que vale también para una anulación (R44): las mismas líneas con los lados cambiados. */
+    static void require(JournalSource source, UUID id, Optional<UUID> customerAccount,
+                                    List<JournalLine> lines, Optional<String> reason, Optional<String> postedBy) {
+        requireItsOwnShape(source, id, customerAccount, postedBy);
+        requireAReason(reason);
+        if (lines.size() < 2) {
+            throw InvalidJournalEntryException.lines();
+        }
+        if (!JournalLine.total(lines, EntrySide.DEBIT).equals(JournalLine.total(lines, EntrySide.CREDIT))) {
+            throw InvalidJournalEntryException.unbalanced();
+        }
+        if (lines.stream().anyMatch(line -> line.account() == LedgerAccount.CUSTOMER_DEPOSITS)) {
+            throw InvalidJournalEntryException.customerDeposits();
+        }
+        if (!JournalLine.foreignAmountOnlyOnThePosition(lines)) {
+            throw InvalidJournalEntryException.foreignAmount();
+        }
+    }
+
+    /** Sin cuenta de cliente, con autor y, si es manual, con el propio asiento como fuente: no son reglas del usuario. */
+    private static void requireItsOwnShape(JournalSource source, UUID id, Optional<UUID> customerAccount,
+                                           Optional<String> postedBy) {
+        if (customerAccount.isPresent()) {
+            throw new IllegalArgumentException("Un asiento de %s no se refiere a una cuenta de cliente"
+                    .formatted(source.kind()));
+        }
+        if (source.kind() == JournalSource.Kind.MANUAL && !source.id().equals(id)) {
+            throw new IllegalArgumentException("La fuente de un asiento manual es el propio asiento");
+        }
+        if (postedBy.isEmpty() || postedBy.get().isBlank()) {
+            throw new IllegalArgumentException("Un asiento de %s lleva a quien lo asentó".formatted(source.kind()));
+        }
+    }
+
+    private static void requireAReason(Optional<String> reason) {
+        if (reason.isEmpty() || reason.get().isBlank() || reason.get().length() > JournalEntry.MAX_REASON_LENGTH) {
+            throw InvalidJournalEntryException.reason();
+        }
+    }
+}

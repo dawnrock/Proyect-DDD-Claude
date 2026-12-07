@@ -37,85 +37,24 @@ public final class JournalEntry {
                          List<JournalLine> lines, Optional<String> reason, Optional<String> postedBy) {
         this.id = Objects.requireNonNull(id, "El id del asiento es obligatorio");
         this.source = Objects.requireNonNull(source, "La fuente del asiento es obligatoria");
-        this.customerAccount = Objects.requireNonNull(customerAccount, "La cuenta del asiento es obligatoria (aunque vacía)");
+        this.customerAccount = Objects.requireNonNull(customerAccount,
+                "La cuenta del asiento es obligatoria (aunque vacía)");
         this.bookedAt = Objects.requireNonNull(bookedAt, "El instante del asiento es obligatorio");
         this.lines = List.copyOf(Objects.requireNonNull(lines, "Las líneas del asiento son obligatorias"));
         this.reason = Objects.requireNonNull(reason, "El motivo del asiento es obligatorio (aunque vacío)");
         this.postedBy = Objects.requireNonNull(postedBy, "Quien asienta es obligatorio (aunque vacío)");
         if (source.kind().isPostedByAdministrator()) {
-            requireTheRulesOfAManualEntry();
+            ManualEntryRules.require(this.source, this.id, this.customerAccount, this.lines, this.reason,
+                    this.postedBy);
         } else {
-            requireTheRulesOfAnAutomaticEntry();
+            AutomaticEntryRules.require(this.source, this.customerAccount, this.lines, this.reason,
+                    this.postedBy);
         }
     }
 
-    private void requireTheRulesOfAnAutomaticEntry() {
-        if (customerAccount.isEmpty() || reason.isPresent() || postedBy.isPresent()) {
-            throw new IllegalArgumentException(
-                    "Un asiento de %s lleva la cuenta del cliente y no lleva motivo ni autor".formatted(source.kind()));
-        }
-        if (lines.size() < 2) {
-            throw new IllegalArgumentException("Un asiento tiene al menos dos líneas: " + lines.size());
-        }
-        if (!total(EntrySide.DEBIT).equals(total(EntrySide.CREDIT))) {
-            throw new IllegalArgumentException("El debe %s y el haber %s del asiento deben ser iguales"
-                    .formatted(total(EntrySide.DEBIT), total(EntrySide.CREDIT)));
-        }
-        requireTheShapeOfItsSource();
-    }
-
-    /** R43, que vale también para una anulación (R44): las mismas líneas con los lados cambiados. */
-    private void requireTheRulesOfAManualEntry() {
-        if (customerAccount.isPresent()) {
-            throw new IllegalArgumentException("Un asiento de %s no se refiere a una cuenta de cliente"
-                    .formatted(source.kind()));
-        }
-        if (source.kind() == JournalSource.Kind.MANUAL && !source.id().equals(id)) {
-            throw new IllegalArgumentException("La fuente de un asiento manual es el propio asiento");
-        }
-        if (postedBy.isEmpty() || postedBy.get().isBlank()) {
-            throw new IllegalArgumentException("Un asiento de %s lleva a quien lo asentó".formatted(source.kind()));
-        }
-        if (reason.isEmpty() || reason.get().isBlank() || reason.get().length() > MAX_REASON_LENGTH) {
-            throw InvalidJournalEntryException.reason();
-        }
-        if (lines.size() < 2) {
-            throw InvalidJournalEntryException.lines();
-        }
-        if (!total(EntrySide.DEBIT).equals(total(EntrySide.CREDIT))) {
-            throw InvalidJournalEntryException.unbalanced();
-        }
-        if (lines.stream().anyMatch(line -> line.account() == LedgerAccount.CUSTOMER_DEPOSITS)) {
-            throw InvalidJournalEntryException.customerDeposits();
-        }
-        boolean foreignWhereItBelongs = lines.stream().allMatch(line -> line.foreignAmount().isPresent()
-                == (line.account() == LedgerAccount.FOREIGN_CURRENCY_POSITION));
-        if (!foreignWhereItBelongs) {
-            throw InvalidJournalEntryException.foreignAmount();
-        }
-    }
-
-    /** Las líneas que corresponden a la fuente: las cuentas, sus lados y dónde va el importe en divisa. */
-    private void requireTheShapeOfItsSource() {
-        List<String> shape = lines.stream().map(line -> line.side() + " " + line.account()).sorted().toList();
-        List<String> expected = switch (source.kind()) {
-            case DEPOSIT -> List.of("CREDIT CUSTOMER_DEPOSITS", "DEBIT CASH");
-            case WITHDRAWAL -> List.of("CREDIT CASH", "DEBIT CUSTOMER_DEPOSITS");
-            case CURRENCY_EXCHANGE -> lines.size() == 2
-                    ? List.of("CREDIT CASH", "DEBIT FOREIGN_CURRENCY_POSITION")
-                    : List.of("CREDIT CASH", "CREDIT FX_INCOME", "DEBIT FOREIGN_CURRENCY_POSITION");
-            case MANUAL, REVERSAL -> throw new IllegalStateException("Las líneas de un asiento manual son libres");
-        };
-        if (!shape.equals(expected)) {
-            throw new IllegalArgumentException("Las líneas %s no son las de un asiento de %s"
-                    .formatted(shape, source.kind()));
-        }
-        boolean foreignWhereItBelongs = lines.stream().allMatch(line -> line.foreignAmount().isPresent()
-                == (line.account() == LedgerAccount.FOREIGN_CURRENCY_POSITION));
-        if (!foreignWhereItBelongs) {
-            throw new IllegalArgumentException(
-                    "Solo la línea de la posición en divisa lleva el importe en divisa, y siempre lo lleva");
-        }
+    /** La suma de un lado. */
+    private MonetaryAmount total(EntrySide side) {
+        return JournalLine.total(lines, side);
     }
 
     /**
@@ -255,13 +194,6 @@ public final class JournalEntry {
     /** La suma del haber. */
     public MonetaryAmount credits() {
         return total(EntrySide.CREDIT);
-    }
-
-    private MonetaryAmount total(EntrySide side) {
-        return lines.stream()
-                .filter(line -> line.side() == side)
-                .map(JournalLine::amount)
-                .reduce(MonetaryAmount.zero(JournalLine.LEDGER_CURRENCY), MonetaryAmount::add);
     }
 
     @Override

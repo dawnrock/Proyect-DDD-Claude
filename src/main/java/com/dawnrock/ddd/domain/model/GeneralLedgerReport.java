@@ -68,24 +68,8 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
         for (JournalEntry entry : entries) {
             debits = debits.add(entry.debits());
             credits = credits.add(entry.credits());
-            for (JournalLine line : entry.lines()) {
-                MonetaryAmount signed = line.amount();
-                boolean increases = (line.side() == EntrySide.DEBIT) == line.account().isDebitNormal();
-                balances.merge(line.account(), increases ? signed : MonetaryAmount.zero(LEDGER).subtract(signed),
-                        MonetaryAmount::add);
-            }
-            switch (entry.source().kind()) {
-                case DEPOSIT -> {
-                    euro.addIn(entry.debits(), entry.debits());
-                    euro.count();
-                }
-                case WITHDRAWAL -> {
-                    euro.addOut(entry.debits());
-                    euro.count();
-                }
-                case CURRENCY_EXCHANGE -> addExchange(foreign, entry);
-                case MANUAL, REVERSAL -> addManual(euro, foreign, entry);
-            }
+            addToBalances(balances, entry);
+            addToRows(euro, foreign, entry);
         }
         List<CurrencyTotals> rows = new ArrayList<>();
         if (euro.hasOperations()) {
@@ -93,6 +77,29 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
         }
         foreign.values().forEach(totals -> rows.add(totals.toRow()));
         return new GeneralLedgerReport(rows, balances, debits, credits, entries.size());
+    }
+
+    private static void addToBalances(Map<LedgerAccount, MonetaryAmount> balances, JournalEntry entry) {
+        for (JournalLine line : entry.lines()) {
+            boolean increases = (line.side() == EntrySide.DEBIT) == line.account().isDebitNormal();
+            balances.merge(line.account(), increases ? line.amount() : MonetaryAmount.zero(LEDGER).subtract(line.amount()),
+                    MonetaryAmount::add);
+        }
+    }
+
+    private static void addToRows(Totals euro, Map<Currency, Totals> foreign, JournalEntry entry) {
+        switch (entry.source().kind()) {
+            case DEPOSIT -> {
+                euro.addIn(entry.debits(), entry.debits());
+                euro.count();
+            }
+            case WITHDRAWAL -> {
+                euro.addOut(entry.debits());
+                euro.count();
+            }
+            case CURRENCY_EXCHANGE -> addExchange(foreign, entry);
+            case MANUAL, REVERSAL -> addManual(euro, foreign, entry);
+        }
     }
 
     private static void addExchange(Map<Currency, Totals> foreign, JournalEntry entry) {

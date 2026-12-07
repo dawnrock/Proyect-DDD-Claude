@@ -1,6 +1,7 @@
 package com.dawnrock.ddd.domain.model;
 
 import java.util.Currency;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -79,5 +80,19 @@ public record JournalLine(LedgerAccount account, EntrySide side, MonetaryAmount 
     public JournalLine opposite() {
         return new JournalLine(account, side == EntrySide.DEBIT ? EntrySide.CREDIT : EntrySide.DEBIT, amount,
                 foreignAmount);
+    }
+
+    /** La suma de las líneas de un lado, en la divisa del libro. */
+    static MonetaryAmount total(List<JournalLine> lines, EntrySide side) {
+        return lines.stream()
+                .filter(line -> line.side() == side)
+                .map(JournalLine::amount)
+                .reduce(MonetaryAmount.zero(LEDGER_CURRENCY), MonetaryAmount::add);
+    }
+
+    /** Si solo las líneas de la posición en divisa llevan importe en divisa, y todas ellas lo llevan. */
+    static boolean foreignAmountOnlyOnThePosition(List<JournalLine> lines) {
+        return lines.stream().allMatch(line -> line.foreignAmount().isPresent()
+                == (line.account() == LedgerAccount.FOREIGN_CURRENCY_POSITION));
     }
 }
