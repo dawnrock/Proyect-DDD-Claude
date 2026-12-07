@@ -97,6 +97,29 @@ final class CommandValidation {
         requireValidAmount(amount, currency, INITIAL_DEPOSIT);
     }
 
+    /**
+     * Exige un motivo (de un asiento manual o de una anulación, #260) que no esté en blanco y tenga como mucho
+     * {@code maxLength} caracteres; si no, lo rechaza con {@code validation.journal-entry.reason}.
+     */
+    static void requireReason(String reason, int maxLength) {
+        if (reason.isBlank() || reason.length() > maxLength) {
+            throw new InvalidValueException("validation.journal-entry.reason",
+                    "El motivo no puede estar en blanco ni pasar de %d caracteres".formatted(maxLength));
+        }
+    }
+
+    /**
+     * Exige un importe en divisa (#260) positivo después de redondearlo (HALF_UP) a los decimales de {@code currency}, que
+     * ya debe ser un código ISO 4217 válido, y no mayor que {@link #MAX_AMOUNT} tal como llega.
+     */
+    static void requireValidForeignAmount(BigDecimal amount, String currency) {
+        int digits = Currency.getInstance(currency).getDefaultFractionDigits();
+        if (amount.setScale(digits, RoundingMode.HALF_UP).signum() <= 0 || amount.compareTo(MAX_AMOUNT) > 0) {
+            throw new InvalidValueException("validation.journal-entry.foreign-amount",
+                    "El importe en divisa debe ser positivo y no pasar de " + MAX_AMOUNT.toPlainString());
+        }
+    }
+
     private static void requireValidAmount(BigDecimal amount, String currency, AmountRules rules) {
         int digits = Currency.getInstance(currency).getDefaultFractionDigits();
         BigDecimal rounded = amount.setScale(digits, RoundingMode.HALF_UP);

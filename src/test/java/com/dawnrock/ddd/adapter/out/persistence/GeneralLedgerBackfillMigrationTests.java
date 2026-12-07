@@ -131,7 +131,7 @@ class GeneralLedgerBackfillMigrationTests {
         JournalEntry exchange = journal.findAll().stream()
                 .filter(entry -> entry.source().id().equals(exchangedQuote)).findFirst().orElseThrow();
 
-        assertThat(exchange.accountId()).isEqualTo(ada);
+        assertThat(exchange.customerAccount()).contains(ada);
         assertThat(exchange.lines()).extracting(line -> line.account(), line -> line.side().name(),
                 line -> line.amount()).containsExactly(
                         org.assertj.core.groups.Tuple.tuple(LedgerAccount.FOREIGN_CURRENCY_POSITION, "DEBIT",

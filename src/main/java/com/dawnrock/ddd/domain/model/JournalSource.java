@@ -8,7 +8,8 @@ import java.util.UUID;
  * suceso se asienta una sola vez aunque el outbox lo entregue dos (#259).
  *
  * @param kind clase de suceso asentado
- * @param id   id del movimiento (ingreso y retirada) o de la cotización (cambio de divisa)
+ * @param id   id del movimiento (ingreso y retirada), de la cotización (cambio de divisa), del propio asiento (manual)
+ *             o del asiento anulado (anulación)
  */
 public record JournalSource(Kind kind, UUID id) {
 
@@ -16,7 +17,16 @@ public record JournalSource(Kind kind, UUID id) {
     public enum Kind {
         DEPOSIT,
         WITHDRAWAL,
-        CURRENCY_EXCHANGE
+        CURRENCY_EXCHANGE,
+        /** Asiento manual del administrador (#260): su id es el del propio asiento. */
+        MANUAL,
+        /** Anulación de un asiento manual (#260): su id es el del asiento anulado, así la fuente única impide anularlo dos veces. */
+        REVERSAL;
+
+        /** Si lo asienta el administrador (asiento manual o anulación) y no un suceso del banco. */
+        public boolean isPostedByAdministrator() {
+            return this == MANUAL || this == REVERSAL;
+        }
     }
 
     public JournalSource {

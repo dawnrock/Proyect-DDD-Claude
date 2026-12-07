@@ -1,11 +1,13 @@
 package com.dawnrock.ddd.domain.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Currency;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -53,7 +55,7 @@ public abstract class JournalEntryRepositoryContract {
         JournalEntry found = repository.findAll().get(0);
         assertThat(found).isEqualTo(exchange);
         assertThat(found.source()).isEqualTo(exchange.source());
-        assertThat(found.accountId()).isEqualTo(ACCOUNT);
+        assertThat(found.customerAccount()).contains(ACCOUNT);
         assertThat(found.bookedAt()).isEqualTo(NOW);
         assertThat(found.lines()).containsExactlyElementsOf(exchange.lines());
         assertThat(found.lines().get(0).foreignAmount()).isPresent();
@@ -88,10 +90,71 @@ public abstract class JournalEntryRepositoryContract {
         assertThat(repository.existsFor(new JournalSource(JournalSource.Kind.DEPOSIT, UUID.randomUUID()))).isFalse();
     }
 
+    protected static JournalEntry aManualEntry(Instant when) {
+        return JournalEntry.postManual(List.of(
+                JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"),
+                        new MonetaryAmount(new BigDecimal("100.00"), Currency.getInstance("GBP"))),
+                JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("100.00")),
+                JournalLine.credit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("17.00"))),
+                "Ajuste de la posición", "admin", when);
+    }
+
+    @Test
+    @DisplayName("Un asiento manual y su anulación se recuperan con su motivo y su autor, sin cuenta de cliente")
+    void aManualEntryAndItsReversalAreFoundWithReasonAndAuthor() {
+        JournalEntry manual = aManualEntry(NOW);
+        JournalEntry reversal = manual.reverse("Error al teclear", "otro-admin", NOW.plusSeconds(60));
+
+        repository.save(manual);
+        repository.save(reversal);
+
+        assertThat(repository.findAll()).containsExactly(manual, reversal);
+        JournalEntry foundManual = repository.findAll().get(0);
+        assertThat(foundManual.source()).isEqualTo(new JournalSource(JournalSource.Kind.MANUAL, manual.id()));
+        assertThat(foundManual.customerAccount()).isEmpty();
+        assertThat(foundManual.reason()).contains("Ajuste de la posición");
+        assertThat(foundManual.postedBy()).contains("admin");
+        assertThat(foundManual.lines()).containsExactlyElementsOf(manual.lines());
+        JournalEntry foundReversal = repository.findAll().get(1);
+        assertThat(foundReversal.source()).isEqualTo(new JournalSource(JournalSource.Kind.REVERSAL, manual.id()));
+        assertThat(foundReversal.reason()).contains("Error al teclear");
+        assertThat(foundReversal.postedBy()).contains("otro-admin");
+        assertThat(foundReversal.lines()).containsExactlyElementsOf(reversal.lines());
+        assertThat(repository.existsFor(foundReversal.source())).isTrue();
+    }
+
+    @Test
+    @DisplayName("findById devuelve el asiento con sus líneas, o vacío si no existe")
+    void findByIdReturnsTheEntryOrNothing() {
+        JournalEntry manual = aManualEntry(NOW);
+        JournalEntry deposit = aDeposit("10.00", NOW);
+        repository.save(manual);
+        repository.save(deposit);
+
+        assertThat(repository.findById(manual.id())).contains(manual);
+        assertThat(repository.findById(manual.id()).orElseThrow().lines()).containsExactlyElementsOf(manual.lines());
+        assertThat(repository.findById(deposit.id())).contains(deposit);
+        assertThat(repository.findById(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Una segunda anulación del mismo asiento se rechaza como ya anulado, aunque se guarde a la vez")
+    void aSecondReversalOfTheSameEntryIsRejectedAsAlreadyReversed() {
+        JournalEntry manual = aManualEntry(NOW);
+        repository.save(manual);
+        repository.save(manual.reverse("Primera", "admin", NOW.plusSeconds(1)));
+        JournalEntry second = manual.reverse("Segunda", "admin", NOW.plusSeconds(2));
+
+        assertThatExceptionOfType(EntryNotReversibleException.class).isThrownBy(() -> repository.save(second))
+                .satisfies(error -> assertThat(error.messageCode()).isEqualTo("error.journal-entry.already-reversed"));
+        assertThat(repository.findAll()).hasSize(2);
+    }
+
     @Test
     @DisplayName("Los argumentos son obligatorios")
     void theArgumentsAreRequired() {
         assertThatNullPointerException().isThrownBy(() -> repository.save(null));
         assertThatNullPointerException().isThrownBy(() -> repository.existsFor(null));
+        assertThatNullPointerException().isThrownBy(() -> repository.findById(null));
     }
 }

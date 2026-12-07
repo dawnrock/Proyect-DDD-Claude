@@ -1,5 +1,7 @@
 package com.dawnrock.ddd.config;
 
+import java.time.Clock;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -13,11 +15,14 @@ import com.dawnrock.ddd.domain.model.JournalEntryRepository;
 @Configuration
 public class GeneralLedgerConfiguration {
 
-    /** Implementa {@code GeneralLedgerQueries}: asienta los sucesos y da el resumen, solo para el administrador. */
+    /**
+     * Implementa {@code GeneralLedgerQueries} y {@code GeneralLedgerCommands}: asienta los sucesos, da el resumen y
+     * asienta y anula asientos manuales, solo para el administrador.
+     */
     @Bean
     public GeneralLedgerService generalLedgerService(JournalEntryRepository journal, CheckingAccountRepository accounts,
-                                                     UnitOfWork unitOfWork) {
-        return new GeneralLedgerService(journal, accounts, unitOfWork);
+                                                     UnitOfWork unitOfWork, Clock clock) {
+        return new GeneralLedgerService(journal, accounts, unitOfWork, clock);
     }
 
     /** Consumidor de los eventos de dominio que se asientan: Spring le entrega cada evento por su {@code @EventListener}. */

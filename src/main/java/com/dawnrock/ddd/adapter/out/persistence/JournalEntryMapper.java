@@ -13,7 +13,7 @@ import com.dawnrock.ddd.domain.model.MonetaryAmount;
 
 /**
  * Traduce entre el agregado {@link JournalEntry} y su fila (#259). Para leer reconstituye el agregado con
- * {@code reconstitute(...)}, que comprueba R38 sobre lo guardado.
+ * {@code reconstitute(...)}, que comprueba R38 (y R43 en los asientos manuales) sobre lo guardado.
  */
 final class JournalEntryMapper {
 
@@ -34,15 +34,18 @@ final class JournalEntryMapper {
             throw new IllegalStateException("El asiento guardado %s no es coherente: %s"
                     .formatted(entity.id, incoherent.getMessage()), incoherent);
         }
-        return JournalEntry.reconstitute(entity.id, source, entity.accountId, entity.bookedAt, lines);
+        return JournalEntry.reconstitute(entity.id, source, Optional.ofNullable(entity.accountId), entity.bookedAt, lines,
+                Optional.ofNullable(entity.reason), Optional.ofNullable(entity.postedBy));
     }
 
     /** Copia el asiento en su fila, con sus líneas en orden. */
     static JournalEntryEntity copyInto(JournalEntry entry, JournalEntryEntity entity) {
         entity.sourceKind = entry.source().kind().name();
         entity.sourceId = entry.source().id();
-        entity.accountId = entry.accountId();
+        entity.accountId = entry.customerAccount().orElse(null);
         entity.bookedAt = entry.bookedAt();
+        entity.reason = entry.reason().orElse(null);
+        entity.postedBy = entry.postedBy().orElse(null);
         entity.lines.clear();
         entry.lines().forEach(line -> entity.lines.add(toRow(line)));
         return entity;

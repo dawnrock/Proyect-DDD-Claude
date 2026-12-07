@@ -1,6 +1,8 @@
 package com.dawnrock.ddd.domain.model;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Puerto de salida del agregado {@link JournalEntry} (#259): guarda y recupera asientos del libro mayor, sin saber
@@ -11,14 +13,20 @@ import java.util.List;
 public interface JournalEntryRepository {
 
     /**
-     * Guarda un asiento nuevo. Los asientos no se modifican: no hay actualización.
+     * Guarda un asiento nuevo. Los asientos no se modifican: no hay actualización. La fuente es única: guardar dos
+     * asientos del mismo suceso falla; en una segunda anulación (R44) falla con
+     * {@link EntryNotReversibleException#alreadyReversed}, también si dos se guardan a la vez.
      *
      * @throws NullPointerException si el asiento es nulo
+     * @throws EntryNotReversibleException si ya hay una anulación de ese asiento
      */
     JournalEntry save(JournalEntry entry);
 
     /** Si ya hay un asiento de ese suceso: la fuente es única, y así un evento entregado dos veces no se asienta dos. */
     boolean existsFor(JournalSource source);
+
+    /** El asiento con ese id, o vacío si no existe. */
+    Optional<JournalEntry> findById(UUID id);
 
     /** Todos los asientos, en el orden en que se asentaron. */
     List<JournalEntry> findAll();

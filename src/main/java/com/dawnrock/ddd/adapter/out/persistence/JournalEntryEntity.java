@@ -16,7 +16,8 @@ import jakarta.persistence.Table;
 
 /**
  * Fila de un asiento del libro mayor (#259). No es el agregado: {@link JournalEntryMapper} traduce entre las dos. Las
- * líneas van en su propia tabla y en orden. La fuente ({@code sourceKind}, {@code sourceId}) es única en la base.
+ * líneas van en su propia tabla y en orden. La cuenta de cliente es nula, y el motivo y el autor están, en los asientos
+ * manuales y las anulaciones (#260). La fuente ({@code sourceKind}, {@code sourceId}) es única en la base.
  */
 @Entity
 @Table(name = "journal_entry")
@@ -28,6 +29,8 @@ class JournalEntryEntity {
     UUID sourceId;
     UUID accountId;
     Instant bookedAt;
+    String reason;
+    String postedBy;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "journal_line", joinColumns = @JoinColumn(name = "entry_id"))

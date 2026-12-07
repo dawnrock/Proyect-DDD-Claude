@@ -15,6 +15,6 @@ public record ReverseEntryCommand(UUID entryId, String reason) {
     public ReverseEntryCommand {
         Objects.requireNonNull(entryId, "entryId");
         Objects.requireNonNull(reason, "reason");
-        // pendiente: backend-dev (T6), las comprobaciones de formato con CommandValidation
+        CommandValidation.requireReason(reason, PostManualEntryCommand.MAX_REASON_LENGTH);
     }
 }

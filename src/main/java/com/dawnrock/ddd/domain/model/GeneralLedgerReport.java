@@ -35,11 +35,13 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
      *
      * @param currency     la divisa
      * @param amountIn     en esa divisa: ingresos (la del libro) o lo recibido en los cambios (otra)
-     * @param amountOut    en esa divisa: retiradas (la del libro); cero en otra
+     * @param amountOut    en esa divisa: retiradas (la del libro); salidas de la posición en divisa por asientos manuales
+     *                     (otra)
      * @param ledgerValue  en la divisa del libro: {@code amountIn − amountOut} (la del libro) o el valor al tipo de
      *                     mercado de los cambios (otra)
      * @param marginEarned en la divisa del libro: margen ganado en los cambios; cero en la del libro
-     * @param operations   número de asientos de esa divisa
+     * @param operations   número de asientos de esa divisa; un asiento manual o una anulación cuenta en la fila de su primera
+     *                     línea de posición en divisa, o en la del libro si no tiene ninguna
      */
     public record CurrencyTotals(Currency currency, MonetaryAmount amountIn, MonetaryAmount amountOut,
                                  MonetaryAmount ledgerValue, MonetaryAmount marginEarned, long operations) {
@@ -66,24 +68,38 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
         for (JournalEntry entry : entries) {
             debits = debits.add(entry.debits());
             credits = credits.add(entry.credits());
-            for (JournalLine line : entry.lines()) {
-                MonetaryAmount signed = line.amount();
-                boolean increases = (line.side() == EntrySide.DEBIT) == line.account().isDebitNormal();
-                balances.merge(line.account(), increases ? signed : MonetaryAmount.zero(LEDGER).subtract(signed),
-                        MonetaryAmount::add);
-            }
-            switch (entry.source().kind()) {
-                case DEPOSIT -> euro.addIn(entry.debits(), entry.debits());
-                case WITHDRAWAL -> euro.addOut(entry.debits());
-                case CURRENCY_EXCHANGE -> addExchange(foreign, entry);
-            }
+            addToBalances(balances, entry);
+            addToRows(euro, foreign, entry);
         }
         List<CurrencyTotals> rows = new ArrayList<>();
-        if (euro.operations > 0) {
+        if (euro.hasOperations()) {
             rows.add(euro.toRow());
         }
         foreign.values().forEach(totals -> rows.add(totals.toRow()));
         return new GeneralLedgerReport(rows, balances, debits, credits, entries.size());
+    }
+
+    private static void addToBalances(Map<LedgerAccount, MonetaryAmount> balances, JournalEntry entry) {
+        for (JournalLine line : entry.lines()) {
+            boolean increases = (line.side() == EntrySide.DEBIT) == line.account().isDebitNormal();
+            balances.merge(line.account(), increases ? line.amount() : MonetaryAmount.zero(LEDGER).subtract(line.amount()),
+                    MonetaryAmount::add);
+        }
+    }
+
+    private static void addToRows(Totals euro, Map<Currency, Totals> foreign, JournalEntry entry) {
+        switch (entry.source().kind()) {
+            case DEPOSIT -> {
+                euro.addIn(entry.debits(), entry.debits());
+                euro.count();
+            }
+            case WITHDRAWAL -> {
+                euro.addOut(entry.debits());
+                euro.count();
+            }
+            case CURRENCY_EXCHANGE -> addExchange(foreign, entry);
+            case MANUAL, REVERSAL -> addManual(euro, foreign, entry);
+        }
     }
 
     private static void addExchange(Map<Currency, Totals> foreign, JournalEntry entry) {
@@ -100,7 +116,36 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
                 .reduce(MonetaryAmount.zero(LEDGER), MonetaryAmount::add);
         Totals totals = foreign.computeIfAbsent(original.currency(), Totals::new);
         totals.addIn(original, position.amount());
+        totals.count();
         totals.margin = totals.margin.add(margin);
+    }
+
+    /**
+     * Un asiento manual o una anulación (#260): cada línea de la posición en divisa mueve la fila de su divisa (el debe
+     * entra, el haber sale) y el asiento cuenta como una operación en la fila de su primera línea de posición, o en la del
+     * euro si no tiene ninguna.
+     */
+    private static void addManual(Totals euro, Map<Currency, Totals> foreign, JournalEntry entry) {
+        Totals counted = euro;
+        boolean first = true;
+        for (JournalLine line : entry.lines()) {
+            if (line.account() != LedgerAccount.FOREIGN_CURRENCY_POSITION) {
+                continue;
+            }
+            MonetaryAmount original = line.foreignAmount().orElseThrow(() -> new IllegalStateException(
+                    "La posición en divisa del asiento %s no guarda el importe original".formatted(entry.id())));
+            Totals totals = foreign.computeIfAbsent(original.currency(), Totals::new);
+            if (line.side() == EntrySide.DEBIT) {
+                totals.addIn(original, line.amount());
+            } else {
+                totals.addOut(original, line.amount());
+            }
+            if (first) {
+                counted = totals;
+                first = false;
+            }
+        }
+        counted.count();
     }
 
     /** El saldo de una cuenta contable. */
@@ -123,16 +168,28 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
             this.out = MonetaryAmount.zero(currency);
         }
 
-        void addIn(MonetaryAmount received, MonetaryAmount valueInLedger) {
-            in = in.add(received);
-            value = value.add(valueInLedger);
+        void count() {
             operations++;
         }
 
+        boolean hasOperations() {
+            return operations > 0;
+        }
+
+        void addIn(MonetaryAmount received, MonetaryAmount valueInLedger) {
+            in = in.add(received);
+            value = value.add(valueInLedger);
+        }
+
+        /** Sale de la divisa del libro (una retirada). */
         void addOut(MonetaryAmount withdrawn) {
-            out = out.add(withdrawn);
-            value = value.subtract(withdrawn);
-            operations++;
+            addOut(withdrawn, withdrawn);
+        }
+
+        /** Sale de una divisa extranjera (el haber de una línea manual de la posición en divisa). */
+        void addOut(MonetaryAmount paid, MonetaryAmount valueInLedger) {
+            out = out.add(paid);
+            value = value.subtract(valueInLedger);
         }
 
         CurrencyTotals toRow() {

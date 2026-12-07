@@ -84,7 +84,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
-### [ ] T1 — New ledger accounts (~5 min)
+### [x] T1 — New ledger accounts (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -93,9 +93,9 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. `OPERATING_EXPENSES(EXPENSE)` and `BANK_EQUITY(EQUITY)`; `isDebitNormal()` true for assets and expenses.
 - **Acceptance criteria:**
-  - [ ] Test: each account has its nature and its normal side.
+  - [x] Test: each account has its nature and its normal side.
 
-### [ ] T2 — Manual entries in the aggregate (~10 min)
+### [x] T2 — Manual entries in the aggregate (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -105,9 +105,9 @@ Since #259 the double-entry general ledger books every movement of money, but th
   1. Kinds `MANUAL` and `REVERSAL`; `customerAccount()` optional (present for the automatic kinds, empty for the manual ones); `reason()` and `postedBy()` (present only for `MANUAL` and `REVERSAL`).
   2. `JournalEntry.postManual(lines, reason, postedBy, now)` with the R43 checks and their codes; `reconstitute` checks them too.
 - **Acceptance criteria:**
-  - [ ] Tests: a balanced manual entry with a reason is posted; unbalanced, on customer deposits, without a reason, a position line without foreign amount, and a foreign amount on another account are rejected, each with its code.
+  - [x] Tests: a balanced manual entry with a reason is posted; unbalanced, on customer deposits, without a reason, a position line without foreign amount, and a foreign amount on another account are rejected, each with its code.
 
-### [ ] T3 — Reversal (~10 min)
+### [x] T3 — Reversal (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -116,9 +116,9 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. `entry.reverse(reason, postedBy, now)`: only for `MANUAL` (`EntryNotReversibleException`); a new `REVERSAL` entry with source `(REVERSAL, entry.id())` and the same lines on the opposite sides; the original is unchanged.
 - **Acceptance criteria:**
-  - [ ] Tests: the reversal swaps every side and balances; reversing an automatic entry or a reversal is rejected; a reversal needs a reason.
+  - [x] Tests: the reversal swaps every side and balances; reversing an automatic entry or a reversal is rejected; a reversal needs a reason.
 
-### [ ] T4 — Report with the new accounts (~5 min)
+### [x] T4 — Report with the new accounts (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -127,9 +127,9 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. Balances of `OPERATING_EXPENSES` and `BANK_EQUITY`; a manual line on the position counts in its currency's row (debit in, credit out); a manual entry and its reversal cancel out.
 - **Acceptance criteria:**
-  - [ ] Tests: a 10 € cash difference (expenses against cash) and its reversal leave every balance as before; debits = credits.
+  - [x] Tests: a 10 € cash difference (expenses against cash) and its reversal leave every balance as before; debits = credits.
 
-### [ ] T5 — Persistence (~10 min)
+### [x] T5 — Persistence (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out (persistence)
@@ -139,9 +139,9 @@ Since #259 the double-entry general ledger books every movement of money, but th
   1. `account_id` nullable; `reason varchar(500)` and `posted_by varchar(100)`, both present exactly for `MANUAL` and `REVERSAL` (check constraint).
   2. `findById` in the port, the in-memory adapter and the JPA one.
 - **Acceptance criteria:**
-  - [ ] Tests: a manual entry and its reversal are saved and reloaded with reason and author; a second reversal of the same entry is rejected by the unique index.
+  - [x] Tests: a manual entry and its reversal are saved and reloaded with reason and author; a second reversal of the same entry is rejected by the unique index.
 
-### [ ] T6 — Use cases (~10 min)
+### [x] T6 — Use cases (~10 min)
 
 - **Side:** back
 - **Layer:** application · config
@@ -150,9 +150,9 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. `post`, `reverse` (404 for an unknown entry; `error.journal-entry.already-reversed` if `existsFor(REVERSAL, id)`), `manualEntries` (with `reverses`/`reversedBy`), each in one unit of work, administrator only; the summary with the two new totals; an audit log line per posting.
 - **Acceptance criteria:**
-  - [ ] Tests: the administrator posts and reverses; a second reversal, an unknown entry and a customer are rejected; the list is newest first with the links between entry and reversal; the summary stays reconciled.
+  - [x] Tests: the administrator posts and reverses; a second reversal, an unknown entry and a customer are rejected; the list is newest first with the links between entry and reversal; the summary stays reconciled.
 
-### [ ] T7 — REST endpoints (~10 min)
+### [x] T7 — REST endpoints (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in (rest)
@@ -161,9 +161,9 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. The three endpoints of the contract, with Bean Validation on the requests and `Location` on the 201s.
 - **Acceptance criteria:**
-  - [ ] Tests: 201 for a post and a reversal; 400 for invalid input; 422 for R43/R44; 404 for an unknown entry; 403 for a customer.
+  - [x] Tests: 201 for a post and a reversal; 400 for invalid input; 422 for R43/R44; 404 for an unknown entry; 403 for a customer.
 
-### [ ] T8 — OpenAPI and changelog (~5 min)
+### [x] T8 — OpenAPI and changelog (~5 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -172,7 +172,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. Paths, schemas with examples and the new error codes; `LedgerTotals` with the two new fields; `info.version` 2.7.0 → **2.8.0** (only additions, ADR 0014); changelog entry.
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
+  - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
 
 ### [ ] T9 — Web: post a manual entry (~10 min)
 
