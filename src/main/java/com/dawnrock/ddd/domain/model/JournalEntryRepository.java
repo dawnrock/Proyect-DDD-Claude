@@ -15,10 +15,12 @@ public interface JournalEntryRepository {
     /**
      * Guarda un asiento nuevo. Los asientos no se modifican: no hay actualización. La fuente es única: guardar dos
      * asientos del mismo suceso falla; en una segunda anulación (R44) falla con
-     * {@link EntryNotReversibleException#alreadyReversed}, también si dos se guardan a la vez.
+     * {@link EntryNotReversibleException#alreadyReversed}, también si dos se guardan a la vez; en una segunda
+     * revalorización de la misma divisa y fecha del tipo (R46), con {@link AlreadyRevaluedException}.
      *
      * @throws NullPointerException si el asiento es nulo
      * @throws EntryNotReversibleException si ya hay una anulación de ese asiento
+     * @throws AlreadyRevaluedException si ya hay una revalorización de esa divisa con el tipo de esa fecha
      */
     JournalEntry save(JournalEntry entry);
 

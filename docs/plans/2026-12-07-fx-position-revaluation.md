@@ -125,7 +125,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Tests: an exchange plus a gain revaluation plus a loss revaluation leave the right `ledgerValue`, accumulated revaluation, last rate and both balances; debits = credits; `operations` still sums to `entries`.
 
-### [ ] T4 — Persistence (~10 min)
+### [x] T4 — Persistence (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out (persistence)
@@ -135,7 +135,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   1. `revalued_currency char(3)`, `revaluation_rate numeric(24,12)`, `rate_date date`, all three present exactly on `REVALUATION` (check constraint).
   2. The unique-source race on a `REVALUATION` is "already revalued", like a second reversal.
 - **Acceptance criteria:**
-  - [ ] Tests: a revaluation is saved and reloaded with its rate and date; the check rejects a revaluation without them; a second save of the same source is reported as already revalued.
+  - [x] Tests: a revaluation is saved and reloaded with its rate and date; the check rejects a revaluation without them; a second save of the same source is reported as already revalued.
 
 ### [ ] T5 — Use case (~10 min)
 

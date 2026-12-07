@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -125,5 +126,36 @@ class JpaJournalEntryRepositoryTests extends JournalEntryRepositoryContract {
 
         assertThatExceptionOfType(DataIntegrityViolationException.class)
                 .isThrownBy(() -> repository.save(tooLongAuthor));
+    }
+
+    @Test
+    @DisplayName("La base exige la divisa, el tipo y la fecha en las revalorizaciones y en ningún otro asiento")
+    void theDatabaseRequiresTheRevaluationExactlyOnRevaluations() {
+        repository.save(aRevaluation("1.19", LocalDate.of(2026, 12, 7)));
+        repository.save(aDeposit("10.00", NOW));
+        JdbcTemplate jdbc = JpaTestDatabase.bean(JdbcTemplate.class);
+
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> jdbc.update(
+                "update journal_entry set revaluation_rate = null where source_kind = 'REVALUATION'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(
+                () -> jdbc.update("update journal_entry set rate_date = null where source_kind = 'REVALUATION'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> jdbc.update(
+                "update journal_entry set revalued_currency = null where source_kind = 'REVALUATION'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> jdbc.update(
+                "update journal_entry set revalued_currency = 'GBP', revaluation_rate = 1.1, rate_date = current_date"
+                        + " where source_kind = 'DEPOSIT'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> jdbc.update(
+                "update journal_entry set account_id = random_uuid() where source_kind = 'REVALUATION'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> jdbc.update(
+                "update journal_entry set reason = 'x', posted_by = 'x' where source_kind = 'REVALUATION'"));
+    }
+
+    @Test
+    @DisplayName("Una revalorización que la base rechaza por otra restricción no se presenta como ya revalorizada")
+    void aRevaluationRejectedForAnotherReasonIsNotReportedAsAlreadyRevalued() {
+        // Un tipo con más de 12 cifras enteras no cabe en numeric(24, 12): otra restricción, no la de la fuente
+        JournalEntry outOfRange = aRevaluation("10000000000000", LocalDate.of(2026, 12, 7));
+
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> repository.save(outOfRange));
     }
 }

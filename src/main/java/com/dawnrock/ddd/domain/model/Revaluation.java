@@ -14,7 +14,7 @@ import java.util.UUID;
  * preguntar al proveedor.
  *
  * @param currency la divisa revalorizada: una extranjera, nunca la del libro
- * @param rate     euros por unidad de {@code currency}; mayor que cero y con 12 decimales como mucho (los demás se redondean)
+ * @param rate     euros por unidad de {@code currency}; mayor que cero y con 12 decimales (los demás se redondean)
  * @param rateDate el día al que corresponde el tipo
  */
 public record Revaluation(Currency currency, BigDecimal rate, LocalDate rateDate) {
@@ -29,10 +29,8 @@ public record Revaluation(Currency currency, BigDecimal rate, LocalDate rateDate
         if (rate.signum() <= 0) {
             throw new IllegalArgumentException("El tipo de la revalorización debe ser positivo: " + rate);
         }
-        // Lo que cabe en numeric(24, 12), como el tipo de un cambio
-        if (rate.scale() > ExchangeRate.MAX_RATE_DIGITS) {
-            rate = rate.setScale(ExchangeRate.MAX_RATE_DIGITS, RoundingMode.HALF_EVEN);
-        }
+        // Siempre con 12 decimales, lo que cabe en numeric(24, 12): lo guardado se reconstruye igual (y es igual) que lo emitido
+        rate = rate.setScale(ExchangeRate.MAX_RATE_DIGITS, RoundingMode.HALF_EVEN);
     }
 
     /**
