@@ -163,7 +163,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: 201 for a post and a reversal; 400 for invalid input; 422 for R43/R44; 404 for an unknown entry; 403 for a customer.
 
-### [ ] T8 — OpenAPI and changelog (~5 min)
+### [x] T8 — OpenAPI and changelog (~5 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -172,7 +172,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. Paths, schemas with examples and the new error codes; `LedgerTotals` with the two new fields; `info.version` 2.7.0 → **2.8.0** (only additions, ADR 0014); changelog entry.
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
+  - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
 
 ### [ ] T9 — Web: post a manual entry (~10 min)
 

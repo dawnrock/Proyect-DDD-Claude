@@ -2,6 +2,17 @@
 
 Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](../adr/0014-contract-versioning.md) (major for an incompatible change as `oasdiff breaking` reports it, minor for a compatible addition, patch for documentation only). The CI checks the bump on every pull request.
 
+## 2.8.0 · 2026-12-07 (#260)
+
+Compatible addition.
+
+- **New `GET /api/bank/general-ledger/entries`** (`listManualJournalEntries`): the manual journal entries and the entries that reverse them, newest first; automatic entries are not listed. 200 with a `ManualJournalEntry[]`; errors 401 and 403.
+- **New `POST /api/bank/general-ledger/entries`** (`postManualJournalEntry`): posts an adjustment of the bank's books with a reason (R43): at least two lines whose debits equal credits, never on customer deposits, and a foreign amount only (and always) on the foreign-currency position. The 201 carries a `ManualJournalEntry` and has no `Location` header (there is no operation to read a single entry). Errors: 400, 401, 403, 415 and 422.
+- **New `POST /api/bank/general-ledger/entries/{entryId}/reversal`** (`reverseManualJournalEntry`): reverses a manual entry once, with a new entry with the same lines on the opposite sides and a reason (R44); the original is never changed. The 201 carries the `ManualJournalEntry` of the reversal (`kind` `REVERSAL`, `reverses`); the reversed entry then shows `reversedBy` in the list. Errors: 400, 401, 403, 404, 415 and 422 (not manual, or already reversed, also when two requests arrive at once).
+- **`LedgerTotals` gains `operatingExpenses` and `bankEquity`** (required), the balances of the two new ledger accounts that only manual entries move. `reconciled` is unchanged: a manual entry never touches customer deposits (R42). A manual line on the foreign-currency position counts in its currency's row of `currencies`.
+- **New schemas** `ManualJournalEntryRequest`, `ManualJournalLineRequest`, `ReversalRequest`, `ManualJournalEntry` and `ManualJournalLine`; new examples in the responses `Forbidden`, `BadRequest`, `NotFound` and `UnprocessableContent`.
+- **New error codes:** `error.forbidden.journal-entries`, `error.journal-entry.unbalanced`, `error.journal-entry.lines`, `error.journal-entry.customer-deposits`, `error.journal-entry.reason`, `error.journal-entry.foreign-amount`, `error.journal-entry.not-manual`, `error.journal-entry.already-reversed`, `error.journal-entry.not-found` and `validation.journal-entry.*` (`account`, `side`, `reason`, `lines-max`, `foreign-amount`).
+
 ## 2.7.0 · 2026-12-07 (#259)
 
 Compatible addition.
