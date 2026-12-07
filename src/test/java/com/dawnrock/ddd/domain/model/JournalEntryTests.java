@@ -233,6 +233,15 @@ class JournalEntryTests {
             assertThat(LedgerAccount.CUSTOMER_DEPOSITS.isDebitNormal()).isFalse();
             assertThat(LedgerAccount.FX_INCOME.isDebitNormal()).isFalse();
         }
+
+        @Test
+        @DisplayName("Los gastos de explotación son gasto y aumentan con el debe; los fondos propios, patrimonio y con el haber")
+        void operatingExpensesAreAnExpenseAndBankEquityIsEquity() {
+            assertThat(LedgerAccount.OPERATING_EXPENSES.nature()).isEqualTo(LedgerAccount.Nature.EXPENSE);
+            assertThat(LedgerAccount.OPERATING_EXPENSES.isDebitNormal()).isTrue();
+            assertThat(LedgerAccount.BANK_EQUITY.nature()).isEqualTo(LedgerAccount.Nature.EQUITY);
+            assertThat(LedgerAccount.BANK_EQUITY.isDebitNormal()).isFalse();
+        }
     }
 
     @Nested

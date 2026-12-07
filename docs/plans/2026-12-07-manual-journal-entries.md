@@ -84,7 +84,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
-### [ ] T1 — New ledger accounts (~5 min)
+### [x] T1 — New ledger accounts (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -93,7 +93,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. `OPERATING_EXPENSES(EXPENSE)` and `BANK_EQUITY(EQUITY)`; `isDebitNormal()` true for assets and expenses.
 - **Acceptance criteria:**
-  - [ ] Test: each account has its nature and its normal side.
+  - [x] Test: each account has its nature and its normal side.
 
 ### [ ] T2 — Manual entries in the aggregate (~10 min)
 
