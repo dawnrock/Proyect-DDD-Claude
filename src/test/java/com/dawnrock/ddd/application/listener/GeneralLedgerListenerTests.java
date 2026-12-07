@@ -3,6 +3,7 @@ package com.dawnrock.ddd.application.listener;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Currency;
 import java.util.UUID;
@@ -31,7 +32,7 @@ class GeneralLedgerListenerTests {
     void setUp() {
         journal = PersistenceTestAdapters.journal();
         listener = new GeneralLedgerListener(new GeneralLedgerService(journal, PersistenceTestAdapters.accounts(),
-                PersistenceTestAdapters.unitOfWork()));
+                PersistenceTestAdapters.unitOfWork(), Clock.systemUTC()));
     }
 
     @Test

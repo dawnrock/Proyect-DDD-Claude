@@ -13,7 +13,11 @@ public enum LedgerAccount {
     /** Depósitos de clientes: lo que el banco debe a los titulares de las cuentas corrientes. */
     CUSTOMER_DEPOSITS(Nature.LIABILITY),
     /** Ingresos por cambio de divisa: el margen ganado por el banco (R40). */
-    FX_INCOME(Nature.INCOME);
+    FX_INCOME(Nature.INCOME),
+    /** Gastos de explotación y ajustes: una diferencia de caja, una comisión; solo la mueven los asientos manuales (#260). */
+    OPERATING_EXPENSES(Nature.EXPENSE),
+    /** Fondos propios del banco: el capital aportado; solo lo mueven los asientos manuales (#260). */
+    BANK_EQUITY(Nature.EQUITY);
 
     /** La naturaleza de una cuenta contable: decide en qué lado aumenta su saldo. */
     public enum Nature {
@@ -22,7 +26,11 @@ public enum LedgerAccount {
         /** Pasivo: aumenta con el haber. */
         LIABILITY,
         /** Ingreso: aumenta con el haber. */
-        INCOME
+        INCOME,
+        /** Gasto: aumenta con el debe. */
+        EXPENSE,
+        /** Patrimonio neto: aumenta con el haber. */
+        EQUITY
     }
 
     private final Nature nature;
@@ -35,8 +43,8 @@ public enum LedgerAccount {
         return nature;
     }
 
-    /** Si el saldo de la cuenta aumenta con el debe (activo) y no con el haber (pasivo e ingreso). */
+    /** Si el saldo de la cuenta aumenta con el debe (activo y gasto) y no con el haber (pasivo, ingreso y patrimonio). */
     public boolean isDebitNormal() {
-        return nature == Nature.ASSET;
+        return nature == Nature.ASSET || nature == Nature.EXPENSE;
     }
 }

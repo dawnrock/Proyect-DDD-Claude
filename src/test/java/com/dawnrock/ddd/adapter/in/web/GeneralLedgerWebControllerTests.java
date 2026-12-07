@@ -14,7 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,10 +37,12 @@ import com.dawnrock.ddd.application.ForbiddenOperationException;
 import com.dawnrock.ddd.application.GeneralLedgerQueries;
 import com.dawnrock.ddd.application.GeneralLedgerSummary;
 import com.dawnrock.ddd.application.LedgerTotals;
+import com.dawnrock.ddd.application.ManualEntrySummary;
+import com.dawnrock.ddd.application.ManualLineSummary;
 
 /** Pantalla del libro mayor (#259): solo para el administrador; lee el resumen del puerto, simulado aquí. */
 @WebMvcTest(GeneralLedgerWebController.class)
-@Import({WebFormat.class, WebSecurityConfig.class, SecuritySupport.class, TestUsers.class})
+@Import({WebFormat.class, WebSecurityConfig.class, SecuritySupport.class, TestUsers.class, GeneralLedgerPage.class})
 class GeneralLedgerWebControllerTests {
 
     @Autowired
@@ -53,7 +58,7 @@ class GeneralLedgerWebControllerTests {
                 new BigDecimal("58.00"), new BigDecimal("0.58"), 1);
         LedgerTotals total = new LedgerTotals(new BigDecimal("158.58"), new BigDecimal("158.58"),
                 new BigDecimal("80.00"), new BigDecimal("58.00"), new BigDecimal("138.00"), new BigDecimal("138.00"),
-                new BigDecimal("0.58"), 3);
+                new BigDecimal("0.58"), BigDecimal.ZERO, BigDecimal.ZERO, 3);
         return new GeneralLedgerSummary("EUR", List.of(eur, gbp), total);
     }
 
@@ -106,7 +111,8 @@ class GeneralLedgerWebControllerTests {
         GeneralLedgerSummary base = summary();
         LedgerTotals t = base.total();
         return new GeneralLedgerSummary("EUR", base.currencies(), new LedgerTotals(t.debits(), t.credits(), t.cash(),
-                t.foreignCurrencyPosition(), customerDeposits, accountBalances, t.fxIncome(), t.entries()));
+                t.foreignCurrencyPosition(), customerDeposits, accountBalances, t.fxIncome(),
+                t.operatingExpenses(), t.bankEquity(), t.entries()));
     }
 
     @Test
@@ -164,10 +170,101 @@ class GeneralLedgerWebControllerTests {
     void withoutEntriesItShowsTheEmptyState() throws Exception {
         BigDecimal zero = new BigDecimal("0.00");
         when(ledger.summary(any(Caller.class))).thenReturn(new GeneralLedgerSummary("EUR", List.of(),
-                new LedgerTotals(zero, zero, zero, zero, zero, zero, zero, 0)));
+                new LedgerTotals(zero, zero, zero, zero, zero, zero, zero, zero, zero, 0)));
 
         mvc.perform(get("/bank/general-ledger"))
                 .andExpect(content().string(containsString("Todavía no hay asientos en el libro mayor.")))
                 .andExpect(content().string(not(containsString("<table"))));
+    }
+
+    private static final UUID MANUAL_ID = UUID.fromString("33333333-3333-3333-3333-333333333333");
+
+    private static final UUID REVERSAL_ID = UUID.fromString("44444444-4444-4444-4444-444444444444");
+
+    private static ManualEntrySummary entry(UUID id, String kind, Optional<UUID> reverses, Optional<UUID> reversedBy) {
+        return new ManualEntrySummary(id, kind, Instant.parse("2026-12-07T10:00:00Z"), "admin", "Diferencia de caja",
+                List.of(new ManualLineSummary("FOREIGN_CURRENCY_POSITION", "DEBIT", new BigDecimal("58.00"),
+                                Optional.of(new BigDecimal("50.00")), Optional.of("GBP")),
+                        new ManualLineSummary("BANK_EQUITY", "CREDIT", new BigDecimal("58.00"), Optional.empty(),
+                                Optional.empty())),
+                reverses, reversedBy);
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Los asientos manuales están en el modelo y la página muestra el formulario, la lista y los dos totales nuevos")
+    void thePageShowsTheManualEntriesTheFormAndTheNewTotals() throws Exception {
+        List<ManualEntrySummary> entries = List.of(entry(MANUAL_ID, "MANUAL", Optional.empty(), Optional.empty()));
+        when(ledger.summary(any(Caller.class))).thenReturn(summaryWithExpensesAndEquity());
+        when(ledger.manualEntries(any(Caller.class))).thenReturn(entries);
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(model().attribute("manualEntries", entries))
+                .andExpect(model().attributeExists("manualEntryForm"))
+                .andExpect(content().string(containsString("Asientos manuales")))
+                .andExpect(content().string(containsString("name=\"debitAccount\"")))
+                .andExpect(content().string(containsString("name=\"creditAccount\"")))
+                .andExpect(content().string(containsString("name=\"amount\"")))
+                .andExpect(content().string(containsString("name=\"foreignAmount\"")))
+                .andExpect(content().string(containsString("name=\"foreignCurrency\"")))
+                .andExpect(content().string(containsString("name=\"reason\"")))
+                .andExpect(content().string(containsString("maxlength=\"500\"")))
+                .andExpect(content().string(containsString("Posición en divisa")))
+                .andExpect(content().string(containsString("Diferencia de caja")))
+                .andExpect(content().string(containsString("50,00 GBP")))
+                .andExpect(content().string(containsString("07/12/2026")))
+                .andExpect(content().string(containsString("Gastos de explotación")))
+                .andExpect(content().string(containsString("12,50 €")))
+                .andExpect(content().string(containsString("Capital del banco")))
+                .andExpect(content().string(containsString("1.000,00 €")))
+                .andExpect(content().string(containsString("/bank/general-ledger/entries/" + MANUAL_ID + "/reversal")))
+                .andExpect(content().string(containsString("Anular")));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Un asiento anulado muestra «Anulado» y no ofrece «Anular»; la anulación dice a cuál anula")
+    void aReversedEntryHasNoReverseButton() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(summary());
+        when(ledger.manualEntries(any(Caller.class))).thenReturn(List.of(
+                entry(REVERSAL_ID, "REVERSAL", Optional.of(MANUAL_ID), Optional.empty()),
+                entry(MANUAL_ID, "MANUAL", Optional.empty(), Optional.of(REVERSAL_ID))));
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(containsString("Anulado")))
+                .andExpect(content().string(containsString("Anula a 33333333")))
+                .andExpect(content().string(not(containsString("/entries/" + MANUAL_ID + "/reversal"))))
+                .andExpect(content().string(not(containsString("/entries/" + REVERSAL_ID + "/reversal"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Sin asientos manuales, la lista dice que todavía no hay ninguno")
+    void withoutManualEntriesItShowsTheEmptyMessage() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(summary());
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(containsString("Todavía no hay asientos manuales.")));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("En inglés, la sección de asientos manuales sale en inglés")
+    void inEnglishTheManualSectionComesInEnglish() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(summary());
+
+        mvc.perform(get("/bank/general-ledger").header("Accept-Language", "en"))
+                .andExpect(content().string(containsString(">Manual entries</h2>")))
+                .andExpect(content().string(containsString("Debit account")))
+                .andExpect(content().string(containsString("Operating expenses")))
+                .andExpect(content().string(not(containsString("Asientos manuales"))));
+    }
+
+    private static GeneralLedgerSummary summaryWithExpensesAndEquity() {
+        GeneralLedgerSummary base = summary();
+        LedgerTotals t = base.total();
+        return new GeneralLedgerSummary("EUR", base.currencies(), new LedgerTotals(t.debits(), t.credits(), t.cash(),
+                t.foreignCurrencyPosition(), t.customerDeposits(), t.accountBalances(), t.fxIncome(),
+                new BigDecimal("12.50"), new BigDecimal("1000.00"), t.entries()));
     }
 }

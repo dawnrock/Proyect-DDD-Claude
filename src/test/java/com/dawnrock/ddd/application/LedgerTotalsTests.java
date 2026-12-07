@@ -13,7 +13,7 @@ class LedgerTotalsTests {
     private static LedgerTotals withDepositsAndBalances(String customerDeposits, String accountBalances) {
         BigDecimal zero = BigDecimal.ZERO;
         return new LedgerTotals(zero, zero, zero, zero, new BigDecimal(customerDeposits),
-                new BigDecimal(accountBalances), zero, 0);
+                new BigDecimal(accountBalances), zero, zero, zero, 0);
     }
 
     @ParameterizedTest(name = "depósitos {0}, saldos {1} → {2}")

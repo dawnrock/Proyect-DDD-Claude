@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Proyect-DDD-Claude · Checking accounts API
-  version: 2.7.0
+  version: 2.8.0
   description: |
     Versioned with SemVer (ADR 0014); the changes are in `docs/api/CHANGELOG.md`.
 
@@ -36,7 +36,7 @@ info:
     | ---- | ---- | ------- |
     | 400 | Invalid request (format, validation or an argument the domain rejects) | Petición no válida |
     | 401 | No Bearer token, an invalid or expired one (wrong issuer or audience included), an Auth0 identity not linked to any user, or wrong credentials when asking for a token | No autenticado |
-    | 403 | Authenticated, but without the required role (only an administrator opens accounts or replaces an IBAN) | Acceso denegado |
+    | 403 | Authenticated, but without the required role (only an administrator opens accounts, replaces an IBAN, reads the general ledger or posts and reverses manual journal entries) | Acceso denegado |
     | 404 | The requested resource does not exist, or it is another customer's account (its existence is not revealed) | Recurso inexistente |
     | 415 | The request body is not JSON (operations with a body) | Tipo de contenido no admitido |
     | 422 | A domain business rule is violated | Regla de negocio incumplida |
@@ -659,6 +659,8 @@ paths:
                       customerDeposits: 166.42
                       accountBalances: 166.42
                       fxIncome: 0.58
+                      operatingExpenses: 0.00
+                      bankEquity: 0.00
                       entries: 3
                       reconciled: true
                 empty:
@@ -674,10 +676,180 @@ paths:
                       customerDeposits: 0.00
                       accountBalances: 0.00
                       fxIncome: 0.00
+                      operatingExpenses: 0.00
+                      bankEquity: 0.00
                       entries: 0
                       reconciled: true
         '403':
           $ref: '#/components/responses/Forbidden'
+  /api/bank/general-ledger/entries:
+    get:
+      tags: [bank]
+      operationId: listManualJournalEntries
+      summary: Manual journal entries and their reversals, newest first (admin only)
+      description: >-
+        The adjustments the administrator posted by hand and the entries that reverse them (#260). Automatic entries
+        (deposits, withdrawals, exchanges) are not listed: they are in the ledger's totals.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: Manual entries and reversals, newest first; empty if there are none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ManualJournalEntry'
+              example:
+                - id: "c0a1b2d3-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+                  kind: "REVERSAL"
+                  bookedAt: "2026-12-07T11:00:00Z"
+                  postedBy: "admin"
+                  reason: "Asentado dos veces"
+                  lines:
+                    - account: "OPERATING_EXPENSES"
+                      side: "CREDIT"
+                      amount: 10.00
+                    - account: "CASH"
+                      side: "DEBIT"
+                      amount: 10.00
+                  reverses: "5b9d3f0e-8a52-4c1e-9c43-0d6f7a1b2c3d"
+                - id: "5b9d3f0e-8a52-4c1e-9c43-0d6f7a1b2c3d"
+                  kind: "MANUAL"
+                  bookedAt: "2026-12-07T10:15:30Z"
+                  postedBy: "admin"
+                  reason: "Descuadre de caja del 7 de diciembre"
+                  lines:
+                    - account: "OPERATING_EXPENSES"
+                      side: "DEBIT"
+                      amount: 10.00
+                    - account: "CASH"
+                      side: "CREDIT"
+                      amount: 10.00
+                  reversedBy: "c0a1b2d3-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [bank]
+      operationId: postManualJournalEntry
+      summary: Post a manual journal entry with a reason (admin only)
+      description: >-
+        An adjustment of the bank's books (R43): at least two lines whose debits equal credits (R38), never on customer
+        deposits, with a reason. A line on the foreign-currency position carries its foreign amount, and no other line
+        can. Entries are never changed or deleted: a mistake is corrected by reversing the entry. There is no
+        operation to read a single entry, so the 201 has no `Location` header.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualJournalEntryRequest'
+            examples:
+              cashDifference:
+                summary: A 10 EUR cash difference booked as an expense
+                value:
+                  reason: "Descuadre de caja del 7 de diciembre"
+                  lines:
+                    - account: "OPERATING_EXPENSES"
+                      side: "DEBIT"
+                      amount: 10.00
+                    - account: "CASH"
+                      side: "CREDIT"
+                      amount: 10.00
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '201':
+          description: The entry was posted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManualJournalEntry'
+              example:
+                id: "5b9d3f0e-8a52-4c1e-9c43-0d6f7a1b2c3d"
+                kind: "MANUAL"
+                bookedAt: "2026-12-07T10:15:30Z"
+                postedBy: "admin"
+                reason: "Descuadre de caja del 7 de diciembre"
+                lines:
+                  - account: "OPERATING_EXPENSES"
+                    side: "DEBIT"
+                    amount: 10.00
+                  - account: "CASH"
+                    side: "CREDIT"
+                    amount: 10.00
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /api/bank/general-ledger/entries/{entryId}/reversal:
+    post:
+      tags: [bank]
+      operationId: reverseManualJournalEntry
+      summary: Reverse a manual journal entry with a reason (admin only)
+      description: >-
+        Posts a new entry with the same lines on the opposite sides (R44). Only a manual entry can be reversed, and
+        only once; the original stays as it was. There is no operation to read a single entry, so the 201 has no
+        `Location` header.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: entryId
+          in: path
+          required: true
+          description: Id of the manual entry to reverse.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReversalRequest'
+            example:
+              reason: "Asentado dos veces"
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '201':
+          description: The reversal was posted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManualJournalEntry'
+              example:
+                id: "c0a1b2d3-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+                kind: "REVERSAL"
+                bookedAt: "2026-12-07T11:00:00Z"
+                postedBy: "admin"
+                reason: "Asentado dos veces"
+                lines:
+                  - account: "OPERATING_EXPENSES"
+                    side: "CREDIT"
+                    amount: 10.00
+                  - account: "CASH"
+                    side: "DEBIT"
+                    amount: 10.00
+                reverses: "5b9d3f0e-8a52-4c1e-9c43-0d6f7a1b2c3d"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
   /api/transfers:
     post:
       tags: [transfers]
@@ -1063,7 +1235,7 @@ components:
           examples: [1]
     LedgerTotals:
       type: object
-      required: [debits, credits, cash, foreignCurrencyPosition, customerDeposits, accountBalances, fxIncome, entries, reconciled]
+      required: [debits, credits, cash, foreignCurrencyPosition, customerDeposits, accountBalances, fxIncome, operatingExpenses, bankEquity, entries, reconciled]
       properties:
         debits:
           type: number
@@ -1092,6 +1264,14 @@ components:
           type: number
           description: Balance of FX income, the margin earned on exchanges.
           examples: [0.58]
+        operatingExpenses:
+          type: number
+          description: Balance of operating expenses; only manual entries move it (#260).
+          examples: [0.00]
+        bankEquity:
+          type: number
+          description: Balance of the bank's equity; only manual entries move it (#260).
+          examples: [0.00]
         entries:
           type: integer
           format: int64
@@ -1100,6 +1280,109 @@ components:
           type: boolean
           description: Whether `customerDeposits` equals `accountBalances`.
           examples: [true]
+    ManualJournalEntryRequest:
+      type: object
+      required: [reason, lines]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+          description: Why the entry is posted; it stays in the entry.
+          examples: ["Descuadre de caja del 7 de diciembre"]
+        lines:
+          type: array
+          maxItems: 20
+          description: Fewer than two lines is a business rule (R38, 422 `error.journal-entry.lines`), not a format error.
+          items:
+            $ref: '#/components/schemas/ManualJournalLineRequest'
+    ManualJournalLineRequest:
+      type: object
+      required: [account, side, amount]
+      properties:
+        account:
+          type: string
+          enum: [CASH, FOREIGN_CURRENCY_POSITION, FX_INCOME, OPERATING_EXPENSES, BANK_EQUITY]
+          description: Ledger account; customer deposits are not allowed (R43).
+        side:
+          type: string
+          enum: [DEBIT, CREDIT]
+        amount:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 999999999.99
+          description: Amount in the ledger currency (EUR).
+          examples: [10.00]
+        foreignAmount:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 999999999.99
+          description: Only on a line of `FOREIGN_CURRENCY_POSITION`, which always carries it, with `foreignCurrency`.
+        foreignCurrency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: ISO 4217 code of `foreignAmount`, other than EUR.
+          examples: ["GBP"]
+    ReversalRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+          description: Why the entry is reversed; it stays in the reversal.
+          examples: ["Asentado dos veces"]
+    ManualJournalEntry:
+      type: object
+      required: [id, kind, bookedAt, postedBy, reason, lines]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [MANUAL, REVERSAL]
+        bookedAt:
+          type: string
+          format: date-time
+        postedBy:
+          type: string
+          description: Username of the administrator who posted it.
+          examples: ["admin"]
+        reason:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManualJournalLine'
+        reverses:
+          type: string
+          format: uuid
+          description: In a reversal, the id of the manual entry it reverses; absent in a manual entry.
+        reversedBy:
+          type: string
+          format: uuid
+          description: In a reversed manual entry, the id of its reversal; absent otherwise.
+    ManualJournalLine:
+      type: object
+      required: [account, side, amount]
+      properties:
+        account:
+          type: string
+          enum: [CASH, FOREIGN_CURRENCY_POSITION, FX_INCOME, OPERATING_EXPENSES, BANK_EQUITY]
+        side:
+          type: string
+          enum: [DEBIT, CREDIT]
+        amount:
+          type: number
+          examples: [10.00]
+        foreignAmount:
+          type: number
+        foreignCurrency:
+          type: string
     AccountSummary:
       type: object
       required: [id, accountNumber, holderName, segment, balance, currency]
@@ -1330,12 +1613,31 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
-          example:
-            type: about:blank
-            title: Acceso denegado
-            status: 403
-            detail: Solo un administrador puede abrir cuentas
-            code: error.forbidden.open-accounts
+          examples:
+            openAccounts:
+              summary: Only an administrator opens accounts
+              value:
+                type: about:blank
+                title: Acceso denegado
+                status: 403
+                detail: Solo un administrador puede abrir cuentas
+                code: error.forbidden.open-accounts
+            generalLedger:
+              summary: Only an administrator reads the general ledger and its manual entries (R41)
+              value:
+                type: about:blank
+                title: Acceso denegado
+                status: 403
+                detail: Solo un administrador puede consultar el libro mayor
+                code: error.forbidden.general-ledger
+            journalEntries:
+              summary: Only an administrator posts or reverses manual entries (R41, R43)
+              value:
+                type: about:blank
+                title: Acceso denegado
+                status: 403
+                detail: Solo un administrador puede asentar o anular asientos manuales
+                code: error.forbidden.journal-entries
     BadRequest:
       description: Invalid request.
       content:
@@ -1361,6 +1663,34 @@ components:
                 code: request.invalid-fields
                 errors:
                   holderName: must not be blank
+            journalEntryReason:
+              summary: A manual entry or a reversal without a reason, or with one over 500 characters
+              value:
+                type: about:blank
+                title: Petición no válida
+                status: 400
+                detail: La petición tiene 1 campo(s) no válido(s)
+                code: request.invalid-fields
+                errors:
+                  reason: Indica un motivo de 500 caracteres como mucho
+            journalEntryLine:
+              summary: A line with an account that does not accept manual entries, such as customer deposits
+              value:
+                type: about:blank
+                title: Petición no válida
+                status: 400
+                detail: La petición tiene 1 campo(s) no válido(s)
+                code: request.invalid-fields
+                errors:
+                  lines[0].account: La cuenta contable no existe o no admite asientos manuales
+            journalEntryForeignAmount:
+              summary: A foreign amount without its currency, or the other way round
+              value:
+                type: about:blank
+                title: Petición no válida
+                status: 400
+                detail: El importe en divisa y su divisa van juntos
+                code: validation.journal-entry.foreign-amount
     NotFound:
       description: The requested resource does not exist.
       content:
@@ -1384,6 +1714,14 @@ components:
                 status: 404
                 detail: No existe la cotización 0e6a8c1e-52c4-4f0b-8d0a-3a5f6a2f7b11
                 code: error.currency-quote.not-found
+            journalEntry:
+              summary: An unknown journal entry to reverse
+              value:
+                type: about:blank
+                title: Recurso inexistente
+                status: 404
+                detail: No existe el asiento 5b9d3f0e-8a52-4c1e-9c43-0d6f7a1b2c3d
+                code: error.journal-entry.not-found
     UnprocessableContent:
       description: A business rule is violated.
       content:
@@ -1455,6 +1793,46 @@ components:
                 status: 422
                 detail: 'El importe 0.01 USD es demasiado pequeño para cambiarlo: serían 0.00 EUR'
                 code: error.currency-quote.too-small
+            journalEntryUnbalanced:
+              summary: A manual entry whose debits and credits differ (R38)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: 'El asiento no cuadra: el debe y el haber deben sumar lo mismo'
+                code: error.journal-entry.unbalanced
+            journalEntryLines:
+              summary: A manual entry with fewer than two lines (R38)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: Un asiento necesita al menos dos líneas
+                code: error.journal-entry.lines
+            journalEntryForeignAmount:
+              summary: A foreign amount outside the foreign-currency position, or the position without it, or in EUR (R43)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: Solo una línea de la posición en divisa lleva importe en divisa, y siempre en una divisa distinta del euro
+                code: error.journal-entry.foreign-amount
+            journalEntryNotManual:
+              summary: Reversing an automatic entry or a reversal (R44)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: 'El asiento 5b9d3f0e-8a52-4c1e-9c43-0d6f7a1b2c3d no es manual: solo se anulan los asientos manuales'
+                code: error.journal-entry.not-manual
+            journalEntryAlreadyReversed:
+              summary: Reversing a manual entry that was already reversed, also when two requests arrive at once (R44)
+              value:
+                type: about:blank
+                title: Regla de negocio incumplida
+                status: 422
+                detail: El asiento 5b9d3f0e-8a52-4c1e-9c43-0d6f7a1b2c3d ya está anulado
+                code: error.journal-entry.already-reversed
     ServiceUnavailable:
       description: The exchange-rate provider cannot answer right now; try again later. There is no `Retry-After` header.
       content:

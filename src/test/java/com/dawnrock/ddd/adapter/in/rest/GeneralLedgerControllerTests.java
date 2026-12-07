@@ -28,6 +28,7 @@ import com.dawnrock.ddd.adapter.in.TestUsers;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.CurrencyLedgerTotals;
 import com.dawnrock.ddd.application.ForbiddenOperationException;
+import com.dawnrock.ddd.application.GeneralLedgerCommands;
 import com.dawnrock.ddd.application.GeneralLedgerQueries;
 import com.dawnrock.ddd.application.GeneralLedgerSummary;
 import com.dawnrock.ddd.application.LedgerTotals;
@@ -44,6 +45,9 @@ class GeneralLedgerControllerTests {
     @MockitoBean
     private GeneralLedgerQueries ledger;
 
+    @MockitoBean
+    private GeneralLedgerCommands commands;
+
     private static GeneralLedgerSummary summary(String accountBalances) {
         return new GeneralLedgerSummary("EUR", List.of(
                 new CurrencyLedgerTotals("EUR", new BigDecimal("166.42"), new BigDecimal("0.00"),
@@ -52,7 +56,7 @@ class GeneralLedgerControllerTests {
                         new BigDecimal("117.00"), new BigDecimal("0.58"), 1)),
                 new LedgerTotals(new BigDecimal("283.42"), new BigDecimal("283.42"), new BigDecimal("50.00"),
                         new BigDecimal("117.00"), new BigDecimal("166.42"), new BigDecimal(accountBalances),
-                        new BigDecimal("0.58"), 3));
+                        new BigDecimal("0.58"), new BigDecimal("10.00"), new BigDecimal("1000.00"), 3));
     }
 
     @Test
@@ -78,6 +82,8 @@ class GeneralLedgerControllerTests {
                 .andExpect(jsonPath("$.total.customerDeposits").value(166.42))
                 .andExpect(jsonPath("$.total.accountBalances").value(166.42))
                 .andExpect(jsonPath("$.total.fxIncome").value(0.58))
+                .andExpect(jsonPath("$.total.operatingExpenses").value(10.00))
+                .andExpect(jsonPath("$.total.bankEquity").value(1000.00))
                 .andExpect(jsonPath("$.total.entries").value(3))
                 .andExpect(jsonPath("$.total.reconciled").value(true));
 
@@ -99,7 +105,7 @@ class GeneralLedgerControllerTests {
     void anEmptyLedgerRespondsWithNoCurrencies() throws Exception {
         given(ledger.summary(any(Caller.class))).willReturn(new GeneralLedgerSummary("EUR", List.of(),
                 new LedgerTotals(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                        BigDecimal.ZERO, BigDecimal.ZERO, 0)));
+                        BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0)));
 
         mvc.perform(get("/api/bank/general-ledger"))
                 .andExpect(status().isOk())

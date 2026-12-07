@@ -16,6 +16,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.dawnrock.ddd.domain.model.JournalSource.Kind;
 
@@ -47,7 +49,7 @@ class JournalEntryTests {
             assertThat(entry.credits()).isEqualTo(MonetaryAmount.euros("50.00"));
             assertThat(entry.lines()).hasSize(2);
             assertThat(entry.source()).isEqualTo(SOURCE);
-            assertThat(entry.accountId()).isEqualTo(ACCOUNT);
+            assertThat(entry.customerAccount()).contains(ACCOUNT);
             assertThat(entry.bookedAt()).isEqualTo(NOW);
         }
 
@@ -106,7 +108,7 @@ class JournalEntryTests {
             JournalEntry entry = JournalEntry.forDeposit(new MoneyDeposited(ACCOUNT, transaction, fifty, NOW));
 
             assertThat(entry.source()).isEqualTo(new JournalSource(Kind.DEPOSIT, transaction));
-            assertThat(entry.accountId()).isEqualTo(ACCOUNT);
+            assertThat(entry.customerAccount()).contains(ACCOUNT);
             assertThat(entry.bookedAt()).isEqualTo(NOW);
             assertThat(entry.lines()).containsExactly(
                     JournalLine.debit(LedgerAccount.CASH, fifty),
@@ -233,6 +235,311 @@ class JournalEntryTests {
             assertThat(LedgerAccount.CUSTOMER_DEPOSITS.isDebitNormal()).isFalse();
             assertThat(LedgerAccount.FX_INCOME.isDebitNormal()).isFalse();
         }
+
+        @Test
+        @DisplayName("Los gastos de explotación son gasto y aumentan con el debe; los fondos propios, patrimonio y con el haber")
+        void operatingExpensesAreAnExpenseAndBankEquityIsEquity() {
+            assertThat(LedgerAccount.OPERATING_EXPENSES.nature()).isEqualTo(LedgerAccount.Nature.EXPENSE);
+            assertThat(LedgerAccount.OPERATING_EXPENSES.isDebitNormal()).isTrue();
+            assertThat(LedgerAccount.BANK_EQUITY.nature()).isEqualTo(LedgerAccount.Nature.EQUITY);
+            assertThat(LedgerAccount.BANK_EQUITY.isDebitNormal()).isFalse();
+        }
+    }
+
+    @Nested
+    @DisplayName("Un asiento manual (R43)")
+    class ManualEntries {
+
+        private static final String REASON = "Diferencia de caja del arqueo";
+        private static final String ADMIN = "admin";
+
+        private List<JournalLine> cashDifference() {
+            return List.of(
+                    JournalLine.debit(LedgerAccount.OPERATING_EXPENSES, MonetaryAmount.euros("10.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("10.00")));
+        }
+
+        private void assertRejectedWith(String code, List<JournalLine> lines, String reason) {
+            assertThatExceptionOfType(InvalidJournalEntryException.class)
+                    .isThrownBy(() -> JournalEntry.postManual(lines, reason, ADMIN, NOW))
+                    .satisfies(error -> assertThat(error.messageCode()).isEqualTo(code));
+        }
+
+        @Test
+        @DisplayName("Un asiento manual cuadrado y con motivo se asienta, con quien lo asienta y sin cuenta de cliente")
+        void aBalancedManualEntryWithAReasonIsPosted() {
+            JournalEntry entry = JournalEntry.postManual(cashDifference(), REASON, ADMIN, NOW);
+
+            assertThat(entry.source()).isEqualTo(new JournalSource(Kind.MANUAL, entry.id()));
+            assertThat(entry.customerAccount()).isEmpty();
+            assertThat(entry.reason()).contains(REASON);
+            assertThat(entry.postedBy()).contains(ADMIN);
+            assertThat(entry.bookedAt()).isEqualTo(NOW);
+            assertThat(entry.lines()).containsExactlyElementsOf(cashDifference());
+            assertThat(entry.debits()).isEqualTo(entry.credits());
+        }
+
+        @Test
+        @DisplayName("Un asiento manual puede tener más de dos líneas y mover la posición en divisa con su importe en divisa")
+        void aManualEntryMayHaveSeveralLinesAndMoveThePosition() {
+            JournalEntry entry = JournalEntry.postManual(List.of(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"), POUNDS),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("100.00")),
+                    JournalLine.credit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("17.00"))), REASON, ADMIN, NOW);
+
+            assertThat(entry.lines()).hasSize(3);
+        }
+
+        @Test
+        @DisplayName("Un asiento manual descuadrado se rechaza con su código")
+        void anUnbalancedManualEntryIsRejected() {
+            assertRejectedWith("error.journal-entry.unbalanced", List.of(
+                    JournalLine.debit(LedgerAccount.OPERATING_EXPENSES, MonetaryAmount.euros("10.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("9.99"))), REASON);
+        }
+
+        @Test
+        @DisplayName("Un asiento manual con menos de dos líneas se rechaza con su código")
+        void aManualEntryWithFewerThanTwoLinesIsRejected() {
+            assertRejectedWith("error.journal-entry.lines",
+                    List.of(JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("10.00"))), REASON);
+            assertRejectedWith("error.journal-entry.lines", List.of(), REASON);
+        }
+
+        @Test
+        @DisplayName("Un asiento manual no puede tocar los depósitos de clientes")
+        void aManualEntryCannotTouchCustomerDeposits() {
+            assertRejectedWith("error.journal-entry.customer-deposits", List.of(
+                    JournalLine.debit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("10.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("10.00"))), REASON);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"", "   "})
+        @DisplayName("Un asiento manual sin motivo, o con uno en blanco, se rechaza")
+        void aManualEntryWithoutAReasonIsRejected(String reason) {
+            assertRejectedWith("error.journal-entry.reason", cashDifference(), reason);
+        }
+
+        @Test
+        @DisplayName("El motivo admite 500 caracteres y no 501")
+        void theReasonAllowsFiveHundredCharactersButNotMore() {
+            assertThat(JournalEntry.postManual(cashDifference(), "a".repeat(500), ADMIN, NOW).reason())
+                    .hasValueSatisfying(reason -> assertThat(reason).hasSize(500));
+            assertRejectedWith("error.journal-entry.reason", cashDifference(), "a".repeat(501));
+        }
+
+        @Test
+        @DisplayName("Una línea de la posición en divisa sin importe en divisa se rechaza")
+        void aPositionLineWithoutAForeignAmountIsRejected() {
+            assertRejectedWith("error.journal-entry.foreign-amount", List.of(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("10.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("10.00"))), REASON);
+        }
+
+        @Test
+        @DisplayName("Un importe en divisa en otra cuenta que la posición se rechaza")
+        void aForeignAmountOnAnotherAccountIsRejected() {
+            assertRejectedWith("error.journal-entry.foreign-amount", List.of(
+                    JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("10.00"), POUNDS),
+                    JournalLine.credit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("10.00"))), REASON);
+        }
+
+        @Test
+        @DisplayName("Un importe en divisa en euros se rechaza con el código del importe en divisa")
+        void aForeignAmountInEurosIsRejectedWithItsCode() {
+            assertThatExceptionOfType(InvalidJournalEntryException.class).isThrownBy(() -> JournalLine.manual(
+                    LedgerAccount.FOREIGN_CURRENCY_POSITION, EntrySide.DEBIT, MonetaryAmount.euros("10.00"),
+                    Optional.of(MonetaryAmount.euros("10.00"))))
+                    .satisfies(error -> assertThat(error.messageCode()).isEqualTo("error.journal-entry.foreign-amount"));
+        }
+
+        @Test
+        @DisplayName("Quien asienta es obligatorio")
+        void whoPostsItIsRequired() {
+            assertThatNullPointerException()
+                    .isThrownBy(() -> JournalEntry.postManual(cashDifference(), REASON, null, NOW));
+        }
+
+        @Test
+        @DisplayName("Un asiento manual guardado que no cumple R43 no se reconstituye")
+        void aStoredManualEntryThatBreaksR43IsNotReconstituted() {
+            JournalSource source = new JournalSource(Kind.MANUAL, UUID.randomUUID());
+            List<JournalLine> onCustomerDeposits = List.of(
+                    JournalLine.debit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("10.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("10.00")));
+
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(source.id(), source,
+                    Optional.empty(), NOW, onCustomerDeposits, Optional.of(REASON), Optional.of(ADMIN)));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(source.id(), source,
+                    Optional.empty(), NOW, cashDifference(), Optional.empty(), Optional.of(ADMIN)));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(source.id(), source,
+                    Optional.of(ACCOUNT), NOW, cashDifference(), Optional.of(REASON), Optional.of(ADMIN)));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(), source,
+                    Optional.empty(), NOW, cashDifference(), Optional.of(REASON), Optional.of(ADMIN)));
+        }
+
+        @Test
+        @DisplayName("Un asiento manual guardado se reconstituye igual")
+        void aStoredManualEntryIsReconstitutedAsIs() {
+            JournalEntry entry = JournalEntry.postManual(cashDifference(), REASON, ADMIN, NOW);
+
+            JournalEntry loaded = JournalEntry.reconstitute(entry.id(), entry.source(), entry.customerAccount(),
+                    entry.bookedAt(), entry.lines(), entry.reason(), entry.postedBy());
+
+            assertThat(loaded.reason()).isEqualTo(entry.reason());
+            assertThat(loaded.postedBy()).isEqualTo(entry.postedBy());
+            assertThat(loaded.lines()).isEqualTo(entry.lines());
+        }
+
+        @Test
+        @DisplayName("Un asiento automático no lleva motivo ni autor, y uno guardado con ellos no se reconstituye")
+        void anAutomaticEntryHasNeitherReasonNorAuthor() {
+            JournalEntry entry = balanced();
+
+            assertThat(entry.reason()).isEmpty();
+            assertThat(entry.postedBy()).isEmpty();
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(entry.id(), SOURCE,
+                    entry.customerAccount(), NOW, entry.lines(), Optional.of(REASON), Optional.of(ADMIN)));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(entry.id(), SOURCE,
+                    Optional.empty(), NOW, entry.lines(), Optional.empty(), Optional.empty()));
+        }
+    }
+
+    @Nested
+    @DisplayName("La anulación de un asiento manual (R44)")
+    class Reversal {
+
+        private static final Instant LATER = Instant.parse("2026-12-07T09:00:00Z");
+
+        private JournalEntry aManualEntry() {
+            return JournalEntry.postManual(List.of(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"), POUNDS),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("100.00")),
+                    JournalLine.credit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("17.00"))),
+                    "Ajuste de la posición", "admin", NOW);
+        }
+
+        @Test
+        @DisplayName("La anulación tiene las mismas líneas con los lados cambiados, en el mismo orden, y cuadra")
+        void theReversalSwapsEverySideAndBalances() {
+            JournalEntry original = aManualEntry();
+
+            JournalEntry reversal = original.reverse("Error al teclear el importe", "other-admin", LATER);
+
+            assertThat(reversal.lines()).containsExactly(
+                    new JournalLine(LedgerAccount.FOREIGN_CURRENCY_POSITION, EntrySide.CREDIT,
+                            MonetaryAmount.euros("117.00"), Optional.of(POUNDS)),
+                    JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("100.00")),
+                    JournalLine.debit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("17.00")));
+            assertThat(reversal.debits()).isEqualTo(reversal.credits());
+        }
+
+        @Test
+        @DisplayName("La anulación es un asiento nuevo con la fuente (REVERSAL, id del anulado), su motivo y su autor")
+        void theReversalIsANewEntryWithTheSourceOfTheReversedOne() {
+            JournalEntry original = aManualEntry();
+
+            JournalEntry reversal = original.reverse("Error al teclear el importe", "other-admin", LATER);
+
+            assertThat(reversal.id()).isNotEqualTo(original.id());
+            assertThat(reversal.source()).isEqualTo(new JournalSource(Kind.REVERSAL, original.id()));
+            assertThat(reversal.customerAccount()).isEmpty();
+            assertThat(reversal.reason()).contains("Error al teclear el importe");
+            assertThat(reversal.postedBy()).contains("other-admin");
+            assertThat(reversal.bookedAt()).isEqualTo(LATER);
+        }
+
+        @Test
+        @DisplayName("El asiento original no cambia al anularlo")
+        void theOriginalEntryIsNotChanged() {
+            JournalEntry original = aManualEntry();
+            List<JournalLine> linesBefore = original.lines();
+
+            original.reverse("Error", "admin", LATER);
+
+            assertThat(original.lines()).isEqualTo(linesBefore);
+            assertThat(original.source().kind()).isEqualTo(Kind.MANUAL);
+            assertThat(original.reason()).contains("Ajuste de la posición");
+            assertThat(original.bookedAt()).isEqualTo(NOW);
+        }
+
+        @Test
+        @DisplayName("Un asiento automático no se anula")
+        void anAutomaticEntryCannotBeReversed() {
+            JournalEntry deposit = balanced();
+
+            assertThatExceptionOfType(EntryNotReversibleException.class)
+                    .isThrownBy(() -> deposit.reverse("Error", "admin", LATER))
+                    .satisfies(error -> {
+                        assertThat(error.messageCode()).isEqualTo("error.journal-entry.not-manual");
+                        assertThat(error.messageArguments()).containsExactly(deposit.id().toString());
+                    });
+        }
+
+        @Test
+        @DisplayName("Una anulación no se anula")
+        void aReversalCannotBeReversed() {
+            JournalEntry reversal = aManualEntry().reverse("Error", "admin", LATER);
+
+            assertThatExceptionOfType(EntryNotReversibleException.class)
+                    .isThrownBy(() -> reversal.reverse("Otra vez", "admin", LATER))
+                    .satisfies(error -> assertThat(error.messageCode()).isEqualTo("error.journal-entry.not-manual"));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"", "  "})
+        @DisplayName("Una anulación sin motivo se rechaza")
+        void aReversalNeedsAReason(String reason) {
+            JournalEntry original = aManualEntry();
+
+            assertThatExceptionOfType(InvalidJournalEntryException.class)
+                    .isThrownBy(() -> original.reverse(reason, "admin", LATER))
+                    .satisfies(error -> assertThat(error.messageCode()).isEqualTo("error.journal-entry.reason"));
+        }
+
+        @Test
+        @DisplayName("El motivo de la anulación tiene 500 caracteres como mucho")
+        void theReasonOfTheReversalHasAtMostFiveHundredCharacters() {
+            JournalEntry original = aManualEntry();
+
+            assertThat(original.reverse("a".repeat(500), "admin", LATER).reason())
+                    .hasValueSatisfying(reason -> assertThat(reason).hasSize(500));
+            assertThatExceptionOfType(InvalidJournalEntryException.class)
+                    .isThrownBy(() -> original.reverse("a".repeat(501), "admin", LATER));
+        }
+
+        @Test
+        @DisplayName("Una anulación guardada se reconstituye con su fuente")
+        void aStoredReversalIsReconstituted() {
+            JournalEntry reversal = aManualEntry().reverse("Error", "admin", LATER);
+
+            JournalEntry loaded = JournalEntry.reconstitute(reversal.id(), reversal.source(),
+                    reversal.customerAccount(), reversal.bookedAt(), reversal.lines(), reversal.reason(),
+                    reversal.postedBy());
+
+            assertThat(loaded).isEqualTo(reversal);
+            assertThat(loaded.source().kind()).isEqualTo(Kind.REVERSAL);
+        }
+
+        @Test
+        @DisplayName("Una anulación no puede asentarse antes que el asiento que anula")
+        void aReversalCannotBeBookedBeforeTheEntryItReverses() {
+            JournalEntry original = aManualEntry();
+
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> original.reverse("Error", "admin", original.bookedAt().minusSeconds(1)));
+        }
+
+        @Test
+        @DisplayName("Una anulación guardada que dice anularse a sí misma no se reconstituye")
+        void aStoredReversalThatReversesItselfIsNotReconstituted() {
+            JournalEntry reversal = aManualEntry().reverse("Error", "admin", LATER);
+
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(reversal.id(),
+                    new JournalSource(Kind.REVERSAL, reversal.id()), reversal.customerAccount(), reversal.bookedAt(),
+                    reversal.lines(), reversal.reason(), reversal.postedBy()));
+        }
     }
 
     @Nested
@@ -244,8 +551,8 @@ class JournalEntryTests {
         void twoEntriesAreEqualIfTheyShareTheId() {
             JournalEntry entry = balanced();
 
-            JournalEntry same = JournalEntry.reconstitute(entry.id(), entry.source(), entry.accountId(),
-                    entry.bookedAt(), entry.lines());
+            JournalEntry same = JournalEntry.reconstitute(entry.id(), entry.source(), entry.customerAccount(),
+                    entry.bookedAt(), entry.lines(), entry.reason(), entry.postedBy());
 
             assertThat(same).isEqualTo(entry).hasSameHashCodeAs(entry);
             assertThat(balanced()).isNotEqualTo(entry);
@@ -255,11 +562,13 @@ class JournalEntryTests {
         @DisplayName("Un asiento guardado que no cuadra no se reconstituye")
         void aStoredEntryThatDoesNotBalanceIsNotReconstituted() {
             assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(), SOURCE,
-                    ACCOUNT, NOW, List.of(
+                    Optional.of(ACCOUNT), NOW, List.of(
                             JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")),
-                            JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("40.00")))));
+                            JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("40.00"))),
+                    Optional.empty(), Optional.empty()));
             assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(), SOURCE,
-                    ACCOUNT, NOW, List.of(JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")))));
+                    Optional.of(ACCOUNT), NOW, List.of(JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("50.00"))),
+                    Optional.empty(), Optional.empty()));
         }
 
         @Test
@@ -295,7 +604,7 @@ class JournalEntryTests {
         void aStoredEntryWithTheShapeOfAnotherSourceIsNotReconstituted() {
             JournalSource withdrawal = new JournalSource(Kind.WITHDRAWAL, UUID.randomUUID());
             assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(),
-                    withdrawal, ACCOUNT, NOW, balanced().lines()));
+                    withdrawal, Optional.of(ACCOUNT), NOW, balanced().lines(), Optional.empty(), Optional.empty()));
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.dawnrock.ddd.domain.model;
 
 import java.util.Currency;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -53,5 +54,45 @@ public record JournalLine(LedgerAccount account, EntrySide side, MonetaryAmount 
     /** Línea al debe que guarda además el importe en la divisa extranjera. */
     public static JournalLine debit(LedgerAccount account, MonetaryAmount amount, MonetaryAmount foreignAmount) {
         return new JournalLine(account, EntrySide.DEBIT, amount, Optional.of(foreignAmount));
+    }
+
+    /** Línea al haber que guarda además el importe en la divisa extranjera (una salida de la posición en divisa). */
+    public static JournalLine credit(LedgerAccount account, MonetaryAmount amount, MonetaryAmount foreignAmount) {
+        return new JournalLine(account, EntrySide.CREDIT, amount, Optional.of(foreignAmount));
+    }
+
+    /**
+     * Línea de un asiento manual (#260), al lado y con el importe en divisa que se pidan. Un importe en divisa en la
+     * divisa del libro incumple R43.
+     *
+     * @throws InvalidJournalEntryException si el importe en divisa está en euros
+     */
+    public static JournalLine manual(LedgerAccount account, EntrySide side, MonetaryAmount amount,
+                                     Optional<MonetaryAmount> foreignAmount) {
+        Objects.requireNonNull(foreignAmount, "El importe en divisa de la línea es obligatorio (aunque vacío)");
+        if (foreignAmount.filter(foreign -> foreign.currency().equals(LEDGER_CURRENCY)).isPresent()) {
+            throw InvalidJournalEntryException.foreignAmount();
+        }
+        return new JournalLine(account, side, amount, foreignAmount);
+    }
+
+    /** La misma línea en el lado contrario: así se anula un asiento (R44). */
+    public JournalLine opposite() {
+        return new JournalLine(account, side == EntrySide.DEBIT ? EntrySide.CREDIT : EntrySide.DEBIT, amount,
+                foreignAmount);
+    }
+
+    /** La suma de las líneas de un lado, en la divisa del libro. */
+    static MonetaryAmount total(List<JournalLine> lines, EntrySide side) {
+        return lines.stream()
+                .filter(line -> line.side() == side)
+                .map(JournalLine::amount)
+                .reduce(MonetaryAmount.zero(LEDGER_CURRENCY), MonetaryAmount::add);
+    }
+
+    /** Si solo las líneas de la posición en divisa llevan importe en divisa, y todas ellas lo llevan. */
+    static boolean foreignAmountOnlyOnThePosition(List<JournalLine> lines) {
+        return lines.stream().allMatch(line -> line.foreignAmount().isPresent()
+                == (line.account() == LedgerAccount.FOREIGN_CURRENCY_POSITION));
     }
 }

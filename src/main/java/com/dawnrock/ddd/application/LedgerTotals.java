@@ -15,11 +15,13 @@ import java.util.Objects;
  * @param customerDeposits        saldo de los depósitos de clientes
  * @param accountBalances         suma de los saldos de las cuentas corrientes, para la conciliación (R42)
  * @param fxIncome                saldo de los ingresos por cambio de divisa (el margen ganado)
+ * @param operatingExpenses       saldo de gastos y ajustes, que solo mueven los asientos manuales (#260)
+ * @param bankEquity              saldo de los fondos propios del banco, que solo mueven los asientos manuales (#260)
  * @param entries                 número de asientos
  */
 public record LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cash, BigDecimal foreignCurrencyPosition,
                            BigDecimal customerDeposits, BigDecimal accountBalances, BigDecimal fxIncome,
-                           long entries) {
+                           BigDecimal operatingExpenses, BigDecimal bankEquity, long entries) {
 
     public LedgerTotals {
         Objects.requireNonNull(debits, "debits");
@@ -29,6 +31,8 @@ public record LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cas
         Objects.requireNonNull(customerDeposits, "customerDeposits");
         Objects.requireNonNull(accountBalances, "accountBalances");
         Objects.requireNonNull(fxIncome, "fxIncome");
+        Objects.requireNonNull(operatingExpenses, "operatingExpenses");
+        Objects.requireNonNull(bankEquity, "bankEquity");
     }
 
     /** Si los depósitos de clientes cuadran con la suma de los saldos de las cuentas (R42). */

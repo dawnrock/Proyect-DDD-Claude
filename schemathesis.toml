@@ -65,3 +65,17 @@ expected-statuses = ["2xx", "3xx", 400, 401, 403, 404, 409, 422, 429, "5xx"]
 include-operation-id = "depositConvertedAmount"
 [operations.checks.positive_data_acceptance]
 expected-statuses = ["2xx", "3xx", 401, 403, 404, 409, 422, 429, "5xx"]
+
+# Asientos manuales (#260). Asentar: el contrato no puede expresar las reglas del asiento entero (al menos dos líneas,
+# que cuadre, el importe en divisa solo en la posición y nunca en euros: 422, R38 y R43), ni que el importe en divisa
+# sea positivo tras redondear a los decimales de su divisa o que la divisa exista en ISO 4217 (400, como al cotizar).
+# Anular: un asiento inventado no existe (404), y uno automático o ya anulado es un 422 (R44).
+[[operations]]
+include-operation-id = "postManualJournalEntry"
+[operations.checks.positive_data_acceptance]
+expected-statuses = ["2xx", "3xx", 400, 401, 403, 404, 409, 422, 429, "5xx"]
+
+[[operations]]
+include-operation-id = "reverseManualJournalEntry"
+[operations.checks.positive_data_acceptance]
+expected-statuses = ["2xx", "3xx", 401, 403, 404, 409, 422, 429, "5xx"]

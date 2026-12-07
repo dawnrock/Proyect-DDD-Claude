@@ -86,7 +86,9 @@ class GeneralLedgerIntegrationTests {
     }
 
     private List<JournalEntry> entriesOf(Set<UUID> accounts) {
-        return journal.findAll().stream().filter(entry -> accounts.contains(entry.accountId())).toList();
+        return journal.findAll().stream()
+                .filter(entry -> entry.customerAccount().filter(accounts::contains).isPresent())
+                .toList();
     }
 
     @Test
