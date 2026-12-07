@@ -1,5 +1,7 @@
 package com.dawnrock.ddd.domain.model;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -8,6 +10,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeMap;
 
 /**
@@ -41,10 +44,22 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
      *                     mercado de los cambios (otra)
      * @param marginEarned en la divisa del libro: margen ganado en los cambios; cero en la del libro
      * @param operations   número de asientos de esa divisa; un asiento manual o una anulación cuenta en la fila de su primera
-     *                     línea de posición en divisa, o en la del libro si no tiene ninguna
+     *                     línea de posición en divisa, o en la del libro si no tiene ninguna; una revalorización, en la
+     *                     de su divisa
+     * @param revaluation  en la divisa del libro: lo acumulado por las revalorizaciones de esa divisa (ganancias menos
+     *                     pérdidas, con signo); ya está dentro de {@code ledgerValue}; cero en la del libro
+     * @param lastRevaluationRate tipo de la última revalorización (la de la fecha más reciente); vacío si no se ha revalorizado
+     * @param lastRevaluationDate fecha de ese tipo; vacía si no se ha revalorizado
      */
     public record CurrencyTotals(Currency currency, MonetaryAmount amountIn, MonetaryAmount amountOut,
-                                 MonetaryAmount ledgerValue, MonetaryAmount marginEarned, long operations) {
+                                 MonetaryAmount ledgerValue, MonetaryAmount marginEarned, long operations,
+                                 MonetaryAmount revaluation, Optional<BigDecimal> lastRevaluationRate,
+                                 Optional<LocalDate> lastRevaluationDate) {
+
+        /** El saldo de la posición en esa divisa: lo que entró menos lo que salió (#261: lo que se revaloriza). */
+        public MonetaryAmount foreignBalance() {
+            return amountIn.subtract(amountOut);
+        }
     }
 
     public GeneralLedgerReport {
@@ -99,7 +114,7 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
             }
             case CURRENCY_EXCHANGE -> addExchange(foreign, entry);
             case MANUAL, REVERSAL -> addManual(euro, foreign, entry);
-            case REVALUATION -> { }
+            case REVALUATION -> addRevaluation(foreign, entry);
         }
     }
 
@@ -119,6 +134,23 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
         totals.addIn(original, position.amount());
         totals.count();
         totals.margin = totals.margin.add(margin);
+    }
+
+    /**
+     * Una revalorización (#261): mueve el valor en euros de su divisa (la línea de la posición: el debe suma, el haber
+     * resta) sin tocar lo recibido ni lo pagado en divisa, y recuerda su tipo si es el más reciente.
+     */
+    private static void addRevaluation(Map<Currency, Totals> foreign, JournalEntry entry) {
+        Revaluation revaluation = entry.revaluation().orElseThrow(() -> new IllegalStateException(
+                "El asiento de revalorización %s no guarda su revalorización".formatted(entry.id())));
+        JournalLine position = entry.lines().stream()
+                .filter(line -> line.account() == LedgerAccount.FOREIGN_CURRENCY_POSITION)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "El asiento de revalorización %s no tiene posición en divisa".formatted(entry.id())));
+        MonetaryAmount difference = position.side() == EntrySide.DEBIT
+                ? position.amount() : MonetaryAmount.zero(LEDGER).subtract(position.amount());
+        foreign.computeIfAbsent(revaluation.currency(), Totals::new).addRevaluation(difference, revaluation);
     }
 
     /**
@@ -162,6 +194,8 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
         private MonetaryAmount value = MonetaryAmount.zero(LEDGER);
         private MonetaryAmount margin = MonetaryAmount.zero(LEDGER);
         private long operations;
+        private MonetaryAmount revaluation = MonetaryAmount.zero(LEDGER);
+        private Optional<Revaluation> last = Optional.empty();
 
         Totals(Currency currency) {
             this.currency = currency;
@@ -171,6 +205,16 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
 
         void count() {
             operations++;
+        }
+
+        /** Una revalorización cambia el valor en euros, no el importe en divisa; el último tipo es el de la fecha más reciente. */
+        void addRevaluation(MonetaryAmount difference, Revaluation done) {
+            value = value.add(difference);
+            revaluation = revaluation.add(difference);
+            if (last.isEmpty() || !done.rateDate().isBefore(last.get().rateDate())) {
+                last = Optional.of(done);
+            }
+            count();
         }
 
         boolean hasOperations() {
@@ -194,7 +238,8 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
         }
 
         CurrencyTotals toRow() {
-            return new CurrencyTotals(currency, in, out, value, margin, operations);
+            return new CurrencyTotals(currency, in, out, value, margin, operations, revaluation,
+                    last.map(Revaluation::rate), last.map(Revaluation::rateDate));
         }
     }
 }

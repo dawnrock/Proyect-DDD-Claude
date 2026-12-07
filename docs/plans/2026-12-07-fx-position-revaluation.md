@@ -112,7 +112,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
     - at 1.17 → no entry;
     - the same currency and date give the same source.
 
-### [ ] T3 — The report with revaluations (~10 min)
+### [x] T3 — The report with revaluations (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -123,7 +123,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   2. The row keeps the last revaluation's rate and date, and counts the revaluation in `operations`.
   3. The balances of the two new accounts.
 - **Acceptance criteria:**
-  - [ ] Tests: an exchange plus a gain revaluation plus a loss revaluation leave the right `ledgerValue`, accumulated revaluation, last rate and both balances; debits = credits; `operations` still sums to `entries`.
+  - [x] Tests: an exchange plus a gain revaluation plus a loss revaluation leave the right `ledgerValue`, accumulated revaluation, last rate and both balances; debits = credits; `operations` still sums to `entries`.
 
 ### [ ] T4 — Persistence (~10 min)
 
