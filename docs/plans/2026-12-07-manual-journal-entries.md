@@ -174,7 +174,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
 
-### [ ] T9 — Web: post a manual entry (~10 min)
+### [x] T9 — Web: post a manual entry (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -183,7 +183,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. `POST /bank/general-ledger/entries` (debit account, credit account, amount, optional foreign amount and currency, reason) against a stub of `GeneralLedgerCommands`; back to the ledger with a notice, or the form with the translated error.
 - **Acceptance criteria:**
-  - [ ] Tests: the administrator posts and sees the notice; an invalid form and an R43 error come back with their message; a customer gets the 403 page.
+  - [x] Tests: the administrator posts and sees the notice; an invalid form and an R43 error come back with their message; a customer gets the 403 page.
 
 ### [ ] T10 — Web: reverse (~5 min)
 

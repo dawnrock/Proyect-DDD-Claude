@@ -6,6 +6,9 @@
 <main class="app-container mx-auto w-100 px-3 pb-5">
     <h1 class="h3 mb-3" th:text="#{bank.ledger.title}">Libro mayor</h1>
 
+    <div th:if="${message}" class="alert alert-success d-flex align-items-center gap-2" role="status"><svg th:replace="~{fragments/icons :: icon('circle-check')}"></svg><span th:text="${message}">Asiento asentado</span></div>
+    <div th:if="${rejection}" class="alert alert-warning d-flex align-items-center gap-2" role="alert"><svg th:replace="~{fragments/icons :: icon('triangle-alert')}"></svg><span th:text="${rejection}">Anulación rechazada</span></div>
+
     <p th:if="${ledger.currencies().isEmpty()}" class="text-body-secondary" th:text="#{bank.ledger.empty}">Todavía no hay asientos en el libro mayor.</p>
 
     <!--/* Una fila por divisa: en la del libro, ingresos y retiradas; en otra, lo recibido en los cambios. Los importes de
@@ -56,6 +59,55 @@
         </dl>
         <p class="d-flex align-items-center gap-2 text-success" th:if="${ledger.total().reconciled()}"><svg th:replace="~{fragments/icons :: icon('circle-check')}"></svg><span th:text="#{bank.ledger.reconciled}">Cuadran</span></p>
         <p class="d-flex align-items-center gap-2 text-warning" th:unless="${ledger.total().reconciled()}"><svg th:replace="~{fragments/icons :: icon('clock')}"></svg><span th:text="#{bank.ledger.pending}">Pendiente de conciliar</span></p>
+    </section>
+    <!--/* Asientos manuales (#260): el formulario de asentar uno de dos líneas. Sin JavaScript funciona igual: el servidor
+         vuelve a pintar la página con el formulario relleno y el mensaje de cada campo. */-->
+    <section class="mt-5" aria-labelledby="manual-title">
+        <h2 id="manual-title" class="h5 mb-3" th:text="#{bank.ledger.manual.title}">Asientos manuales</h2>
+
+        <form class="card card-body mb-4" method="post" th:action="@{/bank/general-ledger/entries}" th:object="${manualEntryForm}" aria-labelledby="manual-form-title">
+            <h3 id="manual-form-title" class="h6" th:text="#{bank.ledger.manual.form-title}">Asentar un asiento manual</h3>
+            <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:each="err : ${#fields.globalErrors()}"><svg th:replace="~{fragments/icons :: icon('circle-alert')}"></svg><span th:text="${err}">Error</span></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="manual-debit" th:text="#{bank.ledger.manual.debit}">Cuenta al debe</label>
+                    <select class="form-select" id="manual-debit" required th:field="*{debitAccount}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('debitAccount')} ? 'true'" th:aria-describedby="${#fields.hasErrors('debitAccount')} ? 'manual-debit-error'">
+                        <option th:each="a : ${manualAccounts}" th:value="${a}" th:text="#{${'bank.ledger.account.' + a}}">Caja</option>
+                    </select>
+                    <p class="invalid-feedback" id="manual-debit-error" th:if="${#fields.hasErrors('debitAccount')}" th:errors="*{debitAccount}"></p>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="manual-credit" th:text="#{bank.ledger.manual.credit}">Cuenta al haber</label>
+                    <select class="form-select" id="manual-credit" required th:field="*{creditAccount}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('creditAccount')} ? 'true'" th:aria-describedby="${#fields.hasErrors('creditAccount')} ? 'manual-credit-error'">
+                        <option th:each="a : ${manualAccounts}" th:value="${a}" th:text="#{${'bank.ledger.account.' + a}}">Caja</option>
+                    </select>
+                    <p class="invalid-feedback" id="manual-credit-error" th:if="${#fields.hasErrors('creditAccount')}" th:errors="*{creditAccount}"></p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="manual-amount" th:text="#{bank.ledger.manual.amount(${ledger.ledgerCurrency()})}">Importe en EUR</label>
+                    <input class="form-control" type="number" id="manual-amount" required step="0.01" min="0.01" inputmode="decimal" th:field="*{amount}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('amount')} ? 'true'" th:aria-describedby="${#fields.hasErrors('amount')} ? 'manual-amount-error'">
+                    <p class="invalid-feedback" id="manual-amount-error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="manual-foreign-amount" th:text="#{bank.ledger.manual.foreign-amount}">Importe en divisa (opcional)</label>
+                    <input class="form-control" type="number" id="manual-foreign-amount" step="0.01" min="0.01" inputmode="decimal" aria-describedby="manual-foreign-hint" th:field="*{foreignAmount}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('foreignAmount')} ? 'true'">
+                    <p class="form-text" id="manual-foreign-hint" th:text="#{bank.ledger.manual.foreign-hint}">Solo si una de las cuentas es la posición en divisa.</p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="manual-foreign-currency" th:text="#{bank.ledger.manual.foreign-currency}">Divisa del importe</label>
+                    <select class="form-select" id="manual-foreign-currency" th:field="*{foreignCurrency}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('foreignCurrency')} ? 'true'">
+                        <option value="" th:text="#{bank.ledger.manual.no-currency}">Sin divisa</option>
+                        <option th:each="c : ${foreignCurrencies}" th:value="${c}" th:text="${c}">USD</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="manual-reason" th:text="#{bank.ledger.manual.reason}">Motivo</label>
+                    <textarea class="form-control" id="manual-reason" rows="2" maxlength="500" required th:field="*{reason}" th:errorclass="is-invalid" th:aria-invalid="${#fields.hasErrors('reason')} ? 'true'" th:aria-describedby="${#fields.hasErrors('reason')} ? 'manual-reason-error'"></textarea>
+                    <p class="invalid-feedback" id="manual-reason-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></p>
+                </div>
+            </div>
+            <div class="mt-3"><button class="btn btn-primary" type="submit" th:text="#{bank.ledger.manual.submit}">Asentar</button></div>
+        </form>
     </section>
 </main>
 </body>

@@ -37,7 +37,7 @@ import com.dawnrock.ddd.application.LedgerTotals;
 
 /** Pantalla del libro mayor (#259): solo para el administrador; lee el resumen del puerto, simulado aquí. */
 @WebMvcTest(GeneralLedgerWebController.class)
-@Import({WebFormat.class, WebSecurityConfig.class, SecuritySupport.class, TestUsers.class})
+@Import({WebFormat.class, WebSecurityConfig.class, SecuritySupport.class, TestUsers.class, GeneralLedgerPage.class})
 class GeneralLedgerWebControllerTests {
 
     @Autowired
