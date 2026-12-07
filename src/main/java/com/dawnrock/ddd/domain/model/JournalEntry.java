@@ -140,7 +140,9 @@ public final class JournalEntry {
     public static Optional<JournalEntry> forRevaluation(Revaluation revaluation, MonetaryAmount foreignBalance,
                                                         MonetaryAmount bookedValue, Instant bookedAt) {
         Objects.requireNonNull(revaluation, "La revalorización es obligatoria");
+        Objects.requireNonNull(foreignBalance, "El saldo en divisa es obligatorio");
         Objects.requireNonNull(bookedValue, "El valor asentado es obligatorio");
+        Objects.requireNonNull(bookedAt, "La fecha del asiento es obligatoria");
         MonetaryAmount difference = revaluation.valueOf(foreignBalance).subtract(bookedValue);
         if (difference.amount().signum() == 0) {
             return Optional.empty();

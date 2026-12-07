@@ -31,8 +31,8 @@ class RevaluationTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"0", "-1.17"})
-    @DisplayName("El tipo debe ser positivo")
+    @ValueSource(strings = {"0", "-1.17", "1E-13"})
+    @DisplayName("El tipo debe ser positivo, también con los 12 decimales que se guardan")
     void theRateMustBePositive(String rate) {
         assertThatIllegalArgumentException().isThrownBy(() -> new Revaluation(GBP, new BigDecimal(rate), DAY));
     }

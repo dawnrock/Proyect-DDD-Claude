@@ -651,6 +651,18 @@ class JournalEntryTests {
         }
 
         @Test
+        @DisplayName("Sin saldo en divisa o sin fecha no hay revalorización")
+        void theForeignBalanceAndTheInstantAreRequired() {
+            Revaluation revaluation = new Revaluation(Currency.getInstance("GBP"), new BigDecimal("1.19"), day);
+            MonetaryAmount booked = MonetaryAmount.euros("117.00");
+
+            assertThatNullPointerException().isThrownBy(() -> JournalEntry.forRevaluation(revaluation, null, booked, NOW))
+                    .withMessageContaining("saldo en divisa");
+            assertThatNullPointerException().isThrownBy(() -> JournalEntry.forRevaluation(revaluation, POUNDS, booked, null))
+                    .withMessageContaining("fecha");
+        }
+
+        @Test
         @DisplayName("Al mismo tipo con el que están asentadas no hay diferencia y no hay asiento")
         void withoutDifferenceThereIsNoEntry() {
             assertThat(revalue("1.17", "117.00")).isEmpty();

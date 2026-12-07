@@ -26,11 +26,12 @@ public record Revaluation(Currency currency, BigDecimal rate, LocalDate rateDate
         if (currency.equals(JournalLine.LEDGER_CURRENCY)) {
             throw new IllegalArgumentException("No se revaloriza la divisa del libro: " + currency);
         }
-        if (rate.signum() <= 0) {
+        // Siempre con 12 decimales, lo que cabe en numeric(24, 12): lo guardado se reconstruye igual (y es igual) que lo emitido
+        BigDecimal stored = rate.setScale(ExchangeRate.MAX_RATE_DIGITS, RoundingMode.HALF_EVEN);
+        if (stored.signum() <= 0) {
             throw new IllegalArgumentException("El tipo de la revalorización debe ser positivo: " + rate);
         }
-        // Siempre con 12 decimales, lo que cabe en numeric(24, 12): lo guardado se reconstruye igual (y es igual) que lo emitido
-        rate = rate.setScale(ExchangeRate.MAX_RATE_DIGITS, RoundingMode.HALF_EVEN);
+        rate = stored;
     }
 
     /**
