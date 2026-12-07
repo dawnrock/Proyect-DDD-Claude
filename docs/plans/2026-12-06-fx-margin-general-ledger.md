@@ -222,7 +222,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Tests: booking the same event twice saves one entry; a customer is rejected; the administrator gets the totals.
 
-### [ ] T10 — End to end through the outbox (~10 min)
+### [x] T10 — End to end through the outbox (~10 min)
 
 - **Side:** back
 - **Layer:** tests (integration)
@@ -232,7 +232,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. An opening, a deposit, a withdrawal, a rejected withdrawal, a transfer and a converted deposit, then `OutboxRelay.relayPending()`: one balanced entry per movement, none for the rejected one, and customer deposits = the sum of the balances (R42).
   2. An event delivered again (row marked pending) books nothing more.
 - **Acceptance criteria:**
-  - [ ] Test green with the fake exchange-rate provider; `OutboxDeliveryTests` still green.
+  - [x] Test green with the fake exchange-rate provider; `OutboxDeliveryTests` still green.
 
 ### [ ] T11 — REST endpoint (~10 min)
 
