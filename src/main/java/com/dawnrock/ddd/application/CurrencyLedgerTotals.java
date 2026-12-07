@@ -1,7 +1,9 @@
 package com.dawnrock.ddd.application;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Totales del libro mayor en una divisa (#259).
@@ -17,9 +19,16 @@ import java.util.Objects;
  *                     del día de cada cambio (otra divisa)
  * @param marginEarned en la divisa del libro: margen ganado en los cambios; cero en la divisa del libro
  * @param operations   número de asientos de esa divisa
+ * @param revaluation  en la divisa del libro: diferencia acumulada de las revalorizaciones de esa divisa (#261), positiva
+ *                     si se ha ganado; cero en la divisa del libro y en una divisa sin revalorizar. Ya está dentro de
+ *                     {@code ledgerValue}
+ * @param lastRevaluationRate tipo de la última revalorización (euros por unidad de esa divisa); vacío si no se ha
+ *                     revalorizado
+ * @param lastRevaluationDate fecha del tipo de la última revalorización; vacía si no se ha revalorizado
  */
 public record CurrencyLedgerTotals(String currency, BigDecimal amountIn, BigDecimal amountOut, BigDecimal ledgerValue,
-                                   BigDecimal marginEarned, long operations) {
+                                   BigDecimal marginEarned, long operations, BigDecimal revaluation,
+                                   Optional<BigDecimal> lastRevaluationRate, Optional<LocalDate> lastRevaluationDate) {
 
     public CurrencyLedgerTotals {
         Objects.requireNonNull(currency, "currency");
@@ -27,5 +36,15 @@ public record CurrencyLedgerTotals(String currency, BigDecimal amountIn, BigDeci
         Objects.requireNonNull(amountOut, "amountOut");
         Objects.requireNonNull(ledgerValue, "ledgerValue");
         Objects.requireNonNull(marginEarned, "marginEarned");
+        Objects.requireNonNull(revaluation, "revaluation");
+        Objects.requireNonNull(lastRevaluationRate, "lastRevaluationRate");
+        Objects.requireNonNull(lastRevaluationDate, "lastRevaluationDate");
+    }
+
+    /** Una divisa sin revalorizar (#261). */
+    public CurrencyLedgerTotals(String currency, BigDecimal amountIn, BigDecimal amountOut, BigDecimal ledgerValue,
+                                BigDecimal marginEarned, long operations) {
+        this(currency, amountIn, amountOut, ledgerValue, marginEarned, operations, BigDecimal.ZERO, Optional.empty(),
+                Optional.empty());
     }
 }

@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-07
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~120 min (13 tasks: T0 + 8 back + 2 web + 2 both)
 
 ## Goal
@@ -31,7 +31,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 | `domain.model` | `JournalSource.java`, `Revaluation.java` (new), `JournalEntry.java`, `AutomaticEntryRules.java` | Kind `REVALUATION`; value object `Revaluation(currency, rate, rateDate)`; `JournalEntry.forRevaluation(...)` with its shape (R45) |
 | `domain.model` | `GeneralLedgerReport.java` | A revaluation moves its currency row's `ledgerValue`; each row keeps the accumulated revaluation and the last rate and date; the position's foreign balance per currency |
 | `adapter.out.persistence` | `V7__fx_revaluation.sql`, `JournalEntryEntity`, `JournalEntryMapper`, `JpaJournalEntryRepository` | `revalued_currency`, `revaluation_rate`, `rate_date` on `journal_entry`, present exactly on `REVALUATION`; a race on the unique source is "already revalued" |
-| `application` | `GeneralLedgerCommands` (+ `revalue`), `RevaluationResult`, `CurrencyRevaluation` (new), `CurrencyLedgerTotals` (+3), `LedgerTotals` (+2), `GeneralLedgerService` | The use case: rates first, outside any unit of work; one entry per currency, each in its own unit of work; administrator only |
+| `application` | `RevaluationCommands`, `RevaluationService`, `RevaluationResult`, `CurrencyRevaluation` (new), `CurrencyLedgerTotals` (+3), `LedgerTotals` (+2), `GeneralLedgerService` (summary fields) | The use case: rates first, outside any unit of work; one entry per currency, each in its own unit of work; administrator only |
 | `adapter.in.scheduler` | `GeneralLedgerRevaluationScheduler.java` (new) | Daily at 17:00 `Europe/Madrid` (`app.general-ledger.revaluation-cron`, `-zone`) |
 | `adapter.in.rest` | `GeneralLedgerController`, `RevaluationResponse`, `GeneralLedgerResponse` | `POST /api/bank/general-ledger/revaluations`; the summary's new fields |
 | `adapter.in.web` | `RevaluationWebController` (new), `bank/general-ledger.html`, `messages*.properties` | «Revalorizar ahora» button and its notices; columns and totals |
@@ -68,11 +68,11 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 
 ## Tasks
 
-### [ ] T0 — Contract (~10 min)
+### [x] T0 — Contract (~10 min)
 
 - **Side:** both
 - **Layer:** application · docs
-- **Files:** `docs/contracts/fx-position-revaluation.md`, `GeneralLedgerCommands.revalue`, `RevaluationResult`, `CurrencyRevaluation`, `CurrencyLedgerTotals` (+ `revaluation`, `lastRevaluationRate`, `lastRevaluationDate`), `LedgerTotals` (+ `unrealizedFxGains`, `unrealizedFxLosses`), error and notice codes in the four bundles, fragment of `docs/api/openapi.yaml`
+- **Files:** `docs/contracts/fx-position-revaluation.md`, `RevaluationCommands.revalue` and the stub `RevaluationService` (its own port: `GeneralLedgerService` is at PMD's coupling limit), `RevaluationResult`, `CurrencyRevaluation`, `CurrencyLedgerTotals` (+ `revaluation`, `lastRevaluationRate`, `lastRevaluationDate`), `LedgerTotals` (+ `unrealizedFxGains`, `unrealizedFxLosses`), error and notice codes in the four bundles, fragment of `docs/api/openapi.yaml`
 - **Depends on:** —
 - **What to do:**
   1. `RevaluationResult revalue(Caller caller)`.
@@ -82,7 +82,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   3. REST: `POST /api/bank/general-ledger/revaluations` (no body) → 200 + `RevaluationResult`. Screen: «Revalorizar ahora» on `/bank/general-ledger` (`POST /bank/general-ledger/revaluations`), new columns «Revalorización» and «Último tipo», two new totals.
   4. backend-dev and web-dev review and agree on it.
 - **Acceptance criteria:**
-  - [ ] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
+  - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
 ### [ ] T1 — New ledger accounts (~5 min)
 
@@ -141,7 +141,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 
 - **Side:** back
 - **Layer:** application · config
-- **Files:** `GeneralLedgerService.java`, `GeneralLedgerConfiguration.java`, `RevaluationServiceTests.java`
+- **Files:** `RevaluationService.java`, `GeneralLedgerConfiguration.java`, `RevaluationServiceTests.java`
 - **Depends on:** T3, T4
 - **What to do:**
   1. `revalue(Caller)`:
@@ -202,7 +202,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Files:** `RevaluationWebController.java`, `RevaluationWebControllerTests.java`
 - **Depends on:** T0
 - **What to do:**
-  1. `POST /bank/general-ledger/revaluations` against a stub of `GeneralLedgerCommands`; back to the ledger with a notice: how many currencies were revalued, or that nothing changed, or the error notice when the provider is down.
+  1. `POST /bank/general-ledger/revaluations` against a stub of `RevaluationCommands`; back to the ledger with a notice: how many currencies were revalued, or that nothing changed, or the error notice when the provider is down.
 - **Acceptance criteria:**
   - [ ] Tests: success notice, nothing-to-do notice, provider-down notice, 403 page for a customer.
 

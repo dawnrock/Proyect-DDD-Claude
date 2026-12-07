@@ -25,6 +25,12 @@ public final class ForbiddenOperationException extends OperationNotAllowedExcept
                 "Solo un administrador puede consultar el libro mayor");
     }
 
+    /** Revalorizar la posición en divisa es solo del administrador, gestor del libro mayor (R41, #261). */
+    public static ForbiddenOperationException revalue() {
+        return new ForbiddenOperationException("error.forbidden.revaluation",
+                "Solo un administrador puede revalorizar la posición en divisa");
+    }
+
     /** Asentar y anular asientos manuales es solo del administrador, gestor del libro mayor (R41, R43). */
     public static ForbiddenOperationException postJournalEntries() {
         return new ForbiddenOperationException("error.forbidden.journal-entries",

@@ -645,12 +645,14 @@ paths:
                         ledgerValue: 166.42
                         marginEarned: 0.00
                         operations: 2
+                        revaluation: 0.00
                       - currency: "GBP"
                         amountIn: 100.00
                         amountOut: 0.00
                         ledgerValue: 117.00
                         marginEarned: 0.58
                         operations: 1
+                        revaluation: 0.00
                     total:
                       debits: 283.42
                       credits: 283.42
@@ -661,6 +663,8 @@ paths:
                       fxIncome: 0.58
                       operatingExpenses: 0.00
                       bankEquity: 0.00
+                      unrealizedFxGains: 0.00
+                      unrealizedFxLosses: 0.00
                       entries: 3
                       reconciled: true
                 empty:
@@ -678,6 +682,8 @@ paths:
                       fxIncome: 0.00
                       operatingExpenses: 0.00
                       bankEquity: 0.00
+                      unrealizedFxGains: 0.00
+                      unrealizedFxLosses: 0.00
                       entries: 0
                       reconciled: true
         '403':
@@ -850,6 +856,51 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+  /api/bank/general-ledger/revaluations:
+    post:
+      tags: [bank]
+      operationId: revalueForeignCurrencyPosition
+      summary: Revalue the foreign-currency position at the day's rate (admin only)
+      description: >-
+        Asks the exchange-rate provider for the day's rate of every currency the bank holds and books, per currency,
+        the difference between the foreign balance at that rate (rounded to cents) and its booked value as an
+        unrealized FX gain or loss (R45). A currency is revalued at most once per rate date, so a second call with the
+        same rate books nothing (R46). If the provider cannot give every rate, nothing is booked (503). The same pass
+        runs every day at 17:00 Madrid time. No request body.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: What the pass did with each currency of the position.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevaluationResult'
+              examples:
+                gain:
+                  summary: 100 GBP booked at 117.00 EUR, revalued at 1.19
+                  value:
+                    currencies:
+                      - currency: "GBP"
+                        rate: 1.19
+                        rateDate: "2026-12-07"
+                        difference: 2.00
+                        status: "BOOKED"
+                sameRate:
+                  summary: A second call with the same rate date books nothing
+                  value:
+                    currencies:
+                      - currency: "GBP"
+                        rate: 1.19
+                        rateDate: "2026-12-07"
+                        difference: 0.00
+                        status: "ALREADY_REVALUED"
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/transfers:
     post:
       tags: [transfers]
@@ -1207,7 +1258,7 @@ components:
           $ref: '#/components/schemas/LedgerTotals'
     CurrencyLedgerTotals:
       type: object
-      required: [currency, amountIn, amountOut, ledgerValue, marginEarned, operations]
+      required: [currency, amountIn, amountOut, ledgerValue, marginEarned, operations, revaluation]
       properties:
         currency:
           type: string
@@ -1233,9 +1284,24 @@ components:
           format: int64
           description: Number of journal entries in this currency.
           examples: [1]
+        revaluation:
+          type: number
+          description: >-
+            In the ledger currency, the accumulated difference of the revaluations of this currency (#261), positive
+            for a gain; already included in `ledgerValue`. Zero for the ledger currency and a currency never revalued.
+          examples: [0.00]
+        lastRevaluationRate:
+          type: number
+          description: Rate of the last revaluation, EUR per unit of this currency; absent if never revalued.
+          examples: [1.19]
+        lastRevaluationDate:
+          type: string
+          format: date
+          description: Date of the rate of the last revaluation; absent if never revalued.
+          examples: ["2026-12-07"]
     LedgerTotals:
       type: object
-      required: [debits, credits, cash, foreignCurrencyPosition, customerDeposits, accountBalances, fxIncome, operatingExpenses, bankEquity, entries, reconciled]
+      required: [debits, credits, cash, foreignCurrencyPosition, customerDeposits, accountBalances, fxIncome, operatingExpenses, bankEquity, unrealizedFxGains, unrealizedFxLosses, entries, reconciled]
       properties:
         debits:
           type: number
@@ -1271,6 +1337,14 @@ components:
         bankEquity:
           type: number
           description: Balance of the bank's equity; only manual entries move it (#260).
+          examples: [0.00]
+        unrealizedFxGains:
+          type: number
+          description: Balance of unrealized FX gains; only revaluations move it (#261).
+          examples: [0.00]
+        unrealizedFxLosses:
+          type: number
+          description: Balance of unrealized FX losses; only revaluations move it (#261).
           examples: [0.00]
         entries:
           type: integer
@@ -1383,6 +1457,41 @@ components:
           type: number
         foreignCurrency:
           type: string
+    RevaluationResult:
+      type: object
+      required: [currencies]
+      properties:
+        currencies:
+          type: array
+          description: One element per foreign currency the bank holds, by code; empty without any position.
+          items:
+            $ref: '#/components/schemas/CurrencyRevaluation'
+    CurrencyRevaluation:
+      type: object
+      required: [currency, difference, status]
+      properties:
+        currency:
+          type: string
+          examples: ["GBP"]
+        rate:
+          type: number
+          description: The day's rate, EUR per unit of `currency`; absent with `NO_RATE`.
+          examples: [1.19]
+        rateDate:
+          type: string
+          format: date
+          description: Date of the rate; absent with `NO_RATE`.
+          examples: ["2026-12-07"]
+        difference:
+          type: number
+          description: EUR booked by this pass, positive for a gain and negative for a loss; zero unless `BOOKED`.
+          examples: [2.00]
+        status:
+          type: string
+          enum: [BOOKED, UNCHANGED, ALREADY_REVALUED, NO_RATE]
+          description: >-
+            `BOOKED`: the difference was booked. `UNCHANGED`: no difference, nothing booked. `ALREADY_REVALUED`: this
+            currency was already revalued at the rate of that date. `NO_RATE`: the provider does not publish the pair.
     AccountSummary:
       type: object
       required: [id, accountNumber, holderName, segment, balance, currency]
