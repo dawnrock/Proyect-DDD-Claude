@@ -42,14 +42,20 @@ final class ManualEntryRules {
             throw new IllegalArgumentException("Un asiento de %s no se refiere a una cuenta de cliente"
                     .formatted(source.kind()));
         }
-        if (source.kind() == JournalSource.Kind.MANUAL && !source.id().equals(id)) {
-            throw new IllegalArgumentException("La fuente de un asiento manual es el propio asiento");
-        }
-        if (source.kind() == JournalSource.Kind.REVERSAL && source.id().equals(id)) {
-            throw new IllegalArgumentException("Una anulación no se anula a sí misma");
-        }
+        requireItsSource(source, id);
         if (postedBy.isEmpty() || postedBy.get().isBlank()) {
             throw new IllegalArgumentException("Un asiento de %s lleva a quien lo asentó".formatted(source.kind()));
+        }
+    }
+
+    /** Un asiento manual es su propia fuente; una anulación, la de otro asiento. */
+    private static void requireItsSource(JournalSource source, UUID id) {
+        boolean ownSource = source.id().equals(id);
+        if (source.kind() == JournalSource.Kind.MANUAL && !ownSource) {
+            throw new IllegalArgumentException("La fuente de un asiento manual es el propio asiento");
+        }
+        if (source.kind() == JournalSource.Kind.REVERSAL && ownSource) {
+            throw new IllegalArgumentException("Una anulación no se anula a sí misma");
         }
     }
 
