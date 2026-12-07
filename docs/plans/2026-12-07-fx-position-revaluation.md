@@ -158,7 +158,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
     - a customer is rejected;
     - the summary shows the accumulated revaluation and stays reconciled.
 
-### [ ] T6 — Daily scheduler (~5 min)
+### [x] T6 — Daily scheduler (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.in (scheduler)
@@ -168,7 +168,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   1. `@Scheduled(cron = "${app.general-ledger.revaluation-cron:0 0 17 * * *}", zone = "${app.general-ledger.revaluation-zone:Europe/Madrid}")`.
   2. It calls `revalue(Caller.system())` and logs the result; it catches `ExchangeRateUnavailableException` with a warning (retried at the next pass).
 - **Acceptance criteria:**
-  - [ ] Tests: a pass logs the result; an unavailable provider does not throw out of the scheduler.
+  - [x] Tests: a pass logs the result; an unavailable provider does not throw out of the scheduler.
 
 ### [ ] T7 — REST endpoint (~10 min)
 
