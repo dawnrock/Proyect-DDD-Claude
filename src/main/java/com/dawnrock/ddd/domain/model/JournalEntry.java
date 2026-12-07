@@ -143,12 +143,16 @@ public final class JournalEntry {
      * @param postedBy el usuario del administrador que anula
      * @throws EntryNotReversibleException  si este asiento no es manual (un suceso del banco o una anulación)
      * @throws InvalidJournalEntryException si el motivo está en blanco o pasa de 500 caracteres
+     * @throws IllegalArgumentException     si {@code bookedAt} es anterior al instante de este asiento
      */
     public JournalEntry reverse(String reason, String postedBy, Instant bookedAt) {
         if (source.kind() != JournalSource.Kind.MANUAL) {
             throw EntryNotReversibleException.notManual(id);
         }
         Objects.requireNonNull(postedBy, "Quien anula es obligatorio");
+        if (Objects.requireNonNull(bookedAt, "El instante de la anulación es obligatorio").isBefore(this.bookedAt)) {
+            throw new IllegalArgumentException("La anulación de %s no puede asentarse antes que el asiento".formatted(id));
+        }
         return new JournalEntry(UUID.randomUUID(), new JournalSource(JournalSource.Kind.REVERSAL, id), Optional.empty(),
                 bookedAt, lines.stream().map(JournalLine::opposite).toList(),
                 Optional.of(Objects.requireNonNull(reason, "El motivo de la anulación es obligatorio")),

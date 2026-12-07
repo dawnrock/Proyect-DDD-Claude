@@ -521,6 +521,25 @@ class JournalEntryTests {
             assertThat(loaded).isEqualTo(reversal);
             assertThat(loaded.source().kind()).isEqualTo(Kind.REVERSAL);
         }
+
+        @Test
+        @DisplayName("Una anulación no puede asentarse antes que el asiento que anula")
+        void aReversalCannotBeBookedBeforeTheEntryItReverses() {
+            JournalEntry original = aManualEntry();
+
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> original.reverse("Error", "admin", original.bookedAt().minusSeconds(1)));
+        }
+
+        @Test
+        @DisplayName("Una anulación guardada que dice anularse a sí misma no se reconstituye")
+        void aStoredReversalThatReversesItselfIsNotReconstituted() {
+            JournalEntry reversal = aManualEntry().reverse("Error", "admin", LATER);
+
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(reversal.id(),
+                    new JournalSource(Kind.REVERSAL, reversal.id()), reversal.customerAccount(), reversal.bookedAt(),
+                    reversal.lines(), reversal.reason(), reversal.postedBy()));
+        }
     }
 
     @Nested

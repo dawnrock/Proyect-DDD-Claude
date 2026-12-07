@@ -32,7 +32,10 @@ final class ManualEntryRules {
         }
     }
 
-    /** Sin cuenta de cliente, con autor y, si es manual, con el propio asiento como fuente: no son reglas del usuario. */
+    /**
+     * Sin cuenta de cliente, con autor, y como fuente el propio asiento si es manual u otro asiento si es una anulación: no
+     * son reglas del usuario.
+     */
     private static void requireItsOwnShape(JournalSource source, UUID id, Optional<UUID> customerAccount,
                                            Optional<String> postedBy) {
         if (customerAccount.isPresent()) {
@@ -41,6 +44,9 @@ final class ManualEntryRules {
         }
         if (source.kind() == JournalSource.Kind.MANUAL && !source.id().equals(id)) {
             throw new IllegalArgumentException("La fuente de un asiento manual es el propio asiento");
+        }
+        if (source.kind() == JournalSource.Kind.REVERSAL && source.id().equals(id)) {
+            throw new IllegalArgumentException("Una anulación no se anula a sí misma");
         }
         if (postedBy.isEmpty() || postedBy.get().isBlank()) {
             throw new IllegalArgumentException("Un asiento de %s lleva a quien lo asentó".formatted(source.kind()));
