@@ -407,6 +407,123 @@ class JournalEntryTests {
     }
 
     @Nested
+    @DisplayName("La anulación de un asiento manual (R44)")
+    class Reversal {
+
+        private static final Instant LATER = Instant.parse("2026-12-07T09:00:00Z");
+
+        private JournalEntry aManualEntry() {
+            return JournalEntry.postManual(List.of(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"), POUNDS),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("100.00")),
+                    JournalLine.credit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("17.00"))),
+                    "Ajuste de la posición", "admin", NOW);
+        }
+
+        @Test
+        @DisplayName("La anulación tiene las mismas líneas con los lados cambiados, en el mismo orden, y cuadra")
+        void theReversalSwapsEverySideAndBalances() {
+            JournalEntry original = aManualEntry();
+
+            JournalEntry reversal = original.reverse("Error al teclear el importe", "other-admin", LATER);
+
+            assertThat(reversal.lines()).containsExactly(
+                    new JournalLine(LedgerAccount.FOREIGN_CURRENCY_POSITION, EntrySide.CREDIT,
+                            MonetaryAmount.euros("117.00"), Optional.of(POUNDS)),
+                    JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("100.00")),
+                    JournalLine.debit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("17.00")));
+            assertThat(reversal.debits()).isEqualTo(reversal.credits());
+        }
+
+        @Test
+        @DisplayName("La anulación es un asiento nuevo con la fuente (REVERSAL, id del anulado), su motivo y su autor")
+        void theReversalIsANewEntryWithTheSourceOfTheReversedOne() {
+            JournalEntry original = aManualEntry();
+
+            JournalEntry reversal = original.reverse("Error al teclear el importe", "other-admin", LATER);
+
+            assertThat(reversal.id()).isNotEqualTo(original.id());
+            assertThat(reversal.source()).isEqualTo(new JournalSource(Kind.REVERSAL, original.id()));
+            assertThat(reversal.customerAccount()).isEmpty();
+            assertThat(reversal.reason()).contains("Error al teclear el importe");
+            assertThat(reversal.postedBy()).contains("other-admin");
+            assertThat(reversal.bookedAt()).isEqualTo(LATER);
+        }
+
+        @Test
+        @DisplayName("El asiento original no cambia al anularlo")
+        void theOriginalEntryIsNotChanged() {
+            JournalEntry original = aManualEntry();
+            List<JournalLine> linesBefore = original.lines();
+
+            original.reverse("Error", "admin", LATER);
+
+            assertThat(original.lines()).isEqualTo(linesBefore);
+            assertThat(original.source().kind()).isEqualTo(Kind.MANUAL);
+            assertThat(original.reason()).contains("Ajuste de la posición");
+            assertThat(original.bookedAt()).isEqualTo(NOW);
+        }
+
+        @Test
+        @DisplayName("Un asiento automático no se anula")
+        void anAutomaticEntryCannotBeReversed() {
+            JournalEntry deposit = balanced();
+
+            assertThatExceptionOfType(EntryNotReversibleException.class)
+                    .isThrownBy(() -> deposit.reverse("Error", "admin", LATER))
+                    .satisfies(error -> {
+                        assertThat(error.messageCode()).isEqualTo("error.journal-entry.not-manual");
+                        assertThat(error.messageArguments()).containsExactly(deposit.id().toString());
+                    });
+        }
+
+        @Test
+        @DisplayName("Una anulación no se anula")
+        void aReversalCannotBeReversed() {
+            JournalEntry reversal = aManualEntry().reverse("Error", "admin", LATER);
+
+            assertThatExceptionOfType(EntryNotReversibleException.class)
+                    .isThrownBy(() -> reversal.reverse("Otra vez", "admin", LATER))
+                    .satisfies(error -> assertThat(error.messageCode()).isEqualTo("error.journal-entry.not-manual"));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"", "  "})
+        @DisplayName("Una anulación sin motivo se rechaza")
+        void aReversalNeedsAReason(String reason) {
+            JournalEntry original = aManualEntry();
+
+            assertThatExceptionOfType(InvalidJournalEntryException.class)
+                    .isThrownBy(() -> original.reverse(reason, "admin", LATER))
+                    .satisfies(error -> assertThat(error.messageCode()).isEqualTo("error.journal-entry.reason"));
+        }
+
+        @Test
+        @DisplayName("El motivo de la anulación tiene 500 caracteres como mucho")
+        void theReasonOfTheReversalHasAtMostFiveHundredCharacters() {
+            JournalEntry original = aManualEntry();
+
+            assertThat(original.reverse("a".repeat(500), "admin", LATER).reason())
+                    .hasValueSatisfying(reason -> assertThat(reason).hasSize(500));
+            assertThatExceptionOfType(InvalidJournalEntryException.class)
+                    .isThrownBy(() -> original.reverse("a".repeat(501), "admin", LATER));
+        }
+
+        @Test
+        @DisplayName("Una anulación guardada se reconstituye con su fuente")
+        void aStoredReversalIsReconstituted() {
+            JournalEntry reversal = aManualEntry().reverse("Error", "admin", LATER);
+
+            JournalEntry loaded = JournalEntry.reconstitute(reversal.id(), reversal.source(),
+                    reversal.customerAccount(), reversal.bookedAt(), reversal.lines(), reversal.reason(),
+                    reversal.postedBy());
+
+            assertThat(loaded).isEqualTo(reversal);
+            assertThat(loaded.source().kind()).isEqualTo(Kind.REVERSAL);
+        }
+    }
+
+    @Nested
     @DisplayName("Identidad y reconstitución")
     class IdentityAndReconstitution {
 

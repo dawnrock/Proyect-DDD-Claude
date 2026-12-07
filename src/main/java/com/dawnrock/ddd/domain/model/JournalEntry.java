@@ -196,6 +196,26 @@ public final class JournalEntry {
         }
     }
 
+    /**
+     * Anula este asiento manual (R44) con un asiento nuevo: las mismas líneas, en el mismo orden y en el lado contrario,
+     * con su motivo y su autor. Su fuente es (REVERSAL, id de este asiento), única en el libro: un asiento no se anula
+     * dos veces. Este asiento no cambia.
+     *
+     * @param postedBy el usuario del administrador que anula
+     * @throws EntryNotReversibleException  si este asiento no es manual (un suceso del banco o una anulación)
+     * @throws InvalidJournalEntryException si el motivo está en blanco o pasa de 500 caracteres
+     */
+    public JournalEntry reverse(String reason, String postedBy, Instant bookedAt) {
+        if (source.kind() != JournalSource.Kind.MANUAL) {
+            throw EntryNotReversibleException.notManual(id);
+        }
+        Objects.requireNonNull(postedBy, "Quien anula es obligatorio");
+        return new JournalEntry(UUID.randomUUID(), new JournalSource(JournalSource.Kind.REVERSAL, id), Optional.empty(),
+                bookedAt, lines.stream().map(JournalLine::opposite).toList(),
+                Optional.of(Objects.requireNonNull(reason, "El motivo de la anulación es obligatorio")),
+                Optional.of(postedBy));
+    }
+
     public UUID id() {
         return id;
     }

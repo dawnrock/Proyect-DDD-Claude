@@ -107,7 +107,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: a balanced manual entry with a reason is posted; unbalanced, on customer deposits, without a reason, a position line without foreign amount, and a foreign amount on another account are rejected, each with its code.
 
-### [ ] T3 — Reversal (~10 min)
+### [x] T3 — Reversal (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -116,7 +116,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. `entry.reverse(reason, postedBy, now)`: only for `MANUAL` (`EntryNotReversibleException`); a new `REVERSAL` entry with source `(REVERSAL, entry.id())` and the same lines on the opposite sides; the original is unchanged.
 - **Acceptance criteria:**
-  - [ ] Tests: the reversal swaps every side and balances; reversing an automatic entry or a reversal is rejected; a reversal needs a reason.
+  - [x] Tests: the reversal swaps every side and balances; reversing an automatic entry or a reversal is rejected; a reversal needs a reason.
 
 ### [ ] T4 — Report with the new accounts (~5 min)
 
