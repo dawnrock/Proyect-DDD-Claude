@@ -32,7 +32,8 @@ public record GeneralLedgerResponse(String ledgerCurrency, List<CurrencyLedgerTo
         return new GeneralLedgerResponse(summary.ledgerCurrency(), rows, new LedgerTotalsResponse(
                 summary.total().debits(), summary.total().credits(), summary.total().cash(),
                 summary.total().foreignCurrencyPosition(), summary.total().customerDeposits(),
-                summary.total().accountBalances(), summary.total().fxIncome(), summary.total().entries(),
+                summary.total().accountBalances(), summary.total().fxIncome(), summary.total().operatingExpenses(),
+                summary.total().bankEquity(), summary.total().entries(),
                 summary.total().reconciled()));
     }
 
@@ -51,12 +52,12 @@ public record GeneralLedgerResponse(String ledgerCurrency, List<CurrencyLedgerTo
     }
 
     /** El total del libro (esquema {@code LedgerTotals}), con {@code reconciled}. */
-    @JsonPropertyOrder({"accountBalances", "cash", "credits", "customerDeposits", "debits", "entries", "foreignCurrencyPosition",
-            "fxIncome", "reconciled"})
+    @JsonPropertyOrder({"accountBalances", "bankEquity", "cash", "credits", "customerDeposits", "debits", "entries",
+            "foreignCurrencyPosition", "fxIncome", "operatingExpenses", "reconciled"})
     public record LedgerTotalsResponse(BigDecimal debits, BigDecimal credits, BigDecimal cash,
                                        BigDecimal foreignCurrencyPosition, BigDecimal customerDeposits,
-                                       BigDecimal accountBalances, BigDecimal fxIncome, long entries,
-                                       boolean reconciled) {
+                                       BigDecimal accountBalances, BigDecimal fxIncome, BigDecimal operatingExpenses,
+                                       BigDecimal bankEquity, long entries, boolean reconciled) {
 
         public LedgerTotalsResponse {
             Objects.requireNonNull(debits, "debits");
@@ -66,6 +67,8 @@ public record GeneralLedgerResponse(String ledgerCurrency, List<CurrencyLedgerTo
             Objects.requireNonNull(customerDeposits, "customerDeposits");
             Objects.requireNonNull(accountBalances, "accountBalances");
             Objects.requireNonNull(fxIncome, "fxIncome");
+            Objects.requireNonNull(operatingExpenses, "operatingExpenses");
+            Objects.requireNonNull(bankEquity, "bankEquity");
         }
     }
 }

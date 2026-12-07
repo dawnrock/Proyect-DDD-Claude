@@ -152,7 +152,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: the administrator posts and reverses; a second reversal, an unknown entry and a customer are rejected; the list is newest first with the links between entry and reversal; the summary stays reconciled.
 
-### [ ] T7 — REST endpoints (~10 min)
+### [x] T7 — REST endpoints (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in (rest)
@@ -161,7 +161,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. The three endpoints of the contract, with Bean Validation on the requests and `Location` on the 201s.
 - **Acceptance criteria:**
-  - [ ] Tests: 201 for a post and a reversal; 400 for invalid input; 422 for R43/R44; 404 for an unknown entry; 403 for a customer.
+  - [x] Tests: 201 for a post and a reversal; 400 for invalid input; 422 for R43/R44; 404 for an unknown entry; 403 for a customer.
 
 ### [ ] T8 — OpenAPI and changelog (~5 min)
 
