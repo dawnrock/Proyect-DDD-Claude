@@ -109,7 +109,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
-### [ ] T1 — Market value and margin earned of a quote (~5 min)
+### [x] T1 — Market value and margin earned of a quote (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -118,9 +118,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. `marketValue()` = `marketRate.convert(originalAmount)`; `marginEarned()` = market value − converted amount (R40).
 - **Acceptance criteria:**
-  - [ ] Tests: 100 GBP at 1.17 with 0.5 % → 117.00 €, 116.42 €, 0.58 €; a zero margin gives 0.00 €; market value = converted + margin for several amounts (never negative).
+  - [x] Tests: 100 GBP at 1.17 with 0.5 % → 117.00 €, 116.42 €, 0.58 €; a zero margin gives 0.00 €; market value = converted + margin for several amounts (never negative).
 
-### [ ] T2 — `CurrencyExchanged` event (~10 min)
+### [x] T2 — `CurrencyExchanged` event (~10 min)
 
 - **Side:** back
 - **Layer:** domain (+ registration in `adapter.out.event`)
@@ -131,10 +131,10 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   2. `CurrencyQuote.redeem` records it at `now`; `pullDomainEvents()` like `CheckingAccount`. A failed redemption records nothing; `reconstitute` starts with no events.
   3. Register it in `DomainEventTypes` (the existing test fails otherwise).
 - **Acceptance criteria:**
-  - [ ] Tests: a redemption records one event with the right figures; a rejected one (expired, redeemed, another account) records none.
-  - [ ] The outbox JSON round trip of the event passes.
+  - [x] Tests: a redemption records one event with the right figures; a rejected one (expired, redeemed, another account) records none.
+  - [x] The outbox JSON round trip of the event passes.
 
-### [ ] T3 — Publish the quote's event with the deposit (~10 min)
+### [x] T3 — Publish the quote's event with the deposit (~10 min)
 
 - **Side:** back
 - **Layer:** application
@@ -144,9 +144,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. `AccountChanges.collect(List<DomainEvent>)` adds a batch to publish at the end of the unit, in order.
   2. `deposit` collects `quote.pullDomainEvents()` after saving the quote: `CurrencyExchanged` then `MoneyDeposited`.
 - **Acceptance criteria:**
-  - [ ] Test: a converted deposit publishes `CurrencyExchanged` and `MoneyDeposited`; a failed one publishes nothing.
+  - [x] Test: a converted deposit publishes `CurrencyExchanged` and `MoneyDeposited`; a failed one publishes nothing.
 
-### [ ] T4 — Chart of accounts, journal line and journal entry (~10 min)
+### [x] T4 — Chart of accounts, journal line and journal entry (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -158,9 +158,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   3. `record JournalSource(SourceKind kind, UUID id)` with `SourceKind { DEPOSIT, WITHDRAWAL, CURRENCY_EXCHANGE }`.
   4. `JournalEntry`: private constructor, `reconstitute(...)`, accessors in record style, equality by id; R38 checked on creation and on reconstitution.
 - **Acceptance criteria:**
-  - [ ] Tests: an unbalanced entry, a single line, a non-positive amount and a line in another currency are rejected; a balanced one is accepted.
+  - [x] Tests: an unbalanced entry, a single line, a non-positive amount and a line in another currency are rejected; a balanced one is accepted.
 
-### [ ] T5 — Entries for a deposit, a withdrawal and an exchange (~10 min)
+### [x] T5 — Entries for a deposit, a withdrawal and an exchange (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -170,9 +170,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. `JournalEntry.forDeposit(MoneyDeposited)` and `forWithdrawal(MoneyWithdrawn)` (R42): source = transaction id, cash against customer deposits.
   2. `JournalEntry.forCurrencyExchange(CurrencyExchanged)` (R39): source = quote id, three lines (two if the margin is zero).
 - **Acceptance criteria:**
-  - [ ] Tests: a 50 € deposit debits cash and credits customer deposits; a withdrawal the reverse; the exchange of the goal gives 117.00 debit / 116.42 + 0.58 credit and keeps 100 GBP on the position line; a zero margin gives two lines.
+  - [x] Tests: a 50 € deposit debits cash and credits customer deposits; a withdrawal the reverse; the exchange of the goal gives 117.00 debit / 116.42 + 0.58 credit and keeps 100 GBP on the position line; a zero margin gives two lines.
 
-### [ ] T6 — General ledger report (~10 min)
+### [x] T6 — General ledger report (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -181,9 +181,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. `GeneralLedgerReport.of(Collection<JournalEntry>)`: the balance of each ledger account (debit-normal for assets, credit-normal for liabilities and income), per currency (EUR: in and out; foreign: received, market value, margin, number of exchanges) and the ledger total (debits, credits, entries).
 - **Acceptance criteria:**
-  - [ ] Tests: deposits, a withdrawal, two GBP and one USD exchange give three rows, debits = credits, cash and customer deposits with the right balances; no entries give an empty report with zero totals.
+  - [x] Tests: deposits, a withdrawal, two GBP and one USD exchange give three rows, debits = credits, cash and customer deposits with the right balances; no entries give an empty report with zero totals.
 
-### [ ] T7 — Persistence of journal entries (~10 min)
+### [x] T7 — Persistence of journal entries (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out (persistence)
@@ -193,9 +193,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. Port: `save`, `existsFor(JournalSource)`, `findAll()`.
   2. `journal_entry(id uuid pk, source_kind varchar, source_id uuid, account_id uuid, booked_at timestamptz, unique (source_kind, source_id))`; `journal_line(entry_id fk, line_no, ledger_account, side, amount numeric(19,2), currency, foreign_amount numeric(19,4) null, foreign_currency null)`, the foreign pair both or neither (check).
 - **Acceptance criteria:**
-  - [ ] Tests: save and reload an entry with its lines; `existsFor`; a second entry with the same source is rejected by the unique index.
+  - [x] Tests: save and reload an entry with its lines; `existsFor`; a second entry with the same source is rejected by the unique index.
 
-### [ ] T8 — Backfill of earlier movements and exchanges in V5 (~10 min)
+### [x] T8 — Backfill of earlier movements and exchanges in V5 (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out (persistence)
@@ -205,11 +205,11 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. `insert … select` from the approved rows of `account_transaction` and from `currency_quote where redeemed`: each entry and its lines, as described in *Context*.
   2. The test migrates to V4 with Flyway's `target`, inserts accounts, approved and rejected transactions and redeemed and unredeemed quotes, migrates to V5 and reloads the entries through the repository (so R38 is checked on reconstitution).
 - **Acceptance criteria:**
-  - [ ] Test: one entry per approved transaction and per redeemed quote, none for rejected withdrawals or unredeemed quotes, all balanced, with the margin of the example.
-  - [ ] Test: after V5, customer deposits equal the sum of the accounts' balances (R42).
-  - [ ] Runs on H2 (PostgreSQL mode); the SQL uses no database-specific function.
+  - [x] Test: one entry per approved transaction and per redeemed quote, none for rejected withdrawals or unredeemed quotes, all balanced, with the margin of the example.
+  - [x] Test: after V5, customer deposits equal the sum of the accounts' balances (R42).
+  - [x] Runs on H2 (PostgreSQL mode); the SQL uses no database-specific function.
 
-### [ ] T9 — Booking service, query and listener (~10 min)
+### [x] T9 — Booking service, query and listener (~10 min)
 
 - **Side:** back
 - **Layer:** application · config
@@ -220,9 +220,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   2. `summary(Caller)`: `ForbiddenOperationException` for a non-administrator; maps `GeneralLedgerReport` to the contract's views, with `accountBalances` from `CheckingAccountRepository`.
   3. Listener `@EventListener` on the three events (joins the relay's transaction); wiring in `config`.
 - **Acceptance criteria:**
-  - [ ] Tests: booking the same event twice saves one entry; a customer is rejected; the administrator gets the totals.
+  - [x] Tests: booking the same event twice saves one entry; a customer is rejected; the administrator gets the totals.
 
-### [ ] T10 — End to end through the outbox (~10 min)
+### [x] T10 — End to end through the outbox (~10 min)
 
 - **Side:** back
 - **Layer:** tests (integration)
@@ -232,9 +232,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. An opening, a deposit, a withdrawal, a rejected withdrawal, a transfer and a converted deposit, then `OutboxRelay.relayPending()`: one balanced entry per movement, none for the rejected one, and customer deposits = the sum of the balances (R42).
   2. An event delivered again (row marked pending) books nothing more.
 - **Acceptance criteria:**
-  - [ ] Test green with the fake exchange-rate provider; `OutboxDeliveryTests` still green.
+  - [x] Test green with the fake exchange-rate provider; `OutboxDeliveryTests` still green.
 
-### [ ] T11 — REST endpoint (~10 min)
+### [x] T11 — REST endpoint (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in (rest)
@@ -243,9 +243,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. `GET /api/bank/general-ledger` → 200 + `GeneralLedgerResponse` (schema `GeneralLedger`, with `reconciled` as a component); `/api/bank/**` `hasRole("ADMIN")`; `ApiErrorResponses` maps a forbidden `/api/bank/**` to `viewGeneralLedger()`.
 - **Acceptance criteria:**
-  - [ ] Tests: administrator 200 with the totals; customer 403; no token 401.
+  - [x] Tests: administrator 200 with the totals; customer 403; no token 401.
 
-### [ ] T12 — OpenAPI and changelog (~5 min)
+### [x] T12 — OpenAPI and changelog (~5 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -254,7 +254,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. Path and the `GeneralLedger` schemas (already added with T0): review the examples, 401/403; `info.version` 2.6.0 → **2.7.0** (only additions, ADR 0014); changelog entry.
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
+  - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
 
 ### [x] T13 — Web controller (~10 min)
 

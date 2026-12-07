@@ -49,7 +49,7 @@ final class JpaTestDatabase {
     /** Vacía todas las tablas de datos: cada test empieza con la base vacía. */
     static void clear() {
         JdbcTemplate jdbc = bean(JdbcTemplate.class);
-        for (String table : new String[] {"currency_quote", "account_transaction", "checking_account", "customer", "customer_username",
+        for (String table : new String[] {"journal_line", "journal_entry", "currency_quote", "account_transaction", "checking_account", "customer", "customer_username",
                 "account_owner", "external_identity", "authorities", "users"}) {
             jdbc.update("delete from " + table);
         }

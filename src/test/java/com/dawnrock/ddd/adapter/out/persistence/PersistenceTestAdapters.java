@@ -7,6 +7,7 @@ import com.dawnrock.ddd.domain.model.AccountNumberSequence;
 import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
 import com.dawnrock.ddd.domain.model.CurrencyQuoteRepository;
 import com.dawnrock.ddd.domain.model.CustomerRepository;
+import com.dawnrock.ddd.domain.model.JournalEntryRepository;
 
 /**
  * Adaptadores de persistencia en memoria para los tests de otros paquetes. Los adaptadores son package-private: fuera
@@ -50,5 +51,10 @@ public final class PersistenceTestAdapters {
     /** Un repositorio de cotizaciones de cambio en memoria, vacío. */
     public static CurrencyQuoteRepository quotes() {
         return new InMemoryCurrencyQuoteRepository();
+    }
+
+    /** Un repositorio de asientos del libro mayor en memoria, vacío. */
+    public static JournalEntryRepository journal() {
+        return new InMemoryJournalEntryRepository();
     }
 }

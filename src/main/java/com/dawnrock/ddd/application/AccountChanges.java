@@ -10,7 +10,7 @@ import com.dawnrock.ddd.domain.model.DomainEventPublisher;
 
 /**
  * Las cuentas que guarda un caso de uso dentro de su {@link AccountUnitOfWork}, con los eventos que han registrado,
- * pendientes de publicar al final de la unidad: un lote por cuenta guardada.
+ * pendientes de publicar al final de la unidad: un lote por cuenta guardada o recogido con {@link #collect}.
  */
 final class AccountChanges {
 
@@ -26,6 +26,11 @@ final class AccountChanges {
         CheckingAccount saved = repository.save(account);
         batches.add(account.pullDomainEvents());
         return saved;
+    }
+
+    /** Recoge un lote de eventos que no son de una cuenta (los de la cotización), para publicarlo al final, en orden. */
+    void collect(List<DomainEvent> events) {
+        batches.add(events);
     }
 
     void publishTo(DomainEventPublisher publisher) {

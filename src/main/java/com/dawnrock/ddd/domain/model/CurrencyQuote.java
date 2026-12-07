@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -32,6 +34,7 @@ public final class CurrencyQuote {
     private final MonetaryAmount convertedAmount;
     private final Instant quotedAt;
     private final Instant expiresAt;
+    private final List<DomainEvent> domainEvents = new ArrayList<>();
     private boolean redeemed;
 
     private CurrencyQuote(UUID id, UUID accountId, MonetaryAmount originalAmount, ExchangeRate marketRate,
@@ -110,8 +113,9 @@ public final class CurrencyQuote {
     }
 
     /**
-     * Canjea la cotización en la cuenta {@code accountId} a {@code now}: la marca como usada y devuelve el cambio que se
-     * ingresa. Una cotización ya usada se rechaza como tal aunque además haya caducado.
+     * Canjea la cotización en la cuenta {@code accountId} a {@code now}: la marca como usada, registra el
+     * {@link CurrencyExchanged} y devuelve el cambio que se ingresa. Una cotización ya usada se rechaza como tal aunque
+     * además haya caducado.
      *
      * @throws IllegalArgumentException      si la cotización es de otra cuenta (la aplicación lo trata como inexistente)
      * @throws QuoteAlreadyRedeemedException si ya se usó (R36)
@@ -130,7 +134,16 @@ public final class CurrencyQuote {
             throw new QuoteExpiredException(id);
         }
         redeemed = true;
+        domainEvents.add(new CurrencyExchanged(accountId, id, originalAmount, marketRate.rate(), appliedRate,
+                marketValue(), convertedAmount, marginEarned(), now));
         return new CurrencyConversion(originalAmount, appliedRate, convertedAmount);
+    }
+
+    /** Entrega los eventos registrados desde la última recogida y los olvida, para no publicarlos dos veces. */
+    public List<DomainEvent> pullDomainEvents() {
+        List<DomainEvent> pulled = List.copyOf(domainEvents);
+        domainEvents.clear();
+        return pulled;
     }
 
     public UUID id() {
@@ -160,6 +173,19 @@ public final class CurrencyQuote {
 
     public MonetaryAmount convertedAmount() {
         return convertedAmount;
+    }
+
+    /** Lo que valen el importe original al tipo de mercado, redondeado a la divisa de la cuenta (R12). */
+    public MonetaryAmount marketValue() {
+        return marketRate.convert(originalAmount);
+    }
+
+    /**
+     * El margen ganado por el banco: el valor de mercado menos el importe convertido (R40). Nunca es negativo, porque el
+     * tipo aplicado no supera al de mercado y ambos importes se redondean igual.
+     */
+    public MonetaryAmount marginEarned() {
+        return marketValue().subtract(convertedAmount);
     }
 
     public Instant quotedAt() {

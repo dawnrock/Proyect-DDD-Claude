@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Currency;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -256,6 +257,56 @@ class CurrencyQuoteTests {
     }
 
     @Nested
+    @DisplayName("Evento del cambio de divisa (R39)")
+    class ExchangeEvent {
+
+        @Test
+        @DisplayName("Un canje registra un evento con las cifras del cambio y lo entrega una sola vez")
+        void aRedemptionRecordsOneEventWithTheFiguresOfTheExchange() {
+            CurrencyQuote quote = hundredPounds();
+            Instant redeemedAt = NOW.plusSeconds(10);
+
+            quote.redeem(ACCOUNT, redeemedAt);
+
+            assertThat(quote.pullDomainEvents()).containsExactly(new CurrencyExchanged(ACCOUNT, quote.id(),
+                    amount("100.00", POUND), new BigDecimal("1.17"), quote.appliedRate(),
+                    MonetaryAmount.euros("117.00"), MonetaryAmount.euros("116.42"), MonetaryAmount.euros("0.58"),
+                    redeemedAt));
+            assertThat(quote.pullDomainEvents()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Una cotización nueva o reconstituida no trae eventos")
+        void aNewOrReconstitutedQuoteHasNoEvents() {
+            CurrencyQuote quote = hundredPounds();
+
+            CurrencyQuote restored = CurrencyQuote.reconstitute(quote.id(), quote.accountId(), quote.originalAmount(),
+                    quote.marketRate(), quote.margin(), quote.appliedRate(), quote.convertedAmount(),
+                    quote.quotedAt(), quote.expiresAt(), true);
+
+            assertThat(quote.pullDomainEvents()).isEmpty();
+            assertThat(restored.pullDomainEvents()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Un canje rechazado (caducada, usada o de otra cuenta) no registra nada")
+        void aRejectedRedemptionRecordsNothing() {
+            CurrencyQuote expired = hundredPounds();
+            CurrencyQuote used = hundredPounds();
+            used.redeem(ACCOUNT, NOW.plusSeconds(1));
+            used.pullDomainEvents();
+            CurrencyQuote other = hundredPounds();
+
+            catchThrowable(() -> expired.redeem(ACCOUNT, NOW.plusSeconds(30)));
+            catchThrowable(() -> used.redeem(ACCOUNT, NOW.plusSeconds(2)));
+            catchThrowable(() -> other.redeem(UUID.randomUUID(), NOW.plusSeconds(1)));
+
+            assertThat(List.of(expired, used, other)).allSatisfy(quote ->
+                    assertThat(quote.pullDomainEvents()).isEmpty());
+        }
+    }
+
+    @Nested
     @DisplayName("Reconstitución desde la persistencia")
     class Reconstitution {
 
@@ -302,6 +353,42 @@ class CurrencyQuoteTests {
                     original.accountId(), original.originalAmount(), original.marketRate(), original.margin(),
                     original.appliedRate(), original.convertedAmount(), original.quotedAt(),
                     original.quotedAt().minusSeconds(1), false))).isInstanceOf(IllegalStateException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Margen ganado de una cotización (R40)")
+    class MarginEarned {
+
+        @Test
+        @DisplayName("100 GBP al 1,17 con un 0,5 % valen 117,00 al mercado, 116,42 convertidos y 0,58 de margen")
+        void oneHundredPoundsAtTheMarketRateEarnFiftyEightCents() {
+            CurrencyQuote quote = hundredPounds();
+
+            assertThat(quote.marketValue()).isEqualTo(MonetaryAmount.euros("117.00"));
+            assertThat(quote.convertedAmount()).isEqualTo(MonetaryAmount.euros("116.42"));
+            assertThat(quote.marginEarned()).isEqualTo(MonetaryAmount.euros("0.58"));
+        }
+
+        @Test
+        @DisplayName("Sin margen el banco no gana nada")
+        void aZeroMarginEarnsNothing() {
+            CurrencyQuote quote = CurrencyQuote.issue(ACCOUNT, amount("100.00", POUND), rate(POUND, "1.17"),
+                    BigDecimal.ZERO, NOW, VALIDITY);
+
+            assertThat(quote.marketValue()).isEqualTo(MonetaryAmount.euros("117.00"));
+            assertThat(quote.marginEarned()).isEqualTo(MonetaryAmount.euros("0.00"));
+        }
+
+        @ParameterizedTest
+        @CsvSource({"0.01, 1.17", "1.00, 1.17", "37.45, 0.857143", "100.00, 1.17", "999.99, 0.93", "12345.67, 1.0831"})
+        @DisplayName("El valor de mercado es el convertido más el margen, y el margen nunca es negativo")
+        void theMarketValueIsTheConvertedAmountPlusTheMarginAndNeverNegative(String original, String marketRate) {
+            CurrencyQuote quote = CurrencyQuote.issue(ACCOUNT, amount(original, POUND), rate(POUND, marketRate),
+                    MARGIN, NOW, VALIDITY);
+
+            assertThat(quote.marginEarned().isNegative()).isFalse();
+            assertThat(quote.convertedAmount().add(quote.marginEarned())).isEqualTo(quote.marketValue());
         }
     }
 }

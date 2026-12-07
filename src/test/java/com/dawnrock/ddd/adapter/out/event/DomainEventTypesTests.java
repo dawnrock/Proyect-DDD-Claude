@@ -17,6 +17,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CheckingAccountOpened;
+import com.dawnrock.ddd.domain.model.CurrencyExchanged;
 import com.dawnrock.ddd.domain.model.CustomerSegment;
 import com.dawnrock.ddd.domain.model.CustomerSegmentChanged;
 import com.dawnrock.ddd.domain.model.DomainEvent;
@@ -45,7 +46,11 @@ class DomainEventTypesTests {
                 new MoneyDeposited(ACCOUNT, TRANSACTION, AMOUNT, WHEN),
                 new MoneyWithdrawn(ACCOUNT, TRANSACTION, AMOUNT, WHEN),
                 new WithdrawalRejected(ACCOUNT, TRANSACTION, AMOUNT, WHEN),
-                new CustomerSegmentChanged(ACCOUNT, "Ada Lovelace", CustomerSegment.HIGH_NET_WORTH, WHEN));
+                new CustomerSegmentChanged(ACCOUNT, "Ada Lovelace", CustomerSegment.HIGH_NET_WORTH, WHEN),
+                new CurrencyExchanged(ACCOUNT, TRANSACTION,
+                        new MonetaryAmount(new BigDecimal("100.00"), Currency.getInstance("GBP")),
+                        new BigDecimal("1.17"), new BigDecimal("1.16415000"), MonetaryAmount.euros("117.00"),
+                        MonetaryAmount.euros("116.42"), MonetaryAmount.euros("0.58"), WHEN));
     }
 
     @ParameterizedTest(name = "{0}")

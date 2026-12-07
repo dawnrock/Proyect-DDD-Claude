@@ -2,6 +2,14 @@
 
 Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](../adr/0014-contract-versioning.md) (major for an incompatible change as `oasdiff breaking` reports it, minor for a compatible addition, patch for documentation only). The CI checks the bump on every pull request.
 
+## 2.7.0 · 2026-12-07 (#259)
+
+Compatible addition.
+
+- **New `GET /api/bank/general-ledger`** (`getGeneralLedger`, tag `bank`): the double-entry general ledger kept in EUR, in which every approved deposit and withdrawal and every currency exchange is booked (R38, R39, R42). The 200 carries a `GeneralLedger`: one row per currency (the ledger currency first, then the others by code) and the ledger total, where debits equal credits and customer deposits come next to the sum of the accounts' balances (`reconciled`). Administrator only (R41): errors 401 and **403** (`error.forbidden.general-ledger`).
+- **New schemas** `GeneralLedger`, `CurrencyLedgerTotals` and `LedgerTotals`, and the tag `bank`.
+- **New error code:** `error.forbidden.general-ledger`.
+
 ## 2.6.0 · 2026-12-06 (#257)
 
 Compatible addition.
