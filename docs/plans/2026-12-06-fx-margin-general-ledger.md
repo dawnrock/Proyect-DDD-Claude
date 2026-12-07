@@ -234,7 +234,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Test green with the fake exchange-rate provider; `OutboxDeliveryTests` still green.
 
-### [ ] T11 — REST endpoint (~10 min)
+### [x] T11 — REST endpoint (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in (rest)
@@ -243,7 +243,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. `GET /api/bank/general-ledger` → 200 + `GeneralLedgerResponse` (schema `GeneralLedger`, with `reconciled` as a component); `/api/bank/**` `hasRole("ADMIN")`; `ApiErrorResponses` maps a forbidden `/api/bank/**` to `viewGeneralLedger()`.
 - **Acceptance criteria:**
-  - [ ] Tests: administrator 200 with the totals; customer 403; no token 401.
+  - [x] Tests: administrator 200 with the totals; customer 403; no token 401.
 
 ### [ ] T12 — OpenAPI and changelog (~5 min)
 

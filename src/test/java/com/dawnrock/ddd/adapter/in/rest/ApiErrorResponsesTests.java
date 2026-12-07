@@ -99,4 +99,16 @@ class ApiErrorResponsesTests {
         assertThat(events.recorded()).containsExactly(
                 new Recorded(SecurityEvent.API_ACCESS_DENIED, "error.forbidden.regenerate-account-number"));
     }
+
+    @Test
+    @DisplayName("Un 403 en /api/bank deja el evento del libro mayor")
+    void aForbiddenBankPathLeavesTheGeneralLedgerEvent() throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        errors.handle(request("/api/bank/general-ledger"), response, new AccessDeniedException("denegado"));
+
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(events.recorded()).containsExactly(
+                new Recorded(SecurityEvent.API_ACCESS_DENIED, "error.forbidden.general-ledger"));
+    }
 }

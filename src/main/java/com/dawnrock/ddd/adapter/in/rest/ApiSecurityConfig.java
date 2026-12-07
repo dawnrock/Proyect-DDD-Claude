@@ -85,6 +85,7 @@ public class ApiSecurityConfig {
                         .requestMatchers("/api/auth/token", "/api/customers").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/accounts").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/accounts/*/account-number").hasRole("ADMIN")
+                        .requestMatchers("/api/bank/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .authenticationManagerResolver(new JwtIssuerAuthenticationManagerResolver(managers::get))

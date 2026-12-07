@@ -93,16 +93,24 @@ final class ApiErrorResponses implements AuthenticationEntryPoint, AccessDeniedH
         }
     }
 
-    /** Sin el rol de administrador: 403 con la operación reservada que se intentaba y su código. */
+    /** Sin el rol de administrador: 403 con la operación reservada que se intentaba y su código (libro mayor, #259). */
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException exception)
             throws IOException {
         Locale locale = locales.resolveLocale(request);
-        ForbiddenOperationException operation = request.getRequestURI().endsWith("/account-number")
-                ? ForbiddenOperationException.regenerateAccountNumber() : ForbiddenOperationException.openAccounts();
+        ForbiddenOperationException operation = reservedOperation(request.getRequestURI());
         writeProblem(response, HttpStatus.FORBIDDEN, messages.text(locale, RestExceptionHandler.FORBIDDEN_TITLE),
                 messages.of(operation, locale), operation.messageCode());
         events.record(SecurityEvent.API_ACCESS_DENIED, clientIps.resolve(request), operation.messageCode());
+    }
+
+    /** La operación reservada al administrador que se intentaba, según la ruta. */
+    private static ForbiddenOperationException reservedOperation(String path) {
+        if (path.startsWith("/api/bank/")) {
+            return ForbiddenOperationException.viewGeneralLedger();
+        }
+        return path.endsWith("/account-number")
+                ? ForbiddenOperationException.regenerateAccountNumber() : ForbiddenOperationException.openAccounts();
     }
 
     /**
