@@ -22,7 +22,8 @@ com.dawnrock.ddd
 │       ├── event         OutboxDomainEventPublisher, OutboxRelay (outbox, ADR 0021)
 │       ├── exchangerate  FakeExchangeRateProvider, FrankfurterExchangeRateProvider (exchange rates, ADR 0032)
 │       ├── persistence   JpaCheckingAccountRepository, JpaCustomerRepository, JpaAccountOwnershipRepository,
-│       │                 JpaCustomerOwnershipRepository, JpaCurrencyQuoteRepository, DatabaseAccountNumberSequence,
+│       │                 JpaCustomerOwnershipRepository, JpaCurrencyQuoteRepository, JpaJournalEntryRepository,
+│       │                 DatabaseAccountNumberSequence,
 │       │                 TransactionalUnitOfWork (#150)
 │       ├── taxagency     FakeTaxAgencyIncomeVerifier
 │       └── telegram      TelegramSecurityAlerts (security alerts, ADR 0031)
@@ -124,6 +125,10 @@ State at the end of the phase: adapters behind input and output ports, domain ev
 | `DomainEventTypes` | `adapter.out.event` | Registry of the outbox: logical event name ↔ event class, and their JSON with Jackson |
 | `FakeTaxAgencyIncomeVerifier` | `adapter.out.taxagency` | Output adapter (simulated, package-private): implements `IncomeVerifier` with a fixed table |
 | `FakeExchangeRateProvider`, `FrankfurterExchangeRateProvider`, `ExchangeRateProperties` | `adapter.out.exchangerate` | Output adapters (#257, ADR 0032): implement `ExchangeRateProvider`. The fake one (default, `app.exchange-rates.provider=fake`) has a fixed USD/GBP/CHF → EUR table; Frankfurter (`prod`) reads the ECB daily rates with the JDK `HttpClient`, a 5 s timeout and no key |
+| `JournalEntry`, `JournalLine`, `LedgerAccount`, `JournalSource`, `GeneralLedgerReport`, `JournalEntryRepository` | `domain.model` | General ledger (#259, ADR 0033): the double-entry journal entry (aggregate, R38), its lines, the chart of accounts, the report and the output port |
+| `GeneralLedgerService`, `GeneralLedgerQueries`, `GeneralLedgerListener` | `application`, `application.listener` | Books `MoneyDeposited`, `MoneyWithdrawn` and `CurrencyExchanged` from the outbox, once each, and answers the administrator's summary (input port) |
+| `JpaJournalEntryRepository`, `JournalEntryEntity` | `adapter.out.persistence` | Output adapter (#259): implements `JournalEntryRepository` on `journal_entry` and `journal_line` (Flyway V5, which also rebuilds the earlier movements) |
+| `GeneralLedgerController`, `GeneralLedgerWebController` | `adapter.in.rest`, `adapter.in.web` | Input adapters (#259): `GET /api/bank/general-ledger` and `/bank/general-ledger`, administrator only |
 | `JpaCurrencyQuoteRepository`, `CurrencyQuoteEntity` | `adapter.out.persistence` | Output adapter (#257): implements `CurrencyQuoteRepository` on `currency_quote` (Flyway V4) with optimistic locking; a concurrent redemption becomes `QuoteAlreadyRedeemedException` |
 | `ForeignCurrencyDepositService` | `application` | Implements the input port `ForeignCurrencyDepositCommands` (#257): quote outside any unit of work, converted deposit in one (quote + account) |
 | `TelegramSecurityAlerts`, `TelegramProperties` | `adapter.out.telegram` | Output adapter (package-private, #232, ADR 0031): implements the `SecurityAlerts` port of `application` with the Telegram Bot API (JDK `HttpClient`, asynchronous, 5 s timeout); sends nothing without `APP_ALERTS_TELEGRAM_*` |

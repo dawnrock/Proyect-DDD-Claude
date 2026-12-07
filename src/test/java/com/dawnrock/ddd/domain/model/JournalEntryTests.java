@@ -1,0 +1,301 @@
+package com.dawnrock.ddd.domain.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Currency;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import com.dawnrock.ddd.domain.model.JournalSource.Kind;
+
+class JournalEntryTests {
+
+    private static final UUID ACCOUNT = UUID.randomUUID();
+    private static final Instant NOW = Instant.parse("2026-12-06T10:00:00Z");
+    private static final JournalSource SOURCE = new JournalSource(Kind.DEPOSIT, UUID.randomUUID());
+    private static final JournalSource EXCHANGE = new JournalSource(Kind.CURRENCY_EXCHANGE, UUID.randomUUID());
+    private static final MonetaryAmount POUNDS = new MonetaryAmount(new BigDecimal("100.00"),
+            Currency.getInstance("GBP"));
+
+    private static JournalEntry balanced() {
+        return JournalEntry.post(SOURCE, ACCOUNT, NOW, List.of(
+                JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")),
+                JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("50.00"))));
+    }
+
+    @Nested
+    @DisplayName("Un asiento cuadra (R38)")
+    class Balance {
+
+        @Test
+        @DisplayName("Un asiento con el debe igual al haber se acepta y suma cada lado")
+        void aBalancedEntryIsAccepted() {
+            JournalEntry entry = balanced();
+
+            assertThat(entry.debits()).isEqualTo(MonetaryAmount.euros("50.00"));
+            assertThat(entry.credits()).isEqualTo(MonetaryAmount.euros("50.00"));
+            assertThat(entry.lines()).hasSize(2);
+            assertThat(entry.source()).isEqualTo(SOURCE);
+            assertThat(entry.accountId()).isEqualTo(ACCOUNT);
+            assertThat(entry.bookedAt()).isEqualTo(NOW);
+        }
+
+        @Test
+        @DisplayName("Un asiento con varias líneas en un lado cuadra si las sumas son iguales")
+        void anEntryWithSeveralLinesOnOneSideBalancesWhenTheSumsAreEqual() {
+            JournalEntry entry = JournalEntry.post(EXCHANGE, ACCOUNT, NOW, List.of(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"), POUNDS),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("116.42")),
+                    JournalLine.credit(LedgerAccount.FX_INCOME, MonetaryAmount.euros("0.58"))));
+
+            assertThat(entry.debits()).isEqualTo(entry.credits());
+        }
+
+        @Test
+        @DisplayName("Un asiento descuadrado se rechaza")
+        void anUnbalancedEntryIsRejected() {
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalEntry.post(SOURCE, ACCOUNT, NOW, List.of(
+                    JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")),
+                    JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("49.99")))));
+        }
+
+        @Test
+        @DisplayName("Un asiento con una sola línea se rechaza")
+        void anEntryWithASingleLineIsRejected() {
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalEntry.post(SOURCE, ACCOUNT, NOW, List.of(
+                    JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")))));
+        }
+
+        @Test
+        @DisplayName("Un asiento sin líneas se rechaza")
+        void anEntryWithoutLinesIsRejected() {
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> JournalEntry.post(SOURCE, ACCOUNT, NOW, List.of()));
+        }
+
+        @Test
+        @DisplayName("Las líneas del asiento no se pueden modificar desde fuera")
+        void theLinesCannotBeModifiedFromOutside() {
+            JournalEntry entry = balanced();
+
+            assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(() -> entry.lines().clear());
+        }
+    }
+
+    @Nested
+    @DisplayName("Asientos de los sucesos (R39, R42)")
+    class ForEvents {
+
+        private final UUID transaction = UUID.randomUUID();
+        private final MonetaryAmount fifty = MonetaryAmount.euros("50.00");
+
+        @Test
+        @DisplayName("Un ingreso de 50 € debita caja y acredita depósitos de clientes (R42)")
+        void aDepositDebitsCashAndCreditsCustomerDeposits() {
+            JournalEntry entry = JournalEntry.forDeposit(new MoneyDeposited(ACCOUNT, transaction, fifty, NOW));
+
+            assertThat(entry.source()).isEqualTo(new JournalSource(Kind.DEPOSIT, transaction));
+            assertThat(entry.accountId()).isEqualTo(ACCOUNT);
+            assertThat(entry.bookedAt()).isEqualTo(NOW);
+            assertThat(entry.lines()).containsExactly(
+                    JournalLine.debit(LedgerAccount.CASH, fifty),
+                    JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, fifty));
+        }
+
+        @Test
+        @DisplayName("Una retirada de 50 € debita depósitos de clientes y acredita caja (R42)")
+        void aWithdrawalDebitsCustomerDepositsAndCreditsCash() {
+            JournalEntry entry = JournalEntry.forWithdrawal(new MoneyWithdrawn(ACCOUNT, transaction, fifty, NOW));
+
+            assertThat(entry.source()).isEqualTo(new JournalSource(Kind.WITHDRAWAL, transaction));
+            assertThat(entry.lines()).containsExactly(
+                    JournalLine.debit(LedgerAccount.CUSTOMER_DEPOSITS, fifty),
+                    JournalLine.credit(LedgerAccount.CASH, fifty));
+        }
+
+        @Test
+        @DisplayName("El cambio de 100 GBP debita 117,00 y acredita 116,42 en caja y 0,58 en ingresos, con las 100 GBP")
+        void theExchangeOfTheGoalDebitsTheMarketValueAndCreditsCashAndFxIncome() {
+            UUID quote = UUID.randomUUID();
+            MonetaryAmount pounds = new MonetaryAmount(new BigDecimal("100.00"), Currency.getInstance("GBP"));
+
+            JournalEntry entry = JournalEntry.forCurrencyExchange(exchange(quote, pounds, "117.00", "116.42", "0.58"));
+
+            assertThat(entry.source()).isEqualTo(new JournalSource(Kind.CURRENCY_EXCHANGE, quote));
+            assertThat(entry.lines()).containsExactly(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"), pounds),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("116.42")),
+                    JournalLine.credit(LedgerAccount.FX_INCOME, MonetaryAmount.euros("0.58")));
+            assertThat(entry.debits()).isEqualTo(entry.credits());
+        }
+
+        @Test
+        @DisplayName("Un cambio sin margen solo tiene dos líneas")
+        void anExchangeWithoutMarginHasOnlyTwoLines() {
+            MonetaryAmount pounds = new MonetaryAmount(new BigDecimal("100.00"), Currency.getInstance("GBP"));
+
+            JournalEntry entry = JournalEntry.forCurrencyExchange(
+                    exchange(UUID.randomUUID(), pounds, "117.00", "117.00", "0.00"));
+
+            assertThat(entry.lines()).extracting(JournalLine::account)
+                    .containsExactly(LedgerAccount.FOREIGN_CURRENCY_POSITION, LedgerAccount.CASH);
+        }
+
+        private CurrencyExchanged exchange(UUID quote, MonetaryAmount original, String marketValue, String converted,
+                                           String margin) {
+            return new CurrencyExchanged(ACCOUNT, quote, original, new BigDecimal("1.17"),
+                    new BigDecimal("1.16415000"), MonetaryAmount.euros(marketValue), MonetaryAmount.euros(converted),
+                    MonetaryAmount.euros(margin), NOW);
+        }
+    }
+
+    @Nested
+    @DisplayName("Una línea de asiento (R38)")
+    class Line {
+
+        @Test
+        @DisplayName("Un importe cero o negativo se rechaza")
+        void aNonPositiveAmountIsRejected() {
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("0.00")));
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("-1.00")));
+        }
+
+        @Test
+        @DisplayName("Un importe en otra divisa que el euro se rechaza")
+        void anAmountInAnotherCurrencyThanEuroIsRejected() {
+            MonetaryAmount pounds = new MonetaryAmount(new BigDecimal("10.00"), Currency.getInstance("GBP"));
+
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalLine.debit(LedgerAccount.CASH, pounds));
+        }
+
+        @Test
+        @DisplayName("El importe en divisa extranjera debe ser positivo y no estar en euros")
+        void theForeignAmountMustBePositiveAndNotInEuros() {
+            MonetaryAmount euros = MonetaryAmount.euros("10.00");
+            MonetaryAmount noPounds = new MonetaryAmount(BigDecimal.ZERO, Currency.getInstance("GBP"));
+
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalLine.debit(
+                    LedgerAccount.FOREIGN_CURRENCY_POSITION, euros, euros));
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalLine.debit(
+                    LedgerAccount.FOREIGN_CURRENCY_POSITION, euros, noPounds));
+        }
+
+        @Test
+        @DisplayName("Una línea con importe en divisa lo conserva")
+        void aLineWithAForeignAmountKeepsIt() {
+            MonetaryAmount pounds = new MonetaryAmount(new BigDecimal("100.00"), Currency.getInstance("GBP"));
+
+            JournalLine line = JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION,
+                    MonetaryAmount.euros("117.00"), pounds);
+
+            assertThat(line.foreignAmount()).contains(pounds);
+            assertThat(JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("1.00")).foreignAmount())
+                    .isEqualTo(Optional.empty());
+        }
+
+        @Test
+        @DisplayName("Todos los datos de la línea son obligatorios")
+        void everyFieldOfTheLineIsRequired() {
+            assertThatNullPointerException().isThrownBy(() -> new JournalLine(null, EntrySide.DEBIT,
+                    MonetaryAmount.euros("1.00"), Optional.empty()));
+            assertThatNullPointerException().isThrownBy(() -> new JournalLine(LedgerAccount.CASH, null,
+                    MonetaryAmount.euros("1.00"), Optional.empty()));
+            assertThatNullPointerException().isThrownBy(() -> new JournalLine(LedgerAccount.CASH, EntrySide.DEBIT,
+                    null, Optional.empty()));
+        }
+    }
+
+    @Nested
+    @DisplayName("Plan de cuentas")
+    class ChartOfAccounts {
+
+        @Test
+        @DisplayName("Caja y posición en divisa son activo; depósitos de clientes, pasivo; ingresos por cambio, ingreso")
+        void eachLedgerAccountHasItsNature() {
+            assertThat(LedgerAccount.CASH.nature()).isEqualTo(LedgerAccount.Nature.ASSET);
+            assertThat(LedgerAccount.FOREIGN_CURRENCY_POSITION.nature()).isEqualTo(LedgerAccount.Nature.ASSET);
+            assertThat(LedgerAccount.CUSTOMER_DEPOSITS.nature()).isEqualTo(LedgerAccount.Nature.LIABILITY);
+            assertThat(LedgerAccount.FX_INCOME.nature()).isEqualTo(LedgerAccount.Nature.INCOME);
+            assertThat(LedgerAccount.CASH.isDebitNormal()).isTrue();
+            assertThat(LedgerAccount.CUSTOMER_DEPOSITS.isDebitNormal()).isFalse();
+            assertThat(LedgerAccount.FX_INCOME.isDebitNormal()).isFalse();
+        }
+    }
+
+    @Nested
+    @DisplayName("Identidad y reconstitución")
+    class IdentityAndReconstitution {
+
+        @Test
+        @DisplayName("Dos asientos son iguales si tienen el mismo id")
+        void twoEntriesAreEqualIfTheyShareTheId() {
+            JournalEntry entry = balanced();
+
+            JournalEntry same = JournalEntry.reconstitute(entry.id(), entry.source(), entry.accountId(),
+                    entry.bookedAt(), entry.lines());
+
+            assertThat(same).isEqualTo(entry).hasSameHashCodeAs(entry);
+            assertThat(balanced()).isNotEqualTo(entry);
+        }
+
+        @Test
+        @DisplayName("Un asiento guardado que no cuadra no se reconstituye")
+        void aStoredEntryThatDoesNotBalanceIsNotReconstituted() {
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(), SOURCE,
+                    ACCOUNT, NOW, List.of(
+                            JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")),
+                            JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("40.00")))));
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(), SOURCE,
+                    ACCOUNT, NOW, List.of(JournalLine.debit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")))));
+        }
+
+        @Test
+        @DisplayName("La fuente exige la clase de suceso y su id")
+        void theSourceRequiresTheKindAndTheId() {
+            assertThatNullPointerException().isThrownBy(() -> new JournalSource(null, UUID.randomUUID()));
+            assertThatNullPointerException().isThrownBy(() -> new JournalSource(Kind.DEPOSIT, null));
+        }
+    }
+
+    @Nested
+    @DisplayName("La forma del asiento sigue a su fuente")
+    class Shape {
+
+        @Test
+        @DisplayName("Un ingreso con las cuentas cambiadas de lado se rechaza")
+        void aDepositWithTheAccountsOnTheWrongSidesIsRejected() {
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalEntry.post(SOURCE, ACCOUNT, NOW, List.of(
+                    JournalLine.debit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("50.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")))));
+        }
+
+        @Test
+        @DisplayName("Un cambio de divisa sin importe en divisa en la posición se rechaza")
+        void anExchangeWithoutTheForeignAmountOnThePositionIsRejected() {
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalEntry.post(EXCHANGE, ACCOUNT, NOW, List.of(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("117.00")))));
+        }
+
+        @Test
+        @DisplayName("Un asiento guardado con la forma de otra fuente no se reconstituye")
+        void aStoredEntryWithTheShapeOfAnotherSourceIsNotReconstituted() {
+            JournalSource withdrawal = new JournalSource(Kind.WITHDRAWAL, UUID.randomUUID());
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(),
+                    withdrawal, ACCOUNT, NOW, balanced().lines()));
+        }
+    }
+}

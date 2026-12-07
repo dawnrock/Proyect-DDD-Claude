@@ -77,6 +77,8 @@ public class WebSecurityConfig {
                                 "/openapi.yaml", "/api-docs", "/api-docs/**").permitAll()
                         // /accounts/another: cualquier sesión; el administrador recibe 403 del propio controlador
                         .requestMatchers("/accounts/new").hasRole("ADMIN")
+                        // Libro mayor (#259, R41): solo el administrador
+                        .requestMatchers("/bank/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/accounts/*/account-number").hasRole("ADMIN")
                         // Consola H2: solo administradores; usa marcos del mismo origen y sus propios formularios sin CSRF
                         .requestMatchers("/h2-console/**").hasRole("ADMIN")

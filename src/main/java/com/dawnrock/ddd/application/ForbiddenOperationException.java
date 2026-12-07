@@ -18,4 +18,10 @@ public final class ForbiddenOperationException extends OperationNotAllowedExcept
         return new ForbiddenOperationException("error.forbidden.regenerate-account-number",
                 "Solo un administrador puede generar un nuevo número de cuenta");
     }
+
+    /** Consultar el libro mayor es solo del administrador, su gestor (R41). */
+    public static ForbiddenOperationException viewGeneralLedger() {
+        return new ForbiddenOperationException("error.forbidden.general-ledger",
+                "Solo un administrador puede consultar el libro mayor");
+    }
 }

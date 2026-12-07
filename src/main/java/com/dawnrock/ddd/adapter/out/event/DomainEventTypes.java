@@ -10,6 +10,7 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
 import org.springframework.stereotype.Component;
 
 import com.dawnrock.ddd.domain.model.CheckingAccountOpened;
+import com.dawnrock.ddd.domain.model.CurrencyExchanged;
 import com.dawnrock.ddd.domain.model.CustomerSegmentChanged;
 import com.dawnrock.ddd.domain.model.DomainEvent;
 import com.dawnrock.ddd.domain.model.MoneyDeposited;
@@ -32,7 +33,8 @@ class DomainEventTypes {
                     MoneyDeposited.class,
                     MoneyWithdrawn.class,
                     WithdrawalRejected.class,
-                    CustomerSegmentChanged.class)
+                    CustomerSegmentChanged.class,
+                    CurrencyExchanged.class)
             .collect(Collectors.toUnmodifiableMap(Class::getSimpleName, Function.identity()));
 
     /**

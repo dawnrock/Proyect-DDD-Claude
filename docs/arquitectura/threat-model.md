@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-06 (#257)
+- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-07 (#259)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -28,6 +28,7 @@ Out of scope: Auth0's and Neon's own security, Render's and Cloudflare's infrast
 | **A4 · Secrets** | Render variables (`SPRING_DATASOURCE_*`, `APP_AUTH_AUTH0_*`, `APP_JWT_SECRET`); GitHub secrets (`CLAUDE_CODE_OAUTH_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) | They give access to everything above, or to the CI. |
 | **A5 · Integrity of the code and the build** | GitHub repository, Actions, Maven and npm dependencies, the Docker image | A compromised build runs with all of the above. |
 | **A6 · Event and audit trail** | Outbox table, application logs on Render | Being able to tell who did what, and to deliver what was promised. |
+| **A7 · The bank's books** | General ledger (`journal_entry`, `journal_line`, Neon; #259) | What the bank owes its customers and what it earns: a wrong or leaked ledger misstates both. |
 
 ## Actors
 
@@ -145,7 +146,7 @@ Letters:
 | W11 | **I** Errors reveal internals: stack traces, exception messages, SQL | The web error pages and `ProblemDetail` show translated texts, never `getMessage()` (ArchUnit) | covered | `webAndApiNeverShowAnExceptionMessage`, #224 |
 | W12 | **I** A customer sees another customer's account, or finds out whether an IBAN exists | Every query and operation checks ownership (`AccountAccess`), and another customer's account answers 404, not 403. A transfer to an unknown IBAN says it does not exist (enumeration) | covered / accepted | `AccountAccess`; ADR 0008 |
 | W13 | **D** Brute force or sign-up floods; rotating IPv6 addresses | Attempt and sign-up limits per IP (IPv6 counted per /64), per user + IP, and a global sign-up cap. The counters are in memory (one instance; they reset on restart); the global cap can be filled by many IPs | covered / accepted | ADR 0017, ADR 0018, `LimitKeys` (#234); `pendientes.md` «Sign-up limit» |
-| W14 | **E** A customer reaches an administrator page or action | `hasRole("ADMIN")` on `/accounts/new`, the IBAN regeneration and `/h2-console`; `application` checks `caller.admin()` again in the use cases | covered | `WebSecurityConfig`, `AccountOpeningService` |
+| W14 | **E** A customer reaches an administrator page or action | `hasRole("ADMIN")` on `/accounts/new`, the IBAN regeneration, `/bank/**` (the general ledger, #259) and `/h2-console`; `application` checks `caller.admin()` again in the use cases | covered | `WebSecurityConfig`, `AccountOpeningService`, `GeneralLedgerService` |
 | W15 | **D** An Auth0 outage blocks every sign-in | No fallback in production; the way back is `APP_AUTH_LOCAL=true` | accepted | `pendientes.md` «Realistic mode» |
 | W16 | **S/E** A public deployment keeps the demo users' public password (`demo`, in the README), so anyone with an Auth0 account links the **administrator** to themselves (W3), or signs in as them in the local-mode rollback | With the `prod` profile, in either authentication mode, the application does not start while a configured user (`app.security.users[*]`, checked with BCrypt whatever the salt, or `APP_ADMIN_PASSWORD`) can sign in with `demo`. Render's hashes were checked on 2026-12-02: none is `demo`. Users already in the database but no longer configured are not checked | covered / accepted | #242, `DemoPasswordCheck`, `ProdProfileTests`; `pendientes.md` «Threat model» |
 | W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with `management.endpoint.health.roles=ADMIN`: only the administrator (a form sign-in or an Auth0 identity linked to them, both `ROLE_ADMIN`) sees the details. Anonymous visitors and customers only get the status | covered | #243, `application.properties`, `theHealthDetailsAreForTheAdministratorOnly` |
@@ -165,7 +166,7 @@ Letters:
 | P9 | **I** The API answers with security headers missing | Its own CSP (`default-src 'none'; frame-ancestors 'none'`), plus Spring Security's default headers (`nosniff`, `no-store` caching) | covered | ADR 0025, `ContentSecurityPolicies.api` |
 | P10 | **D** Token-endpoint brute force or sign-up floods through the API | `POST /api/auth/token` and `POST /api/customers` share the web's limits. Both exist only in local mode | covered | ADR 0017, ADR 0018 |
 | P11 | **D** Auth0's keys cannot be read | 503 with `auth.unavailable`; no cached fallback beyond the decoder's own cache | accepted | `Auth0UnavailableException`, `ApiErrorResponses`; `pendientes.md` «The API with Auth0 tokens» |
-| P12 | **E** A customer calls an administrator operation, or operates on someone else's account | `hasRole("ADMIN")` on `POST /api/accounts` and the IBAN regeneration; the use cases check `Caller` (`caller.admin()`, `AccountAccess`); no method security, with the checks in `application` (ArchUnit) | covered | `ApiSecurityConfig`, `AccountAccess`, `nobodyUsesMethodSecurity` |
+| P12 | **E** A customer calls an administrator operation, or operates on someone else's account | `hasRole("ADMIN")` on `POST /api/accounts`, the IBAN regeneration and `/api/bank/**` (the general ledger, #259, 403 `error.forbidden.general-ledger`); the use cases check `Caller` (`caller.admin()`, `AccountAccess`); no method security, with the checks in `application` (ArchUnit) | covered | `ApiSecurityConfig`, `AccountAccess`, `nobodyUsesMethodSecurity` |
 
 ### Data and background work: F5 Neon, F6 outbox, F7 tax agency, F10 exchange rates
 
@@ -180,6 +181,7 @@ Letters:
 | D7 | **I** A real tax agency adapter would send customers' documents out of the process | Not applicable today (in process). A real adapter must define its authentication, TLS and data minimisation, and update this model | n/a (future) | ADR 0030 |
 | D8 | **T** A tampered or broken answer of the exchange-rate provider (F10) sets a wrong rate | TLS, no redirects followed; a rate ≤ 0, a bad date or broken JSON is rejected as unavailable, never used; the bank's margin and the quote's lock are applied in the domain. A plausible but wrong rate from the provider itself is trusted (ECB data). The response body size is not limited | covered / accepted | ADR 0032, `FrankfurterExchangeRateProvider`; `pendientes.md` «Exchange rates» |
 | D9 | **D** The exchange-rate provider is down or slow | 5-second timeout, outside any unit of work (the global lock is not held); quoting answers 503 / a clear message and everything else keeps working, accepting issued quotes included | covered | ADR 0032, `ExchangeRateRestExceptionHandler` |
+| D11 | **T/R** The general ledger misses or doubles a movement, so the books no longer match the accounts | Each entry comes from an event in the outbox (at least once) and its source is unique (`existsFor` plus a unique index), so a second delivery books nothing; every entry balances (R38) and is checked again when it is read; the summary shows customer deposits next to the accounts' balances (`reconciled`). A delivery that fails five times leaves a visible reconciliation difference and a failed outbox row | covered / accepted | ADR 0033, R38, R42, `GeneralLedgerIntegrationTests`; `pendientes.md` «General ledger» |
 | D10 | **T** Two simultaneous accepts redeem one quote twice | Optimistic lock (`@Version`) on `currency_quote`; the loser gets `QuoteAlreadyRedeemedException` and its unit of work rolls back | covered | ADR 0032, R36, `JpaCurrencyQuoteRepositoryTests` |
 
 ### Supply chain and CI: F9
