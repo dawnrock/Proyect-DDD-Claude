@@ -290,16 +290,16 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Test: the administrator sees the link; a customer does not.
 
-### [ ] T16 — Integration of both sides (~5 min)
+### [x] T16 — Integration of both sides (~5 min)
 
 - **Side:** both
 - **Layer:** tests
-- **Files:** `GeneralLedgerIntegrationTests.java`
+- **Files:** `GeneralLedgerEndToEndTests.java` (`GeneralLedgerIntegrationTests` stays T10's, booking only)
 - **Depends on:** T10, T11, T15
 - **What to do:**
   1. With the real service: after a deposit, a converted deposit and the relay, `GET /bank/general-ledger` as the administrator shows the EUR row and the GBP row with 0.58 €, and the REST response carries the same figures.
 - **Acceptance criteria:**
-  - [ ] Test green; `./mvnw verify` green.
+  - [x] Test green; `./mvnw verify` green.
 
 ### [ ] T17 — Documentation (~10 min)
 
