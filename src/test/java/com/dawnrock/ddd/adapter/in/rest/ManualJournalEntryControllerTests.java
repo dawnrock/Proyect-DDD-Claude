@@ -45,6 +45,7 @@ import com.dawnrock.ddd.application.JournalEntryNotFoundException;
 import com.dawnrock.ddd.application.ManualEntrySummary;
 import com.dawnrock.ddd.application.ManualLineSummary;
 import com.dawnrock.ddd.application.PostManualEntryCommand;
+import com.dawnrock.ddd.application.RevaluationCommands;
 import com.dawnrock.ddd.application.ReverseEntryCommand;
 import com.dawnrock.ddd.domain.model.EntryNotReversibleException;
 import com.dawnrock.ddd.domain.model.InvalidJournalEntryException;
@@ -72,6 +73,9 @@ class ManualJournalEntryControllerTests {
 
     @MockitoBean
     private GeneralLedgerCommands commands;
+
+    @MockitoBean
+    private RevaluationCommands revaluations;
 
     private static ManualEntrySummary manual(Optional<UUID> reversedBy) {
         return new ManualEntrySummary(ID, "MANUAL", AT, "admin", "Descuadre de caja", List.of(

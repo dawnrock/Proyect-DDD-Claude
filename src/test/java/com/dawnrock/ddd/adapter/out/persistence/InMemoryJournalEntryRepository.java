@@ -8,10 +8,12 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.dawnrock.ddd.domain.model.AlreadyRevaluedException;
 import com.dawnrock.ddd.domain.model.EntryNotReversibleException;
 import com.dawnrock.ddd.domain.model.JournalEntry;
 import com.dawnrock.ddd.domain.model.JournalEntryRepository;
 import com.dawnrock.ddd.domain.model.JournalSource;
+import com.dawnrock.ddd.domain.model.Revaluation;
 
 /**
  * Solo para tests (#259): la aplicación usa el adaptador JPA. Cumple el mismo contrato del puerto
@@ -27,6 +29,10 @@ class InMemoryJournalEntryRepository implements JournalEntryRepository {
         if (entries.putIfAbsent(entry.source(), entry) != null) {
             if (entry.source().kind() == JournalSource.Kind.REVERSAL) {
                 throw EntryNotReversibleException.alreadyReversed(entry.source().id());
+            }
+            if (entry.source().kind() == JournalSource.Kind.REVALUATION) {
+                Revaluation revaluation = entry.revaluation().orElseThrow();
+                throw new AlreadyRevaluedException(revaluation.currency(), revaluation.rateDate());
             }
             throw new IllegalStateException("Ya hay un asiento de " + entry.source());
         }

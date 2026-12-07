@@ -10,10 +10,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
+import com.dawnrock.ddd.domain.model.AlreadyRevaluedException;
 import com.dawnrock.ddd.domain.model.EntryNotReversibleException;
 import com.dawnrock.ddd.domain.model.JournalEntry;
 import com.dawnrock.ddd.domain.model.JournalEntryRepository;
 import com.dawnrock.ddd.domain.model.JournalSource;
+import com.dawnrock.ddd.domain.model.Revaluation;
 
 /**
  * Adaptador de salida JPA del puerto {@link JournalEntryRepository} (#259, ADR 0019): un asiento por fila y sus líneas
@@ -23,7 +25,7 @@ import com.dawnrock.ddd.domain.model.JournalSource;
  * con {@code DataIntegrityViolationException} (se guarda con {@code flush}, así salta aquí) y su transacción se deshace;
  * en el reintento {@code existsFor} ya es verdadero y no se asienta nada. Para una anulación (#260) la excepción es
  * {@link EntryNotReversibleException#alreadyReversed}: dos administradores que anulan el mismo asiento a la vez reciben
- * 422, no un error del servidor.
+ * 422, no un error del servidor. Para una revalorización (#261) es {@link AlreadyRevaluedException}.
  */
 @Repository
 @RequiredArgsConstructor
@@ -40,14 +42,28 @@ class JpaJournalEntryRepository implements JournalEntryRepository {
         try {
             rows.saveAndFlush(JournalEntryMapper.copyInto(entry, new JournalEntryEntity(entry.id())));
         } catch (DataIntegrityViolationException duplicated) {
-            // Dos anulaciones del mismo asiento a la vez (R44): la segunda choca con el índice único de la fuente. Solo
-            // ese choque es «ya anulado»; cualquier otra restricción, y las demás fuentes (el outbox), sigue como está.
-            if (entry.source().kind() == JournalSource.Kind.REVERSAL && violatesTheUniqueSource(duplicated)) {
-                throw EntryNotReversibleException.alreadyReversed(entry.source().id());
-            }
-            throw duplicated;
+            throw translate(entry, duplicated);
         }
         return entry;
+    }
+
+    /**
+     * Dos anulaciones del mismo asiento a la vez (R44) o dos revalorizaciones de la misma divisa y fecha del tipo (R46):
+     * la segunda choca con el índice único de la fuente. Solo ese choque es «ya anulado» o «ya revalorizada»; cualquier
+     * otra restricción, y las demás fuentes (el outbox), sigue como está.
+     */
+    private static RuntimeException translate(JournalEntry entry, DataIntegrityViolationException duplicated) {
+        if (!violatesTheUniqueSource(duplicated)) {
+            return duplicated;
+        }
+        return switch (entry.source().kind()) {
+            case REVERSAL -> EntryNotReversibleException.alreadyReversed(entry.source().id());
+            case REVALUATION -> {
+                Revaluation revaluation = entry.revaluation().orElseThrow();
+                yield new AlreadyRevaluedException(revaluation.currency(), revaluation.rateDate());
+            }
+            default -> duplicated;
+        };
     }
 
     /** Si el fallo es el del índice único de la fuente: lo nombra el mensaje de alguna causa (H2 lo da en mayúsculas). */

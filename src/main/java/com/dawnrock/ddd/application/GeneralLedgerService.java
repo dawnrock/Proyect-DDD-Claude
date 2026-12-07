@@ -148,7 +148,8 @@ public class GeneralLedgerService implements GeneralLedgerQueries, GeneralLedger
         List<CurrencyLedgerTotals> currencies = report.currencies().stream()
                 .map(row -> new CurrencyLedgerTotals(row.currency().getCurrencyCode(), row.amountIn().amount(),
                         row.amountOut().amount(), row.ledgerValue().amount(), row.marginEarned().amount(),
-                        row.operations()))
+                        row.operations(), row.revaluation().amount(),
+                        row.lastRevaluationRate().map(RateViews::plain), row.lastRevaluationDate()))
                 .toList();
         LedgerTotals total = new LedgerTotals(report.debits().amount(), report.credits().amount(),
                 report.balance(LedgerAccount.CASH).amount(),
@@ -156,7 +157,8 @@ public class GeneralLedgerService implements GeneralLedgerQueries, GeneralLedger
                 report.balance(LedgerAccount.CUSTOMER_DEPOSITS).amount(), accountBalances,
                 report.balance(LedgerAccount.FX_INCOME).amount(),
                 report.balance(LedgerAccount.OPERATING_EXPENSES).amount(), report.balance(LedgerAccount.BANK_EQUITY).amount(),
-                report.entries());
+                report.balance(LedgerAccount.UNREALIZED_FX_GAINS).amount(),
+                report.balance(LedgerAccount.UNREALIZED_FX_LOSSES).amount(), report.entries());
         return new GeneralLedgerSummary(JournalLine.LEDGER_CURRENCY.getCurrencyCode(), currencies, total);
     }
 }

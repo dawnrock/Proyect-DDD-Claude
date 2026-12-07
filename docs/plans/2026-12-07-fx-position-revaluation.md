@@ -84,7 +84,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
-### [ ] T1 — New ledger accounts (~5 min)
+### [x] T1 — New ledger accounts (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -93,9 +93,9 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **What to do:**
   1. `UNREALIZED_FX_GAINS(INCOME)` and `UNREALIZED_FX_LOSSES(EXPENSE)`; they are not in `ManualLineCommand.ACCOUNTS`.
 - **Acceptance criteria:**
-  - [ ] Test: each account has its nature and normal side; neither is offered for manual entries.
+  - [x] Test: each account has its nature and normal side; neither is offered for manual entries.
 
-### [ ] T2 — The revaluation entry (~10 min)
+### [x] T2 — The revaluation entry (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -106,13 +106,13 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   2. `Revaluation(Currency currency, BigDecimal rate, LocalDate rateDate)`, positive rate, not EUR, with `source()`: the deterministic id.
   3. `JournalEntry.forRevaluation(...)` returns `Optional<JournalEntry>` (R45); its shape is checked again on `reconstitute`.
 - **Acceptance criteria:**
-  - [ ] Tests:
+  - [x] Tests:
     - 100 GBP booked at 117.00 € and revalued at 1.19 → +2.00 € gain;
     - revalued at 1.15 → 2.00 € loss;
     - at 1.17 → no entry;
     - the same currency and date give the same source.
 
-### [ ] T3 — The report with revaluations (~10 min)
+### [x] T3 — The report with revaluations (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -123,9 +123,9 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   2. The row keeps the last revaluation's rate and date, and counts the revaluation in `operations`.
   3. The balances of the two new accounts.
 - **Acceptance criteria:**
-  - [ ] Tests: an exchange plus a gain revaluation plus a loss revaluation leave the right `ledgerValue`, accumulated revaluation, last rate and both balances; debits = credits; `operations` still sums to `entries`.
+  - [x] Tests: an exchange plus a gain revaluation plus a loss revaluation leave the right `ledgerValue`, accumulated revaluation, last rate and both balances; debits = credits; `operations` still sums to `entries`.
 
-### [ ] T4 — Persistence (~10 min)
+### [x] T4 — Persistence (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out (persistence)
@@ -135,9 +135,9 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   1. `revalued_currency char(3)`, `revaluation_rate numeric(24,12)`, `rate_date date`, all three present exactly on `REVALUATION` (check constraint).
   2. The unique-source race on a `REVALUATION` is "already revalued", like a second reversal.
 - **Acceptance criteria:**
-  - [ ] Tests: a revaluation is saved and reloaded with its rate and date; the check rejects a revaluation without them; a second save of the same source is reported as already revalued.
+  - [x] Tests: a revaluation is saved and reloaded with its rate and date; the check rejects a revaluation without them; a second save of the same source is reported as already revalued.
 
-### [ ] T5 — Use case (~10 min)
+### [x] T5 — Use case (~10 min)
 
 - **Side:** back
 - **Layer:** application · config
@@ -152,13 +152,13 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
      - one audit log line.
   2. `summary` fills the new fields.
 - **Acceptance criteria:**
-  - [ ] Tests:
+  - [x] Tests:
     - booked, unchanged, already revalued and no-rate statuses;
     - a provider failure on the second currency books nothing;
     - a customer is rejected;
     - the summary shows the accumulated revaluation and stays reconciled.
 
-### [ ] T6 — Daily scheduler (~5 min)
+### [x] T6 — Daily scheduler (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.in (scheduler)
@@ -168,9 +168,9 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   1. `@Scheduled(cron = "${app.general-ledger.revaluation-cron:0 0 17 * * *}", zone = "${app.general-ledger.revaluation-zone:Europe/Madrid}")`.
   2. It calls `revalue(Caller.system())` and logs the result; it catches `ExchangeRateUnavailableException` with a warning (retried at the next pass).
 - **Acceptance criteria:**
-  - [ ] Tests: a pass logs the result; an unavailable provider does not throw out of the scheduler.
+  - [x] Tests: a pass logs the result; an unavailable provider does not throw out of the scheduler.
 
-### [ ] T7 — REST endpoint (~10 min)
+### [x] T7 — REST endpoint (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in (rest)
@@ -179,9 +179,9 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **What to do:**
   1. `POST /api/bank/general-ledger/revaluations` → 200; the summary's new fields (optional ones omitted when empty).
 - **Acceptance criteria:**
-  - [ ] Tests: 200 with the statuses; 503 when the provider is down; 403 for a customer; 401 without credentials.
+  - [x] Tests: 200 with the statuses; 503 when the provider is down; 403 for a customer; 401 without credentials.
 
-### [ ] T8 — OpenAPI, changelog and contract tests (~5 min)
+### [x] T8 — OpenAPI, changelog and contract tests (~5 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -193,7 +193,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   3. `info.version` 2.8.0 → **2.9.0** (only additions, ADR 0014) and the changelog entry.
   4. 503 declared for the new operation in `schemathesis.toml`.
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `node scripts/contract-test.mjs` passes.
+  - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `node scripts/contract-test.mjs` passes.
 
 ### [ ] T9 — Web: «Revalorizar ahora» (~10 min)
 

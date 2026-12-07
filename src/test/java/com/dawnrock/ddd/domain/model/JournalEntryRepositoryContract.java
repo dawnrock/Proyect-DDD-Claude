@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
@@ -147,6 +148,40 @@ public abstract class JournalEntryRepositoryContract {
 
         assertThatExceptionOfType(EntryNotReversibleException.class).isThrownBy(() -> repository.save(second))
                 .satisfies(error -> assertThat(error.messageCode()).isEqualTo("error.journal-entry.already-reversed"));
+        assertThat(repository.findAll()).hasSize(2);
+    }
+
+    protected static JournalEntry aRevaluation(String rate, LocalDate rateDate) {
+        return JournalEntry.forRevaluation(new Revaluation(Currency.getInstance("GBP"), new BigDecimal(rate), rateDate),
+                new MonetaryAmount(new BigDecimal("100.00"), Currency.getInstance("GBP")),
+                MonetaryAmount.euros("117.00"), NOW).orElseThrow();
+    }
+
+    @Test
+    @DisplayName("Una revalorización guardada se recupera con su divisa, su tipo y la fecha del tipo")
+    void aSavedRevaluationIsFoundWithItsRateAndDate() {
+        JournalEntry revaluation = aRevaluation("1.19", LocalDate.of(2026, 12, 7));
+
+        repository.save(revaluation);
+
+        JournalEntry found = repository.findAll().get(0);
+        assertThat(found).isEqualTo(revaluation);
+        assertThat(found.source()).isEqualTo(revaluation.source());
+        assertThat(found.customerAccount()).isEmpty();
+        assertThat(found.revaluation()).contains(revaluation.revaluation().orElseThrow());
+        assertThat(found.lines()).containsExactlyElementsOf(revaluation.lines());
+        assertThat(repository.existsFor(revaluation.source())).isTrue();
+    }
+
+    @Test
+    @DisplayName("Una segunda revalorización de la misma divisa y fecha se rechaza como ya revalorizada, aunque se guarde a la vez")
+    void aSecondRevaluationOfTheSameCurrencyAndDateIsRejectedAsAlreadyRevalued() {
+        repository.save(aRevaluation("1.19", LocalDate.of(2026, 12, 7)));
+        JournalEntry second = aRevaluation("1.20", LocalDate.of(2026, 12, 7));
+
+        assertThatExceptionOfType(AlreadyRevaluedException.class).isThrownBy(() -> repository.save(second));
+        assertThat(repository.findAll()).hasSize(1);
+        repository.save(aRevaluation("1.20", LocalDate.of(2026, 12, 8)));
         assertThat(repository.findAll()).hasSize(2);
     }
 

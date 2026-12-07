@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Currency;
 import java.util.UUID;
@@ -17,10 +18,12 @@ import org.junit.jupiter.api.Test;
 import com.dawnrock.ddd.adapter.out.persistence.PersistenceTestAdapters;
 import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
 import com.dawnrock.ddd.domain.model.CurrencyExchanged;
+import com.dawnrock.ddd.domain.model.JournalEntry;
 import com.dawnrock.ddd.domain.model.JournalEntryRepository;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.MoneyDeposited;
 import com.dawnrock.ddd.domain.model.MoneyWithdrawn;
+import com.dawnrock.ddd.domain.model.Revaluation;
 import com.dawnrock.ddd.support.TestAccounts;
 
 class GeneralLedgerServiceTests {
@@ -137,5 +140,43 @@ class GeneralLedgerServiceTests {
         accounts.save(TestAccounts.anAccount().initialDeposit("100.00").open());
 
         assertThat(service.summary(ADMIN).total().reconciled()).isFalse();
+    }
+
+    @Test
+    @DisplayName("El resumen enseña la revalorización acumulada, el último tipo y las cuentas de ganancias y pérdidas, y sigue conciliado")
+    void theSummaryShowsTheAccumulatedRevaluationAndStaysReconciled() {
+        var ada = TestAccounts.anAccount().initialDeposit("116.42").open();
+        accounts.save(ada);
+        service.book(new MoneyDeposited(ada.id(), UUID.randomUUID(), MonetaryAmount.euros("116.42"), NOW));
+        service.book(hundredPounds(ada.id()));
+        Currency pound = Currency.getInstance("GBP");
+        MonetaryAmount hundred = new MonetaryAmount(new BigDecimal("100.00"), pound);
+        LocalDate today = LocalDate.of(2026, 12, 7);
+        journal.save(JournalEntry.forRevaluation(new Revaluation(pound, new BigDecimal("1.19"), today), hundred,
+                MonetaryAmount.euros("117.00"), NOW).orElseThrow());
+        journal.save(JournalEntry.forRevaluation(new Revaluation(pound, new BigDecimal("1.16"), today.plusDays(1)),
+                hundred, MonetaryAmount.euros("119.00"), NOW).orElseThrow());
+
+        GeneralLedgerSummary summary = service.summary(ADMIN);
+
+        CurrencyLedgerTotals pounds = summary.currencies().get(1);
+        assertThat(pounds.ledgerValue()).isEqualByComparingTo("116.00");
+        assertThat(pounds.revaluation()).isEqualByComparingTo("-1.00");
+        assertThat(pounds.lastRevaluationRate()).hasValueSatisfying(rate -> assertThat(rate).isEqualByComparingTo("1.16"));
+        assertThat(pounds.lastRevaluationRate().orElseThrow().toPlainString()).isEqualTo("1.16");
+        assertThat(pounds.lastRevaluationDate()).contains(today.plusDays(1));
+        assertThat(pounds.operations()).isEqualTo(3);
+        CurrencyLedgerTotals euro = summary.currencies().get(0);
+        assertThat(euro.revaluation()).isEqualByComparingTo("0");
+        assertThat(euro.lastRevaluationRate()).isEmpty();
+        LedgerTotals total = summary.total();
+        assertThat(total.foreignCurrencyPosition()).isEqualByComparingTo("116.00");
+        assertThat(total.unrealizedFxGains()).isEqualByComparingTo("2.00");
+        assertThat(total.unrealizedFxLosses()).isEqualByComparingTo("3.00");
+        assertThat(total.debits()).isEqualByComparingTo(total.credits());
+        assertThat(total.entries()).isEqualTo(4);
+        assertThat(summary.currencies().stream().mapToLong(CurrencyLedgerTotals::operations).sum())
+                .isEqualTo(total.entries());
+        assertThat(total.reconciled()).isTrue();
     }
 }

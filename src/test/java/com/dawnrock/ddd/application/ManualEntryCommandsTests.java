@@ -46,8 +46,8 @@ class ManualEntryCommandsTests {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"CUSTOMER_DEPOSITS", "PETTY_CASH", "cash", ""})
-        @DisplayName("una cuenta que no es de las admitidas, incluidos los depósitos de clientes")
+        @ValueSource(strings = {"CUSTOMER_DEPOSITS", "UNREALIZED_FX_GAINS", "UNREALIZED_FX_LOSSES", "PETTY_CASH", "cash", ""})
+        @DisplayName("una cuenta que no es de las admitidas, incluidos los depósitos de clientes y las de revalorización")
         void anAccountThatIsNotAllowed(String account) {
             assertCode(() -> ManualLineCommand.of(account, "DEBIT", TEN), "validation.journal-entry.account");
         }
