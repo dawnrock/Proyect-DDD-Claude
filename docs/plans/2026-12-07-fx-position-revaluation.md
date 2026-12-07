@@ -170,7 +170,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Tests: a pass logs the result; an unavailable provider does not throw out of the scheduler.
 
-### [ ] T7 — REST endpoint (~10 min)
+### [x] T7 — REST endpoint (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.in (rest)
@@ -179,7 +179,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **What to do:**
   1. `POST /api/bank/general-ledger/revaluations` → 200; the summary's new fields (optional ones omitted when empty).
 - **Acceptance criteria:**
-  - [ ] Tests: 200 with the statuses; 503 when the provider is down; 403 for a customer; 401 without credentials.
+  - [x] Tests: 200 with the statuses; 503 when the provider is down; 403 for a customer; 401 without credentials.
 
 ### [ ] T8 — OpenAPI, changelog and contract tests (~5 min)
 

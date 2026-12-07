@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
 import com.dawnrock.ddd.application.GeneralLedgerCommands;
 import com.dawnrock.ddd.application.GeneralLedgerQueries;
+import com.dawnrock.ddd.application.RevaluationCommands;
 import com.dawnrock.ddd.application.ReverseEntryCommand;
 
 import jakarta.validation.Valid;
@@ -27,8 +28,10 @@ import lombok.RequiredArgsConstructor;
  * {@code POST /api/bank/general-ledger/entries/{entryId}/reversal}. Solo para el administrador, su gestor (R41):
  * {@link ApiSecurityConfig} lo exige y el servicio lo vuelve a comprobar. Delega en los puertos de entrada
  * {@link GeneralLedgerQueries} y {@link GeneralLedgerCommands}. Un asiento no se puede leer solo (no hay
- * {@code GET} de uno), así que los 201 no llevan {@code Location}. Contratos: {@code docs/contracts/general-ledger.md}
- * y {@code docs/contracts/manual-journal-entries.md}.
+ * {@code GET} de uno), así que los 201 no llevan {@code Location}. También la revalorización de la posición en divisa
+ * (#261): {@code POST /api/bank/general-ledger/revaluations}, por {@link RevaluationCommands}. Contratos:
+ * {@code docs/contracts/general-ledger.md}, {@code docs/contracts/manual-journal-entries.md} y
+ * {@code docs/contracts/fx-position-revaluation.md}.
  */
 @RestController
 @RequestMapping("/api/bank")
@@ -37,6 +40,7 @@ public class GeneralLedgerController {
 
     private final GeneralLedgerQueries ledger;
     private final GeneralLedgerCommands entries;
+    private final RevaluationCommands revaluations;
 
     @GetMapping("/general-ledger")
     public GeneralLedgerResponse generalLedger(Authentication authentication) {
@@ -46,6 +50,12 @@ public class GeneralLedgerController {
     @GetMapping("/general-ledger/entries")
     public List<ManualEntryResponse> manualEntries(Authentication authentication) {
         return ledger.manualEntries(CurrentCaller.from(authentication)).stream().map(ManualEntryResponse::from).toList();
+    }
+
+    /** Revaloriza la posición en divisa al tipo del día (#261). 200 y no 201: una pasada puede no asentar nada. */
+    @PostMapping("/general-ledger/revaluations")
+    public RevaluationResponse revalue(Authentication authentication) {
+        return RevaluationResponse.from(revaluations.revalue(CurrentCaller.from(authentication)));
     }
 
     @PostMapping("/general-ledger/entries")
