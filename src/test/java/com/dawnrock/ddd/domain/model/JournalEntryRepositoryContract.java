@@ -53,7 +53,7 @@ public abstract class JournalEntryRepositoryContract {
         JournalEntry found = repository.findAll().get(0);
         assertThat(found).isEqualTo(exchange);
         assertThat(found.source()).isEqualTo(exchange.source());
-        assertThat(found.accountId()).isEqualTo(ACCOUNT);
+        assertThat(found.customerAccount()).contains(ACCOUNT);
         assertThat(found.bookedAt()).isEqualTo(NOW);
         assertThat(found.lines()).containsExactlyElementsOf(exchange.lines());
         assertThat(found.lines().get(0).foreignAmount()).isPresent();

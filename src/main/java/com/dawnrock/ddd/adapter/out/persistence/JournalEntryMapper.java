@@ -34,14 +34,15 @@ final class JournalEntryMapper {
             throw new IllegalStateException("El asiento guardado %s no es coherente: %s"
                     .formatted(entity.id, incoherent.getMessage()), incoherent);
         }
-        return JournalEntry.reconstitute(entity.id, source, entity.accountId, entity.bookedAt, lines);
+        return JournalEntry.reconstitute(entity.id, source, Optional.ofNullable(entity.accountId), entity.bookedAt, lines,
+                Optional.empty(), Optional.empty());
     }
 
     /** Copia el asiento en su fila, con sus líneas en orden. */
     static JournalEntryEntity copyInto(JournalEntry entry, JournalEntryEntity entity) {
         entity.sourceKind = entry.source().kind().name();
         entity.sourceId = entry.source().id();
-        entity.accountId = entry.accountId();
+        entity.accountId = entry.customerAccount().orElse(null);
         entity.bookedAt = entry.bookedAt();
         entity.lines.clear();
         entry.lines().forEach(line -> entity.lines.add(toRow(line)));

@@ -95,7 +95,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Test: each account has its nature and its normal side.
 
-### [ ] T2 — Manual entries in the aggregate (~10 min)
+### [x] T2 — Manual entries in the aggregate (~10 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -105,7 +105,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
   1. Kinds `MANUAL` and `REVERSAL`; `customerAccount()` optional (present for the automatic kinds, empty for the manual ones); `reason()` and `postedBy()` (present only for `MANUAL` and `REVERSAL`).
   2. `JournalEntry.postManual(lines, reason, postedBy, now)` with the R43 checks and their codes; `reconstitute` checks them too.
 - **Acceptance criteria:**
-  - [ ] Tests: a balanced manual entry with a reason is posted; unbalanced, on customer deposits, without a reason, a position line without foreign amount, and a foreign amount on another account are rejected, each with its code.
+  - [x] Tests: a balanced manual entry with a reason is posted; unbalanced, on customer deposits, without a reason, a position line without foreign amount, and a foreign amount on another account are rejected, each with its code.
 
 ### [ ] T3 — Reversal (~10 min)
 

@@ -54,4 +54,25 @@ public record JournalLine(LedgerAccount account, EntrySide side, MonetaryAmount 
     public static JournalLine debit(LedgerAccount account, MonetaryAmount amount, MonetaryAmount foreignAmount) {
         return new JournalLine(account, EntrySide.DEBIT, amount, Optional.of(foreignAmount));
     }
+
+    /**
+     * Línea de un asiento manual (#260), al lado y con el importe en divisa que se pidan. Un importe en divisa en la
+     * divisa del libro incumple R43.
+     *
+     * @throws InvalidJournalEntryException si el importe en divisa está en euros
+     */
+    public static JournalLine manual(LedgerAccount account, EntrySide side, MonetaryAmount amount,
+                                     Optional<MonetaryAmount> foreignAmount) {
+        Objects.requireNonNull(foreignAmount, "El importe en divisa de la línea es obligatorio (aunque vacío)");
+        if (foreignAmount.filter(foreign -> foreign.currency().equals(LEDGER_CURRENCY)).isPresent()) {
+            throw InvalidJournalEntryException.foreignAmount();
+        }
+        return new JournalLine(account, side, amount, foreignAmount);
+    }
+
+    /** La misma línea en el lado contrario: así se anula un asiento (R44). */
+    public JournalLine opposite() {
+        return new JournalLine(account, side == EntrySide.DEBIT ? EntrySide.CREDIT : EntrySide.DEBIT, amount,
+                foreignAmount);
+    }
 }

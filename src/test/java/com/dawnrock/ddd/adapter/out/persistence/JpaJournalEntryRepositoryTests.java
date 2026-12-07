@@ -49,8 +49,8 @@ class JpaJournalEntryRepositoryTests extends JournalEntryRepositoryContract {
     void aSecondEntryOfTheSameSourceIsRejectedByTheUniqueIndex() {
         JournalEntry first = aDeposit("10.00", NOW);
         repository.save(first);
-        JournalEntry second = JournalEntry.reconstitute(UUID.randomUUID(), first.source(), first.accountId(), NOW,
-                first.lines());
+        JournalEntry second = JournalEntry.reconstitute(UUID.randomUUID(), first.source(), first.customerAccount(), NOW,
+                first.lines(), first.reason(), first.postedBy());
 
         assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> repository.save(second));
         assertThat(repository.findAll()).containsExactly(first);
