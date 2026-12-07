@@ -196,7 +196,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: success, already reversed, unknown entry.
 
-### [ ] T11 — Web: «Asientos manuales» section and texts (~10 min)
+### [x] T11 — Web: «Asientos manuales» section and texts (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -205,7 +205,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. The list (date, author, reason, lines, «Anulado» / «Anula a …», «Anular» with a reason only on a manual entry not yet reversed), the form, and the two new totals in the summary. Texts first in Spanish, then translated (ADR 0029).
 - **Acceptance criteria:**
-  - [ ] Tests: the page shows the list, the form and the two new totals; a reversed entry has no «Anular»; `TemplatesTextTests` and `TemplatesCspTests` green.
+  - [x] Tests: the page shows the list, the form and the two new totals; a reversed entry has no «Anular»; `TemplatesTextTests` and `TemplatesCspTests` green.
 
 ### [ ] T12 — Integration of both sides (~10 min)
 
