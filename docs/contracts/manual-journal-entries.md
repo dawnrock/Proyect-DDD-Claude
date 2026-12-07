@@ -1,7 +1,7 @@
 # Contract: manual journal entries
 
 - **Issue:** [#260](https://github.com/dawnrock/Proyect-DDD-Claude/issues/260) · **Plan:** `docs/plans/2026-12-07-manual-journal-entries.md`
-- **Status:** agreed
+- **Status:** frozen at `6f70c1a`
 - **Agreed by:** backend-dev, web-dev (rounds: 1; both agreed, backend-dev with three clarifications and web-dev with two, none in conflict; the teammates could not message each other, so the lead merged both reviews)
 
 Builds on the frozen contract of #259 (`general-ledger.md`): `GeneralLedgerQueries.summary`, `GeneralLedgerSummary`, the `/bank/**` and `/api/bank/**` security (`ADMIN`), the web 403 page, `ErrorMessages` and the `ProblemDetail` with `code` are reused as they are. How entries are built, stored and checked (the aggregate, R43, R44, V6) is internal to the back side.

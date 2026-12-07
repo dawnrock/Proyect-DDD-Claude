@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-07
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~125 min (14 tasks: T0 + 8 back + 3 web + 2 both)
 
 ## Goal
@@ -58,7 +58,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 
 ## Tasks
 
-### [ ] T0 — Contract (~10 min)
+### [x] T0 — Contract (~10 min)
 
 - **Side:** both
 - **Layer:** application · docs
@@ -82,7 +82,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
   3. REST: `GET /api/bank/general-ledger/entries` → 200; `POST /api/bank/general-ledger/entries` → 201 + `Location`; `POST /api/bank/general-ledger/entries/{id}/reversal` with `{reason}` → 201. Screens: «Asientos manuales» on `/bank/general-ledger` (list with «Anular», and a form: debit account, credit account, amount, optional foreign amount and currency, reason).
   4. backend-dev and web-dev review and agree on it.
 - **Acceptance criteria:**
-  - [ ] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
+  - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
 ### [ ] T1 — New ledger accounts (~5 min)
 
