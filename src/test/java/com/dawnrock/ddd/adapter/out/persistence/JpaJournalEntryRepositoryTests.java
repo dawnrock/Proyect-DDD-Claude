@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -35,6 +36,11 @@ class JpaJournalEntryRepositoryTests extends JournalEntryRepositoryContract {
             @Override
             public boolean existsFor(JournalSource source) {
                 return JpaTestDatabase.inTransaction(() -> adapter.existsFor(source));
+            }
+
+            @Override
+            public Optional<JournalEntry> findById(UUID id) {
+                return JpaTestDatabase.inTransaction(() -> adapter.findById(id));
             }
 
             @Override
@@ -74,5 +80,39 @@ class JpaJournalEntryRepositoryTests extends JournalEntryRepositoryContract {
                 .update("update journal_line set ledger_account = 'PETTY_CASH' where ledger_account = 'CASH'");
 
         assertThatIllegalStateException().isThrownBy(() -> repository.findAll());
+    }
+
+    @Test
+    @DisplayName("La base exige motivo y autor en los asientos manuales y las anulaciones, y no en los automáticos")
+    void theDatabaseRequiresReasonAndAuthorExactlyOnManualEntriesAndReversals() {
+        JournalEntry manual = aManualEntry(NOW);
+        repository.save(manual);
+        repository.save(aDeposit("10.00", NOW));
+        JdbcTemplate jdbc = JpaTestDatabase.bean(JdbcTemplate.class);
+
+        assertThatExceptionOfType(DataIntegrityViolationException.class)
+                .isThrownBy(() -> jdbc.update("update journal_entry set reason = null where source_kind = 'MANUAL'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(
+                () -> jdbc.update("update journal_entry set posted_by = null where source_kind = 'MANUAL'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(
+                () -> jdbc.update("update journal_entry set reason = 'x', posted_by = 'x' where source_kind = 'DEPOSIT'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(
+                () -> jdbc.update("update journal_entry set account_id = null where source_kind = 'DEPOSIT'"));
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> jdbc.update(
+                "update journal_entry set account_id = random_uuid() where source_kind = 'MANUAL'"));
+    }
+
+    @Test
+    @DisplayName("Un asiento automático sigue rechazando la fuente repetida con la excepción de la base, no con la de anulación")
+    void aRepeatedAutomaticSourceStillFailsWithTheDatabaseException() {
+        JournalEntry manual = aManualEntry(NOW);
+        repository.save(manual);
+        repository.save(manual.reverse("Primera", "admin", NOW));
+        JdbcTemplate jdbc = JpaTestDatabase.bean(JdbcTemplate.class);
+
+        assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(() -> jdbc.update(
+                "insert into journal_entry (id, source_kind, source_id, booked_at, reason, posted_by)"
+                        + " select random_uuid(), source_kind, source_id, booked_at, reason, posted_by"
+                        + " from journal_entry where source_kind = 'REVERSAL'"));
     }
 }

@@ -4,8 +4,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.dawnrock.ddd.domain.model.EntryNotReversibleException;
 import com.dawnrock.ddd.domain.model.JournalEntry;
 import com.dawnrock.ddd.domain.model.JournalEntryRepository;
 import com.dawnrock.ddd.domain.model.JournalSource;
@@ -22,6 +25,9 @@ class InMemoryJournalEntryRepository implements JournalEntryRepository {
     public JournalEntry save(JournalEntry entry) {
         Objects.requireNonNull(entry, "El asiento a guardar es obligatorio");
         if (entries.putIfAbsent(entry.source(), entry) != null) {
+            if (entry.source().kind() == JournalSource.Kind.REVERSAL) {
+                throw EntryNotReversibleException.alreadyReversed(entry.source().id());
+            }
             throw new IllegalStateException("Ya hay un asiento de " + entry.source());
         }
         return entry;
@@ -31,6 +37,12 @@ class InMemoryJournalEntryRepository implements JournalEntryRepository {
     public boolean existsFor(JournalSource source) {
         Objects.requireNonNull(source, "La fuente del asiento es obligatoria");
         return entries.containsKey(source);
+    }
+
+    @Override
+    public Optional<JournalEntry> findById(UUID id) {
+        Objects.requireNonNull(id, "El id del asiento es obligatorio");
+        return entries.values().stream().filter(entry -> entry.id().equals(id)).findFirst();
     }
 
     @Override

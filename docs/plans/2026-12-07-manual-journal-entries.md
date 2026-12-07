@@ -129,7 +129,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: a 10 € cash difference (expenses against cash) and its reversal leave every balance as before; debits = credits.
 
-### [ ] T5 — Persistence (~10 min)
+### [x] T5 — Persistence (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out (persistence)
@@ -139,7 +139,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
   1. `account_id` nullable; `reason varchar(500)` and `posted_by varchar(100)`, both present exactly for `MANUAL` and `REVERSAL` (check constraint).
   2. `findById` in the port, the in-memory adapter and the JPA one.
 - **Acceptance criteria:**
-  - [ ] Tests: a manual entry and its reversal are saved and reloaded with reason and author; a second reversal of the same entry is rejected by the unique index.
+  - [x] Tests: a manual entry and its reversal are saved and reloaded with reason and author; a second reversal of the same entry is rejected by the unique index.
 
 ### [ ] T6 — Use cases (~10 min)
 
