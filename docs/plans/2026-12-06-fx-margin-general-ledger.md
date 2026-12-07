@@ -209,7 +209,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   - [x] Test: after V5, customer deposits equal the sum of the accounts' balances (R42).
   - [x] Runs on H2 (PostgreSQL mode); the SQL uses no database-specific function.
 
-### [ ] T9 — Booking service, query and listener (~10 min)
+### [x] T9 — Booking service, query and listener (~10 min)
 
 - **Side:** back
 - **Layer:** application · config
@@ -220,7 +220,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   2. `summary(Caller)`: `ForbiddenOperationException` for a non-administrator; maps `GeneralLedgerReport` to the contract's views, with `accountBalances` from `CheckingAccountRepository`.
   3. Listener `@EventListener` on the three events (joins the relay's transaction); wiring in `config`.
 - **Acceptance criteria:**
-  - [ ] Tests: booking the same event twice saves one entry; a customer is rejected; the administrator gets the totals.
+  - [x] Tests: booking the same event twice saves one entry; a customer is rejected; the administrator gets the totals.
 
 ### [ ] T10 — End to end through the outbox (~10 min)
 
