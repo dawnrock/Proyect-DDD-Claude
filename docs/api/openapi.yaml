@@ -659,6 +659,8 @@ paths:
                       customerDeposits: 166.42
                       accountBalances: 166.42
                       fxIncome: 0.58
+                      operatingExpenses: 0.00
+                      bankEquity: 0.00
                       entries: 3
                       reconciled: true
                 empty:
@@ -674,10 +676,124 @@ paths:
                       customerDeposits: 0.00
                       accountBalances: 0.00
                       fxIncome: 0.00
+                      operatingExpenses: 0.00
+                      bankEquity: 0.00
                       entries: 0
                       reconciled: true
         '403':
           $ref: '#/components/responses/Forbidden'
+  /api/bank/general-ledger/entries:
+    get:
+      tags: [bank]
+      operationId: listManualJournalEntries
+      summary: Manual journal entries and their reversals, newest first (admin only)
+      description: >-
+        The adjustments the administrator posted by hand and the entries that reverse them (#260). Automatic entries
+        (deposits, withdrawals, exchanges) are not listed: they are in the ledger's totals.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: Manual entries and reversals, newest first; empty if there are none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ManualJournalEntry'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [bank]
+      operationId: postManualJournalEntry
+      summary: Post a manual journal entry with a reason (admin only)
+      description: >-
+        An adjustment of the bank's books (R43): at least two lines whose debits equal credits (R38), never on customer
+        deposits, with a reason. A line on the foreign-currency position carries its foreign amount, and no other line
+        can. Entries are never changed or deleted: a mistake is corrected by reversing the entry. There is no
+        operation to read a single entry, so the 201 has no `Location` header.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualJournalEntryRequest'
+            examples:
+              cashDifference:
+                summary: A 10 EUR cash difference booked as an expense
+                value:
+                  reason: "Descuadre de caja del 7 de diciembre"
+                  lines:
+                    - account: "OPERATING_EXPENSES"
+                      side: "DEBIT"
+                      amount: 10.00
+                    - account: "CASH"
+                      side: "CREDIT"
+                      amount: 10.00
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '201':
+          description: The entry was posted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManualJournalEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /api/bank/general-ledger/entries/{entryId}/reversal:
+    post:
+      tags: [bank]
+      operationId: reverseManualJournalEntry
+      summary: Reverse a manual journal entry with a reason (admin only)
+      description: >-
+        Posts a new entry with the same lines on the opposite sides (R44). Only a manual entry can be reversed, and
+        only once; the original stays as it was. There is no operation to read a single entry, so the 201 has no
+        `Location` header.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: entryId
+          in: path
+          required: true
+          description: Id of the manual entry to reverse.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReversalRequest'
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '201':
+          description: The reversal was posted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManualJournalEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
   /api/transfers:
     post:
       tags: [transfers]
@@ -1063,7 +1179,7 @@ components:
           examples: [1]
     LedgerTotals:
       type: object
-      required: [debits, credits, cash, foreignCurrencyPosition, customerDeposits, accountBalances, fxIncome, entries, reconciled]
+      required: [debits, credits, cash, foreignCurrencyPosition, customerDeposits, accountBalances, fxIncome, operatingExpenses, bankEquity, entries, reconciled]
       properties:
         debits:
           type: number
@@ -1092,6 +1208,14 @@ components:
           type: number
           description: Balance of FX income, the margin earned on exchanges.
           examples: [0.58]
+        operatingExpenses:
+          type: number
+          description: Balance of operating expenses; only manual entries move it (#260).
+          examples: [0.00]
+        bankEquity:
+          type: number
+          description: Balance of the bank's equity; only manual entries move it (#260).
+          examples: [0.00]
         entries:
           type: integer
           format: int64
@@ -1100,6 +1224,109 @@ components:
           type: boolean
           description: Whether `customerDeposits` equals `accountBalances`.
           examples: [true]
+    ManualJournalEntryRequest:
+      type: object
+      required: [reason, lines]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+          description: Why the entry is posted; it stays in the entry.
+          examples: ["Descuadre de caja del 7 de diciembre"]
+        lines:
+          type: array
+          maxItems: 20
+          description: Fewer than two lines is a business rule (R38, 422 `error.journal-entry.lines`), not a format error.
+          items:
+            $ref: '#/components/schemas/ManualJournalLineRequest'
+    ManualJournalLineRequest:
+      type: object
+      required: [account, side, amount]
+      properties:
+        account:
+          type: string
+          enum: [CASH, FOREIGN_CURRENCY_POSITION, FX_INCOME, OPERATING_EXPENSES, BANK_EQUITY]
+          description: Ledger account; customer deposits are not allowed (R43).
+        side:
+          type: string
+          enum: [DEBIT, CREDIT]
+        amount:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 999999999.99
+          description: Amount in the ledger currency (EUR).
+          examples: [10.00]
+        foreignAmount:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 999999999.99
+          description: Only on a line of `FOREIGN_CURRENCY_POSITION`, which always carries it, with `foreignCurrency`.
+        foreignCurrency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: ISO 4217 code of `foreignAmount`, other than EUR.
+          examples: ["GBP"]
+    ReversalRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+          description: Why the entry is reversed; it stays in the reversal.
+          examples: ["Asentado dos veces"]
+    ManualJournalEntry:
+      type: object
+      required: [id, kind, bookedAt, postedBy, reason, lines]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [MANUAL, REVERSAL]
+        bookedAt:
+          type: string
+          format: date-time
+        postedBy:
+          type: string
+          description: Username of the administrator who posted it.
+          examples: ["admin"]
+        reason:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManualJournalLine'
+        reverses:
+          type: string
+          format: uuid
+          description: In a reversal, the id of the manual entry it reverses; absent in a manual entry.
+        reversedBy:
+          type: string
+          format: uuid
+          description: In a reversed manual entry, the id of its reversal; absent otherwise.
+    ManualJournalLine:
+      type: object
+      required: [account, side, amount]
+      properties:
+        account:
+          type: string
+          enum: [CASH, FOREIGN_CURRENCY_POSITION, FX_INCOME, OPERATING_EXPENSES, BANK_EQUITY]
+        side:
+          type: string
+          enum: [DEBIT, CREDIT]
+        amount:
+          type: number
+          examples: [10.00]
+        foreignAmount:
+          type: number
+        foreignCurrency:
+          type: string
     AccountSummary:
       type: object
       required: [id, accountNumber, holderName, segment, balance, currency]

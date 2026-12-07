@@ -22,7 +22,7 @@ import com.dawnrock.ddd.domain.model.MoneyWithdrawn;
  * ya asentado no hace nada. {@code book} corre en la transacción del relé del outbox (la de la entrega del evento); la
  * consulta, en una unidad de trabajo.
  */
-public class GeneralLedgerService implements GeneralLedgerQueries {
+public class GeneralLedgerService implements GeneralLedgerQueries, GeneralLedgerCommands {
 
     private final JournalEntryRepository journal;
     private final CheckingAccountRepository accounts;
@@ -71,6 +71,21 @@ public class GeneralLedgerService implements GeneralLedgerQueries {
         });
     }
 
+    @Override
+    public List<ManualEntrySummary> manualEntries(Caller caller) {
+        throw new UnsupportedOperationException("pendiente: backend-dev");
+    }
+
+    @Override
+    public ManualEntrySummary post(Caller caller, PostManualEntryCommand command) {
+        throw new UnsupportedOperationException("pendiente: backend-dev");
+    }
+
+    @Override
+    public ManualEntrySummary reverse(Caller caller, ReverseEntryCommand command) {
+        throw new UnsupportedOperationException("pendiente: backend-dev");
+    }
+
     private static GeneralLedgerSummary toSummary(GeneralLedgerReport report, BigDecimal accountBalances) {
         List<CurrencyLedgerTotals> currencies = report.currencies().stream()
                 .map(row -> new CurrencyLedgerTotals(row.currency().getCurrencyCode(), row.amountIn().amount(),
@@ -81,7 +96,9 @@ public class GeneralLedgerService implements GeneralLedgerQueries {
                 report.balance(LedgerAccount.CASH).amount(),
                 report.balance(LedgerAccount.FOREIGN_CURRENCY_POSITION).amount(),
                 report.balance(LedgerAccount.CUSTOMER_DEPOSITS).amount(), accountBalances,
-                report.balance(LedgerAccount.FX_INCOME).amount(), report.entries());
+                report.balance(LedgerAccount.FX_INCOME).amount(),
+                BigDecimal.ZERO, BigDecimal.ZERO, // pendiente: backend-dev (T4, T6), gastos y fondos propios
+                report.entries());
         return new GeneralLedgerSummary(JournalLine.LEDGER_CURRENCY.getCurrencyCode(), currencies, total);
     }
 }

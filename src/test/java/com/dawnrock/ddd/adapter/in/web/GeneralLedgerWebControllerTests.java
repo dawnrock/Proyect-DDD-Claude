@@ -53,7 +53,7 @@ class GeneralLedgerWebControllerTests {
                 new BigDecimal("58.00"), new BigDecimal("0.58"), 1);
         LedgerTotals total = new LedgerTotals(new BigDecimal("158.58"), new BigDecimal("158.58"),
                 new BigDecimal("80.00"), new BigDecimal("58.00"), new BigDecimal("138.00"), new BigDecimal("138.00"),
-                new BigDecimal("0.58"), 3);
+                new BigDecimal("0.58"), BigDecimal.ZERO, BigDecimal.ZERO, 3);
         return new GeneralLedgerSummary("EUR", List.of(eur, gbp), total);
     }
 
@@ -106,7 +106,8 @@ class GeneralLedgerWebControllerTests {
         GeneralLedgerSummary base = summary();
         LedgerTotals t = base.total();
         return new GeneralLedgerSummary("EUR", base.currencies(), new LedgerTotals(t.debits(), t.credits(), t.cash(),
-                t.foreignCurrencyPosition(), customerDeposits, accountBalances, t.fxIncome(), t.entries()));
+                t.foreignCurrencyPosition(), customerDeposits, accountBalances, t.fxIncome(),
+                t.operatingExpenses(), t.bankEquity(), t.entries()));
     }
 
     @Test
@@ -164,7 +165,7 @@ class GeneralLedgerWebControllerTests {
     void withoutEntriesItShowsTheEmptyState() throws Exception {
         BigDecimal zero = new BigDecimal("0.00");
         when(ledger.summary(any(Caller.class))).thenReturn(new GeneralLedgerSummary("EUR", List.of(),
-                new LedgerTotals(zero, zero, zero, zero, zero, zero, zero, 0)));
+                new LedgerTotals(zero, zero, zero, zero, zero, zero, zero, zero, zero, 0)));
 
         mvc.perform(get("/bank/general-ledger"))
                 .andExpect(content().string(containsString("Todavía no hay asientos en el libro mayor.")))

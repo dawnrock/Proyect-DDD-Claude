@@ -52,7 +52,7 @@ class GeneralLedgerControllerTests {
                         new BigDecimal("117.00"), new BigDecimal("0.58"), 1)),
                 new LedgerTotals(new BigDecimal("283.42"), new BigDecimal("283.42"), new BigDecimal("50.00"),
                         new BigDecimal("117.00"), new BigDecimal("166.42"), new BigDecimal(accountBalances),
-                        new BigDecimal("0.58"), 3));
+                        new BigDecimal("0.58"), BigDecimal.ZERO, BigDecimal.ZERO, 3));
     }
 
     @Test
@@ -99,7 +99,7 @@ class GeneralLedgerControllerTests {
     void anEmptyLedgerRespondsWithNoCurrencies() throws Exception {
         given(ledger.summary(any(Caller.class))).willReturn(new GeneralLedgerSummary("EUR", List.of(),
                 new LedgerTotals(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                        BigDecimal.ZERO, BigDecimal.ZERO, 0)));
+                        BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0)));
 
         mvc.perform(get("/api/bank/general-ledger"))
                 .andExpect(status().isOk())

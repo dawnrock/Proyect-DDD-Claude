@@ -24,4 +24,10 @@ public final class ForbiddenOperationException extends OperationNotAllowedExcept
         return new ForbiddenOperationException("error.forbidden.general-ledger",
                 "Solo un administrador puede consultar el libro mayor");
     }
+
+    /** Asentar y anular asientos manuales es solo del administrador, gestor del libro mayor (R41, R43). */
+    public static ForbiddenOperationException postJournalEntries() {
+        return new ForbiddenOperationException("error.forbidden.journal-entries",
+                "Solo un administrador puede asentar o anular asientos manuales");
+    }
 }
