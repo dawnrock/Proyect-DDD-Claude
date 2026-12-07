@@ -9,7 +9,7 @@ import java.util.UUID;
  *
  * @param kind clase de suceso asentado
  * @param id   id del movimiento (ingreso y retirada), de la cotización (cambio de divisa), del propio asiento (manual)
- *             o del asiento anulado (anulación)
+ *             o del asiento anulado (anulación), de la divisa y la fecha del tipo (revalorización)
  */
 public record JournalSource(Kind kind, UUID id) {
 
@@ -21,7 +21,12 @@ public record JournalSource(Kind kind, UUID id) {
         /** Asiento manual del administrador (#260): su id es el del propio asiento. */
         MANUAL,
         /** Anulación de un asiento manual (#260): su id es el del asiento anulado, así la fuente única impide anularlo dos veces. */
-        REVERSAL;
+        REVERSAL,
+        /**
+         * Revalorización de la posición en una divisa (#261, R45): su id sale de la divisa y de la fecha del tipo
+         * ({@link Revaluation#source()}), así la fuente única impide revalorizar dos veces con el tipo de un mismo día (R46).
+         */
+        REVALUATION;
 
         /** Si lo asienta el administrador (asiento manual o anulación) y no un suceso del banco. */
         public boolean isPostedByAdministrator() {

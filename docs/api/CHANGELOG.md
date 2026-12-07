@@ -2,6 +2,16 @@
 
 Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](../adr/0014-contract-versioning.md) (major for an incompatible change as `oasdiff breaking` reports it, minor for a compatible addition, patch for documentation only). The CI checks the bump on every pull request.
 
+## 2.9.0 · 2026-12-07 (#261)
+
+Compatible addition.
+
+- **New `POST /api/bank/general-ledger/revaluations`** (`revalueForeignCurrencyPosition`, tag `bank`): revalues the bank's foreign-currency position at the day's rate. It asks the exchange-rate provider for every currency held and books, per currency, the difference between its foreign balance at that rate (rounded to cents) and its booked value as an unrealized FX gain or loss (R45); a currency is revalued at most once per rate date, so a second call with the same rate books nothing (R46). No request body. The 200 carries a `RevaluationResult` (not 201: a pass may book nothing): one `CurrencyRevaluation` per currency with `currency`, `rate` and `rateDate` (omitted with `NO_RATE`), `difference` (signed, zero unless `BOOKED`) and `status` (`BOOKED`, `UNCHANGED`, `ALREADY_REVALUED`, `NO_RATE`). Administrator only (R41): errors 401 and 403 (`error.forbidden.revaluation`); **503** when the provider cannot give every rate (nothing is booked). The same pass runs every day at 17:00 Madrid time.
+- **`CurrencyLedgerTotals` gains `revaluation`** (required: the accumulated difference of the currency's revaluations, already inside `ledgerValue`, zero for the ledger currency and a currency never revalued) **and the optional `lastRevaluationRate` and `lastRevaluationDate`**, omitted until the currency is revalued. A revaluation counts in the `operations` of its currency's row.
+- **`LedgerTotals` gains `unrealizedFxGains` and `unrealizedFxLosses`** (required), the balances of the two new ledger accounts that only revaluations move. `reconciled` is unchanged: a revaluation never touches customer deposits (R42).
+- **New schemas** `RevaluationResult` and `CurrencyRevaluation`.
+- **New error code:** `error.forbidden.revaluation`.
+
 ## 2.8.0 · 2026-12-07 (#260)
 
 Compatible addition.

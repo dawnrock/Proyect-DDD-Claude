@@ -16,7 +16,7 @@ com.dawnrock.ddd
 │   ├── in
 │   │   ├── cli           DomainModelRunner
 │   │   ├── rest          REST API
-│   │   ├── scheduler     SegmentReviewScheduler (daily segment review)
+│   │   ├── scheduler     SegmentReviewScheduler (daily segment review), GeneralLedgerRevaluationScheduler (daily revaluation)
 │   │   └── web           Thymeleaf + Bootstrap, htmx, Motion (ADR 0016, 0025)
 │   └── out
 │       ├── event         OutboxDomainEventPublisher, OutboxRelay (outbox, ADR 0021)
@@ -126,9 +126,11 @@ State at the end of the phase: adapters behind input and output ports, domain ev
 | `FakeTaxAgencyIncomeVerifier` | `adapter.out.taxagency` | Output adapter (simulated, package-private): implements `IncomeVerifier` with a fixed table |
 | `FakeExchangeRateProvider`, `FrankfurterExchangeRateProvider`, `ExchangeRateProperties` | `adapter.out.exchangerate` | Output adapters (#257, ADR 0032): implement `ExchangeRateProvider`. The fake one (default, `app.exchange-rates.provider=fake`) has a fixed USD/GBP/CHF → EUR table; Frankfurter (`prod`) reads the ECB daily rates with the JDK `HttpClient`, a 5 s timeout and no key |
 | `JournalEntry`, `JournalLine`, `LedgerAccount`, `JournalSource`, `GeneralLedgerReport`, `JournalEntryRepository` | `domain.model` | General ledger (#259, ADR 0033): the double-entry journal entry (aggregate, R38), its lines, the chart of accounts, the report and the output port |
+| `Revaluation`, `AlreadyRevaluedException` | `domain.model` | Revaluation of the foreign-currency position (#261, ADR 0035): the currency, rate and rate date stored with a `REVALUATION` entry (R45), whose source is deterministic from the currency and the rate date (R46) |
+| `RevaluationService`, `RevaluationCommands` | `application` | Revalues the position (#261, input port): asks every rate first, outside any unit of work, then books one entry per currency in its own unit of work; administrator only |
 | `GeneralLedgerService`, `GeneralLedgerQueries`, `GeneralLedgerCommands`, `GeneralLedgerListener` | `application`, `application.listener` | Books `MoneyDeposited`, `MoneyWithdrawn` and `CurrencyExchanged` from the outbox, once each, answers the administrator's summary and lists, posts and reverses manual entries (#260, ADR 0034; input ports) |
 | `JpaJournalEntryRepository`, `JournalEntryEntity` | `adapter.out.persistence` | Output adapter (#259): implements `JournalEntryRepository` on `journal_entry` and `journal_line` (Flyway V5, which also rebuilds the earlier movements) |
-| `GeneralLedgerController`, `GeneralLedgerWebController`, `ManualEntryWebController` | `adapter.in.rest`, `adapter.in.web` | Input adapters (#259, #260): `GET /api/bank/general-ledger`, `GET`/`POST /api/bank/general-ledger/entries`, `POST …/entries/{id}/reversal` and the «Libro mayor» screen with its «Asientos manuales» section, administrator only |
+| `GeneralLedgerController`, `GeneralLedgerWebController`, `ManualEntryWebController`, `RevaluationWebController` | `adapter.in.rest`, `adapter.in.web` | Input adapters (#259, #260, #261): `GET /api/bank/general-ledger`, `GET`/`POST /api/bank/general-ledger/entries`, `POST …/entries/{id}/reversal`, `POST /api/bank/general-ledger/revaluations` and the «Libro mayor» screen with its «Asientos manuales» section and «Revalorizar ahora», administrator only |
 | `JpaCurrencyQuoteRepository`, `CurrencyQuoteEntity` | `adapter.out.persistence` | Output adapter (#257): implements `CurrencyQuoteRepository` on `currency_quote` (Flyway V4) with optimistic locking; a concurrent redemption becomes `QuoteAlreadyRedeemedException` |
 | `ForeignCurrencyDepositService` | `application` | Implements the input port `ForeignCurrencyDepositCommands` (#257): quote outside any unit of work, converted deposit in one (quote + account) |
 | `TelegramSecurityAlerts`, `TelegramProperties` | `adapter.out.telegram` | Output adapter (package-private, #232, ADR 0031): implements the `SecurityAlerts` port of `application` with the Telegram Bot API (JDK `HttpClient`, asynchronous, 5 s timeout); sends nothing without `APP_ALERTS_TELEGRAM_*` |
@@ -150,6 +152,7 @@ State at the end of the phase: adapters behind input and output ports, domain ev
 | `SegmentReviewService` | `domain.service` | Domain service (#98): when the segment review of an account is due, verifies the income again through the `IncomeVerifier` port and tells the aggregate the result; built in `config` |
 | `CustomerSegmentChanged` | `domain.model` | Domain event recorded by the aggregate on every promotion and demotion |
 | `SegmentReviewScheduler` | `adapter.in.scheduler` | Input adapter (scheduled task, #98): every day calls `SegmentReviewCommands.reviewSegments()`; here the clock is who calls the hexagon. Scheduling is enabled in `config.SchedulingConfiguration` |
+| `GeneralLedgerRevaluationScheduler` | `adapter.in.scheduler` | Input adapter (scheduled task, #261): every day at 17:00 Madrid time (`app.general-ledger.revaluation-cron`, `-zone`) calls `RevaluationCommands.revalue(Caller.system())`; a provider failure is a warning, retried the next day |
 | `Clock` (bean in `config`) | `config` | The time the application gives to the domain (`SegmentReviewService.review(account, now)`); a JDK type, so no port is needed |
 | `AccountNumberSequence`, `IncomeVerifier` | `domain.model` | Output ports: account numbering and income verification |
 | `DomainEvent`, `CheckingAccountOpened`, `MoneyDeposited`, `MoneyWithdrawn`, `WithdrawalRejected` | `domain.model` | Domain events (`record`) |

@@ -32,9 +32,11 @@ public final class JournalEntry {
     private final List<JournalLine> lines;
     private final Optional<String> reason;
     private final Optional<String> postedBy;
+    private final Optional<Revaluation> revaluation;
 
     private JournalEntry(UUID id, JournalSource source, Optional<UUID> customerAccount, Instant bookedAt,
-                         List<JournalLine> lines, Optional<String> reason, Optional<String> postedBy) {
+                         List<JournalLine> lines, Optional<String> reason, Optional<String> postedBy,
+                         Optional<Revaluation> revaluation) {
         this.id = Objects.requireNonNull(id, "El id del asiento es obligatorio");
         this.source = Objects.requireNonNull(source, "La fuente del asiento es obligatoria");
         this.customerAccount = Objects.requireNonNull(customerAccount,
@@ -43,12 +45,17 @@ public final class JournalEntry {
         this.lines = List.copyOf(Objects.requireNonNull(lines, "Las líneas del asiento son obligatorias"));
         this.reason = Objects.requireNonNull(reason, "El motivo del asiento es obligatorio (aunque vacío)");
         this.postedBy = Objects.requireNonNull(postedBy, "Quien asienta es obligatorio (aunque vacío)");
+        this.revaluation = Objects.requireNonNull(revaluation, "La revalorización del asiento es obligatoria (aunque vacía)");
         if (source.kind().isPostedByAdministrator()) {
             ManualEntryRules.require(this.source, this.id, this.customerAccount, this.lines, this.reason,
                     this.postedBy);
+            if (this.revaluation.isPresent()) {
+                throw new IllegalArgumentException(
+                        "Un asiento de %s no lleva una revalorización".formatted(source.kind()));
+            }
         } else {
             AutomaticEntryRules.require(this.source, this.customerAccount, this.lines, this.reason,
-                    this.postedBy);
+                    this.postedBy, this.revaluation);
         }
     }
 
@@ -65,7 +72,7 @@ public final class JournalEntry {
     static JournalEntry post(JournalSource source, UUID accountId, Instant bookedAt, List<JournalLine> lines) {
         Objects.requireNonNull(accountId, "La cuenta del asiento es obligatoria");
         return new JournalEntry(UUID.randomUUID(), source, Optional.of(accountId), bookedAt, lines, Optional.empty(),
-                Optional.empty());
+                Optional.empty(), Optional.empty());
     }
 
     /**
@@ -80,7 +87,7 @@ public final class JournalEntry {
         UUID id = UUID.randomUUID();
         return new JournalEntry(id, new JournalSource(JournalSource.Kind.MANUAL, id), Optional.empty(), bookedAt,
                 lines, Optional.of(Objects.requireNonNull(reason, "El motivo del asiento es obligatorio")),
-                Optional.of(postedBy));
+                Optional.of(postedBy), Optional.empty());
     }
 
     /** El asiento de un ingreso (R42): debe en caja y haber en depósitos de clientes. La fuente es el movimiento. */
@@ -119,20 +126,60 @@ public final class JournalEntry {
     }
 
     /**
+     * El asiento de una revalorización (R45): lleva la posición en una divisa, que vale {@code bookedValue} en euros, al
+     * valor de su saldo en divisa al tipo del día, redondeado a céntimos (R12). Una ganancia es debe en la posición y haber
+     * en ganancias no realizadas; una pérdida, debe en pérdidas no realizadas y haber en la posición. La línea de la
+     * posición no lleva importe en divisa: cambia el valor en euros, no las libras que se tienen. Su fuente es la de la
+     * revalorización (divisa y fecha del tipo): no se revaloriza dos veces con el mismo tipo (R46).
+     *
+     * @param foreignBalance el saldo de la posición en la divisa revalorizada
+     * @param bookedValue    lo que vale ese saldo en el libro, en euros
+     * @return el asiento, o vacío si no hay diferencia
+     * @throws CurrencyMismatchException si el saldo no está en la divisa de la revalorización o el valor no está en euros
+     */
+    public static Optional<JournalEntry> forRevaluation(Revaluation revaluation, MonetaryAmount foreignBalance,
+                                                        MonetaryAmount bookedValue, Instant bookedAt) {
+        Objects.requireNonNull(revaluation, "La revalorización es obligatoria");
+        Objects.requireNonNull(foreignBalance, "El saldo en divisa es obligatorio");
+        Objects.requireNonNull(bookedValue, "El valor asentado es obligatorio");
+        Objects.requireNonNull(bookedAt, "La fecha del asiento es obligatoria");
+        MonetaryAmount difference = revaluation.valueOf(foreignBalance).subtract(bookedValue);
+        if (difference.amount().signum() == 0) {
+            return Optional.empty();
+        }
+        boolean gain = difference.isPositive();
+        MonetaryAmount amount = gain ? difference : MonetaryAmount.zero(JournalLine.LEDGER_CURRENCY).subtract(difference);
+        List<JournalLine> lines = gain
+                ? List.of(JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, amount),
+                        JournalLine.credit(LedgerAccount.UNREALIZED_FX_GAINS, amount))
+                : List.of(JournalLine.debit(LedgerAccount.UNREALIZED_FX_LOSSES, amount),
+                        JournalLine.credit(LedgerAccount.FOREIGN_CURRENCY_POSITION, amount));
+        return Optional.of(new JournalEntry(UUID.randomUUID(), revaluation.source(), Optional.empty(), bookedAt, lines,
+                Optional.empty(), Optional.empty(), Optional.of(revaluation)));
+    }
+
+    /**
      * Reconstruye un asiento ya guardado. Solo la usan los adaptadores de persistencia: comprueba que lo guardado cumple
-     * R38 y tiene la forma de su fuente, o R43 si es manual.
+     * R38 y tiene la forma de su fuente (la revalorización, solo en un asiento de revalorización), o R43 si es manual.
      *
      * @throws IllegalStateException si lo guardado no cumple R38 ni R43
      */
     public static JournalEntry reconstitute(UUID id, JournalSource source, Optional<UUID> customerAccount,
                                             Instant bookedAt, List<JournalLine> lines, Optional<String> reason,
-                                            Optional<String> postedBy) {
+                                            Optional<String> postedBy, Optional<Revaluation> revaluation) {
         try {
-            return new JournalEntry(id, source, customerAccount, bookedAt, lines, reason, postedBy);
+            return new JournalEntry(id, source, customerAccount, bookedAt, lines, reason, postedBy, revaluation);
         } catch (IllegalArgumentException | InvalidJournalEntryException incoherent) {
             throw new IllegalStateException("El asiento guardado %s no cumple R38 ni R43: %s"
                     .formatted(id, incoherent.getMessage()), incoherent);
         }
+    }
+
+    /** Reconstruye un asiento guardado que no es una revalorización: ver la sobrecarga con la revalorización. */
+    public static JournalEntry reconstitute(UUID id, JournalSource source, Optional<UUID> customerAccount,
+                                            Instant bookedAt, List<JournalLine> lines, Optional<String> reason,
+                                            Optional<String> postedBy) {
+        return reconstitute(id, source, customerAccount, bookedAt, lines, reason, postedBy, Optional.empty());
     }
 
     /**
@@ -156,7 +203,7 @@ public final class JournalEntry {
         return new JournalEntry(UUID.randomUUID(), new JournalSource(JournalSource.Kind.REVERSAL, id), Optional.empty(),
                 bookedAt, lines.stream().map(JournalLine::opposite).toList(),
                 Optional.of(Objects.requireNonNull(reason, "El motivo de la anulación es obligatorio")),
-                Optional.of(postedBy));
+                Optional.of(postedBy), Optional.empty());
     }
 
     public UUID id() {
@@ -170,6 +217,11 @@ public final class JournalEntry {
     /** La cuenta corriente del cliente a la que se refiere el suceso; vacía en un asiento manual o una anulación. */
     public Optional<UUID> customerAccount() {
         return customerAccount;
+    }
+
+    /** La revalorización que asienta (divisa, tipo y fecha del tipo); solo en un asiento de revalorización (#261). */
+    public Optional<Revaluation> revaluation() {
+        return revaluation;
     }
 
     /** Por qué se asentó; solo en un asiento manual o una anulación. */

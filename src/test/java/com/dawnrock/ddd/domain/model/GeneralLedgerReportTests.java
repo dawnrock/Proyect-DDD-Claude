@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
@@ -212,6 +213,64 @@ class GeneralLedgerReportTests {
         assertThat(usd.ledgerValue()).isEqualTo(MonetaryAmount.euros("86.00"));
         assertThat(usd.operations()).isEqualTo(1);
         assertThat(report.entries()).isEqualTo(1);
+    }
+
+    private static JournalEntry revaluation(String rate, LocalDate date, String foreignBalance, String bookedValue) {
+        return JournalEntry.forRevaluation(new Revaluation(POUND, new BigDecimal(rate), date), pounds(foreignBalance),
+                MonetaryAmount.euros(bookedValue), NOW).orElseThrow();
+    }
+
+    @Test
+    @DisplayName("Un cambio, una revalorización con ganancia y otra con pérdida dejan el valor, lo acumulado, el último tipo y los saldos correctos")
+    void anExchangeAGainAndALossRevaluationLeaveTheRowAndTheBalancesRight() {
+        List<JournalEntry> entries = List.of(deposit("200.00"),
+                exchange(POUND, "100.00", "117.00", "116.42", "0.58"),
+                revaluation("1.19", LocalDate.of(2026, 12, 7), "100.00", "117.00"),
+                revaluation("1.15", LocalDate.of(2026, 12, 8), "100.00", "119.00"));
+
+        GeneralLedgerReport report = GeneralLedgerReport.of(entries);
+
+        GeneralLedgerReport.CurrencyTotals row = report.currencies().get(1);
+        assertThat(row.currency()).isEqualTo(POUND);
+        assertThat(row.amountIn()).isEqualTo(pounds("100.00"));
+        assertThat(row.amountOut()).isEqualTo(MonetaryAmount.zero(POUND));
+        assertThat(row.ledgerValue()).isEqualTo(MonetaryAmount.euros("115.00"));
+        assertThat(row.revaluation()).isEqualTo(MonetaryAmount.euros("-2.00"));
+        assertThat(row.lastRevaluationRate()).hasValueSatisfying(rate -> assertThat(rate).isEqualByComparingTo("1.15"));
+        assertThat(row.lastRevaluationDate()).contains(LocalDate.of(2026, 12, 8));
+        assertThat(row.foreignBalance()).isEqualTo(pounds("100.00"));
+        assertThat(row.operations()).isEqualTo(3);
+        assertThat(report.balance(LedgerAccount.FOREIGN_CURRENCY_POSITION)).isEqualTo(MonetaryAmount.euros("115.00"));
+        assertThat(report.balance(LedgerAccount.UNREALIZED_FX_GAINS)).isEqualTo(MonetaryAmount.euros("2.00"));
+        assertThat(report.balance(LedgerAccount.UNREALIZED_FX_LOSSES)).isEqualTo(MonetaryAmount.euros("4.00"));
+        assertThat(report.debits()).isEqualTo(report.credits());
+        assertThat(report.entries()).isEqualTo(4);
+        assertThat(report.currencies().stream().mapToLong(GeneralLedgerReport.CurrencyTotals::operations).sum())
+                .isEqualTo(report.entries());
+    }
+
+    @Test
+    @DisplayName("El último tipo es el de la fecha más reciente aunque los asientos lleguen en otro orden")
+    void theLastRateIsTheOneOfTheLatestDate() {
+        GeneralLedgerReport report = GeneralLedgerReport.of(List.of(
+                exchange(POUND, "100.00", "117.00", "116.42", "0.58"),
+                revaluation("1.15", LocalDate.of(2026, 12, 8), "100.00", "117.00"),
+                revaluation("1.19", LocalDate.of(2026, 12, 7), "100.00", "115.00")));
+
+        assertThat(report.currencies().get(0).lastRevaluationDate()).contains(LocalDate.of(2026, 12, 8));
+    }
+
+    @Test
+    @DisplayName("Una divisa sin revalorizar no tiene revalorización acumulada ni último tipo, ni la del euro")
+    void aCurrencyNeverRevaluedHasNoRevaluation() {
+        GeneralLedgerReport report = GeneralLedgerReport.of(List.of(deposit("10.00"),
+                exchange(POUND, "100.00", "117.00", "116.42", "0.58")));
+
+        assertThat(report.currencies()).allSatisfy(row -> {
+            assertThat(row.revaluation()).isEqualTo(MonetaryAmount.euros("0.00"));
+            assertThat(row.lastRevaluationRate()).isEmpty();
+            assertThat(row.lastRevaluationDate()).isEmpty();
+        });
     }
 
     private static List<JournalEntry> append(List<JournalEntry> entries, JournalEntry... more) {

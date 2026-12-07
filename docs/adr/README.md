@@ -35,6 +35,7 @@
 | [0032](0032-exchange-rate-provider.md) | Exchange-rate provider (Frankfurter, ECB rates) and quoted foreign-currency deposits | Accepted |
 | [0033](0033-general-ledger.md) | Double-entry general ledger fed by the domain events through the outbox | Accepted |
 | [0034](0034-manual-journal-entries.md) | Manual journal entries, append-only with reversal, never on customer deposits | Accepted |
+| [0035](0035-fx-position-revaluation.md) | Revaluation of the foreign-currency position: daily and on demand, idempotent by rate date | Accepted |
 
 ADR 0011 (the `integration` layer) only exists on `Monolithic`: it applies to phase 1.
 

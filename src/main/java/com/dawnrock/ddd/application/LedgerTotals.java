@@ -17,11 +17,14 @@ import java.util.Objects;
  * @param fxIncome                saldo de los ingresos por cambio de divisa (el margen ganado)
  * @param operatingExpenses       saldo de gastos y ajustes, que solo mueven los asientos manuales (#260)
  * @param bankEquity              saldo de los fondos propios del banco, que solo mueven los asientos manuales (#260)
+ * @param unrealizedFxGains       saldo de las ganancias no realizadas por cambio: solo lo mueven las revalorizaciones (#261)
+ * @param unrealizedFxLosses      saldo de las pérdidas no realizadas por cambio: solo lo mueven las revalorizaciones (#261)
  * @param entries                 número de asientos
  */
 public record LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cash, BigDecimal foreignCurrencyPosition,
                            BigDecimal customerDeposits, BigDecimal accountBalances, BigDecimal fxIncome,
-                           BigDecimal operatingExpenses, BigDecimal bankEquity, long entries) {
+                           BigDecimal operatingExpenses, BigDecimal bankEquity, BigDecimal unrealizedFxGains,
+                           BigDecimal unrealizedFxLosses, long entries) {
 
     public LedgerTotals {
         Objects.requireNonNull(debits, "debits");
@@ -33,6 +36,16 @@ public record LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cas
         Objects.requireNonNull(fxIncome, "fxIncome");
         Objects.requireNonNull(operatingExpenses, "operatingExpenses");
         Objects.requireNonNull(bankEquity, "bankEquity");
+        Objects.requireNonNull(unrealizedFxGains, "unrealizedFxGains");
+        Objects.requireNonNull(unrealizedFxLosses, "unrealizedFxLosses");
+    }
+
+    /** Un libro sin revalorizaciones (#261): ganancias y pérdidas no realizadas a cero. */
+    public LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cash, BigDecimal foreignCurrencyPosition,
+                        BigDecimal customerDeposits, BigDecimal accountBalances, BigDecimal fxIncome,
+                        BigDecimal operatingExpenses, BigDecimal bankEquity, long entries) {
+        this(debits, credits, cash, foreignCurrencyPosition, customerDeposits, accountBalances, fxIncome,
+                operatingExpenses, bankEquity, BigDecimal.ZERO, BigDecimal.ZERO, entries);
     }
 
     /** Si los depósitos de clientes cuadran con la suma de los saldos de las cuentas (R42). */
