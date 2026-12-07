@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-07
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~125 min (14 tasks: T0 + 8 back + 3 web + 2 both)
 
 ## Goal
@@ -218,7 +218,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Test green; `./mvnw verify` green.
 
-### [ ] T13 — Documentation (~10 min)
+### [x] T13 — Documentation (~10 min)
 
 - **Side:** both
 - **Layer:** docs
@@ -228,29 +228,29 @@ Since #259 the double-entry general ledger books every movement of money, but th
   1. ADR 0034: manual entries in the same aggregate, append-only with reversal, never on customer deposits, the two new accounts, audit in the entry; alternatives (editing entries, reversing automatic entries, security events).
   2. Glossary: R43, R44 with their tests; manual entry, reversal, reason, operating expenses, bank equity. Threat model: the administrator's power over the books (T/R: append-only, author and reason, reconciliation untouched). Phase 2 design, project status, `decisiones.md`, `pendientes.md`, `historial.md`.
 - **Acceptance criteria:**
-  - [ ] Every rule in the glossary names a test that exists.
+  - [x] Every rule in the glossary names a test that exists.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] The administrator posts a balanced manual entry with a reason and reverses it, on the web and through the REST API; nothing is deleted or changed.
-- [ ] A manual entry never touches customer deposits, so the ledger stays reconciled with the accounts (R42).
-- [ ] An automatic entry, a reversal or an entry already reversed cannot be reversed.
+- [x] The administrator posts a balanced manual entry with a reason and reverses it, on the web and through the REST API; nothing is deleted or changed.
+- [x] A manual entry never touches customer deposits, so the ledger stays reconciled with the accounts (R42).
+- [x] An automatic entry, a reversal or an entry already reversed cannot be reversed.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: `docs/api/openapi.yaml` reflects it with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
-- [ ] Any new business term is in `docs/dominio/glosario.md`.
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: `docs/api/openapi.yaml` reflects it with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
+- [x] Any new business term is in `docs/dominio/glosario.md`.
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
