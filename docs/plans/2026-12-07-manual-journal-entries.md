@@ -207,7 +207,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: the page shows the list, the form and the two new totals; a reversed entry has no «Anular»; `TemplatesTextTests` and `TemplatesCspTests` green.
 
-### [ ] T12 — Integration of both sides (~10 min)
+### [x] T12 — Integration of both sides (~10 min)
 
 - **Side:** both
 - **Layer:** tests
@@ -216,7 +216,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. With the real service and the database: the administrator posts a cash difference on the web and reverses it through REST; the summary shows the expense and then cancels it, and stays reconciled (R42); a second reversal is 422; a customer gets 403 on both sides.
 - **Acceptance criteria:**
-  - [ ] Test green; `./mvnw verify` green.
+  - [x] Test green; `./mvnw verify` green.
 
 ### [ ] T13 — Documentation (~10 min)
 

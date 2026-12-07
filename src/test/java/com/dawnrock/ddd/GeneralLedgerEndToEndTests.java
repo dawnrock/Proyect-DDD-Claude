@@ -3,14 +3,11 @@ package com.dawnrock.ddd;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
-import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,6 +30,7 @@ import com.dawnrock.ddd.application.MoneyMovementCommands;
 import com.dawnrock.ddd.application.OpenAccountCommand;
 import com.dawnrock.ddd.application.QuoteDepositCommand;
 import com.dawnrock.ddd.support.ApiTokens;
+import com.dawnrock.ddd.support.BrowserSessions;
 
 /**
  * El libro mayor de extremo a extremo por los dos lados (#259, T16): los movimientos reales pasan por el outbox al libro
@@ -50,7 +48,6 @@ import com.dawnrock.ddd.support.ApiTokens;
 class GeneralLedgerEndToEndTests {
 
     private static final Caller ADMIN = Caller.administrator("admin");
-    private static final Pattern CSRF = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)\"");
 
     @LocalServerPort
     private int port;
@@ -133,16 +130,7 @@ class GeneralLedgerEndToEndTests {
 
     /** Un navegador con la sesión iniciada en el formulario de acceso. */
     private HttpClient signedIn(String username) throws Exception {
-        HttpClient browser = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
-        String form = browser.send(get("/login?form").build(), HttpResponse.BodyHandlers.ofString()).body();
-        Matcher csrf = CSRF.matcher(form);
-        assertThat(csrf.find()).isTrue();
-        browser.send(HttpRequest.newBuilder(URI.create(base() + "/login"))
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString("username=%s&password=%s&_csrf=%s"
-                        .formatted(username, DddLabApplicationTests.PASSWORD, csrf.group(1))))
-                .build(), HttpResponse.BodyHandlers.ofString());
-        return browser;
+        return BrowserSessions.signedIn(base(), username, DddLabApplicationTests.PASSWORD);
     }
 
     private HttpRequest.Builder get(String path) {
