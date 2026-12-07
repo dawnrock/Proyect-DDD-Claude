@@ -245,7 +245,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Tests: administrator 200 with the totals; customer 403; no token 401.
 
-### [ ] T12 — OpenAPI and changelog (~5 min)
+### [x] T12 — OpenAPI and changelog (~5 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -254,7 +254,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **What to do:**
   1. Path and the `GeneralLedger` schemas (already added with T0): review the examples, 401/403; `info.version` 2.6.0 → **2.7.0** (only additions, ADR 0014); changelog entry.
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
+  - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `oasdiff breaking` finds nothing; `node scripts/check-contract-version.mjs` passes.
 
 ### [ ] T13 — Web controller (~10 min)
 
