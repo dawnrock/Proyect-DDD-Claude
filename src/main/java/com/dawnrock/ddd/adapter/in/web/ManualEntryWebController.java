@@ -3,12 +3,14 @@ package com.dawnrock.ddd.adapter.in.web;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -18,6 +20,7 @@ import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.GeneralLedgerCommands;
 import com.dawnrock.ddd.application.ManualLineCommand;
 import com.dawnrock.ddd.application.PostManualEntryCommand;
+import com.dawnrock.ddd.application.ReverseEntryCommand;
 import com.dawnrock.ddd.domain.model.DomainException;
 import com.dawnrock.ddd.domain.model.InvalidValueException;
 
@@ -25,7 +28,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Asientos manuales del libro mayor (#260): asentar uno de dos líneas (R43), solo para el
+ * Asientos manuales del libro mayor (#260): asentar uno de dos líneas y anularlo (R43, R44), solo para el
  * administrador. Un error del formulario o del dominio al asentar vuelve a pintar la página con el formulario relleno y
  * el mensaje; asentar o anular bien, o una anulación rechazada, redirigen al libro mayor con un aviso
  * (Post/Redirect/Get). Un asiento desconocido es la 404 y un llamante sin permiso la 403, de {@link WebExceptionHandler}.
@@ -68,6 +71,23 @@ public class ManualEntryWebController {
             }
         }
         return page.render(caller, model);
+    }
+
+    @PostMapping("/bank/general-ledger/entries/{id}/reversal")
+    public String reverse(@PathVariable UUID id, @Valid @ModelAttribute("reversalForm") ReversalForm form,
+                          BindingResult result, RedirectAttributes redirect, Authentication authentication) {
+        Caller caller = CurrentCaller.from(authentication);
+        try {
+            if (result.hasErrors()) {
+                redirect.addFlashAttribute(AccountDetailView.REJECTION, result.getAllErrors().get(0).getDefaultMessage());
+            } else {
+                commands.reverse(caller, new ReverseEntryCommand(id, form.getReason()));
+                redirect.addFlashAttribute(AccountDetailView.MESSAGE, messages.text("notice.journal-entry.reversed", id));
+            }
+        } catch (DomainException | InvalidValueException e) {
+            redirect.addFlashAttribute(AccountDetailView.REJECTION, messages.of(e));
+        }
+        return LEDGER;
     }
 
     /**

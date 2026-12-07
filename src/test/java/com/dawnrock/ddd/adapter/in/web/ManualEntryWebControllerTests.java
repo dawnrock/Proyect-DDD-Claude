@@ -42,9 +42,12 @@ import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.ForbiddenOperationException;
 import com.dawnrock.ddd.application.GeneralLedgerCommands;
 import com.dawnrock.ddd.application.GeneralLedgerQueries;
+import com.dawnrock.ddd.application.JournalEntryNotFoundException;
 import com.dawnrock.ddd.application.ManualEntrySummary;
 import com.dawnrock.ddd.application.ManualLineSummary;
 import com.dawnrock.ddd.application.PostManualEntryCommand;
+import com.dawnrock.ddd.application.ReverseEntryCommand;
+import com.dawnrock.ddd.domain.model.EntryNotReversibleException;
 import com.dawnrock.ddd.domain.model.InvalidJournalEntryException;
 import com.dawnrock.ddd.domain.model.InvalidValueException;
 
@@ -199,5 +202,72 @@ class ManualEntryWebControllerTests {
         mvc.perform(postEntry())
                 .andExpect(status().isForbidden())
                 .andExpect(view().name("error/403"));
+    }
+
+    @Nested
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Anular un asiento manual")
+    class Reversing {
+
+        private MockHttpServletRequestBuilder reverse(String reason) {
+            return post(ENTRIES + "/" + ENTRY_ID + "/reversal").with(csrf()).param("reason", reason);
+        }
+
+        @Test
+        @DisplayName("Se anula con su motivo y se redirige al libro mayor con el aviso")
+        void reversingSucceeds() throws Exception {
+            when(commands.reverse(any(Caller.class), any(ReverseEntryCommand.class))).thenReturn(posted());
+
+            mvc.perform(reverse("Error de importe"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/bank/general-ledger"))
+                    .andExpect(flash().attributeExists("message"));
+
+            verify(commands).reverse(Caller.administrator("admin"), new ReverseEntryCommand(ENTRY_ID, "Error de importe"));
+        }
+
+        @Test
+        @DisplayName("Un asiento ya anulado (R44) vuelve al libro mayor con el mensaje como aviso de error")
+        void anAlreadyReversedEntryIsAnErrorNotice() throws Exception {
+            when(commands.reverse(any(Caller.class), any(ReverseEntryCommand.class)))
+                    .thenThrow(EntryNotReversibleException.alreadyReversed(ENTRY_ID));
+
+            mvc.perform(reverse("Otra vez"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/bank/general-ledger"))
+                    .andExpect(flash().attribute("rejection", "El asiento " + ENTRY_ID + " ya está anulado"));
+        }
+
+        @Test
+        @DisplayName("Un motivo en blanco es un aviso de error y no llega al servicio")
+        void aBlankReasonIsAnErrorNotice() throws Exception {
+            mvc.perform(reverse(" "))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/bank/general-ledger"))
+                    .andExpect(flash().attributeExists("rejection"));
+
+            verifyNoInteractions(commands);
+        }
+
+        @Test
+        @DisplayName("Un asiento desconocido da la página 404")
+        void anUnknownEntryIsA404() throws Exception {
+            when(commands.reverse(any(Caller.class), any(ReverseEntryCommand.class)))
+                    .thenThrow(new JournalEntryNotFoundException(ENTRY_ID));
+
+            mvc.perform(reverse("Motivo"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(view().name("error/404"));
+        }
+
+        @Test
+        @WithMockUser(username = "ada", roles = "USER")
+        @DisplayName("Un cliente recibe la página 403")
+        void aCustomerGetsThe403Page() throws Exception {
+            mvc.perform(reverse("Motivo"))
+                    .andExpect(status().isForbidden());
+
+            verifyNoInteractions(commands);
+        }
     }
 }

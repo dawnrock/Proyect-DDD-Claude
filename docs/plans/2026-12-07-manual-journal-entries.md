@@ -185,7 +185,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: the administrator posts and sees the notice; an invalid form and an R43 error come back with their message; a customer gets the 403 page.
 
-### [ ] T10 — Web: reverse (~5 min)
+### [x] T10 — Web: reverse (~5 min)
 
 - **Side:** web
 - **Layer:** adapter.in (web)
@@ -194,7 +194,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. `POST /bank/general-ledger/entries/{id}/reversal` with a reason; notice on success, translated notice for R44, the 404 page for an unknown entry.
 - **Acceptance criteria:**
-  - [ ] Tests: success, already reversed, unknown entry.
+  - [x] Tests: success, already reversed, unknown entry.
 
 ### [ ] T11 — Web: «Asientos manuales» section and texts (~10 min)
 
