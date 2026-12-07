@@ -105,3 +105,10 @@
   - The threat model's diagram does not draw F10 yet (diagrams are shown to the user before they are committed).
   - In es and en the web shows GBP as «GBP», not «£» (that is how the JDK formats it); `WebFormat.money` was not changed.
   - **Review leftovers (`revisor-ddd`, minor):** `Transaction` takes `Instant.now()` while `CurrencyQuote.redeem` uses the `Clock`, so a converted deposit's instant can differ slightly from its redemption's; the margin is validated both in `CurrencyQuoteFactory` and in `CurrencyQuote`; `redeem` on another account throws `IllegalArgumentException` (the service filters it first, as a 404); a provider rate is accepted however old its date is (ECB rates skip weekends and holidays).
+
+- **General ledger (#259, ADR 0033):**
+  - **Report in memory:** `GeneralLedgerService.summary` reads every journal entry and every account (`findAll`) and folds them in the domain. With many of them it should become a SQL aggregate behind the port.
+  - **Backfill approximations (V5):** an exchange rebuilt from `currency_quote` is booked at the quote's instant (the redemption instant was not stored), and its margin assumes EUR accounts with two decimals (true today). Movements whose events were still pending in the outbox when V5 ran are skipped by the listener (already booked).
+  - **Failed deliveries:** an event that fails five times leaves its movement without an entry; it shows as `reconciled = false` and as a failed outbox row, with no screen or retry command (like any failed event).
+  - **Owner check after the deploy:** on Render, open «Libro mayor» as the administrator: the V5 backfill should show customer deposits equal to the accounts' balances («Cuadran»).
+  - **Follow-ups:** manual entries (#260) and revaluing the foreign-currency position (#261); closing periods was left out (the user's decision, 2026-12-06).

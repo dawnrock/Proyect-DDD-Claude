@@ -301,7 +301,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Test green; `./mvnw verify` green.
 
-### [ ] T17 — Documentation (~10 min)
+### [x] T17 — Documentation (~10 min)
 
 - **Side:** both
 - **Layer:** docs
@@ -312,7 +312,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   2. Glossary: R38-R42 with their tests and the new terms. Threat model: the new admin-only data (`/api/bank/**`, `/bank/**`). Phase 2 design: the general ledger.
   3. Project status, `decisiones.md`, `pendientes.md` (SQL aggregate, the follow-up issues), `historial.md`.
 - **Acceptance criteria:**
-  - [ ] Every rule in the glossary names a test that exists.
+  - [x] Every rule in the glossary names a test that exists.
 
 ## Global acceptance criteria
 
