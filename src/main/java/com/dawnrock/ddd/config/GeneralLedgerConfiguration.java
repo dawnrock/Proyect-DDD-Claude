@@ -10,6 +10,7 @@ import com.dawnrock.ddd.application.RevaluationService;
 import com.dawnrock.ddd.application.UnitOfWork;
 import com.dawnrock.ddd.application.listener.GeneralLedgerListener;
 import com.dawnrock.ddd.domain.model.CheckingAccountRepository;
+import com.dawnrock.ddd.domain.model.ExchangeRateProvider;
 import com.dawnrock.ddd.domain.model.JournalEntryRepository;
 
 /** Construye el libro mayor (#259): el dominio y la aplicación no llevan anotaciones de Spring. */
@@ -28,8 +29,9 @@ public class GeneralLedgerConfiguration {
 
     /** Implementa {@code RevaluationCommands}: revaloriza la posición en divisa (#261). */
     @Bean
-    public RevaluationService revaluationService() {
-        return new RevaluationService();
+    public RevaluationService revaluationService(JournalEntryRepository journal, ExchangeRateProvider rates,
+                                                 UnitOfWork unitOfWork, Clock clock) {
+        return new RevaluationService(journal, rates, unitOfWork, clock);
     }
 
     /** Consumidor de los eventos de dominio que se asientan: Spring le entrega cada evento por su {@code @EventListener}. */

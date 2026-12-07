@@ -137,7 +137,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Tests: a revaluation is saved and reloaded with its rate and date; the check rejects a revaluation without them; a second save of the same source is reported as already revalued.
 
-### [ ] T5 — Use case (~10 min)
+### [x] T5 — Use case (~10 min)
 
 - **Side:** back
 - **Layer:** application · config
@@ -152,7 +152,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
      - one audit log line.
   2. `summary` fills the new fields.
 - **Acceptance criteria:**
-  - [ ] Tests:
+  - [x] Tests:
     - booked, unchanged, already revalued and no-rate statuses;
     - a provider failure on the second currency books nothing;
     - a customer is rejected;
