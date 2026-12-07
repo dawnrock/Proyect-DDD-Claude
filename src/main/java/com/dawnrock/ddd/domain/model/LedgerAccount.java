@@ -17,7 +17,11 @@ public enum LedgerAccount {
     /** Gastos de explotación y ajustes: una diferencia de caja, una comisión; solo la mueven los asientos manuales (#260). */
     OPERATING_EXPENSES(Nature.EXPENSE),
     /** Fondos propios del banco: el capital aportado; solo lo mueven los asientos manuales (#260). */
-    BANK_EQUITY(Nature.EQUITY);
+    BANK_EQUITY(Nature.EQUITY),
+    /** Ganancias no realizadas por divisa: lo que gana la posición en divisa al revalorizarla (R45); solo la mueven las revalorizaciones. */
+    UNREALIZED_FX_GAINS(Nature.INCOME),
+    /** Pérdidas no realizadas por divisa: lo que pierde la posición en divisa al revalorizarla (R45); solo la mueven las revalorizaciones. */
+    UNREALIZED_FX_LOSSES(Nature.EXPENSE);
 
     /** La naturaleza de una cuenta contable: decide en qué lado aumenta su saldo. */
     public enum Nature {

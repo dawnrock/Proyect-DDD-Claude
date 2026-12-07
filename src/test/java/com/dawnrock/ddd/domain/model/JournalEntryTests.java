@@ -244,6 +244,15 @@ class JournalEntryTests {
             assertThat(LedgerAccount.BANK_EQUITY.nature()).isEqualTo(LedgerAccount.Nature.EQUITY);
             assertThat(LedgerAccount.BANK_EQUITY.isDebitNormal()).isFalse();
         }
+
+        @Test
+        @DisplayName("Las ganancias no realizadas por divisa son ingreso y las pérdidas, gasto, cada una en su lado normal")
+        void unrealizedFxGainsAreIncomeAndLossesAreExpense() {
+            assertThat(LedgerAccount.UNREALIZED_FX_GAINS.nature()).isEqualTo(LedgerAccount.Nature.INCOME);
+            assertThat(LedgerAccount.UNREALIZED_FX_GAINS.isDebitNormal()).isFalse();
+            assertThat(LedgerAccount.UNREALIZED_FX_LOSSES.nature()).isEqualTo(LedgerAccount.Nature.EXPENSE);
+            assertThat(LedgerAccount.UNREALIZED_FX_LOSSES.isDebitNormal()).isTrue();
+        }
     }
 
     @Nested

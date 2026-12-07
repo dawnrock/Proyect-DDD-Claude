@@ -84,7 +84,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against the new types.
 
-### [ ] T1 — New ledger accounts (~5 min)
+### [x] T1 — New ledger accounts (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -93,7 +93,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **What to do:**
   1. `UNREALIZED_FX_GAINS(INCOME)` and `UNREALIZED_FX_LOSSES(EXPENSE)`; they are not in `ManualLineCommand.ACCOUNTS`.
 - **Acceptance criteria:**
-  - [ ] Test: each account has its nature and normal side; neither is offered for manual entries.
+  - [x] Test: each account has its nature and normal side; neither is offered for manual entries.
 
 ### [ ] T2 — The revaluation entry (~10 min)
 
