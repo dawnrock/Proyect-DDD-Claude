@@ -115,4 +115,15 @@ class JpaJournalEntryRepositoryTests extends JournalEntryRepositoryContract {
                         + " select random_uuid(), source_kind, source_id, booked_at, reason, posted_by"
                         + " from journal_entry where source_kind = 'REVERSAL'"));
     }
+
+    @Test
+    @DisplayName("Una anulación que la base rechaza por otra restricción no se presenta como ya anulada")
+    void aReversalRejectedForAnotherReasonIsNotReportedAsAlreadyReversed() {
+        JournalEntry manual = aManualEntry(NOW);
+        repository.save(manual);
+        JournalEntry tooLongAuthor = manual.reverse("Primera", "a".repeat(101), NOW);
+
+        assertThatExceptionOfType(DataIntegrityViolationException.class)
+                .isThrownBy(() -> repository.save(tooLongAuthor));
+    }
 }

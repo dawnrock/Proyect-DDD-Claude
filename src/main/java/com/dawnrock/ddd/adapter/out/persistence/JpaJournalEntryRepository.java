@@ -1,6 +1,7 @@
 package com.dawnrock.ddd.adapter.out.persistence;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,6 +29,9 @@ import com.dawnrock.ddd.domain.model.JournalSource;
 @RequiredArgsConstructor
 class JpaJournalEntryRepository implements JournalEntryRepository {
 
+    /** El índice único de la fuente de V5: un suceso se asienta una vez y un asiento se anula una vez. */
+    private static final String UNIQUE_SOURCE = "uk_journal_entry_source";
+
     private final JournalEntryJpaRepository rows;
 
     @Override
@@ -36,14 +40,25 @@ class JpaJournalEntryRepository implements JournalEntryRepository {
         try {
             rows.saveAndFlush(JournalEntryMapper.copyInto(entry, new JournalEntryEntity(entry.id())));
         } catch (DataIntegrityViolationException duplicated) {
-            // Dos anulaciones del mismo asiento a la vez (R44): la segunda choca con el índice único de la fuente.
-            // Una anulación válida solo puede fallar por eso; el resto de fuentes lo cuenta quien llama (el outbox).
-            if (entry.source().kind() == JournalSource.Kind.REVERSAL) {
+            // Dos anulaciones del mismo asiento a la vez (R44): la segunda choca con el índice único de la fuente. Solo
+            // ese choque es «ya anulado»; cualquier otra restricción, y las demás fuentes (el outbox), sigue como está.
+            if (entry.source().kind() == JournalSource.Kind.REVERSAL && violatesTheUniqueSource(duplicated)) {
                 throw EntryNotReversibleException.alreadyReversed(entry.source().id());
             }
             throw duplicated;
         }
         return entry;
+    }
+
+    /** Si el fallo es el del índice único de la fuente: lo nombra el mensaje de alguna causa (H2 lo da en mayúsculas). */
+    private static boolean violatesTheUniqueSource(DataIntegrityViolationException failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            String message = cause.getMessage();
+            if (message != null && message.toLowerCase(Locale.ROOT).contains(UNIQUE_SOURCE)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
