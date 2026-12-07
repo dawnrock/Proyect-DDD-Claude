@@ -282,6 +282,19 @@ class ManualJournalEntryControllerTests {
             verifyNoInteractions(commands);
         }
 
+        @ParameterizedTest
+        @ValueSource(strings = {"false", "0", "[]"})
+        @DisplayName("Un motivo que no es texto (booleano, número o lista) es un 400, sin convertirlo en texto")
+        void aReasonThatIsNotTextIs400(String reason) throws Exception {
+            mvc.perform(post(ENTRIES).contentType(MediaType.APPLICATION_JSON).content("""
+                    {"reason": %s, "lines": [
+                      {"account": "OPERATING_EXPENSES", "side": "DEBIT", "amount": 10.00},
+                      {"account": "CASH", "side": "CREDIT", "amount": 10.00}]}""".formatted(reason)))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(commands);
+        }
+
         @Test
         @DisplayName("Una divisa que no es ISO 4217 lo rechaza el command: 400 con su código")
         void aCurrencyThatIsNotIsoIsRejectedByTheCommand() throws Exception {
@@ -378,6 +391,15 @@ class ManualJournalEntryControllerTests {
             mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errors.reason").exists());
+
+            verifyNoInteractions(commands);
+        }
+
+        @Test
+        @DisplayName("Un motivo de anulación que no es texto es un 400")
+        void aReversalReasonThatIsNotTextIs400() throws Exception {
+            mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{\"reason\": true}"))
+                    .andExpect(status().isBadRequest());
 
             verifyNoInteractions(commands);
         }

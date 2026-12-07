@@ -15,6 +15,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
+import tools.jackson.databind.annotation.JsonDeserialize;
+
 import com.dawnrock.ddd.application.ManualLineCommand;
 import com.dawnrock.ddd.application.PostManualEntryCommand;
 
@@ -29,6 +31,7 @@ import com.dawnrock.ddd.application.PostManualEntryCommand;
 public record ManualEntryRequest(
         @NotBlank(message = "{validation.journal-entry.reason}")
         @Size(max = PostManualEntryCommand.MAX_REASON_LENGTH, message = "{validation.journal-entry.reason}")
+        @JsonDeserialize(using = TextOnlyDeserializer.class)
         String reason,
 
         @NotNull(message = "{validation.required}")
