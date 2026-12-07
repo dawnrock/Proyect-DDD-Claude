@@ -1,7 +1,7 @@
 # Contract: revaluation of the foreign-currency position
 
 - **Issue:** [#261](https://github.com/dawnrock/Proyect-DDD-Claude/issues/261) · **Plan:** `docs/plans/2026-12-07-fx-position-revaluation.md`
-- **Status:** frozen
+- **Status:** frozen in commit b0eccc5
 - **Agreed by:** backend-dev, web-dev (one round; the lead merged both reviews, text only, and then moved `revalue` to its own port `RevaluationCommands` for PMD's coupling limit; both agreed in a second round)
 
 Builds on the frozen contracts of #259 (`general-ledger.md`) and #260 (`manual-journal-entries.md`): `GeneralLedgerQueries.summary`, `GeneralLedgerCommands`, the `/bank/**` and `/api/bank/**` security (`ADMIN`), the web 403 page, `ErrorMessages`, the `ProblemDetail` with `code` and the 503 of an unavailable exchange-rate provider (`ExchangeRateUnavailableException`, #257) are reused as they are. How a revaluation is computed, stored and made idempotent (R45, R46, V7, the scheduler) is internal to the back side.
