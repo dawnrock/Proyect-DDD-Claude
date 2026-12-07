@@ -195,7 +195,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Tests: save and reload an entry with its lines; `existsFor`; a second entry with the same source is rejected by the unique index.
 
-### [ ] T8 — Backfill of earlier movements and exchanges in V5 (~10 min)
+### [x] T8 — Backfill of earlier movements and exchanges in V5 (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out (persistence)
@@ -205,9 +205,9 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. `insert … select` from the approved rows of `account_transaction` and from `currency_quote where redeemed`: each entry and its lines, as described in *Context*.
   2. The test migrates to V4 with Flyway's `target`, inserts accounts, approved and rejected transactions and redeemed and unredeemed quotes, migrates to V5 and reloads the entries through the repository (so R38 is checked on reconstitution).
 - **Acceptance criteria:**
-  - [ ] Test: one entry per approved transaction and per redeemed quote, none for rejected withdrawals or unredeemed quotes, all balanced, with the margin of the example.
-  - [ ] Test: after V5, customer deposits equal the sum of the accounts' balances (R42).
-  - [ ] Runs on H2 (PostgreSQL mode); the SQL uses no database-specific function.
+  - [x] Test: one entry per approved transaction and per redeemed quote, none for rejected withdrawals or unredeemed quotes, all balanced, with the margin of the example.
+  - [x] Test: after V5, customer deposits equal the sum of the accounts' balances (R42).
+  - [x] Runs on H2 (PostgreSQL mode); the SQL uses no database-specific function.
 
 ### [ ] T9 — Booking service, query and listener (~10 min)
 
