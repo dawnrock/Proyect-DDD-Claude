@@ -55,6 +55,11 @@ public record JournalLine(LedgerAccount account, EntrySide side, MonetaryAmount 
         return new JournalLine(account, EntrySide.DEBIT, amount, Optional.of(foreignAmount));
     }
 
+    /** Línea al haber que guarda además el importe en la divisa extranjera (una salida de la posición en divisa). */
+    public static JournalLine credit(LedgerAccount account, MonetaryAmount amount, MonetaryAmount foreignAmount) {
+        return new JournalLine(account, EntrySide.CREDIT, amount, Optional.of(foreignAmount));
+    }
+
     /**
      * Línea de un asiento manual (#260), al lado y con el importe en divisa que se pidan. Un importe en divisa en la
      * divisa del libro incumple R43.

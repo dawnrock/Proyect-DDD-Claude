@@ -118,7 +118,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **Acceptance criteria:**
   - [x] Tests: the reversal swaps every side and balances; reversing an automatic entry or a reversal is rejected; a reversal needs a reason.
 
-### [ ] T4 — Report with the new accounts (~5 min)
+### [x] T4 — Report with the new accounts (~5 min)
 
 - **Side:** back
 - **Layer:** domain
@@ -127,7 +127,7 @@ Since #259 the double-entry general ledger books every movement of money, but th
 - **What to do:**
   1. Balances of `OPERATING_EXPENSES` and `BANK_EQUITY`; a manual line on the position counts in its currency's row (debit in, credit out); a manual entry and its reversal cancel out.
 - **Acceptance criteria:**
-  - [ ] Tests: a 10 € cash difference (expenses against cash) and its reversal leave every balance as before; debits = credits.
+  - [x] Tests: a 10 € cash difference (expenses against cash) and its reversal leave every balance as before; debits = credits.
 
 ### [ ] T5 — Persistence (~10 min)
 

@@ -87,4 +87,136 @@ class GeneralLedgerReportTests {
         assertThat(report.balance(LedgerAccount.CUSTOMER_DEPOSITS)).isEqualTo(MonetaryAmount.euros("220.00"));
         assertThat(report.balance(LedgerAccount.FX_INCOME)).isEqualTo(MonetaryAmount.euros("1.07"));
     }
+
+    private static JournalEntry manual(String reason, JournalLine... lines) {
+        return JournalEntry.postManual(List.of(lines), reason, "admin", NOW);
+    }
+
+    private static JournalEntry cashDifference(String amount) {
+        return manual("Diferencia de caja", JournalLine.debit(LedgerAccount.OPERATING_EXPENSES,
+                MonetaryAmount.euros(amount)), JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros(amount)));
+    }
+
+    private static MonetaryAmount pounds(String amount) {
+        return new MonetaryAmount(new BigDecimal(amount), POUND);
+    }
+
+    @Test
+    @DisplayName("Un gasto manual de 10 € contra caja sube los gastos de explotación y baja la caja, y su anulación lo deja como estaba")
+    void aManualExpenseAgainstCashAndItsReversalLeaveEveryBalanceAsBefore() {
+        List<JournalEntry> before = List.of(deposit("200.00"), exchange(POUND, "100.00", "117.00", "116.42", "0.58"));
+        JournalEntry difference = cashDifference("10.00");
+        GeneralLedgerReport baseline = GeneralLedgerReport.of(before);
+
+        GeneralLedgerReport withDifference = GeneralLedgerReport.of(append(before, difference));
+        GeneralLedgerReport withReversal = GeneralLedgerReport
+                .of(append(before, difference, difference.reverse("Error", "admin", NOW)));
+
+        assertThat(withDifference.balance(LedgerAccount.OPERATING_EXPENSES)).isEqualTo(MonetaryAmount.euros("10.00"));
+        assertThat(withDifference.balance(LedgerAccount.CASH))
+                .isEqualTo(baseline.balance(LedgerAccount.CASH).subtract(MonetaryAmount.euros("10.00")));
+        for (LedgerAccount account : LedgerAccount.values()) {
+            assertThat(withReversal.balance(account)).isEqualTo(baseline.balance(account));
+        }
+        assertThat(withReversal.debits()).isEqualTo(withReversal.credits());
+        assertThat(withReversal.debits()).isEqualTo(baseline.debits().add(MonetaryAmount.euros("20.00")));
+        assertThat(withReversal.entries()).isEqualTo(baseline.entries() + 2);
+    }
+
+    @Test
+    @DisplayName("Una aportación de capital sube los fondos propios, que aumentan con el haber")
+    void aCapitalContributionRaisesBankEquity() {
+        JournalEntry contribution = manual("Aportación de capital", JournalLine.debit(LedgerAccount.CASH,
+                MonetaryAmount.euros("1000.00")), JournalLine.credit(LedgerAccount.BANK_EQUITY,
+                MonetaryAmount.euros("1000.00")));
+
+        GeneralLedgerReport report = GeneralLedgerReport.of(List.of(contribution));
+
+        assertThat(report.balance(LedgerAccount.BANK_EQUITY)).isEqualTo(MonetaryAmount.euros("1000.00"));
+        assertThat(report.balance(LedgerAccount.CASH)).isEqualTo(MonetaryAmount.euros("1000.00"));
+        assertThat(report.balance(LedgerAccount.CUSTOMER_DEPOSITS)).isEqualTo(MonetaryAmount.euros("0.00"));
+    }
+
+    @Test
+    @DisplayName("Un asiento manual sin posición en divisa cuenta como una operación de la fila del euro, sin mover sus importes")
+    void aManualEntryWithoutAPositionCountsInTheLedgerCurrencyRow() {
+        GeneralLedgerReport report = GeneralLedgerReport.of(List.of(deposit("50.00"), cashDifference("10.00")));
+
+        GeneralLedgerReport.CurrencyTotals euro = report.currencies().get(0);
+        assertThat(report.currencies()).hasSize(1);
+        assertThat(euro.operations()).isEqualTo(2);
+        assertThat(euro.amountIn()).isEqualTo(MonetaryAmount.euros("50.00"));
+        assertThat(euro.amountOut()).isEqualTo(MonetaryAmount.euros("0.00"));
+        assertThat(euro.ledgerValue()).isEqualTo(MonetaryAmount.euros("50.00"));
+    }
+
+    @Test
+    @DisplayName("Un asiento manual sin otros asientos crea la fila del euro con una operación")
+    void aManualEntryAloneCreatesTheLedgerCurrencyRow() {
+        GeneralLedgerReport report = GeneralLedgerReport.of(List.of(cashDifference("10.00")));
+
+        assertThat(report.currencies()).singleElement().satisfies(row -> {
+            assertThat(row.currency().getCurrencyCode()).isEqualTo("EUR");
+            assertThat(row.operations()).isEqualTo(1);
+        });
+    }
+
+    @Test
+    @DisplayName("Una línea manual en la posición cuenta en la fila de su divisa: el debe entra, el haber sale, y se anula")
+    void aManualPositionLineCountsInItsCurrencyRow() {
+        JournalEntry adjustment = manual("Ajuste de la posición",
+                JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"),
+                        pounds("100.00")),
+                JournalLine.credit(LedgerAccount.BANK_EQUITY, MonetaryAmount.euros("117.00")));
+
+        GeneralLedgerReport once = GeneralLedgerReport.of(List.of(adjustment));
+        GeneralLedgerReport reversed = GeneralLedgerReport
+                .of(List.of(adjustment, adjustment.reverse("Error", "admin", NOW)));
+
+        assertThat(once.currencies()).hasSize(1);
+        GeneralLedgerReport.CurrencyTotals row = once.currencies().get(0);
+        assertThat(row.currency()).isEqualTo(POUND);
+        assertThat(row.amountIn()).isEqualTo(pounds("100.00"));
+        assertThat(row.amountOut()).isEqualTo(pounds("0.00"));
+        assertThat(row.ledgerValue()).isEqualTo(MonetaryAmount.euros("117.00"));
+        assertThat(row.marginEarned()).isEqualTo(MonetaryAmount.euros("0.00"));
+        assertThat(row.operations()).isEqualTo(1);
+        assertThat(once.balance(LedgerAccount.FOREIGN_CURRENCY_POSITION)).isEqualTo(MonetaryAmount.euros("117.00"));
+        GeneralLedgerReport.CurrencyTotals cancelled = reversed.currencies().get(0);
+        assertThat(cancelled.amountIn()).isEqualTo(pounds("100.00"));
+        assertThat(cancelled.amountOut()).isEqualTo(pounds("100.00"));
+        assertThat(cancelled.ledgerValue()).isEqualTo(MonetaryAmount.euros("0.00"));
+        assertThat(cancelled.operations()).isEqualTo(2);
+        assertThat(reversed.balance(LedgerAccount.FOREIGN_CURRENCY_POSITION)).isEqualTo(MonetaryAmount.euros("0.00"));
+    }
+
+    @Test
+    @DisplayName("Con posiciones en dos divisas, cada una mueve su fila y la operación cuenta en la de la primera línea")
+    void withPositionsInTwoCurrenciesTheOperationCountsInTheFirstOnes() {
+        JournalEntry transfer = manual("Traspaso entre divisas",
+                JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("86.00"),
+                        new MonetaryAmount(new BigDecimal("100.00"), DOLLAR)),
+                JournalLine.credit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("86.00"),
+                        pounds("73.50")));
+
+        GeneralLedgerReport report = GeneralLedgerReport.of(List.of(transfer));
+
+        assertThat(report.currencies()).extracting(row -> row.currency().getCurrencyCode())
+                .containsExactly("GBP", "USD");
+        GeneralLedgerReport.CurrencyTotals gbp = report.currencies().get(0);
+        GeneralLedgerReport.CurrencyTotals usd = report.currencies().get(1);
+        assertThat(gbp.amountOut()).isEqualTo(pounds("73.50"));
+        assertThat(gbp.ledgerValue()).isEqualTo(MonetaryAmount.euros("-86.00"));
+        assertThat(gbp.operations()).isZero();
+        assertThat(usd.amountIn()).isEqualTo(new MonetaryAmount(new BigDecimal("100.00"), DOLLAR));
+        assertThat(usd.ledgerValue()).isEqualTo(MonetaryAmount.euros("86.00"));
+        assertThat(usd.operations()).isEqualTo(1);
+        assertThat(report.entries()).isEqualTo(1);
+    }
+
+    private static List<JournalEntry> append(List<JournalEntry> entries, JournalEntry... more) {
+        List<JournalEntry> all = new ArrayList<>(entries);
+        all.addAll(List.of(more));
+        return all;
+    }
 }
