@@ -1,6 +1,7 @@
 package com.dawnrock.ddd.adapter.out.persistence;
 
 import java.util.Currency;
+import java.util.List;
 import java.util.Optional;
 
 import com.dawnrock.ddd.domain.model.EntrySide;
@@ -19,10 +20,21 @@ final class JournalEntryMapper {
     private JournalEntryMapper() {
     }
 
+    /**
+     * @throws IllegalStateException si lo guardado no es coherente: un tipo, una cuenta o un lado desconocidos, una línea
+     *                               inválida, o un asiento que no cumple R38 o la forma de su fuente
+     */
     static JournalEntry toDomain(JournalEntryEntity entity) {
-        return JournalEntry.reconstitute(entity.id,
-                new JournalSource(JournalSource.Kind.valueOf(entity.sourceKind), entity.sourceId), entity.accountId,
-                entity.bookedAt, entity.lines.stream().map(JournalEntryMapper::toLine).toList());
+        JournalSource source;
+        List<JournalLine> lines;
+        try {
+            source = new JournalSource(JournalSource.Kind.valueOf(entity.sourceKind), entity.sourceId);
+            lines = entity.lines.stream().map(JournalEntryMapper::toLine).toList();
+        } catch (IllegalArgumentException incoherent) {
+            throw new IllegalStateException("El asiento guardado %s no es coherente: %s"
+                    .formatted(entity.id, incoherent.getMessage()), incoherent);
+        }
+        return JournalEntry.reconstitute(entity.id, source, entity.accountId, entity.bookedAt, lines);
     }
 
     /** Copia el asiento en su fila, con sus líneas en orden. */

@@ -6,7 +6,7 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-06
 - **Status:** in progress
-- **Total estimate:** ~165 min (18 tasks: T0 + 12 back + 3 web + 2 both)
+- **Total estimate:** ~175 min (19 tasks: T0 + 12 back + 3 web + 3 both)
 
 ## Goal
 
@@ -313,6 +313,19 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   3. Project status, `decisiones.md`, `pendientes.md` (SQL aggregate, the follow-up issues), `historial.md`.
 - **Acceptance criteria:**
   - [x] Every rule in the glossary names a test that exists.
+
+### [x] T18 — Review fixes (~10 min)
+
+- **Side:** both
+- **Layer:** domain · application · adapter.out · tests · docs
+- **Files:** `JournalEntry.java`, `JournalEntryTests.java`, `JournalEntryMapper.java`, `JpaJournalEntryRepositoryTests.java`, `GeneralLedgerListenerTests.java`, `LedgerTotalsTests.java`, `docs/ia/pendientes.md`
+- **Depends on:** T17
+- **What to do:**
+  1. `JournalEntry` checks that its lines have the shape of its source (deposit, withdrawal, exchange; the foreign amount only on the position line), on creation and on reconstitution, so a malformed stored entry cannot break the report.
+  2. The persistence mapper turns an incoherent stored row (unknown kind, account or side, invalid line) into `IllegalStateException`, like `reconstitute`.
+  3. Tests of the listener and of `LedgerTotals.reconciled()`; the minor leftovers in `pendientes.md`.
+- **Acceptance criteria:**
+  - [x] New tests green and red when the shape check or the mapper's wrapping is removed.
 
 ## Global acceptance criteria
 

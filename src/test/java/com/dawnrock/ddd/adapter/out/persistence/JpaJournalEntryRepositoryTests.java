@@ -2,6 +2,7 @@ package com.dawnrock.ddd.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import java.util.List;
 import java.util.UUID;
@@ -63,5 +64,15 @@ class JpaJournalEntryRepositoryTests extends JournalEntryRepositoryContract {
 
         assertThatExceptionOfType(DataIntegrityViolationException.class).isThrownBy(
                 () -> jdbc.update("update journal_line set foreign_amount = 1.0000"));
+    }
+
+    @Test
+    @DisplayName("Un asiento guardado con una cuenta contable desconocida no se carga: lo guardado no es coherente")
+    void aStoredEntryWithAnUnknownLedgerAccountIsNotLoaded() {
+        repository.save(aDeposit("10.00", NOW));
+        JpaTestDatabase.bean(JdbcTemplate.class)
+                .update("update journal_line set ledger_account = 'PETTY_CASH' where ledger_account = 'CASH'");
+
+        assertThatIllegalStateException().isThrownBy(() -> repository.findAll());
     }
 }

@@ -24,6 +24,9 @@ class JournalEntryTests {
     private static final UUID ACCOUNT = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2026-12-06T10:00:00Z");
     private static final JournalSource SOURCE = new JournalSource(Kind.DEPOSIT, UUID.randomUUID());
+    private static final JournalSource EXCHANGE = new JournalSource(Kind.CURRENCY_EXCHANGE, UUID.randomUUID());
+    private static final MonetaryAmount POUNDS = new MonetaryAmount(new BigDecimal("100.00"),
+            Currency.getInstance("GBP"));
 
     private static JournalEntry balanced() {
         return JournalEntry.post(SOURCE, ACCOUNT, NOW, List.of(
@@ -51,8 +54,8 @@ class JournalEntryTests {
         @Test
         @DisplayName("Un asiento con varias líneas en un lado cuadra si las sumas son iguales")
         void anEntryWithSeveralLinesOnOneSideBalancesWhenTheSumsAreEqual() {
-            JournalEntry entry = JournalEntry.post(SOURCE, ACCOUNT, NOW, List.of(
-                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00")),
+            JournalEntry entry = JournalEntry.post(EXCHANGE, ACCOUNT, NOW, List.of(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00"), POUNDS),
                     JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("116.42")),
                     JournalLine.credit(LedgerAccount.FX_INCOME, MonetaryAmount.euros("0.58"))));
 
@@ -264,6 +267,35 @@ class JournalEntryTests {
         void theSourceRequiresTheKindAndTheId() {
             assertThatNullPointerException().isThrownBy(() -> new JournalSource(null, UUID.randomUUID()));
             assertThatNullPointerException().isThrownBy(() -> new JournalSource(Kind.DEPOSIT, null));
+        }
+    }
+
+    @Nested
+    @DisplayName("La forma del asiento sigue a su fuente")
+    class Shape {
+
+        @Test
+        @DisplayName("Un ingreso con las cuentas cambiadas de lado se rechaza")
+        void aDepositWithTheAccountsOnTheWrongSidesIsRejected() {
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalEntry.post(SOURCE, ACCOUNT, NOW, List.of(
+                    JournalLine.debit(LedgerAccount.CUSTOMER_DEPOSITS, MonetaryAmount.euros("50.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("50.00")))));
+        }
+
+        @Test
+        @DisplayName("Un cambio de divisa sin importe en divisa en la posición se rechaza")
+        void anExchangeWithoutTheForeignAmountOnThePositionIsRejected() {
+            assertThatIllegalArgumentException().isThrownBy(() -> JournalEntry.post(EXCHANGE, ACCOUNT, NOW, List.of(
+                    JournalLine.debit(LedgerAccount.FOREIGN_CURRENCY_POSITION, MonetaryAmount.euros("117.00")),
+                    JournalLine.credit(LedgerAccount.CASH, MonetaryAmount.euros("117.00")))));
+        }
+
+        @Test
+        @DisplayName("Un asiento guardado con la forma de otra fuente no se reconstituye")
+        void aStoredEntryWithTheShapeOfAnotherSourceIsNotReconstituted() {
+            JournalSource withdrawal = new JournalSource(Kind.WITHDRAWAL, UUID.randomUUID());
+            assertThatIllegalStateException().isThrownBy(() -> JournalEntry.reconstitute(UUID.randomUUID(),
+                    withdrawal, ACCOUNT, NOW, balanced().lines()));
         }
     }
 }

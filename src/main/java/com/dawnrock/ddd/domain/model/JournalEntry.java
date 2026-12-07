@@ -9,8 +9,10 @@ import java.util.UUID;
 /**
  * Un asiento del libro mayor (#259): el registro contable de un suceso, con sus líneas al debe y al haber. Es un
  * agregado, con la identidad de su id y una fuente única ({@link JournalSource}). R38: tiene al menos dos líneas, cada
- * una con un importe positivo en la divisa del libro (el euro), y su debe es igual a su haber; se comprueba al crearlo
- * y al reconstituirlo. La igualdad es por id.
+ * una con un importe positivo en la divisa del libro (el euro), y su debe es igual a su haber. Además, sus líneas tienen la
+ * forma de su fuente: un ingreso es debe en caja y haber en depósitos de clientes, una retirada lo inverso, y un cambio
+ * de divisa es debe en la posición en divisa (la única línea con importe en divisa), haber en caja y, si hay margen,
+ * haber en ingresos por cambio (R39, R42). Todo se comprueba al crearlo y al reconstituirlo. La igualdad es por id.
  */
 public final class JournalEntry {
 
@@ -32,6 +34,29 @@ public final class JournalEntry {
         if (!total(EntrySide.DEBIT).equals(total(EntrySide.CREDIT))) {
             throw new IllegalArgumentException("El debe %s y el haber %s del asiento deben ser iguales"
                     .formatted(total(EntrySide.DEBIT), total(EntrySide.CREDIT)));
+        }
+        requireTheShapeOfItsSource();
+    }
+
+    /** Las líneas que corresponden a la fuente: las cuentas, sus lados y dónde va el importe en divisa. */
+    private void requireTheShapeOfItsSource() {
+        List<String> shape = lines.stream().map(line -> line.side() + " " + line.account()).sorted().toList();
+        List<String> expected = switch (source.kind()) {
+            case DEPOSIT -> List.of("CREDIT CUSTOMER_DEPOSITS", "DEBIT CASH");
+            case WITHDRAWAL -> List.of("CREDIT CASH", "DEBIT CUSTOMER_DEPOSITS");
+            case CURRENCY_EXCHANGE -> lines.size() == 2
+                    ? List.of("CREDIT CASH", "DEBIT FOREIGN_CURRENCY_POSITION")
+                    : List.of("CREDIT CASH", "CREDIT FX_INCOME", "DEBIT FOREIGN_CURRENCY_POSITION");
+        };
+        if (!shape.equals(expected)) {
+            throw new IllegalArgumentException("Las líneas %s no son las de un asiento de %s"
+                    .formatted(shape, source.kind()));
+        }
+        boolean foreignWhereItBelongs = lines.stream().allMatch(line -> line.foreignAmount().isPresent()
+                == (line.account() == LedgerAccount.FOREIGN_CURRENCY_POSITION));
+        if (!foreignWhereItBelongs) {
+            throw new IllegalArgumentException(
+                    "Solo la línea de la posición en divisa lleva el importe en divisa, y siempre lo lleva");
         }
     }
 
@@ -81,7 +106,7 @@ public final class JournalEntry {
 
     /**
      * Reconstruye un asiento ya guardado. Solo la usan los adaptadores de persistencia: comprueba que lo guardado cumple
-     * R38.
+     * R38 y tiene la forma de su fuente.
      *
      * @throws IllegalStateException si lo guardado no cumple R38
      */
