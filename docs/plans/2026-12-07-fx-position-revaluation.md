@@ -181,7 +181,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Tests: 200 with the statuses; 503 when the provider is down; 403 for a customer; 401 without credentials.
 
-### [ ] T8 — OpenAPI, changelog and contract tests (~5 min)
+### [x] T8 — OpenAPI, changelog and contract tests (~5 min)
 
 - **Side:** back
 - **Layer:** docs
@@ -193,7 +193,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
   3. `info.version` 2.8.0 → **2.9.0** (only additions, ADR 0014) and the changelog entry.
   4. 503 declared for the new operation in `schemathesis.toml`.
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `node scripts/contract-test.mjs` passes.
+  - [x] `npx @redocly/cli lint docs/api/openapi.yaml` without errors; `node scripts/contract-test.mjs` passes.
 
 ### [ ] T9 — Web: «Revalorizar ahora» (~10 min)
 

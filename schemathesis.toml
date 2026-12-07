@@ -79,3 +79,11 @@ expected-statuses = ["2xx", "3xx", 400, 401, 403, 404, 409, 422, 429, "5xx"]
 include-operation-id = "reverseManualJournalEntry"
 [operations.checks.positive_data_acceptance]
 expected-statuses = ["2xx", "3xx", 401, 403, 404, 409, 422, 429, "5xx"]
+
+# Revalorización de la posición en divisa (#261). Sin cuerpo ni parámetros que probar: con el proveedor de tipos caído
+# responde 503 (R46: no se asienta nada), que el contrato documenta y la generación determinista no provoca (el perfil
+# demo usa la tabla fija); el rechazo de un cliente es un 403.
+[[operations]]
+include-operation-id = "revalueForeignCurrencyPosition"
+[operations.checks.positive_data_acceptance]
+expected-statuses = ["2xx", "3xx", 401, 403, 404, 409, 429, 503, "5xx"]
