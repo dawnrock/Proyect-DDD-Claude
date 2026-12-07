@@ -183,7 +183,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
 - **Acceptance criteria:**
   - [x] Tests: deposits, a withdrawal, two GBP and one USD exchange give three rows, debits = credits, cash and customer deposits with the right balances; no entries give an empty report with zero totals.
 
-### [ ] T7 — Persistence of journal entries (~10 min)
+### [x] T7 — Persistence of journal entries (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out (persistence)
@@ -193,7 +193,7 @@ New terms: *general ledger*, *journal entry*, *journal line*, *ledger account* (
   1. Port: `save`, `existsFor(JournalSource)`, `findAll()`.
   2. `journal_entry(id uuid pk, source_kind varchar, source_id uuid, account_id uuid, booked_at timestamptz, unique (source_kind, source_id))`; `journal_line(entry_id fk, line_no, ledger_account, side, amount numeric(19,2), currency, foreign_amount numeric(19,4) null, foreign_currency null)`, the foreign pair both or neither (check).
 - **Acceptance criteria:**
-  - [ ] Tests: save and reload an entry with its lines; `existsFor`; a second entry with the same source is rejected by the unique index.
+  - [x] Tests: save and reload an entry with its lines; `existsFor`; a second entry with the same source is rejected by the unique index.
 
 ### [ ] T8 — Backfill of earlier movements and exchanges in V5 (~10 min)
 
