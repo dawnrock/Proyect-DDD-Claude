@@ -219,7 +219,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
 - **Acceptance criteria:**
   - [x] Tests: the page shows the columns, the button and the totals; `TemplatesTextTests` and `TemplatesCspTests` green.
 
-### [ ] T11 — Integration of both sides (~10 min)
+### [x] T11 — Integration of both sides (~10 min)
 
 - **Side:** both
 - **Layer:** tests
@@ -234,7 +234,7 @@ Since #259 the general ledger keeps the bank's **position in each foreign curren
      - the ledger stays balanced and reconciled;
      - a customer gets 403 on both sides.
 - **Acceptance criteria:**
-  - [ ] Test green; `./mvnw verify` green.
+  - [x] Test green; `./mvnw verify` green.
 
 ### [ ] T12 — Documentation (~10 min)
 
