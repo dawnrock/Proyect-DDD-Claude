@@ -23,7 +23,8 @@ Since #259 the general ledger keeps the bank's position in each foreign currency
 ## Consequences
 
 - The ledger shows what the position is worth at the last published rate, and its income and expenses show the unrealized result.
-- The value can be at most one business day old; within the day it does not follow the market. Pounds that come in after the day's revaluation are not revalued again until the next rate date, which loses nothing: an exchange is booked at that same day's market rate.
+- The value can be at most one business day old while the service runs at 17:00; within the day it does not follow the market. Pounds that come in after the day's revaluation are not revalued again until the next rate date, which loses nothing: an exchange is booked at that same day's market rate.
+- **On Render's free plan the daily pass may not run.** The service sleeps when idle, and `@Scheduled` neither runs while it sleeps nor catches up when it wakes. The user decided (2026-12-08, #267 closed as not planned) not to catch up on startup nor wake the service from outside: on Render the administrator revalues with «Revalorizar ahora» when they sign in. The daily pass still runs whenever the service is awake at 17:00.
 - A rate with a date earlier than the last revaluation would be booked as a revaluation back to that rate. The provider gives the latest rate, so it does not happen today; a guard is left in `pendientes.md`.
 - The REST contract grows to 2.9.0 (one operation and new fields, only additions).
 - A wrong rate from the provider is booked; the next revaluation corrects it, because each one brings the booked value to the day's rate whatever happened before.
