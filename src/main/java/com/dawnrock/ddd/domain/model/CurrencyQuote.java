@@ -232,7 +232,8 @@ public final class CurrencyQuote {
     }
 
     /**
-     * Lo que vale el importe original al tipo de mercado, redondeado a la divisa de la cuenta (R12).
+     * Lo que vale el importe original al tipo de mercado, redondeado a la divisa de la cuenta (R12);
+     * de él sale el margen ganado (R40).
      *
      * @return el valor de mercado, en la divisa de la cuenta
      */
