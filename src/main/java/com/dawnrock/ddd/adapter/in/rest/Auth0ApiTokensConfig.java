@@ -27,6 +27,13 @@ public class Auth0ApiTokensConfig {
     /** Nombre del bean del decodificador de Auth0; lo busca {@link ApiSecurityConfig} y lo sustituyen los tests. */
     public static final String DECODER = "auth0JwtDecoder";
 
+    /**
+     * Decodificador de los tokens de Auth0 para la API: valida la firma RS256 con las claves públicas del tenant, y el
+     * emisor y la audiencia del token.
+     *
+     * @param properties dominio y audiencia de Auth0
+     * @return el decodificador de los tokens de Auth0
+     */
     @Bean(DECODER)
     public JwtDecoder auth0JwtDecoder(Auth0Properties properties) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(properties.baseUrl() + "/.well-known/jwks.json")
@@ -36,6 +43,13 @@ public class Auth0ApiTokensConfig {
         return decoder;
     }
 
+    /**
+     * Convierte el {@code sub} de los tokens de Auth0 en el usuario local vinculado a esa identidad.
+     *
+     * @param identities vinculación de identidades externas con los usuarios locales
+     * @param users      servicio que carga el usuario local por su nombre
+     * @return el convertidor de los tokens de Auth0
+     */
     @Bean
     public Auth0AccessTokens auth0AccessTokens(ExternalIdentities identities, UserDetailsService users) {
         return new Auth0AccessTokens(identities, users);

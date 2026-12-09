@@ -10,6 +10,8 @@ import com.dawnrock.ddd.application.PostManualEntryCommand;
 /**
  * Cuerpo de {@code POST /api/bank/general-ledger/entries/{entryId}/reversal} (esquema {@code ReversalRequest} del
  * OpenAPI, #260): por qué se anula. El asiento lo da la ruta.
+ *
+ * @param reason por qué se anula el asiento; obligatorio y con longitud máxima
  */
 public record ReversalRequest(
         @NotBlank(message = "{validation.journal-entry.reason}")

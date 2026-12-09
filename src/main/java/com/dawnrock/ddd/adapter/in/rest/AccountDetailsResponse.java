@@ -12,8 +12,15 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
  * campos van en orden alfabético, como los escribía Immutables (#219): en un record mandaría el orden de sus
  * componentes.
  *
- * @param holderTaxId documento (DNI o NIE) normalizado del titular
- * @param holderEmail correo del cliente titular; vacío si la cuenta no es de un cliente registrado
+ * @param id            identificador de la cuenta
+ * @param accountNumber IBAN de la cuenta
+ * @param holderName    nombre completo del titular
+ * @param holderTaxId   documento (DNI o NIE) normalizado del titular
+ * @param holderEmail   correo del cliente titular; vacío si la cuenta no es de un cliente registrado
+ * @param segment       segmento de cliente, {@code RETAIL} o {@code HIGH_NET_WORTH}
+ * @param balance       saldo disponible de la cuenta, en su divisa
+ * @param currency      divisa de la cuenta
+ * @param transactions  movimientos de la cuenta, en el orden en que se registraron
  */
 @JsonPropertyOrder({"accountNumber", "balance", "currency", "holderEmail", "holderName", "holderTaxId", "id", "segment",
         "transactions"})
@@ -21,6 +28,19 @@ public record AccountDetailsResponse(UUID id, String accountNumber, String holde
                                      String holderEmail, String segment, BigDecimal balance, String currency,
                                      List<TransactionResponse> transactions) {
 
+    /**
+     * Valida que ningún componente sea nulo y copia la lista de movimientos.
+     *
+     * @param id            identificador de la cuenta
+     * @param accountNumber IBAN de la cuenta
+     * @param holderName    nombre completo del titular
+     * @param holderTaxId   documento (DNI o NIE) normalizado del titular
+     * @param holderEmail   correo del cliente titular
+     * @param segment       segmento de cliente, {@code RETAIL} o {@code HIGH_NET_WORTH}
+     * @param balance       saldo disponible de la cuenta, en su divisa
+     * @param currency      divisa de la cuenta
+     * @param transactions  movimientos de la cuenta
+     */
     public AccountDetailsResponse {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(accountNumber, "accountNumber");

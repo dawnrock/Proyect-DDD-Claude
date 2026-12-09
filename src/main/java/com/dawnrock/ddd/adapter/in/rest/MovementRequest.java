@@ -12,6 +12,9 @@ import jakarta.validation.constraints.Pattern;
  * misma razón que {@link OpenAccountRequest}. Un importe no positivo es un error de validación (400), no
  * una regla de dominio. Admite de 0,005 (que se redondea a 0,01) a 999.999.999,99 (#108). {@code currency} es opcional
  * ({@code EUR} por defecto).
+ *
+ * @param amount   importe a ingresar o retirar, en la divisa indicada; de 0,005 a 999.999.999,99
+ * @param currency divisa del importe; {@code EUR} si se omite
  */
 public record MovementRequest(
         @NotNull(message = "{validation.amount.required}")

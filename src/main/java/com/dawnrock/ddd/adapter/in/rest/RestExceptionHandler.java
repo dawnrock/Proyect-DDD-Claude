@@ -55,6 +55,12 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     private final ApiProblems problems;
     private final ForbiddenOperationEvents forbiddenEvents;
 
+    /**
+     * Recibe los mensajes de error y el registro de operaciones prohibidas.
+     *
+     * @param messages        mensajes de error en el idioma de la petición
+     * @param forbiddenEvents registro de los eventos de operaciones prohibidas
+     */
     public RestExceptionHandler(ErrorMessages messages, ForbiddenOperationEvents forbiddenEvents) {
         this.problems = new ApiProblems(messages);
         this.forbiddenEvents = forbiddenEvents;

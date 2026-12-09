@@ -57,6 +57,21 @@ import com.nimbusds.jose.RemoteKeySourceException;
 @Configuration
 public class ApiSecurityConfig {
 
+    /**
+     * Cadena de filtros de la API ({@code /api/**}): tokens JWT sin sesión y sin CSRF, con un gestor de autenticación
+     * por cada emisor de confianza y las reglas de acceso de cada ruta.
+     *
+     * @param http            constructor de la seguridad HTTP de Spring
+     * @param ownDecoder      decodificador de los tokens propios (emisor local)
+     * @param jwtProperties   emisor y duración de los tokens propios
+     * @param authProperties  ajustes de autenticación; con la local activa se confía en los tokens propios
+     * @param auth0Properties dominio y audiencia de Auth0
+     * @param auth0Decoder    decodificador de los tokens de Auth0, si está configurado
+     * @param auth0Tokens     convierte los tokens de Auth0 en usuario local, si está configurado
+     * @param errors          escribe las respuestas de error 401, 403 y 503 de la API
+     * @return la cadena de filtros de la API, que se aplica antes que la de la web
+     * @throws Exception si no se puede construir la cadena de seguridad
+     */
     @Bean
     @Order(1)
     public SecurityFilterChain apiSecurity(HttpSecurity http, @Qualifier("jwtDecoder") JwtDecoder ownDecoder,

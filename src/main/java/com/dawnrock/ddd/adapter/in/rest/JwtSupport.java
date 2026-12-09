@@ -36,11 +36,23 @@ public class JwtSupport {
     /** Generador de la clave aleatoria de respaldo: uno para toda la clase, como recomienda su documentación. */
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /**
+     * Clave HS256 de los tokens, derivada de la configuración {@code app.jwt.secret}.
+     *
+     * @param properties configuración de los tokens
+     * @return la clave con la que se firman y se validan los tokens
+     */
     @Bean
     public SecretKey jwtSigningKey(JwtProperties properties) {
         return signingKey(properties.secret());
     }
 
+    /**
+     * Codificador que firma los tokens con la clave HS256.
+     *
+     * @param jwtSigningKey clave con la que se firman los tokens
+     * @return el codificador de los tokens
+     */
     @Bean
     public JwtEncoder jwtEncoder(SecretKey jwtSigningKey) {
         return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSigningKey));
@@ -49,6 +61,10 @@ public class JwtSupport {
     /**
      * El decodificador de los tokens propios. Es el principal: desde #197 también hay uno de Auth0
      * ({@code auth0JwtDecoder}), que solo se inyecta por su nombre.
+     *
+     * @param jwtSigningKey clave con la que se validan los tokens
+     * @param properties    configuración de los tokens; exige el emisor configurado
+     * @return el decodificador de los tokens propios
      */
     @Bean
     @Primary

@@ -13,6 +13,11 @@ import jakarta.validation.constraints.Pattern;
  * Cuerpo de {@code POST /api/transfers} (esquema {@code TransferRequest} del OpenAPI). Es un {@code record} por la
  * misma razón que {@link MovementRequest}. El destino se indica por su número de cuenta (IBAN), no por su id (#50). Que origen y destino coincidan no se valida aquí: es una regla de dominio
  * (422). {@code currency} es opcional ({@code EUR} por defecto).
+ *
+ * @param sourceAccountId     identificador de la cuenta de origen
+ * @param targetAccountNumber IBAN de la cuenta de destino, con o sin espacios
+ * @param amount              importe a transferir
+ * @param currency            divisa del importe
  */
 public record TransferRequest(
         @NotNull(message = "{validation.source-account.required}")

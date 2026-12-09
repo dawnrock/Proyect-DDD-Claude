@@ -18,6 +18,14 @@ import com.dawnrock.ddd.adapter.in.CustomerRegistration;
  * validación compartida con el formulario web del alta
  * ("Shared input-adapter validation" del contrato). La letra de control del documento no se comprueba aquí: la comprueba
  * el dominio y responde 400. {@code currency} es opcional ({@code EUR}).
+ *
+ * @param fullName       nombre completo del cliente
+ * @param taxId          documento (NIF: DNI o NIE) del cliente
+ * @param email          correo electrónico del cliente
+ * @param username       usuario con el que entra a la aplicación
+ * @param password       contraseña del usuario
+ * @param initialDeposit ingreso inicial con el que se abre la cuenta
+ * @param currency       divisa de la cuenta; {@code EUR} si no se indica
  */
 public record SignUpRequest(
         @NotBlank(message = "{validation.full-name.required}")

@@ -30,6 +30,14 @@ public class TokenController {
     /** La IP del cliente detrás de Render y Cloudflare, para el límite de intentos (#133). */
     private final ClientIpAuthenticationDetailsSource details;
 
+    /**
+     * Emite un token de acceso para las credenciales de la petición. La IP del cliente se pasa al emisor para contar
+     * los intentos fallidos.
+     *
+     * @param request credenciales del usuario
+     * @param http    petición HTTP, de la que se toma la IP del cliente
+     * @return token de acceso, con su tipo y su caducidad
+     */
     @PostMapping("/token")
     public TokenResponse issueToken(@Valid @RequestBody TokenRequest request, HttpServletRequest http) {
         // La IP de la petición cuenta para el límite de intentos fallidos (#130, ADR 0017)

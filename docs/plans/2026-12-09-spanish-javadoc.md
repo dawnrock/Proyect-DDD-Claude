@@ -130,7 +130,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **What to do:** as T6, review by sample.
 - **Acceptance criteria:** as T6, for these files.
 
-### [ ] T10 — Comments: `adapter.in.rest` (~10 min, Haiku sub-agents)
+### [x] T10 — Comments: `adapter.in.rest` (~10 min, Haiku sub-agents)
 
 - **Layer:** adapter.in
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/rest/**`

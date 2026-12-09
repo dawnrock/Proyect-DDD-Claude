@@ -42,22 +42,47 @@ public class GeneralLedgerController {
     private final GeneralLedgerCommands entries;
     private final RevaluationCommands revaluations;
 
+    /**
+     * Devuelve el libro mayor: el saldo de cada cuenta contable, los totales por divisa y el total del libro. Solo lo ve
+     * el administrador (R41).
+     *
+     * @param authentication usuario que pide el libro mayor
+     * @return el libro mayor con sus saldos y totales
+     */
     @GetMapping("/general-ledger")
     public GeneralLedgerResponse generalLedger(Authentication authentication) {
         return GeneralLedgerResponse.from(ledger.summary(CurrentCaller.from(authentication)));
     }
 
+    /**
+     * Lista los asientos manuales del libro mayor.
+     *
+     * @param authentication usuario que pide la lista
+     * @return los asientos manuales
+     */
     @GetMapping("/general-ledger/entries")
     public List<ManualEntryResponse> manualEntries(Authentication authentication) {
         return ledger.manualEntries(CurrentCaller.from(authentication)).stream().map(ManualEntryResponse::from).toList();
     }
 
-    /** Revaloriza la posición en divisa al tipo del día (#261). 200 y no 201: una pasada puede no asentar nada. */
+    /**
+     * Revaloriza la posición en divisa al tipo del día (#261). 200 y no 201: una pasada puede no asentar nada.
+     *
+     * @param authentication usuario que pide la revalorización
+     * @return el resultado de la revalorización
+     */
     @PostMapping("/general-ledger/revaluations")
     public RevaluationResponse revalue(Authentication authentication) {
         return RevaluationResponse.from(revaluations.revalue(CurrentCaller.from(authentication)));
     }
 
+    /**
+     * Registra un asiento manual con su motivo. Responde 201 con el asiento creado.
+     *
+     * @param authentication usuario que registra el asiento
+     * @param request        líneas y motivo del asiento
+     * @return el asiento registrado
+     */
     @PostMapping("/general-ledger/entries")
     public ResponseEntity<ManualEntryResponse> post(Authentication authentication,
                                                     @Valid @RequestBody ManualEntryRequest request) {
@@ -66,6 +91,15 @@ public class GeneralLedgerController {
                 entries.post(CurrentCaller.from(authentication), request.toCommand())));
     }
 
+    /**
+     * Anula un asiento manual con un asiento nuevo de lados contrarios y su propio motivo. Responde 201 con el asiento
+     * de anulación.
+     *
+     * @param authentication usuario que anula el asiento
+     * @param entryId        asiento manual que se anula
+     * @param request        motivo de la anulación
+     * @return el asiento de anulación
+     */
     @PostMapping("/general-ledger/entries/{entryId}/reversal")
     public ResponseEntity<ManualEntryResponse> reverse(Authentication authentication, @PathVariable UUID entryId,
                                                        @Valid @RequestBody ReversalRequest request) {

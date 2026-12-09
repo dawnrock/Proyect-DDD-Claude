@@ -26,6 +26,11 @@ public class ExchangeRateRestExceptionHandler {
 
     private final ApiProblems problems;
 
+    /**
+     * Crea el manejador con los mensajes de error que usa para construir la respuesta.
+     *
+     * @param messages mensajes de error de la aplicación
+     */
     public ExchangeRateRestExceptionHandler(ErrorMessages messages) {
         this.problems = new ApiProblems(messages);
     }

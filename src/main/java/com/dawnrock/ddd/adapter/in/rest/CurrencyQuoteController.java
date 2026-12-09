@@ -33,6 +33,15 @@ public class CurrencyQuoteController {
 
     private final ForeignCurrencyDepositCommands foreignDeposits;
 
+    /**
+     * Cotiza un importe en otra divisa para la cuenta, con el tipo de mercado y el margen del banco. La cotización caduca
+     * y solo se puede canjear una vez.
+     *
+     * @param authentication usuario que pide la cotización
+     * @param id             cuenta para la que se cotiza
+     * @param request        importe y divisa que entrega el cliente
+     * @return la cotización emitida
+     */
     @PostMapping("/currency-quotes")
     public ResponseEntity<CurrencyQuoteResponse> quote(
             Authentication authentication, @PathVariable UUID id, @Valid @RequestBody QuoteRequest request) {
@@ -42,6 +51,15 @@ public class CurrencyQuoteController {
                 .body(toResponse(foreignDeposits.quote(CurrentCaller.from(authentication), command)));
     }
 
+    /**
+     * Ingresa en la cuenta el importe de una cotización canjeada, en la divisa de la cuenta. Responde 201 con el
+     * movimiento creado.
+     *
+     * @param authentication usuario que hace el ingreso
+     * @param id             cuenta a la que se ingresa
+     * @param request        cotización que se acepta
+     * @return el movimiento de ingreso creado
+     */
     @PostMapping("/converted-deposits")
     public ResponseEntity<TransactionResponse> deposit(
             Authentication authentication, @PathVariable UUID id, @Valid @RequestBody ConvertedDepositRequest request) {

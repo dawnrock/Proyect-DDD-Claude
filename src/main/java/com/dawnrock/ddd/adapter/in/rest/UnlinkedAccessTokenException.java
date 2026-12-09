@@ -11,6 +11,9 @@ import org.springframework.security.oauth2.server.resource.BearerTokenErrors;
  */
 public class UnlinkedAccessTokenException extends OAuth2AuthenticationException {
 
+    /**
+     * Crea la excepción con el error {@code invalid_token} de RFC 6750, que responde 401.
+     */
     public UnlinkedAccessTokenException() {
         super(BearerTokenErrors.invalidToken("The Auth0 identity is not linked to any user"));
     }

@@ -11,6 +11,11 @@ import org.springframework.security.oauth2.core.OAuth2Error;
  */
 public class Auth0UnavailableException extends OAuth2AuthenticationException {
 
+    /**
+     * Crea la excepción con la causa del fallo al descargar las claves de Auth0.
+     *
+     * @param cause error que impidió leer las claves
+     */
     public Auth0UnavailableException(Throwable cause) {
         super(new OAuth2Error("temporarily_unavailable"), "No se pueden leer las claves de Auth0", cause);
     }
