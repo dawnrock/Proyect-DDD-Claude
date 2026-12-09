@@ -184,24 +184,24 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 
 **Specific:**
 
-- [ ] `./mvnw javadoc:javadoc` builds the site with no warnings, and its fixed texts are in Spanish.
-- [ ] Every public and protected element of `src/main/java` has a Spanish Javadoc comment with its tags (Checkstyle guard green).
-- [ ] The comments-only check passed for every changed `.java` file: the PR changes no code.
-- [ ] The CI runs the javadoc build.
+- [x] `./mvnw javadoc:javadoc` builds the site with no warnings, and its fixed texts are in Spanish.
+- [x] Every public and protected element of `src/main/java` has a Spanish Javadoc comment with its tags (Checkstyle guard green).
+- [x] The comments-only check passed for every changed `.java` file: the PR changes no code.
+- [ ] The CI runs the javadoc build (checked on the PR).
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` — n/a (no new tests; the guard is Checkstyle).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR): `maven-javadoc-plugin`, justified in ADR 0036.
-- [ ] If the API changes — n/a (no API change).
-- [ ] Any new business term is in `docs/dominio/glosario.md`.
-- [ ] Documentation written or changed by this plan is in English (the Javadoc comments are code comments, in Spanish by ADR 0036).
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [ ] All tasks and their criteria are checked (T5 on the PR's CI).
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` — n/a (no new tests; the guard is Checkstyle).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR): `maven-javadoc-plugin`, justified in ADR 0036.
+- [x] If the API changes — n/a (no API change).
+- [x] Any new business term is in `docs/dominio/glosario.md`.
+- [x] Documentation written or changed by this plan is in English (the Javadoc comments are code comments, in Spanish by ADR 0036).
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
