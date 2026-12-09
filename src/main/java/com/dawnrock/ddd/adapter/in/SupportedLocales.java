@@ -18,12 +18,21 @@ public final class SupportedLocales {
     private SupportedLocales() {
     }
 
-    /** Los idiomas soportados, con el idioma por defecto primero. */
+    /**
+     * Los idiomas soportados, con el idioma por defecto primero.
+     *
+     * @return la lista inmutable de idiomas soportados
+     */
     public static List<Locale> all() {
         return ALL;
     }
 
-    /** Si el idioma de {@code locale} es uno de los soportados, sin mirar el país. */
+    /**
+     * Si el idioma de {@code locale} es uno de los soportados, sin mirar el país.
+     *
+     * @param locale el idioma que se comprueba; puede ser {@code null}
+     * @return {@code true} si el idioma es soportado; {@code false} si es {@code null}
+     */
     public static boolean isSupported(Locale locale) {
         return locale != null && ALL.stream().anyMatch(supported -> supported.getLanguage().equals(locale.getLanguage()));
     }
@@ -32,6 +41,9 @@ public final class SupportedLocales {
      * El idioma soportado que mejor encaja con una cabecera {@code Accept-Language}, por orden de preferencia, o el
      * idioma por defecto si no trae ninguno soportado. Una cabecera mal formada no es un error: también da el idioma
      * por defecto.
+     *
+     * @param acceptLanguage valor de la cabecera {@code Accept-Language}; puede ser {@code null}
+     * @return el idioma soportado que mejor encaja, o el idioma por defecto
      */
     public static Locale bestMatch(String acceptLanguage) {
         if (acceptLanguage == null || acceptLanguage.isBlank()) {

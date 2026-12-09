@@ -28,6 +28,15 @@ public final class DemoPasswordCheck {
     /** La contraseña de demostración del README, la de los hashes de {@code application-demo.properties}. */
     static final String DEMO_PASSWORD = "demo";
 
+    /**
+     * Comprueba que ningún usuario configurado, ni el administrador, tiene la contraseña de demostración.
+     *
+     * @param properties    usuarios configurados en {@code app.security.users}, con sus hashes
+     * @param encoder       codificador con el que se comprueba cada hash
+     * @param adminUsername nombre del administrador ({@code APP_ADMIN_USERNAME}), vacío si no se ha definido
+     * @param adminPassword contraseña del administrador ({@code APP_ADMIN_PASSWORD}), en claro
+     * @throws IllegalStateException si alguno de ellos puede entrar con la contraseña de demostración
+     */
     public DemoPasswordCheck(SecurityUsersProperties properties, PasswordEncoder encoder,
                              @Value("${APP_ADMIN_USERNAME:}") String adminUsername,
                              @Value("${APP_ADMIN_PASSWORD:}") String adminPassword) {

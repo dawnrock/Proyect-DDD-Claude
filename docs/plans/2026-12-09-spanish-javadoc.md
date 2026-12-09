@@ -122,7 +122,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **What to do:** as T6, with review by sample (input ports `*Commands`/`*Queries` and services read fully).
 - **Acceptance criteria:** as T6, for these files.
 
-### [ ] T9 — Comments: `adapter.in` (root), `adapter.in.cli`, `adapter.in.scheduler` (~10 min, Haiku sub-agents)
+### [x] T9 — Comments: `adapter.in` (root), `adapter.in.cli`, `adapter.in.scheduler` (~10 min, Haiku sub-agents)
 
 - **Layer:** adapter.in
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/*.java`, `adapter/in/cli/**`, `adapter/in/scheduler/**`

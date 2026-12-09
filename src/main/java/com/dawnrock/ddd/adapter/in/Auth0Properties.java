@@ -26,6 +26,11 @@ public record Auth0Properties(String domain, String clientId, String clientSecre
     /** Cuántos valores hacen falta para el inicio de sesión web: dominio, identificador y secreto. */
     private static final int WEB_VALUES = 3;
 
+    /**
+     * Quita los espacios de los valores (los vacíos o {@code null} pasan a ser cadenas vacías) y comprueba que la
+     * configuración no esté a medias: falla si faltan algunos de los tres valores del inicio de sesión web, o si hay
+     * valores de la API y faltan los del inicio de sesión web.
+     */
     public Auth0Properties {
         domain = stripped(domain);
         clientId = stripped(clientId);
@@ -51,6 +56,8 @@ public record Auth0Properties(String domain, String clientId, String clientSecre
     /**
      * Las variables que le faltan al modo realista ({@code app.auth.local=false}, #199), que exige las cinco: sin
      * autenticación local, Auth0 es la única forma de entrar en la web y en la API. Vacía si no falta ninguna.
+     *
+     * @return los nombres de las variables que faltan, en el orden en que las exige el modo realista
      */
     public List<String> missingForRealisticMode() {
         List<String> missing = new ArrayList<>();
@@ -62,17 +69,29 @@ public record Auth0Properties(String domain, String clientId, String clientSecre
         return missing;
     }
 
-    /** Si la API acepta los tokens de acceso de Auth0: hay tenant y audiencia (#197). */
+    /**
+     * Si la API acepta los tokens de acceso de Auth0: hay tenant y audiencia (#197).
+     *
+     * @return {@code true} si hay dominio y audiencia configurados
+     */
     public boolean trustsApiTokens() {
         return !domain.isEmpty() && !audience.isEmpty();
     }
 
-    /** La URL del tenant, sin barra final, aunque el dominio se escriba con {@code https://} o con barra. */
+    /**
+     * La URL del tenant, sin barra final, aunque el dominio se escriba con {@code https://} o con barra.
+     *
+     * @return la URL {@code https://} del dominio del tenant
+     */
     public String baseUrl() {
         return "https://" + domain.replaceFirst("^https?://", "").replaceFirst("/+$", "");
     }
 
-    /** El emisor ({@code iss}) de los tokens del tenant: su URL con barra final, como la escribe Auth0. */
+    /**
+     * El emisor ({@code iss}) de los tokens del tenant: su URL con barra final, como la escribe Auth0.
+     *
+     * @return la URL de {@link #baseUrl()} seguida de una barra
+     */
     public String issuerUri() {
         return baseUrl() + "/";
     }

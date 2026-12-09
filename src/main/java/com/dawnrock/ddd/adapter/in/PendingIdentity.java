@@ -26,7 +26,12 @@ public record PendingIdentity(String provider, String subject, String email, boo
     /** Cuánto tiempo puede esperar en la sesión antes de tener que volver a entrar con Auth0. */
     public static final Duration VALIDITY = Duration.ofMinutes(10);
 
-    /** Si ya pasaron {@link #VALIDITY} desde {@code createdAt} según el reloj. */
+    /**
+     * Si ya pasaron {@link #VALIDITY} desde {@code createdAt} según el reloj.
+     *
+     * @param clock el reloj con el que se mide el tiempo de espera
+     * @return {@code true} si la identidad ha caducado
+     */
     public boolean isExpired(Clock clock) {
         return !clock.instant().isBefore(createdAt.plus(VALIDITY));
     }

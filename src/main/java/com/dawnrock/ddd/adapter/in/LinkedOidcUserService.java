@@ -38,8 +38,12 @@ public class LinkedOidcUserService implements OAuth2UserService<OidcUserRequest,
     private final ObjectProvider<Clock> clock;
 
     /**
-     * @param delegate el servicio de Spring que valida el usuario OIDC (en producción, {@code OidcUserService})
-     * @param clock    el reloj del núcleo; sin él, el del sistema
+     * Crea el servicio con el delegado de Spring, las identidades vinculadas y los usuarios locales.
+     *
+     * @param delegate   el servicio de Spring que valida el usuario OIDC (en producción, {@code OidcUserService})
+     * @param identities las identidades externas de Auth0 vinculadas a un usuario local
+     * @param users      el servicio que carga el usuario local por su nombre
+     * @param clock      el reloj del núcleo; sin él, el del sistema
      */
     public LinkedOidcUserService(OAuth2UserService<OidcUserRequest, OidcUser> delegate, ExternalIdentities identities,
                                  UserDetailsService users, ObjectProvider<Clock> clock) {

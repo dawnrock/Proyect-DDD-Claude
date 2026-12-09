@@ -11,8 +11,14 @@ import com.dawnrock.ddd.domain.model.Translatable;
  */
 public class UnverifiedEmailException extends RuntimeException implements Translatable {
 
+    /** Nombre del proveedor de identidad que envía el mensaje de confirmación. */
     private final String provider;
 
+    /**
+     * Crea la excepción para ese proveedor.
+     *
+     * @param provider nombre del proveedor de identidad
+     */
     public UnverifiedEmailException(String provider) {
         super("Confirma tu correo desde el mensaje de %s y vuelve a entrar para darte de alta".formatted(provider));
         this.provider = provider;

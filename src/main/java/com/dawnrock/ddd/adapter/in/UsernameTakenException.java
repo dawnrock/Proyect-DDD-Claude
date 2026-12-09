@@ -11,8 +11,14 @@ import com.dawnrock.ddd.domain.model.Translatable;
  */
 public class UsernameTakenException extends RuntimeException implements Translatable {
 
+    /** Nombre de usuario que ya existe. */
     private final String username;
 
+    /**
+     * Crea la excepción para ese nombre de usuario.
+     *
+     * @param username el nombre que ya existe
+     */
     public UsernameTakenException(String username) {
         super("El usuario %s ya existe: elige otro".formatted(username));
         this.username = username;

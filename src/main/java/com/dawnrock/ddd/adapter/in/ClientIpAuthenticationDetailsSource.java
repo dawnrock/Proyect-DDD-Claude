@@ -17,6 +17,11 @@ public class ClientIpAuthenticationDetailsSource
 
     private final ClientIpResolver resolver;
 
+    /**
+     * Crea la fuente de detalles con el resolutor que da la IP del cliente.
+     *
+     * @param resolver resolutor de la IP del cliente de cada petición
+     */
     public ClientIpAuthenticationDetailsSource(ClientIpResolver resolver) {
         this.resolver = resolver;
     }

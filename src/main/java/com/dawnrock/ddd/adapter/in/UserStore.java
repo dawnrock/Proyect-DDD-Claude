@@ -25,6 +25,13 @@ public class UserStore {
      * existen, toman la contraseña y el rol configurados: la configuración manda sobre ellos (así se cambia la
      * contraseña del administrador en Render). Los demás usuarios no se tocan. Espera a que Flyway haya creado las
      * tablas.
+     *
+     * @param dataSource base de datos donde se guardan los usuarios
+     * @param properties usuarios configurados en {@code app.security.users}
+     * @param encoder codificador de contraseñas con el que se preparan los usuarios configurados
+     * @param adminUsername usuario del administrador de las variables de entorno; vacío si no hay
+     * @param adminPassword contraseña de ese administrador
+     * @return el gestor de usuarios de Spring Security, sobre la base de datos
      */
     @Bean
     @DependsOnDatabaseInitialization
@@ -43,7 +50,12 @@ public class UserStore {
         return manager;
     }
 
-    /** Las identidades de Auth0 vinculadas a los usuarios (#196, ADR 0024), en la tabla {@code external_identity}. */
+    /**
+     * Las identidades de Auth0 vinculadas a los usuarios (#196, ADR 0024), en la tabla {@code external_identity}.
+     *
+     * @param dataSource base de datos donde están las identidades vinculadas
+     * @return el almacén JDBC de identidades externas
+     */
     @Bean
     @DependsOnDatabaseInitialization
     public ExternalIdentities externalIdentities(DataSource dataSource) {

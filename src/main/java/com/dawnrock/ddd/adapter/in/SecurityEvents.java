@@ -46,8 +46,12 @@ public class SecurityEvents {
     private final Map<SecurityEvent, Instant> silentUntil = new EnumMap<>(SecurityEvent.class);
 
     /**
-     * @param alerts el puerto de los avisos; sin adaptador, como en los tests web, uno que no hace nada
-     * @param clock  el reloj del núcleo
+     * Crea los eventos de seguridad con el seudónimo de origen, los límites, el puerto de los avisos y el reloj.
+     *
+     * @param origins    el seudónimo de la IP de cada evento
+     * @param properties el umbral y la ventana de los avisos
+     * @param alerts     el puerto de los avisos; sin adaptador, como en los tests web, uno que no hace nada
+     * @param clock      el reloj del núcleo
      */
     public SecurityEvents(OriginPseudonym origins, SecurityAlertsProperties properties, SecurityAlerts alerts,
                           Clock clock) {

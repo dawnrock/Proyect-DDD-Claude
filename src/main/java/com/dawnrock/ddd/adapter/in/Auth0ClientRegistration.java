@@ -27,12 +27,25 @@ import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 @Conditional(Auth0ClientRegistration.Auth0Configured.class)
 public class Auth0ClientRegistration {
 
+    /**
+     * Repositorio en memoria con el único registro de cliente, {@code auth0}, para el tenant de las propiedades.
+     *
+     * @param properties propiedades de Auth0 con el dominio y las credenciales de la aplicación web
+     * @return el repositorio de registros de cliente de Spring Security
+     */
     @Bean
     public ClientRegistrationRepository clientRegistrationRepository(Auth0Properties properties) {
         return new InMemoryClientRegistrationRepository(registration(properties));
     }
 
-    /** Resuelve el {@code sub} de Auth0 al usuario local con los roles de la base de datos. */
+    /**
+     * Resuelve el {@code sub} de Auth0 al usuario local con los roles de la base de datos.
+     *
+     * @param identities identidades externas ya vinculadas a usuarios locales
+     * @param users      servicio que carga el usuario local con sus roles
+     * @param clock      el reloj del núcleo; sin él, el del sistema
+     * @return el servicio que carga el usuario OIDC y lo vincula con el usuario local
+     */
     @Bean
     public LinkedOidcUserService linkedOidcUserService(ExternalIdentities identities, UserDetailsService users,
                                                        ObjectProvider<Clock> clock) {

@@ -35,11 +35,21 @@ public class ClientIpResolver {
 
     private final List<IpAddressMatcher> trustedProxies;
 
+    /**
+     * Crea el resolutor con los proxies de confianza.
+     *
+     * @param trustedProxies direcciones IP o rangos CIDR de los proxies de confianza
+     */
     public ClientIpResolver(List<String> trustedProxies) {
         this.trustedProxies = trustedProxies.stream().map(IpAddressMatcher::new).toList();
     }
 
-    /** IP del cliente de una petición: su dirección de conexión y sus cabeceras {@code X-Forwarded-For}. */
+    /**
+     * IP del cliente de una petición: su dirección de conexión y sus cabeceras {@code X-Forwarded-For}.
+     *
+     * @param request petición HTTP entrante
+     * @return la IP del cliente, tal como la da {@link #resolve(String, String)}
+     */
     public String resolve(HttpServletRequest request) {
         // Varias cabeceras X-Forwarded-For se unen en orden: la primera puede escribirla el cliente, y la que añade un
         // proxy de confianza va después
@@ -48,8 +58,13 @@ public class ClientIpResolver {
     }
 
     /**
+     * IP del cliente a partir de la conexión y de la cabecera {@code X-Forwarded-For}, recorriéndola de derecha a
+     * izquierda y saltando los proxies de confianza.
+     *
      * @param connection   dirección de quien abre la conexión con la aplicación ({@code getRemoteAddr()})
      * @param forwardedFor cabecera {@code X-Forwarded-For}, o {@code null}
+     * @return la primera dirección que no es de un proxy de confianza, o {@code connection} si la conexión no viene
+     *         de un proxy de confianza o la cabecera no sirve
      */
     public String resolve(String connection, String forwardedFor) {
         if (!isTrusted(connection) || forwardedFor == null || forwardedFor.isBlank()) {

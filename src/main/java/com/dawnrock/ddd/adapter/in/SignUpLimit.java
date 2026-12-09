@@ -41,12 +41,23 @@ public class SignUpLimit {
     private final Map<String, Deque<Instant>> failuresByIp = new HashMap<>();
     private int reservationsSincePrune;
 
+    /**
+     * Crea el límite con sus valores y con el reloj que fecha cada alta y cada fallo.
+     *
+     * @param properties límites y ventana de tiempo
+     * @param clock reloj del que se toma el instante actual
+     */
     public SignUpLimit(SignUpLimitProperties properties, Clock clock) {
         this.properties = properties;
         this.clock = clock;
     }
 
-    /** Tiempo que le falta a esa IP para poder darse de alta; vacío si puede. */
+    /**
+     * Tiempo que le falta a esa IP para poder darse de alta; vacío si puede. No reserva nada.
+     *
+     * @param ip la IP del cliente
+     * @return el tiempo de espera, o vacío si puede darse de alta
+     */
     public synchronized Optional<Duration> lockedFor(String ip) {
         String key = LimitKeys.of(ip);
         Instant now = clock.instant();
@@ -60,6 +71,9 @@ public class SignUpLimit {
     /**
      * Empieza un alta: si algún límite está lleno, devuelve lo que falta y no reserva nada; si no, la anota en la IP y
      * en el total y devuelve vacío.
+     *
+     * @param ip la IP del cliente
+     * @return lo que falta para poder darse de alta, o vacío si la reserva se ha hecho
      */
     public synchronized Optional<Duration> tryReserve(String ip) {
         Optional<Duration> locked = lockedFor(ip);
@@ -77,6 +91,7 @@ public class SignUpLimit {
      * Un alta falló porque el usuario o el documento ya existían (#139): cuenta para el límite de fallos de la IP. Solo
      * cuentan los {@link SignUpLimitProperties#maxFailuresPerIp()} últimos.
      *
+     * @param ip la IP del cliente
      * @return {@code true} si este fallo es el que llena la ventana e inicia el bloqueo de sondeo (#232)
      */
     public synchronized boolean recordFailure(String ip) {
@@ -92,7 +107,11 @@ public class SignUpLimit {
         return !wasLocked && recent.size() >= properties.maxFailuresPerIp();
     }
 
-    /** El alta falló: se devuelve su reserva de la IP y del total. */
+    /**
+     * El alta falló: se devuelve su reserva de la IP y del total.
+     *
+     * @param ip la IP del cliente cuya alta falló
+     */
     public synchronized void release(String ip) {
         String key = LimitKeys.of(ip);
         Deque<Instant> recent = byIp.get(key);

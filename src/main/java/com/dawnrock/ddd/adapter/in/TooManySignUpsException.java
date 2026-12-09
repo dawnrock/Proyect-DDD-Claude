@@ -13,11 +13,21 @@ public class TooManySignUpsException extends RuntimeException implements Transla
 
     private final transient Duration retryAfter;
 
+    /**
+     * Crea la excepción con el tiempo que falta para que haya sitio.
+     *
+     * @param retryAfter tiempo que falta para que haya sitio en el límite
+     */
     public TooManySignUpsException(Duration retryAfter) {
         super("Demasiadas altas de clientes en este momento: inténtalo de nuevo más tarde");
         this.retryAfter = retryAfter;
     }
 
+    /**
+     * Tiempo que falta para que haya sitio en el límite de altas.
+     *
+     * @return el tiempo de espera hasta la siguiente alta posible
+     */
     public Duration retryAfter() {
         return retryAfter;
     }

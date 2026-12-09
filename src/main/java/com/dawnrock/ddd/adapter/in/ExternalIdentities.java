@@ -12,12 +12,21 @@ public interface ExternalIdentities {
     /** Identificador del proveedor Auth0: el {@code registrationId} del cliente OAuth2 y el valor de {@code provider}. */
     String AUTH0 = "auth0";
 
-    /** El usuario local vinculado a la identidad {@code subject} ({@code sub}) del proveedor, si lo hay. */
+    /**
+     * El usuario local vinculado a la identidad {@code subject} ({@code sub}) del proveedor, si lo hay.
+     *
+     * @param provider proveedor de la identidad, por ejemplo {@link #AUTH0}
+     * @param subject  identificador de la identidad en el proveedor ({@code sub})
+     * @return el nombre del usuario local vinculado, o vacío si la identidad no está vinculada
+     */
     Optional<String> usernameOf(String provider, String subject);
 
     /**
      * Vincula la identidad al usuario local. Vincular otra vez la misma pareja no hace nada.
      *
+     * @param provider proveedor de la identidad, por ejemplo {@link #AUTH0}
+     * @param subject  identificador de la identidad en el proveedor ({@code sub})
+     * @param username usuario local al que se vincula la identidad
      * @throws IdentityAlreadyLinkedException si el usuario ya tiene otra identidad de ese proveedor, o la identidad ya
      *                                        está vinculada a otro usuario
      */

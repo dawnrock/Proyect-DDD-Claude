@@ -15,11 +15,21 @@ public class TooManyLoginAttemptsException extends AuthenticationException imple
 
     private final transient Duration retryAfter;
 
+    /**
+     * Crea la excepción con el tiempo que le queda al bloqueo.
+     *
+     * @param retryAfter tiempo que falta para poder volver a intentarlo
+     */
     public TooManyLoginAttemptsException(Duration retryAfter) {
         super("Demasiados intentos fallidos de inicio de sesión");
         this.retryAfter = retryAfter;
     }
 
+    /**
+     * Tiempo que le queda al bloqueo.
+     *
+     * @return el tiempo de espera hasta el siguiente intento
+     */
     public Duration retryAfter() {
         return retryAfter;
     }

@@ -10,6 +10,12 @@ public final class SegmentLabels {
     private SegmentLabels() {
     }
 
+    /**
+     * Traduce el código de un segmento de cliente a su nombre en español.
+     *
+     * @param segment código del segmento, como {@code RETAIL} o {@code HIGH_NET_WORTH}
+     * @return el nombre en español, o {@code segment} tal cual si no lo conoce
+     */
     public static String of(String segment) {
         return switch (segment) {
             case "RETAIL" -> "Minorista";

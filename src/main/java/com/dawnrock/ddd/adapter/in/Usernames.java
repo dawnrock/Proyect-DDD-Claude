@@ -12,7 +12,12 @@ public final class Usernames {
     private Usernames() {
     }
 
-    /** El usuario normalizado; {@code null} sigue siendo {@code null}. */
+    /**
+     * El usuario normalizado; {@code null} sigue siendo {@code null}.
+     *
+     * @param username nombre escrito por la persona; puede ser {@code null}
+     * @return el nombre sin espacios alrededor y en minúsculas, o {@code null}
+     */
     public static String normalize(String username) {
         return username == null ? null : username.strip().toLowerCase(Locale.ROOT);
     }
