@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-09
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~120 min of Claude's time (14 tasks), plus the Haiku sub-agents' time
 
 ## Goal
@@ -41,7 +41,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 
 ## Tasks
 
-### [ ] T1 — ADR 0036: Javadoc in Spanish (~10 min)
+### [x] T1 — ADR 0036: Javadoc in Spanish (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/adr/0036-javadoc-in-spanish.md`, `docs/adr/README.md`
@@ -50,7 +50,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
   1. Write the ADR with the decisions in Context: comments in Spanish (production code only, public and protected API, every package); the site in Spanish through `_es` bundles and `--patch-module`; doclint `all,-missing` in the javadoc build and completeness in Checkstyle, because of Lombok; comments written by Haiku sub-agents and reviewed by Claude; `maven-javadoc-plugin` justified (an Apache build plugin, not a runtime dependency).
   2. Add it to the ADR index.
 - **Acceptance criteria:**
-  - [ ] The ADR states the four decisions and their alternatives (OpenRouter, English labels, post-processing the HTML).
+  - [x] The ADR states the four decisions and their alternatives (OpenRouter, English labels, post-processing the HTML).
 
 ### [ ] T2 — Javadoc build in Spanish (~10 min)
 
