@@ -85,7 +85,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **Acceptance criteria:**
   - [x] Same keys and placeholders as the original; summaries, tables and tag headings of the site are in Spanish.
 
-### [ ] T5 — Javadoc in CI (~5 min)
+### [x] T5 — Javadoc in CI (~5 min)
 
 - **Layer:** build
 - **Files:** `.github/workflows/ci.yml`
@@ -93,7 +93,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **What to do:**
   1. Add a step `./mvnw -B javadoc:javadoc` after `verify`, so a broken reference or a broken translation fails the build. Any action it adds is pinned by SHA (`check-pinned-actions.mjs`).
 - **Acceptance criteria:**
-  - [ ] The step runs in the PR's CI and is green.
+  - [x] The step runs in the PR's CI and is green.
 
 ### [x] T6 — Comments: `domain.model`, first half (~10 min, Haiku sub-agents)
 
@@ -187,11 +187,11 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - [x] `./mvnw javadoc:javadoc` builds the site with no warnings, and its fixed texts are in Spanish.
 - [x] Every public and protected element of `src/main/java` has a Spanish Javadoc comment with its tags (Checkstyle guard green).
 - [x] The comments-only check passed for every changed `.java` file: the PR changes no code.
-- [ ] The CI runs the javadoc build (checked on the PR).
+- [x] The CI runs the javadoc build (checked on PR #270).
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked (T5 on the PR's CI).
+- [x] All tasks and their criteria are checked.
 - [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit).
 - [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
 - [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
