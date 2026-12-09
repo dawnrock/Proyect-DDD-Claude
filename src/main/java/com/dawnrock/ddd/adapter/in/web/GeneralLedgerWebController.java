@@ -20,6 +20,13 @@ public class GeneralLedgerWebController {
 
     private final GeneralLedgerPage page;
 
+    /**
+     * Muestra la página del libro mayor con sus totales.
+     *
+     * @param authentication identidad de quien pide la página
+     * @param model          modelo de la vista
+     * @return nombre de la vista del libro mayor
+     */
     @GetMapping("/bank/general-ledger")
     public String generalLedger(Authentication authentication, Model model) {
         return page.render(CurrentCaller.from(authentication), model);

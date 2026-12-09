@@ -138,7 +138,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **What to do:** as T6, review by sample.
 - **Acceptance criteria:** as T6, for these files.
 
-### [ ] T11 — Comments: `adapter.in.web`, `adapter.out`, `config` and `DddLabApplication` (~10 min, Haiku sub-agents)
+### [x] T11 — Comments: `adapter.in.web`, `adapter.out`, `config` and `DddLabApplication` (~10 min, Haiku sub-agents)
 
 - **Layer:** adapter.in · adapter.out · config
 - **Files:** `adapter/in/web/**`, `adapter/out/**`, `config/**`, `DddLabApplication.java`

@@ -33,6 +33,14 @@ public class RevaluationWebController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Revaloriza la posición en divisa a los tipos del día. Avisa de las divisas sin tipo y del resultado; si el proveedor
+     * de tipos no responde, avisa del rechazo. Siempre vuelve al libro mayor.
+     *
+     * @param redirect       atributos de la redirección, donde van los avisos
+     * @param authentication identidad del administrador que pide la revalorización
+     * @return redirección al libro mayor
+     */
     @PostMapping("/bank/general-ledger/revaluations")
     public String revalue(RedirectAttributes redirect, Authentication authentication) {
         try {

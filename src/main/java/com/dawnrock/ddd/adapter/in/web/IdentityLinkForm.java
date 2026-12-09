@@ -21,7 +21,11 @@ public class IdentityLinkForm {
     @NotBlank(message = "{validation.password.required}")
     private String password;
 
-    /** El usuario se guarda en minúsculas y sin espacios alrededor, como en el alta (#152). */
+    /**
+     * El usuario se guarda en minúsculas y sin espacios alrededor, como en el alta (#152).
+     *
+     * @param username usuario local tal como lo escribe el cliente
+     */
     public void setUsername(String username) {
         this.username = Usernames.normalize(username);
     }

@@ -32,7 +32,11 @@ public class TransferForm {
     @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.format}")
     private String currency = "EUR";
 
-    /** Una divisa vacía cuenta como ausente: se aplica el euro por defecto. */
+    /**
+     * Una divisa vacía cuenta como ausente: se aplica el euro por defecto.
+     *
+     * @param currency divisa de la transferencia, de tres letras mayúsculas, o vacía
+     */
     public void setCurrency(String currency) {
         this.currency = (currency == null || currency.isBlank()) ? "EUR" : currency;
     }

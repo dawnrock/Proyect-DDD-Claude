@@ -25,10 +25,22 @@ public class WebExceptionHandler {
 
     private final ForbiddenOperationEvents forbiddenEvents;
 
+    /**
+     * Crea el manejador de errores de la web.
+     *
+     * @param forbiddenEvents registra el evento de seguridad de las operaciones rechazadas
+     */
     public WebExceptionHandler(ForbiddenOperationEvents forbiddenEvents) {
         this.forbiddenEvents = forbiddenEvents;
     }
 
+    /**
+     * Pinta la página 404 cuando lo pedido no existe, también una cuenta ajena.
+     *
+     * @param authentication identidad de quien pidió lo que no existe
+     * @param model          modelo de la vista
+     * @return nombre de la vista {@code error/404}
+     */
     @ExceptionHandler(NotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public String handleNotFound(Authentication authentication, Model model) {
@@ -37,6 +49,16 @@ public class WebExceptionHandler {
         return "error/404";
     }
 
+    /**
+     * Pinta la página 403 cuando el llamante no puede hacer la operación, y registra el evento de seguridad si es una
+     * operación reservada.
+     *
+     * @param exception      la operación rechazada
+     * @param request        petición en curso, de donde sale el evento de seguridad
+     * @param authentication identidad de quien intentó la operación
+     * @param model          modelo de la vista
+     * @return nombre de la vista {@code error/403}
+     */
     @ExceptionHandler(OperationNotAllowedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public String handleNotAllowed(OperationNotAllowedException exception, WebRequest request,

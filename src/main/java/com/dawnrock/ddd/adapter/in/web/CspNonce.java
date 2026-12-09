@@ -21,7 +21,12 @@ public final class CspNonce {
     private CspNonce() {
     }
 
-    /** El nonce de esta petición; si aún no tiene, lo crea. */
+    /**
+     * El nonce de esta petición; si aún no tiene, lo crea.
+     *
+     * @param request petición HTTP en curso
+     * @return nonce en base64url, el mismo en todas las llamadas de la petición
+     */
     public static String of(HttpServletRequest request) {
         if (request.getAttribute(ATTRIBUTE) instanceof String nonce) {
             return nonce;

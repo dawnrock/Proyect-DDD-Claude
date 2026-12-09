@@ -50,6 +50,20 @@ public class WebSecurityConfig {
     private static final String H2_CONSOLE = "/h2-console";
     private static final String API_DOCS = "/api-docs";
 
+    /**
+     * Cadena de seguridad de la web: inicio de sesión con formulario y, si hay, con Auth0; rutas públicas y protegidas;
+     * CSRF, cabeceras y cierre de sesión.
+     *
+     * @param http            configurador de la seguridad HTTP que se completa
+     * @param clientIp        origen de la IP del cliente, para el límite de intentos de inicio de sesión (#133)
+     * @param registrations   registros de cliente de Auth0, si la aplicación los tiene
+     * @param oidcUsers       servicio que da el usuario local vinculado a la identidad de Auth0, si hay Auth0
+     * @param auth            propiedades de autenticación; {@code local} activa el inicio de sesión con contraseña
+     * @param auth0Properties propiedades de Auth0; su dominio fija el origen permitido en la política de contenido
+     * @param oauth2Failures  manejador de los fallos del inicio de sesión con Auth0
+     * @return la cadena de filtros de seguridad de la web
+     * @throws Exception si no se puede construir la configuración de seguridad
+     */
     @Bean
     @Order(2)
     public SecurityFilterChain webSecurity(HttpSecurity http, ClientIpAuthenticationDetailsSource clientIp,

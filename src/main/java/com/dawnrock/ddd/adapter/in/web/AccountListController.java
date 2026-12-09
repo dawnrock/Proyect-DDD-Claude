@@ -28,6 +28,14 @@ public class AccountListController {
 
     private final CheckingAccountQueries queries;
 
+    /**
+     * Muestra el listado de cuentas con sus saldos por divisa. Un usuario con una sola cuenta recibe la redirección a su
+     * detalle.
+     *
+     * @param authentication identidad de quien pide la página
+     * @param model          modelo de la vista
+     * @return nombre de la vista del listado, o la redirección al detalle de su única cuenta
+     */
     @GetMapping("/")
     public String list(Authentication authentication, Model model) {
         Caller caller = CurrentCaller.from(authentication);

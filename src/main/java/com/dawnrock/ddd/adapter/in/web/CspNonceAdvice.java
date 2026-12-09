@@ -12,6 +12,12 @@ import jakarta.servlet.http.HttpServletRequest;
 @ControllerAdvice
 public class CspNonceAdvice {
 
+    /**
+     * Devuelve el nonce de la petición para que se añada al modelo.
+     *
+     * @param request petición HTTP en curso
+     * @return nonce de la Content-Security-Policy de la petición
+     */
     @ModelAttribute("cspNonce")
     public String cspNonce(HttpServletRequest request) {
         return CspNonce.of(request);

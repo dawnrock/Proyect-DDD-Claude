@@ -35,6 +35,13 @@ public class LoginController {
 
     private final boolean localEnabled;
 
+    /**
+     * Calcula los minutos del bloqueo por intentos fallidos y si el acceso local está activo, para la página de acceso.
+     *
+     * @param loginAttempts    propiedades de los intentos de acceso y de su bloqueo
+     * @param auth             propiedades de la autenticación (acceso local y con Auth0)
+     * @param registrations    registros de cliente de Auth0, si está configurado
+     */
     public LoginController(LoginAttemptsProperties loginAttempts, AuthProperties auth,
                            ObjectProvider<ClientRegistrationRepository> registrations) {
         Duration lockout = loginAttempts.lockout();
@@ -45,6 +52,14 @@ public class LoginController {
         this.localEnabled = local;
     }
 
+    /**
+     * Muestra la página de acceso. Sin parámetros enseña las dos puertas; con {@code form}, {@code error}, {@code blocked},
+     * {@code oauth-error} o {@code link-expired} enseña el formulario.
+     *
+     * @param params parámetros de la URL
+     * @param model  modelo de la vista
+     * @return nombre de la vista {@code login}
+     */
     @GetMapping("/login")
     public String login(@RequestParam Map<String, String> params, Model model) {
         model.addAttribute("showForm", params.containsKey("form") || params.containsKey("error")

@@ -39,6 +39,19 @@ public class DepositWebController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Ingresa un importe en la cuenta. Si se aprueba, muestra el aviso; si el formulario o el dominio lo rechazan, vuelve
+     * a pintar el detalle con el error.
+     *
+     * @param id             identificador de la cuenta
+     * @param form           importe y divisa del ingreso
+     * @param result         resultado de la validación del formulario
+     * @param model          modelo de la vista
+     * @param redirect       atributos de la redirección
+     * @param authentication identidad de quien ingresa
+     * @param htmx           {@code true} si la petición llega desde htmx
+     * @return nombre de la vista del detalle, o la redirección a ella con el aviso
+     */
     @PostMapping("/accounts/{id}/deposits")
     public String deposit(@PathVariable UUID id, @Valid @ModelAttribute("depositForm") MovementForm form,
                           BindingResult result, Model model, RedirectAttributes redirect, Authentication authentication,

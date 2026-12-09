@@ -37,6 +37,14 @@ public class AnotherAccountWebController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Muestra el formulario para abrir otra cuenta al cliente que la pide. Si quien pide no es cliente, lanza
+     * {@link NotACustomerException}.
+     *
+     * @param model          modelo de la vista
+     * @param authentication identidad de quien pide el formulario
+     * @return nombre de la vista del formulario
+     */
     @GetMapping("/accounts/another")
     public String anotherAccountForm(Model model, Authentication authentication) {
         Caller caller = CurrentCaller.from(authentication);
@@ -48,6 +56,18 @@ public class AnotherAccountWebController {
         return ANOTHER_VIEW;
     }
 
+    /**
+     * Abre otra cuenta para el cliente que la pide, con el depósito y la divisa del formulario. Si el formulario o el
+     * dominio la rechazan, vuelve al formulario con el error; si la abre, redirige a su detalle. El administrador no
+     * puede abrirla: lanza {@link NotACustomerException}.
+     *
+     * @param form           ingreso inicial y divisa de la nueva cuenta
+     * @param result         resultado de la validación del formulario
+     * @param model          modelo de la vista
+     * @param redirect       atributos de la redirección
+     * @param authentication identidad de quien abre la cuenta
+     * @return nombre de la vista del formulario, o la redirección al detalle de la cuenta abierta
+     */
     @PostMapping("/accounts/another")
     public String openAnotherAccount(@Valid @ModelAttribute("form") AnotherAccountForm form, BindingResult result,
                                      Model model, RedirectAttributes redirect, Authentication authentication) {

@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @Controller
 public class AccessDeniedController {
 
+    /**
+     * Devuelve la vista de la página de acceso denegado.
+     *
+     * @return nombre de la vista {@code error/403}
+     */
     @RequestMapping("/error/403")
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public String forbidden() {

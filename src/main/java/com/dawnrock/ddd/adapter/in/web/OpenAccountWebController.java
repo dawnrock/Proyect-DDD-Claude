@@ -36,6 +36,12 @@ public class OpenAccountWebController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Muestra el formulario de alta de cuenta, vacío.
+     *
+     * @param model modelo de la vista
+     * @return nombre de la vista del formulario de alta
+     */
     @GetMapping("/accounts/new")
     public String newAccountForm(Model model) {
         model.addAttribute("form", new OpenAccountForm());
@@ -43,6 +49,17 @@ public class OpenAccountWebController {
         return FORM_VIEW;
     }
 
+    /**
+     * Abre una cuenta para un cliente nuevo o existente. Si se abre, vuelve al listado con el aviso del IBAN y del
+     * segmento; si el formulario o el dominio la rechazan, vuelve al formulario con el error.
+     *
+     * @param form           datos de la cuenta y del titular tal como los escribe el administrador
+     * @param result         resultado de la validación del formulario
+     * @param model          modelo de la vista
+     * @param redirect       atributos de la redirección
+     * @param authentication identidad del administrador que abre la cuenta
+     * @return redirección al listado, o nombre de la vista del formulario si se rechaza
+     */
     @PostMapping("/accounts/new")
     public String openAccount(@Valid @ModelAttribute("form") OpenAccountForm form, BindingResult result,
                               Model model, RedirectAttributes redirect, Authentication authentication) {
