@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-09
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~120 min of Claude's time (14 tasks), plus the Haiku sub-agents' time
 
 ## Goal
@@ -169,7 +169,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
   - [x] `./mvnw verify` green with the guard; it fails when a public method loses its comment.
   - [x] `./mvnw javadoc:javadoc` ends with no warnings.
 
-### [ ] T14 — Convention and project status (~10 min)
+### [x] T14 — Convention and project status (~10 min)
 
 - **Layer:** docs
 - **Files:** `CLAUDE.md` (with the user's explicit approval), `docs/ia/estado-del-proyecto.md`, `docs/ia/decisiones.md`, `docs/ia/pendientes.md`, `docs/ia/historial.md`
@@ -178,7 +178,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
   1. `CLAUDE.md` conventions: Javadoc comments in Spanish; the command `./mvnw javadoc:javadoc` in the command list.
   2. Project status: #269 done; decision «Javadoc in Spanish» (ADR 0036) in `decisiones.md` and in the language agreement of `estado-del-proyecto.md`; a pending note to review the `_es` bundles against the originals when the JDK is upgraded; a row in `historial.md`.
 - **Acceptance criteria:**
-  - [ ] `node scripts/check-project-status.mjs` passes.
+  - [x] `node scripts/check-project-status.mjs` passes.
 
 ## Global acceptance criteria
 

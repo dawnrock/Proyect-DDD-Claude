@@ -19,6 +19,7 @@ Antes de tocar código, comprueba en qué rama estás (`git branch --show-curren
 ./mvnw checkstyle:checkstyle pmd:pmd pmd:cpd spotbugs:spotbugs   # informes en target/ (tras compilar); -Dpmd.baseline= enseña también los smells de la línea base
 ./mvnw test -Dtest=CheckingAccountTests              # una clase de test
 ./mvnw test -Dtest='CheckingAccountTests#aRetail*'   # los métodos que empiezan así
+./mvnw javadoc:javadoc             # web del Javadoc en español en target/reports/apidocs (ADR 0036)
 ./mvnw spring-boot:run             # arranca en :8080 con el perfil demo (tres cuentas y sus operaciones); GET /actuator/health → {"status":"UP"}
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=default   # arranca sin datos de demostración
 node scripts/contract-test.mjs                       # pruebas de contrato (Schemathesis) contra el jar; requiere ./mvnw verify y schemathesis instalado (ADR 0013)
@@ -40,6 +41,7 @@ En ambas fases el dominio no depende de Spring ni de `jakarta` y su estado es pr
 ## Convenciones
 
 - Código (clases, métodos, variables) y **documentación** (`docs/`: planes, contratos, ADR, arquitectura, glosario, OpenAPI; y las plantillas que los generan) en **inglés**. Toda la documentación está ya en inglés (#70). Excepciones, en español: `docs/analysis/` y los documentos de trabajo de los vídeos de `portfolio/video/<vídeo>/` (líneas argumentales, guion, storyboard y revisiones), que son para el usuario; los README de `portfolio/video/` siguen en inglés.
+- Los comentarios del código y el **Javadoc**, en **español** (ADR 0036): todo lo público y protegido de `src/main/java` lleva comentario con sus `@param`, `@return` y `@throws` (lo exige Checkstyle en `./mvnw verify`); los tests no se documentan.
 - La conversación con el usuario, los commits y los `@DisplayName` siguen en español.
 - Textos para el usuario (ADR 0029): se escriben primero en español en `i18n/messages.properties` (idioma por defecto) y se traducen en los demás `messages_*.properties`; nunca texto fijo en el código ni en las plantillas. El dominio no traduce: sus excepciones llevan un código y argumentos, y traduce el adaptador de entrada. Los mensajes internos (`requireNonNull`, reconstitución, configuración, logs) siguen en español y no se traducen.
 - Accesores estilo record (`id()`, `currentBalance()`), nunca `getX()`/`setX()` en el dominio.
