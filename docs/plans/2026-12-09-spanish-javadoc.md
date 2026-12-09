@@ -75,7 +75,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **Acceptance criteria:**
   - [ ] Same keys and placeholders as the original; the generated site has no English labels from this bundle.
 
-### [ ] T4 — Translate `doclets_es.properties` (~10 min, Haiku sub-agent)
+### [x] T4 — Translate `doclets_es.properties` (~10 min, Haiku sub-agent)
 
 - **Layer:** build
 - **Files:** `src/javadoc/doclet-es/jdk/javadoc/internal/doclets/toolkit/resources/doclets_es.properties`
@@ -83,7 +83,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **What to do:**
   1. Same as T3 for the 286 keys of `doclets.properties`.
 - **Acceptance criteria:**
-  - [ ] Same keys and placeholders as the original; summaries, tables and tag headings of the site are in Spanish.
+  - [x] Same keys and placeholders as the original; summaries, tables and tag headings of the site are in Spanish.
 
 ### [ ] T5 — Javadoc in CI (~5 min)
 
