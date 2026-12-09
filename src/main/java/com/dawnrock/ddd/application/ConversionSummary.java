@@ -12,6 +12,7 @@ import java.util.Objects;
  */
 public record ConversionSummary(BigDecimal originalAmount, String originalCurrency, BigDecimal appliedRate) {
 
+    /** Valida que todos los componentes estén presentes. */
     public ConversionSummary {
         Objects.requireNonNull(originalAmount, "originalAmount");
         Objects.requireNonNull(originalCurrency, "originalCurrency");

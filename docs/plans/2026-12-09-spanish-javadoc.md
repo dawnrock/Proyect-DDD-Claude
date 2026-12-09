@@ -114,7 +114,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **What to do:** as T6.
 - **Acceptance criteria:** as T6, for these files.
 
-### [ ] T8 — Comments: `application` and `application.listener` (~10 min, Haiku sub-agents)
+### [x] T8 — Comments: `application` and `application.listener` (~10 min, Haiku sub-agents)
 
 - **Layer:** application
 - **Files:** `src/main/java/com/dawnrock/ddd/application/**`

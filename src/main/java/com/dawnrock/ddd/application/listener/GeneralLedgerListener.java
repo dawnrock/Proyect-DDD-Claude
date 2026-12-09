@@ -17,20 +17,40 @@ public class GeneralLedgerListener {
 
     private final GeneralLedgerService ledger;
 
+    /**
+     * Crea el listener que asienta los movimientos en el libro mayor.
+     *
+     * @param ledger el servicio que asienta los movimientos
+     */
     public GeneralLedgerListener(GeneralLedgerService ledger) {
         this.ledger = ledger;
     }
 
+    /**
+     * Asienta en el libro mayor un ingreso aprobado.
+     *
+     * @param event el ingreso que se asienta
+     */
     @EventListener
     public void on(MoneyDeposited event) {
         ledger.book(event);
     }
 
+    /**
+     * Asienta en el libro mayor una retirada aprobada.
+     *
+     * @param event la retirada que se asienta
+     */
     @EventListener
     public void on(MoneyWithdrawn event) {
         ledger.book(event);
     }
 
+    /**
+     * Asienta en el libro mayor un cambio de divisa.
+     *
+     * @param event el cambio de divisa que se asienta
+     */
     @EventListener
     public void on(CurrencyExchanged event) {
         ledger.book(event);

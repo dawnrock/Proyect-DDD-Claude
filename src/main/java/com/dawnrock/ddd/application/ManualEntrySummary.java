@@ -21,6 +21,9 @@ import java.util.UUID;
 public record ManualEntrySummary(UUID id, String kind, Instant bookedAt, String postedBy, String reason,
                                  List<ManualLineSummary> lines, Optional<UUID> reverses, Optional<UUID> reversedBy) {
 
+    /**
+     * Valida que los campos obligatorios estén presentes y copia la lista de líneas.
+     */
     public ManualEntrySummary {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(kind, "kind");
@@ -32,7 +35,11 @@ public record ManualEntrySummary(UUID id, String kind, Instant bookedAt, String 
         Objects.requireNonNull(reversedBy, "reversedBy");
     }
 
-    /** Si la web le ofrece «Anular»: un asiento manual que no está anulado (R44). */
+    /**
+     * Si la web le ofrece «Anular»: un asiento manual que no está anulado (R44).
+     *
+     * @return {@code true} si el asiento es manual y todavía no tiene anulación
+     */
     public boolean reversible() {
         return "MANUAL".equals(kind) && reversedBy.isEmpty();
     }

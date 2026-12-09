@@ -9,9 +9,12 @@ import java.util.Objects;
  * en este orden: la primera regla que falla es la que se informa. La contraseña no viaja aquí: la gestiona la
  * presentación ({@code CustomerRegistration}). Contrato: {@code docs/contracts/customer-sign-up.md}.
  *
- * @param taxId    DNI o NIE del cliente; lo normaliza {@code TaxId}
- * @param username usuario con el que entrará; mismo formato que {@link OpenAccountCommand#USERNAME_PATTERN}
- * @param currency código ISO 4217 ({@code EUR} si es {@code null})
+ * @param fullName       nombre y apellidos del cliente; obligatorios
+ * @param taxId          DNI o NIE del cliente; lo normaliza {@code TaxId}
+ * @param email          correo del cliente, con formato válido
+ * @param username       usuario con el que entrará; mismo formato que {@link OpenAccountCommand#USERNAME_PATTERN}
+ * @param initialDeposit ingreso inicial con el que se abre la primera cuenta
+ * @param currency       código ISO 4217 ({@code EUR} si es {@code null})
  */
 public record SignUpCommand(String fullName, String taxId, String email, String username, BigDecimal initialDeposit,
                             String currency) {
@@ -23,6 +26,7 @@ public record SignUpCommand(String fullName, String taxId, String email, String 
     /** Texto en español de {@link #EMAIL_CODE}, para {@code getMessage()}. */
     static final String EMAIL_TEXT = "El correo electrónico no es válido";
 
+    /** Aplica la divisa por defecto y valida los campos en orden: la primera regla que falla es la que se informa. */
     public SignUpCommand {
         Objects.requireNonNull(fullName, "fullName");
         Objects.requireNonNull(taxId, "taxId");
@@ -41,7 +45,16 @@ public record SignUpCommand(String fullName, String taxId, String email, String 
         CommandValidation.requireValidInitialDeposit(initialDeposit, currency);
     }
 
-    /** El alta en euros. */
+    /**
+     * El alta en euros.
+     *
+     * @param fullName       nombre y apellidos del cliente
+     * @param taxId          DNI o NIE del cliente
+     * @param email          correo del cliente
+     * @param username       usuario con el que entrará
+     * @param initialDeposit ingreso inicial con el que se abre la primera cuenta
+     * @return la orden de alta en euros
+     */
     public static SignUpCommand of(String fullName, String taxId, String email, String username,
                                    BigDecimal initialDeposit) {
         return new SignUpCommand(fullName, taxId, email, username, initialDeposit, null);

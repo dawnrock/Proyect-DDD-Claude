@@ -11,11 +11,16 @@ import java.util.Objects;
  */
 public record RevaluationResult(List<CurrencyRevaluation> currencies) {
 
+    /** Copia la lista de divisas, que no puede ser nula, para que no cambie después de construir el resultado. */
     public RevaluationResult {
         currencies = List.copyOf(Objects.requireNonNull(currencies, "currencies"));
     }
 
-    /** Cuántas divisas han quedado revalorizadas con un asiento en esta pasada ({@code BOOKED}). */
+    /**
+     * Cuántas divisas han quedado revalorizadas con un asiento en esta pasada ({@code BOOKED}).
+     *
+     * @return número de divisas con estado {@code BOOKED}
+     */
     public long booked() {
         return currencies.stream().filter(currency -> CurrencyRevaluation.BOOKED.equals(currency.status())).count();
     }

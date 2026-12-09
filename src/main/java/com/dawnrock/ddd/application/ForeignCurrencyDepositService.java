@@ -33,7 +33,17 @@ public class ForeignCurrencyDepositService implements ForeignCurrencyDepositComm
     private final AccountUnitOfWork accountUnit;
     private final AccountAccess access;
 
-    /** Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}. */
+    /**
+     * Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}.
+     *
+     * @param accounts   repositorio de cuentas
+     * @param ownership  usuario propietario de cada cuenta
+     * @param quotes     repositorio de cotizaciones
+     * @param publisher  publicador de los eventos de la cuenta
+     * @param factory    factoría que cotiza el cambio
+     * @param clock      reloj del sistema, para fechas y caducidades
+     * @param unitOfWork unidad de trabajo en la que se guardan los cambios
+     */
     public ForeignCurrencyDepositService(CheckingAccountRepository accounts, AccountOwnershipRepository ownership,
                                          CurrencyQuoteRepository quotes, DomainEventPublisher publisher,
                                          CurrencyQuoteFactory factory, Clock clock, UnitOfWork unitOfWork) {

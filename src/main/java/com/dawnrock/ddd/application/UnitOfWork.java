@@ -14,5 +14,12 @@ import java.util.function.Supplier;
  */
 public interface UnitOfWork {
 
+    /**
+     * Ejecuta el trabajo como una unidad y devuelve su resultado.
+     *
+     * @param <T>  tipo del resultado del trabajo
+     * @param work trabajo del caso de uso: cargar, operar y guardar los agregados
+     * @return lo que devuelve el trabajo
+     */
     <T> T execute(Supplier<T> work);
 }

@@ -16,6 +16,9 @@ import java.util.Optional;
 public record ManualLineSummary(String account, String side, BigDecimal amount, Optional<BigDecimal> foreignAmount,
                                 Optional<String> foreignCurrency) {
 
+    /**
+     * Valida que todos los componentes estén presentes.
+     */
     public ManualLineSummary {
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(side, "side");

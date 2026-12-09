@@ -29,6 +29,15 @@ public record CurrencyRevaluation(String currency, Optional<BigDecimal> rate, Op
     /** Los estados posibles, en el orden en que se documentan. */
     public static final List<String> STATUSES = List.of(BOOKED, UNCHANGED, ALREADY_REVALUED, NO_RATE);
 
+    /**
+     * Valida que los componentes no sean nulos.
+     *
+     * @param currency   divisa (ISO 4217)
+     * @param rate       tipo del día; vacío si el proveedor no publica el par
+     * @param rateDate   fecha del tipo; vacía si el proveedor no publica el par
+     * @param difference diferencia asentada en esta pasada, en euros
+     * @param status     estado de la revalorización
+     */
     public CurrencyRevaluation {
         Objects.requireNonNull(currency, "currency");
         Objects.requireNonNull(rate, "rate");

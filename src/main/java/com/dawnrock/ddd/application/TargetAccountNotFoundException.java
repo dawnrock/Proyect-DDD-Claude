@@ -7,6 +7,11 @@ package com.dawnrock.ddd.application;
  */
 public class TargetAccountNotFoundException extends NotFoundException {
 
+    /**
+     * Crea el error para un número de cuenta de destino que no existe.
+     *
+     * @param accountNumber número de cuenta de destino que no existe
+     */
     public TargetAccountNotFoundException(String accountNumber) {
         super("error.target-account.not-found", "No existe ninguna cuenta con el número {0}", accountNumber);
     }

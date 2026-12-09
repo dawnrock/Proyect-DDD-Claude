@@ -26,6 +26,9 @@ public record LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cas
                            BigDecimal operatingExpenses, BigDecimal bankEquity, BigDecimal unrealizedFxGains,
                            BigDecimal unrealizedFxLosses, long entries) {
 
+    /**
+     * Valida que ninguno de los saldos sea nulo.
+     */
     public LedgerTotals {
         Objects.requireNonNull(debits, "debits");
         Objects.requireNonNull(credits, "credits");
@@ -40,7 +43,20 @@ public record LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cas
         Objects.requireNonNull(unrealizedFxLosses, "unrealizedFxLosses");
     }
 
-    /** Un libro sin revalorizaciones (#261): ganancias y pérdidas no realizadas a cero. */
+    /**
+     * Un libro sin revalorizaciones (#261): ganancias y pérdidas no realizadas a cero.
+     *
+     * @param debits                  suma del debe de todos los asientos
+     * @param credits                 suma del haber de todos los asientos
+     * @param cash                    saldo de la cuenta de caja
+     * @param foreignCurrencyPosition saldo de la posición en divisa
+     * @param customerDeposits        saldo de los depósitos de clientes
+     * @param accountBalances         suma de los saldos de las cuentas corrientes
+     * @param fxIncome                saldo de los ingresos por cambio de divisa
+     * @param operatingExpenses       saldo de gastos y ajustes
+     * @param bankEquity              saldo de los fondos propios del banco
+     * @param entries                 número de asientos
+     */
     public LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cash, BigDecimal foreignCurrencyPosition,
                         BigDecimal customerDeposits, BigDecimal accountBalances, BigDecimal fxIncome,
                         BigDecimal operatingExpenses, BigDecimal bankEquity, long entries) {
@@ -48,7 +64,11 @@ public record LedgerTotals(BigDecimal debits, BigDecimal credits, BigDecimal cas
                 operatingExpenses, bankEquity, BigDecimal.ZERO, BigDecimal.ZERO, entries);
     }
 
-    /** Si los depósitos de clientes cuadran con la suma de los saldos de las cuentas (R42). */
+    /**
+     * Si los depósitos de clientes cuadran con la suma de los saldos de las cuentas (R42).
+     *
+     * @return {@code true} si ambos importes son iguales
+     */
     public boolean reconciled() {
         return customerDeposits.compareTo(accountBalances) == 0;
     }

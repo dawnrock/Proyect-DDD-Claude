@@ -41,7 +41,14 @@ public class GeneralLedgerService implements GeneralLedgerQueries, GeneralLedger
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
-    /** Recibe sus colaboradores ya construidos: los entrega {@code config.GeneralLedgerConfiguration}. */
+    /**
+     * Recibe sus colaboradores ya construidos: los entrega {@code config.GeneralLedgerConfiguration}.
+     *
+     * @param journal    repositorio de asientos
+     * @param accounts   repositorio de cuentas, para sumar sus saldos
+     * @param unitOfWork unidad de trabajo de las consultas y de los asientos manuales
+     * @param clock      reloj del sistema, para la fecha de los asientos manuales
+     */
     public GeneralLedgerService(JournalEntryRepository journal, CheckingAccountRepository accounts,
                                 UnitOfWork unitOfWork, Clock clock) {
         this.journal = journal;
@@ -50,17 +57,29 @@ public class GeneralLedgerService implements GeneralLedgerQueries, GeneralLedger
         this.clock = clock;
     }
 
-    /** Asienta un ingreso (R42), salvo que ya esté asentado. */
+    /**
+     * Asienta un ingreso (R42), salvo que ya esté asentado.
+     *
+     * @param event ingreso de un cliente que se asienta
+     */
     public void book(MoneyDeposited event) {
         bookOnce(JournalEntry.forDeposit(event));
     }
 
-    /** Asienta una retirada aprobada (R42), salvo que ya esté asentada. */
+    /**
+     * Asienta una retirada aprobada (R42), salvo que ya esté asentada.
+     *
+     * @param event retirada aprobada que se asienta
+     */
     public void book(MoneyWithdrawn event) {
         bookOnce(JournalEntry.forWithdrawal(event));
     }
 
-    /** Asienta un cambio de divisa (R39), salvo que ya esté asentado. */
+    /**
+     * Asienta un cambio de divisa (R39), salvo que ya esté asentado.
+     *
+     * @param event cambio de divisa que se asienta
+     */
     public void book(CurrencyExchanged event) {
         bookOnce(JournalEntry.forCurrencyExchange(event));
     }
