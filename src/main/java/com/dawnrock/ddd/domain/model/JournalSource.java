@@ -15,8 +15,11 @@ public record JournalSource(Kind kind, UUID id) {
 
     /** Clases de suceso que se asientan. */
     public enum Kind {
+        /** Ingreso de dinero en una cuenta. */
         DEPOSIT,
+        /** Retirada de dinero de una cuenta. */
         WITHDRAWAL,
+        /** Cambio de divisa: una cotización canjeada. */
         CURRENCY_EXCHANGE,
         /** Asiento manual del administrador (#260): su id es el del propio asiento. */
         MANUAL,
@@ -28,12 +31,17 @@ public record JournalSource(Kind kind, UUID id) {
          */
         REVALUATION;
 
-        /** Si lo asienta el administrador (asiento manual o anulación) y no un suceso del banco. */
+        /**
+         * Si lo asienta el administrador (asiento manual o anulación) y no un suceso del banco.
+         *
+         * @return {@code true} si la clase es {@code MANUAL} o {@code REVERSAL}
+         */
         public boolean isPostedByAdministrator() {
             return this == MANUAL || this == REVERSAL;
         }
     }
 
+    /** Comprueba que el asiento tiene clase de suceso e id. */
     public JournalSource {
         Objects.requireNonNull(kind, "La clase de suceso del asiento es obligatoria");
         Objects.requireNonNull(id, "El id del suceso del asiento es obligatorio");

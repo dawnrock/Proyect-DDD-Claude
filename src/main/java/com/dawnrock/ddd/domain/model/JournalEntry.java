@@ -79,7 +79,11 @@ public final class JournalEntry {
      * Asienta un ajuste manual del administrador (R43): al menos dos líneas que cuadran, ninguna en los depósitos de
      * clientes, con su importe en divisa solo en la posición en divisa, y con un motivo de 500 caracteres como mucho.
      *
+     * @param lines    los apuntes del asiento
+     * @param reason   el motivo, como mucho 500 caracteres
      * @param postedBy el usuario del administrador, que queda en el asiento
+     * @param bookedAt el instante en que se asienta
+     * @return el asiento manual, con su id nuevo
      * @throws InvalidJournalEntryException si incumple R43, con un código por regla
      */
     public static JournalEntry postManual(List<JournalLine> lines, String reason, String postedBy, Instant bookedAt) {
@@ -90,7 +94,12 @@ public final class JournalEntry {
                 Optional.of(postedBy), Optional.empty());
     }
 
-    /** El asiento de un ingreso (R42): debe en caja y haber en depósitos de clientes. La fuente es el movimiento. */
+    /**
+     * El asiento de un ingreso (R42): debe en caja y haber en depósitos de clientes. La fuente es el movimiento.
+     *
+     * @param event el evento del ingreso
+     * @return el asiento del ingreso
+     */
     public static JournalEntry forDeposit(MoneyDeposited event) {
         Objects.requireNonNull(event, "El evento del ingreso es obligatorio");
         return post(new JournalSource(JournalSource.Kind.DEPOSIT, event.transactionId()), event.accountId(),
@@ -99,7 +108,12 @@ public final class JournalEntry {
                         JournalLine.credit(LedgerAccount.CUSTOMER_DEPOSITS, event.amount())));
     }
 
-    /** El asiento de una retirada aprobada (R42): lo inverso de un ingreso. La fuente es el movimiento. */
+    /**
+     * El asiento de una retirada aprobada (R42): lo inverso de un ingreso. La fuente es el movimiento.
+     *
+     * @param event el evento de la retirada
+     * @return el asiento de la retirada
+     */
     public static JournalEntry forWithdrawal(MoneyWithdrawn event) {
         Objects.requireNonNull(event, "El evento de la retirada es obligatorio");
         return post(new JournalSource(JournalSource.Kind.WITHDRAWAL, event.transactionId()), event.accountId(),
@@ -112,6 +126,9 @@ public final class JournalEntry {
      * El asiento de un cambio de divisa (R39): debe en la posición en divisa al valor de mercado (con el importe
      * original en su divisa), haber en caja por lo convertido y haber en ingresos por cambio por el margen ganado. Con
      * margen cero solo tiene dos líneas. La fuente es la cotización.
+     *
+     * @param event el evento del cambio de divisa
+     * @return el asiento del cambio de divisa
      */
     public static JournalEntry forCurrencyExchange(CurrencyExchanged event) {
         Objects.requireNonNull(event, "El evento del cambio es obligatorio");
@@ -132,8 +149,10 @@ public final class JournalEntry {
      * posición no lleva importe en divisa: cambia el valor en euros, no las libras que se tienen. Su fuente es la de la
      * revalorización (divisa y fecha del tipo): no se revaloriza dos veces con el mismo tipo (R46).
      *
+     * @param revaluation    la revalorización que se asienta, con su divisa, su tipo y su fecha
      * @param foreignBalance el saldo de la posición en la divisa revalorizada
      * @param bookedValue    lo que vale ese saldo en el libro, en euros
+     * @param bookedAt       el instante en que se asienta
      * @return el asiento, o vacío si no hay diferencia
      * @throws CurrencyMismatchException si el saldo no está en la divisa de la revalorización o el valor no está en euros
      */
@@ -162,6 +181,15 @@ public final class JournalEntry {
      * Reconstruye un asiento ya guardado. Solo la usan los adaptadores de persistencia: comprueba que lo guardado cumple
      * R38 y tiene la forma de su fuente (la revalorización, solo en un asiento de revalorización), o R43 si es manual.
      *
+     * @param id              el id del asiento guardado
+     * @param source          la fuente del asiento guardado
+     * @param customerAccount la cuenta corriente del cliente, si la hay
+     * @param bookedAt        el instante en que se asentó
+     * @param lines           los apuntes guardados
+     * @param reason          el motivo, solo en un asiento manual o una anulación
+     * @param postedBy        quien lo asentó, solo en un asiento manual o una anulación
+     * @param revaluation     la revalorización, solo en un asiento de revalorización
+     * @return el asiento reconstituido
      * @throws IllegalStateException si lo guardado no cumple R38 ni R43
      */
     public static JournalEntry reconstitute(UUID id, JournalSource source, Optional<UUID> customerAccount,
@@ -175,7 +203,18 @@ public final class JournalEntry {
         }
     }
 
-    /** Reconstruye un asiento guardado que no es una revalorización: ver la sobrecarga con la revalorización. */
+    /**
+     * Reconstruye un asiento guardado que no es una revalorización: ver la sobrecarga con la revalorización.
+     *
+     * @param id              el id del asiento guardado
+     * @param source          la fuente del asiento guardado
+     * @param customerAccount la cuenta corriente del cliente, si la hay
+     * @param bookedAt        el instante en que se asentó
+     * @param lines           los apuntes guardados
+     * @param reason          el motivo, solo en un asiento manual o una anulación
+     * @param postedBy        quien lo asentó, solo en un asiento manual o una anulación
+     * @return el asiento reconstituido
+     */
     public static JournalEntry reconstitute(UUID id, JournalSource source, Optional<UUID> customerAccount,
                                             Instant bookedAt, List<JournalLine> lines, Optional<String> reason,
                                             Optional<String> postedBy) {
@@ -187,7 +226,10 @@ public final class JournalEntry {
      * con su motivo y su autor. Su fuente es (REVERSAL, id de este asiento), única en el libro: un asiento no se anula
      * dos veces. Este asiento no cambia.
      *
+     * @param reason   el motivo de la anulación
      * @param postedBy el usuario del administrador que anula
+     * @param bookedAt el instante de la anulación
+     * @return el asiento de anulación; este asiento no cambia
      * @throws EntryNotReversibleException  si este asiento no es manual (un suceso del banco o una anulación)
      * @throws InvalidJournalEntryException si el motivo está en blanco o pasa de 500 caracteres
      * @throws IllegalArgumentException     si {@code bookedAt} es anterior al instante de este asiento
@@ -206,48 +248,92 @@ public final class JournalEntry {
                 Optional.of(postedBy), Optional.empty());
     }
 
+    /**
+     * Identificador del asiento. Lo asigna el dominio al asentarlo y no cambia.
+     *
+     * @return el id del asiento
+     */
     public UUID id() {
         return id;
     }
 
+    /**
+     * El origen del asiento: el suceso que lo produce. Es único en el libro mayor: no se asienta dos veces.
+     *
+     * @return el origen del asiento
+     */
     public JournalSource source() {
         return source;
     }
 
-    /** La cuenta corriente del cliente a la que se refiere el suceso; vacía en un asiento manual o una anulación. */
+    /**
+     * La cuenta corriente del cliente a la que se refiere el suceso; vacía en un asiento manual o una anulación.
+     *
+     * @return el id de esa cuenta corriente, o vacío si no hay ninguna
+     */
     public Optional<UUID> customerAccount() {
         return customerAccount;
     }
 
-    /** La revalorización que asienta (divisa, tipo y fecha del tipo); solo en un asiento de revalorización (#261). */
+    /**
+     * La revalorización que asienta (divisa, tipo y fecha del tipo); solo en un asiento de revalorización (#261).
+     *
+     * @return la revalorización, o vacío si el asiento no es de revalorización
+     */
     public Optional<Revaluation> revaluation() {
         return revaluation;
     }
 
-    /** Por qué se asentó; solo en un asiento manual o una anulación. */
+    /**
+     * Por qué se asentó; solo en un asiento manual o una anulación.
+     *
+     * @return el motivo, o vacío si el asiento no es manual ni una anulación
+     */
     public Optional<String> reason() {
         return reason;
     }
 
-    /** El usuario del administrador que lo asentó; solo en un asiento manual o una anulación. */
+    /**
+     * El usuario del administrador que lo asentó; solo en un asiento manual o una anulación.
+     *
+     * @return el usuario que lo asentó, o vacío si el asiento no es manual ni una anulación
+     */
     public Optional<String> postedBy() {
         return postedBy;
     }
 
+    /**
+     * El instante en que el suceso se asienta en el libro mayor.
+     *
+     * @return el instante en que se asentó
+     */
     public Instant bookedAt() {
         return bookedAt;
     }
 
+    /**
+     * Los apuntes del asiento, al debe y al haber.
+     *
+     * @return los apuntes del asiento
+     */
     public List<JournalLine> lines() {
         return lines;
     }
 
-    /** La suma del debe. */
+    /**
+     * La suma del debe.
+     *
+     * @return el total del debe, en euros
+     */
     public MonetaryAmount debits() {
         return total(EntrySide.DEBIT);
     }
 
-    /** La suma del haber. */
+    /**
+     * La suma del haber.
+     *
+     * @return el total del haber, en euros
+     */
     public MonetaryAmount credits() {
         return total(EntrySide.CREDIT);
     }

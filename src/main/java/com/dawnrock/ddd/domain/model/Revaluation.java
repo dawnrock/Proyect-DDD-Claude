@@ -19,6 +19,7 @@ import java.util.UUID;
  */
 public record Revaluation(Currency currency, BigDecimal rate, LocalDate rateDate) {
 
+    /** Comprueba los componentes, redondea el tipo a 12 decimales y exige que sea positivo. */
     public Revaluation {
         Objects.requireNonNull(currency, "La divisa revalorizada es obligatoria");
         Objects.requireNonNull(rate, "El tipo de la revalorización es obligatorio");
@@ -37,6 +38,8 @@ public record Revaluation(Currency currency, BigDecimal rate, LocalDate rateDate
     /**
      * La revalorización con el tipo de una divisa al euro.
      *
+     * @param rate tipo de cambio de la divisa al euro, con su fecha
+     * @return la revalorización de esa divisa a ese tipo y fecha
      * @throws IllegalArgumentException si el tipo no es de una divisa a la del libro
      */
     public static Revaluation of(ExchangeRate rate) {
@@ -51,6 +54,8 @@ public record Revaluation(Currency currency, BigDecimal rate, LocalDate rateDate
     /**
      * La fuente del asiento (R46): determinista a partir de la divisa y de la fecha del tipo, no de su valor. Una divisa se
      * revaloriza como mucho una vez por fecha del tipo.
+     *
+     * @return la fuente del asiento, única por divisa y fecha del tipo
      */
     public JournalSource source() {
         String name = "REVALUATION:%s:%s".formatted(currency.getCurrencyCode(), rateDate);

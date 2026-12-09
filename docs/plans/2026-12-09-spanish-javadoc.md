@@ -106,7 +106,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
   - [x] Comments-only check passes for every file; no `no comment`, `no @param` or `no @return` left in these files.
   - [x] `./mvnw verify` green.
 
-### [ ] T7 — Comments: `domain.model`, second half, and `domain.service` (~10 min, Haiku sub-agents)
+### [x] T7 — Comments: `domain.model`, second half, and `domain.service` (~10 min, Haiku sub-agents)
 
 - **Layer:** domain
 - **Files:** rest of `domain/model/**`, `domain/service/**`

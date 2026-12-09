@@ -21,6 +21,9 @@ public record JournalLine(LedgerAccount account, EntrySide side, MonetaryAmount 
     /** La divisa en la que se lleva el libro: la de todas las cuentas corrientes. */
     public static final Currency LEDGER_CURRENCY = Currency.getInstance("EUR");
 
+    /**
+     * Valida el importe en euros, que debe ser positivo, y el importe en divisa si lo hay: positivo y no en euros.
+     */
     public JournalLine {
         Objects.requireNonNull(account, "La cuenta contable de la línea es obligatoria");
         Objects.requireNonNull(side, "El lado de la línea es obligatorio");
@@ -41,22 +44,48 @@ public record JournalLine(LedgerAccount account, EntrySide side, MonetaryAmount 
         });
     }
 
-    /** Línea al debe. */
+    /**
+     * Línea al debe.
+     *
+     * @param account la cuenta contable del apunte
+     * @param amount  el importe en euros, positivo
+     * @return el apunte al debe
+     */
     public static JournalLine debit(LedgerAccount account, MonetaryAmount amount) {
         return new JournalLine(account, EntrySide.DEBIT, amount, Optional.empty());
     }
 
-    /** Línea al haber. */
+    /**
+     * Línea al haber.
+     *
+     * @param account la cuenta contable del apunte
+     * @param amount  el importe en euros, positivo
+     * @return el apunte al haber
+     */
     public static JournalLine credit(LedgerAccount account, MonetaryAmount amount) {
         return new JournalLine(account, EntrySide.CREDIT, amount, Optional.empty());
     }
 
-    /** Línea al debe que guarda además el importe en la divisa extranjera. */
+    /**
+     * Línea al debe que guarda además el importe en la divisa extranjera.
+     *
+     * @param account       la cuenta contable del apunte
+     * @param amount        el importe en euros, positivo
+     * @param foreignAmount el importe en la divisa extranjera, positivo
+     * @return el apunte al debe, con su importe en divisa
+     */
     public static JournalLine debit(LedgerAccount account, MonetaryAmount amount, MonetaryAmount foreignAmount) {
         return new JournalLine(account, EntrySide.DEBIT, amount, Optional.of(foreignAmount));
     }
 
-    /** Línea al haber que guarda además el importe en la divisa extranjera (una salida de la posición en divisa). */
+    /**
+     * Línea al haber que guarda además el importe en la divisa extranjera (una salida de la posición en divisa).
+     *
+     * @param account       la cuenta contable del apunte
+     * @param amount        el importe en euros, positivo
+     * @param foreignAmount el importe en la divisa extranjera, positivo
+     * @return el apunte al haber, con su importe en divisa
+     */
     public static JournalLine credit(LedgerAccount account, MonetaryAmount amount, MonetaryAmount foreignAmount) {
         return new JournalLine(account, EntrySide.CREDIT, amount, Optional.of(foreignAmount));
     }
@@ -65,6 +94,11 @@ public record JournalLine(LedgerAccount account, EntrySide side, MonetaryAmount 
      * Línea de un asiento manual (#260), al lado y con el importe en divisa que se pidan. Un importe en divisa en la
      * divisa del libro incumple R43.
      *
+     * @param account       la cuenta contable del apunte
+     * @param side          debe o haber
+     * @param amount        el importe en euros, positivo
+     * @param foreignAmount el importe en la divisa extranjera, si lo lleva; nunca en euros
+     * @return el apunte manual
      * @throws InvalidJournalEntryException si el importe en divisa está en euros
      */
     public static JournalLine manual(LedgerAccount account, EntrySide side, MonetaryAmount amount,
@@ -76,7 +110,11 @@ public record JournalLine(LedgerAccount account, EntrySide side, MonetaryAmount 
         return new JournalLine(account, side, amount, foreignAmount);
     }
 
-    /** La misma línea en el lado contrario: así se anula un asiento (R44). */
+    /**
+     * La misma línea en el lado contrario: así se anula un asiento (R44).
+     *
+     * @return el apunte en el lado contrario, con el mismo importe
+     */
     public JournalLine opposite() {
         return new JournalLine(account, side == EntrySide.DEBIT ? EntrySide.CREDIT : EntrySide.DEBIT, amount,
                 foreignAmount);
