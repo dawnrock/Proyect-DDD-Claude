@@ -64,7 +64,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
   - [x] `./mvnw javadoc:javadoc` builds `target/reports/apidocs` and the method pages show «Parámetros:» and «Devuelve:».
   - [x] `./mvnw verify` stays green.
 
-### [ ] T3 — Translate `standard_es.properties` (~10 min, Haiku sub-agent)
+### [x] T3 — Translate `standard_es.properties` (~10 min, Haiku sub-agent)
 
 - **Layer:** build
 - **Files:** `src/javadoc/doclet-es/jdk/javadoc/internal/doclets/formats/html/resources/standard_es.properties`
@@ -73,7 +73,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
   1. A Haiku sub-agent translates all 369 keys to Spanish, keeping keys, `{0}` placeholders, HTML and `''` escapes intact.
   2. Claude checks with a scratch script that the key set and the placeholders of each key match the original, and reviews the labels that appear on the site.
 - **Acceptance criteria:**
-  - [ ] Same keys and placeholders as the original; the generated site has no English labels from this bundle.
+  - [x] Same keys and placeholders as the original; the generated site has no English labels from this bundle.
 
 ### [x] T4 — Translate `doclets_es.properties` (~10 min, Haiku sub-agent)
 
