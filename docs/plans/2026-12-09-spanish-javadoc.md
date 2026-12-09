@@ -52,17 +52,17 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **Acceptance criteria:**
   - [x] The ADR states the four decisions and their alternatives (OpenRouter, English labels, post-processing the HTML).
 
-### [ ] T2 — Javadoc build in Spanish (~10 min)
+### [x] T2 — Javadoc build in Spanish (~10 min)
 
 - **Layer:** build
-- **Files:** `pom.xml`, `src/javadoc/doclet-es/…/standard_es.properties`, `…/doclets_es.properties` (with a handful of keys for now), the English originals `standard.properties`/`doclets.properties` beside them
+- **Files:** `pom.xml`, `src/javadoc/doclet-es/…/standard_es.properties`, `…/doclets_es.properties` (with a handful of keys for now), the English originals in `src/javadoc/jdk21-originals/` (outside the patched folder, so they never shadow the JDK's bundles)
 - **Depends on:** T1
 - **What to do:**
-  1. Add `maven-javadoc-plugin` with `<locale>es</locale>`, `<additionalJOptions>` `--patch-module=jdk.javadoc=${project.basedir}/src/javadoc/doclet-es`, `<doclint>all,-missing</doclint>`, `<failOnWarnings>true</failOnWarnings>`, `<show>protected</show>`, Spanish `<doctitle>`/`<windowtitle>`, and Lombok on the processor path if the build needs it to resolve symbols.
+  1. Add `maven-javadoc-plugin` with `<locale>es</locale>`, `<additionalJOptions>` `-J--patch-module=jdk.javadoc=${project.basedir}/src/javadoc/doclet-es`, `<doclint>all,-missing</doclint>`, `<failOnWarnings>true</failOnWarnings>`, `<show>protected</show>`, Spanish `<doctitle>`/`<windowtitle>`, and Lombok on the processor path if the build needs it to resolve symbols.
   2. Copy the English originals from `openjdk/jdk21u` and create the `_es` files with the three keys already tried.
 - **Acceptance criteria:**
-  - [ ] `./mvnw javadoc:javadoc` builds `target/reports/apidocs` and the method pages show «Parámetros:» and «Devuelve:».
-  - [ ] `./mvnw verify` stays green.
+  - [x] `./mvnw javadoc:javadoc` builds `target/reports/apidocs` and the method pages show «Parámetros:» and «Devuelve:».
+  - [x] `./mvnw verify` stays green.
 
 ### [ ] T3 — Translate `standard_es.properties` (~10 min, Haiku sub-agent)
 
