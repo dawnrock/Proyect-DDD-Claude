@@ -24,13 +24,30 @@ import com.dawnrock.ddd.domain.model.ExchangeRateProvider;
 @EnableConfigurationProperties(QuotePolicyProperties.class)
 public class ForeignCurrencyDepositConfiguration {
 
-    /** El tipo de mercado sale del proveedor elegido; el margen y la validez, de la política del banco. */
+    /**
+     * El tipo de mercado sale del proveedor elegido; el margen y la validez, de la política del banco.
+     *
+     * @param provider proveedor del tipo de mercado
+     * @param policy   margen y validez de las cotizaciones
+     * @return la factoría de cotizaciones
+     */
     @Bean
     public CurrencyQuoteFactory currencyQuoteFactory(ExchangeRateProvider provider, QuotePolicyProperties policy) {
         return new CurrencyQuoteFactory(provider, policy.margin(), policy.quoteValidity());
     }
 
-    /** Implementa {@code ForeignCurrencyDepositCommands}: cotizar un ingreso en otra divisa y canjear la cotización. */
+    /**
+     * Implementa {@code ForeignCurrencyDepositCommands}: cotizar un ingreso en otra divisa y canjear la cotización.
+     *
+     * @param repository   repositorio de cuentas corrientes
+     * @param ownership    propietario de cada cuenta
+     * @param quotes       repositorio de cotizaciones
+     * @param publisher    publicador de los eventos de dominio
+     * @param factory      factoría de cotizaciones
+     * @param clock        reloj que da la hora de cada operación
+     * @param unitOfWork   unidad de trabajo de cada caso de uso
+     * @return el servicio de ingresos en otra divisa
+     */
     @Bean
     public ForeignCurrencyDepositService foreignCurrencyDepositService(CheckingAccountRepository repository,
                                                                        AccountOwnershipRepository ownership,

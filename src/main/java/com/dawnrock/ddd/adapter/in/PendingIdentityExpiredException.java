@@ -11,8 +11,14 @@ import com.dawnrock.ddd.domain.model.Translatable;
  */
 public class PendingIdentityExpiredException extends RuntimeException implements Translatable {
 
+    /** Proveedor de la identidad pendiente que ha caducado. */
     private final String provider;
 
+    /**
+     * Crea la excepción para la identidad pendiente de ese proveedor.
+     *
+     * @param provider el proveedor de la identidad que ha caducado
+     */
     public PendingIdentityExpiredException(String provider) {
         super("La identidad pendiente de %s ha caducado: vuelve a entrar".formatted(provider));
         this.provider = provider;

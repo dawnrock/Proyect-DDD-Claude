@@ -43,11 +43,20 @@ public enum LedgerAccount {
         this.nature = nature;
     }
 
+    /**
+     * Naturaleza de la cuenta: decide en qué lado aumenta su saldo.
+     *
+     * @return la naturaleza de la cuenta contable
+     */
     public Nature nature() {
         return nature;
     }
 
-    /** Si el saldo de la cuenta aumenta con el debe (activo y gasto) y no con el haber (pasivo, ingreso y patrimonio). */
+    /**
+     * Si el saldo de la cuenta aumenta con el debe (activo y gasto) y no con el haber (pasivo, ingreso y patrimonio).
+     *
+     * @return {@code true} si su saldo aumenta con el debe
+     */
     public boolean isDebitNormal() {
         return nature == Nature.ASSET || nature == Nature.EXPENSE;
     }

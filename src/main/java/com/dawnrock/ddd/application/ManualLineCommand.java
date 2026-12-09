@@ -32,6 +32,10 @@ public record ManualLineCommand(String account, String side, BigDecimal amount, 
     /** Los lados de una línea. */
     public static final List<String> SIDES = List.of("DEBIT", "CREDIT");
 
+    /**
+     * Valida el formato de la línea: cuenta y lado conocidos, importe en euros positivo y, si lleva importe en divisa,
+     * que vayan juntos y con una divisa ISO 4217.
+     */
     public ManualLineCommand {
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(side, "side");
@@ -54,7 +58,14 @@ public record ManualLineCommand(String account, String side, BigDecimal amount, 
         foreignAmount.ifPresent(foreign -> CommandValidation.requireValidForeignAmount(foreign, foreignCurrency.get()));
     }
 
-    /** Una línea en euros, sin importe en divisa. */
+    /**
+     * Una línea en euros, sin importe en divisa.
+     *
+     * @param account cuenta contable de la línea
+     * @param side    lado de la línea: {@code DEBIT} o {@code CREDIT}
+     * @param amount  importe en euros
+     * @return la línea, sin importe en divisa
+     */
     public static ManualLineCommand of(String account, String side, BigDecimal amount) {
         return new ManualLineCommand(account, side, amount, Optional.empty(), Optional.empty());
     }

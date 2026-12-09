@@ -51,6 +51,15 @@ public class IdentityLinkController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Crea el controlador y calcula los minutos del bloqueo que se dicen en el aviso del formulario.
+     *
+     * @param linking          vinculación de la identidad de Auth0 con el usuario local
+     * @param clientIpResolver resuelve la IP de quien envía la petición
+     * @param clock            proveedor del reloj con el que se caduca la identidad pendiente
+     * @param loginAttempts    propiedades de los intentos de acceso y de su bloqueo
+     * @param messages         textos para el usuario
+     */
     public IdentityLinkController(ExternalIdentityLinking linking, ClientIpResolver clientIpResolver,
                                   ObjectProvider<Clock> clock, LoginAttemptsProperties loginAttempts,
                                   ErrorMessages messages) {
@@ -63,11 +72,24 @@ public class IdentityLinkController {
         this.lockoutMinutes = minutes;
     }
 
+    /**
+     * Formulario vacío de la vinculación, para la plantilla.
+     *
+     * @return formulario sin usuario ni contraseña
+     */
     @ModelAttribute("identityLinkForm")
     public IdentityLinkForm newForm() {
         return new IdentityLinkForm();
     }
 
+    /**
+     * Muestra el formulario de vinculación con el correo de la identidad pendiente. Sin identidad pendiente, o caducada,
+     * redirige a la página de acceso con el aviso.
+     *
+     * @param session sesión donde está la identidad pendiente
+     * @param model   modelo de la vista
+     * @return nombre de la vista de vinculación, o la redirección a {@code /login?link-expired}
+     */
     @GetMapping("/login/link")
     public String form(HttpSession session, Model model) {
         PendingIdentity pending = pendingIdentities.current(session);
@@ -78,6 +100,17 @@ public class IdentityLinkController {
         return VIEW;
     }
 
+    /**
+     * Vincula la identidad pendiente con el usuario y la contraseña del formulario. Si la vinculación se hace, vuelve a
+     * Auth0 para entrar; si falla, vuelve al formulario con el aviso, sin revelar el estado de la cuenta.
+     *
+     * @param form    usuario y contraseña locales con los que se vincula
+     * @param result  resultado de la validación del formulario
+     * @param session sesión donde está la identidad pendiente
+     * @param request petición HTTP, de donde sale la IP del cliente
+     * @param model   modelo de la vista
+     * @return nombre de la vista de vinculación, la redirección a {@code /login?link-expired} o a Auth0
+     */
     @PostMapping("/login/link")
     public String link(@Validated @ModelAttribute("identityLinkForm") IdentityLinkForm form, BindingResult result,
                        HttpSession session, HttpServletRequest request, Model model) {

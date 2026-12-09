@@ -16,7 +16,13 @@ public final class CurrentCaller {
     private CurrentCaller() {
     }
 
-    /** @throws IllegalStateException si no hay nadie autenticado (las cadenas de seguridad lo impiden antes) */
+    /**
+     * Obtiene el {@link Caller} de la petición: el nombre del usuario autenticado y si tiene el rol de administrador.
+     *
+     * @param authentication autenticación de la petición, tal como la deja Spring Security
+     * @return el {@link Caller} con el nombre del usuario y su rol de administrador
+     * @throws IllegalStateException si no hay nadie autenticado (las cadenas de seguridad lo impiden antes)
+     */
     public static Caller from(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new IllegalStateException("No hay ningún usuario autenticado");

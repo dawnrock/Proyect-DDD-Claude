@@ -26,7 +26,8 @@ import com.dawnrock.ddd.application.PostManualEntryCommand;
  * al menos dos líneas, el importe en divisa solo en la posición) es del dominio (422). Un importe en divisa sin divisa, o
  * una divisa que no existe, los rechaza el command (400).
  *
- * @param lines las líneas; como mucho {@link PostManualEntryCommand#MAX_LINES}
+ * @param reason por qué se asienta; obligatorio y con longitud máxima
+ * @param lines  las líneas; como mucho {@link PostManualEntryCommand#MAX_LINES}
  */
 public record ManualEntryRequest(
         @NotBlank(message = "{validation.journal-entry.reason}")
@@ -47,7 +48,15 @@ public record ManualEntryRequest(
         lines = lines == null ? null : Collections.unmodifiableList(new ArrayList<>(lines));
     }
 
-    /** Una línea del cuerpo (esquema {@code ManualJournalLineRequest}). */
+    /**
+     * Una línea del cuerpo (esquema {@code ManualJournalLineRequest}).
+     *
+     * @param account         cuenta contable
+     * @param side            {@code DEBIT} o {@code CREDIT}
+     * @param amount          importe en euros
+     * @param foreignAmount   importe en divisa; solo en la posición en divisa
+     * @param foreignCurrency divisa del importe en divisa (ISO 4217)
+     */
     public record Line(
             @NotNull(message = "{validation.journal-entry.account}")
             @Pattern(regexp = "CASH|FOREIGN_CURRENCY_POSITION|FX_INCOME|OPERATING_EXPENSES|BANK_EQUITY",

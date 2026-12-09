@@ -24,7 +24,14 @@ public class ExternalIdentityLinking {
     private final SecurityEvents events;
     private final ObjectProvider<Clock> clock;
 
-    /** @param clock el reloj del núcleo; sin él, como en los tests web, el del sistema */
+    /**
+     * Crea el vinculador con el proveedor de usuario y contraseña limitado en intentos, las identidades y los eventos.
+     *
+     * @param authentication proveedor de usuario y contraseña limitado en intentos, el mismo del inicio de sesión
+     * @param identities     identidades externas donde se guarda el vínculo
+     * @param events         registro de eventos de seguridad donde se anota un vínculo fallido
+     * @param clock          el reloj del núcleo; sin él, como en los tests web, el del sistema
+     */
     public ExternalIdentityLinking(ThrottledAuthenticationProvider authentication, ExternalIdentities identities,
                                    SecurityEvents events, ObjectProvider<Clock> clock) {
         this.authentication = authentication;
@@ -36,7 +43,10 @@ public class ExternalIdentityLinking {
     /**
      * Comprueba la contraseña del usuario local y vincula la identidad pendiente.
      *
-     * @param clientIp IP del cliente, para el límite de intentos (la da {@link ClientIpResolver})
+     * @param pending     identidad de Auth0 pendiente de la sesión
+     * @param username    usuario local al que se quiere vincular la identidad
+     * @param rawPassword contraseña en claro de ese usuario
+     * @param clientIp    IP del cliente, para el límite de intentos (la da {@link ClientIpResolver})
      * @return el usuario local, normalizado ({@link Usernames#normalize})
      * @throws org.springframework.security.authentication.BadCredentialsException si el usuario o la contraseña no son
      *                                                                             correctos (cuenta como intento fallido)

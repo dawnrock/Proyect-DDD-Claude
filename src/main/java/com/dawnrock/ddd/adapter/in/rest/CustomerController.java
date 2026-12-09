@@ -33,6 +33,14 @@ public class CustomerController {
     private final CustomerRegistration registration;
     private final ClientIpResolver clientIpResolver;
 
+    /**
+     * Da de alta un cliente con su cuenta inicial y su usuario para entrar en la aplicación. Responde 201 con la cuenta
+     * abierta y su URL en la cabecera {@code Location}.
+     *
+     * @param request datos del cliente, con su contraseña y el depósito inicial
+     * @param http    petición HTTP, de la que se toma la IP del cliente para el límite de altas
+     * @return la cuenta abierta
+     */
     @PostMapping
     public ResponseEntity<AccountSummaryResponse> signUp(@Valid @RequestBody SignUpRequest request,
                                                          HttpServletRequest http) {

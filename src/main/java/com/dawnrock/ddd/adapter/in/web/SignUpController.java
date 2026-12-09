@@ -95,6 +95,17 @@ public class SignUpController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Crea el controlador del alta con sus colaboradores.
+     *
+     * @param registration     da de alta al cliente y su usuario
+     * @param clientIpResolver resuelve la IP de quien envía la petición, para el límite de altas
+     * @param signUpLimit      límite de altas por IP
+     * @param validator        validador que aplica los grupos de cada paso
+     * @param clock            proveedor del reloj con el que se caduca la identidad pendiente de Auth0
+     * @param localSignUp      si el alta con contraseña está activa ({@code app.auth.local})
+     * @param messages         textos para el usuario
+     */
     public SignUpController(CustomerRegistration registration, ClientIpResolver clientIpResolver,
                             SignUpLimitCheck signUpLimit, SmartValidator validator, ObjectProvider<Clock> clock,
                             @Value("${app.auth.local:true}") boolean localSignUp, ErrorMessages messages) {
@@ -107,11 +118,26 @@ public class SignUpController {
         this.pendingIdentities = new PendingIdentitySession(clock);
     }
 
+    /**
+     * Formulario vacío del alta, que se guarda en la sesión.
+     *
+     * @return formulario del alta sin datos
+     */
     @ModelAttribute(FORM)
     public SignUpForm newForm() {
         return new SignUpForm();
     }
 
+    /**
+     * Muestra el paso 1 del alta. Si el asistente de Auth0 abandonado ya no tiene identidad vigente, empieza de cero; con
+     * el alta clásica apagada, lleva a Auth0.
+     *
+     * @param form    formulario del alta en curso
+     * @param request petición HTTP, de donde sale la IP para el límite de altas
+     * @param session sesión donde está la identidad pendiente
+     * @param model   modelo de la vista
+     * @return nombre de la vista del paso 1, o la redirección a Auth0
+     */
     @GetMapping("/signup")
     public String data(@ModelAttribute(FORM) SignUpForm form, HttpServletRequest request, HttpSession session,
                        Model model) {
@@ -131,6 +157,12 @@ public class SignUpController {
     /**
      * Arranca el asistente en modo Auth0 (#198): un formulario nuevo (no el de la fábrica), con el correo que da Auth0.
      * Sin identidad pendiente vigente, vuelve a entrar con Auth0.
+     *
+     * @param request petición HTTP, de donde sale la IP para el límite de altas
+     * @param session sesión donde está la identidad pendiente
+     * @param model   modelo de la vista
+     * @return nombre de la vista del paso 1 o de la verificación del correo; la redirección a
+     *         {@code /login?link-expired} si no hay identidad pendiente
      */
     @GetMapping(value = "/signup", params = "auth0")
     public String startAuth0(HttpServletRequest request, HttpSession session, Model model) {
@@ -148,6 +180,18 @@ public class SignUpController {
         return DATA_VIEW;
     }
 
+    /**
+     * Recibe los datos personales del paso 1. Si el límite de altas está lleno, lo registra como rechazo; con errores que
+     * el cliente puede arreglar, vuelve a pintar el paso. Si no, pasa al paso 2.
+     *
+     * @param form    datos personales del paso 1
+     * @param result  resultado de la validación del paso 1
+     * @param request petición HTTP, de donde sale la IP para el límite de altas
+     * @param session sesión donde está la identidad pendiente
+     * @param model   modelo de la vista
+     * @return redirección al paso 2, o nombre de la vista del paso 1; también la redirección que corresponda al estado
+     *         del alta
+     */
     @PostMapping("/signup")
     public String submitData(@Validated(SignUpForm.PersonalData.class) @ModelAttribute(FORM) SignUpForm form,
                              BindingResult result, HttpServletRequest request, HttpSession session, Model model) {
@@ -179,6 +223,13 @@ public class SignUpController {
         return "redirect:/signup/access";
     }
 
+    /**
+     * Muestra el paso 2 del alta, o vuelve al paso 1 si los datos personales no están completos.
+     *
+     * @param form    datos del alta en curso
+     * @param session sesión donde está la identidad pendiente
+     * @return nombre de la vista del paso 2, o la redirección que corresponda al estado del alta
+     */
     @GetMapping("/signup/access")
     public String access(@ModelAttribute(FORM) SignUpForm form, HttpSession session) {
         if (classicSignUpOff(form)) {
@@ -190,6 +241,16 @@ public class SignUpController {
         return form.isPersonalDataDone() ? ACCESS_VIEW : REDIRECT_DATA;
     }
 
+    /**
+     * Recibe el usuario y, en modo clásico, la contraseña del paso 2, y valida el grupo que corresponde al modo. Si está
+     * bien, pasa al paso 3.
+     *
+     * @param form    datos del alta en curso, con el usuario y la contraseña del paso 2
+     * @param result  resultado de la validación del paso 2
+     * @param session sesión donde está la identidad pendiente
+     * @return redirección al paso 3, nombre de la vista del paso 2 si hay errores, o la redirección que corresponda
+     *         al estado del alta
+     */
     @PostMapping("/signup/access")
     public String submitAccess(@ModelAttribute(FORM) SignUpForm form, BindingResult result, HttpSession session) {
         if (classicSignUpOff(form)) {
@@ -223,6 +284,14 @@ public class SignUpController {
         return "redirect:/signup/account";
     }
 
+    /**
+     * Muestra el paso 3 del alta, con las divisas, o vuelve al paso que falta.
+     *
+     * @param form    datos del alta en curso
+     * @param session sesión donde está la identidad pendiente
+     * @param model   modelo de la vista
+     * @return nombre de la vista del paso 3, o la redirección que corresponda al estado del alta
+     */
     @GetMapping("/signup/account")
     public String account(@ModelAttribute(FORM) SignUpForm form, HttpSession session, Model model) {
         if (classicSignUpOff(form)) {
@@ -238,6 +307,21 @@ public class SignUpController {
         return ACCOUNT_VIEW;
     }
 
+    /**
+     * Recibe el depósito inicial y la divisa del paso 3 y da de alta al cliente. Con errores, vuelve a pintar el paso; si el
+     * alta sale bien, inicia sesión (modo clásico) o vuelve a Auth0 (modo Auth0).
+     *
+     * @param form     datos del alta en curso, con el depósito inicial y la divisa
+     * @param result   resultado de la validación del paso 3
+     * @param model    modelo de la vista
+     * @param redirect atributos de la redirección
+     * @param request  petición HTTP, de donde sale la IP para el límite de altas
+     * @param response respuesta HTTP, por donde se inicia la sesión
+     * @param session  sesión donde está la identidad pendiente
+     * @param status   estado del asistente, que se cierra al terminar el alta
+     * @return redirección a la cuenta, a Auth0 o al paso que corresponda; nombre de la vista del paso 3 si hay
+     *         errores
+     */
     @PostMapping("/signup/account")
     public String submitAccount(@Validated(SignUpForm.AccountData.class) @ModelAttribute(FORM) SignUpForm form,
                                 BindingResult result, Model model, RedirectAttributes redirect,

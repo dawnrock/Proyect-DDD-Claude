@@ -14,6 +14,11 @@ public class JdbcExternalIdentities implements ExternalIdentities {
 
     private final JdbcClient jdbc;
 
+    /**
+     * Crea el adaptador sobre el cliente JDBC de la aplicación.
+     *
+     * @param jdbc cliente JDBC con el que se consulta y se escribe la tabla de identidades
+     */
     public JdbcExternalIdentities(JdbcClient jdbc) {
         this.jdbc = jdbc;
     }

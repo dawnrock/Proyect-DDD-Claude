@@ -17,6 +17,13 @@ public record JwtProperties(String secret, Duration ttl, String issuer) {
     static final Duration DEFAULT_TTL = Duration.ofMinutes(15);
     static final String DEFAULT_ISSUER = "ddd-lab";
 
+    /**
+     * Pone el valor por defecto a los componentes que falten.
+     *
+     * @param secret secreto HS256; cadena vacía si no se ha configurado
+     * @param ttl    duración de un token; 15 minutos si no se indica
+     * @param issuer emisor; {@code ddd-lab} si está vacío
+     */
     public JwtProperties {
         secret = secret == null ? "" : secret;
         ttl = ttl == null ? DEFAULT_TTL : ttl;

@@ -9,9 +9,18 @@ import java.util.List;
  */
 public interface DomainEventPublisher {
 
+    /**
+     * Entrega un evento de dominio a quien quiera reaccionar a él.
+     *
+     * @param event evento que ha ocurrido en una cuenta
+     */
     void publish(DomainEvent event);
 
-    /** Publica los eventos en el orden en que ocurrieron. */
+    /**
+     * Publica los eventos en el orden en que ocurrieron.
+     *
+     * @param events eventos a publicar, en el orden en que ocurrieron
+     */
     default void publishAll(List<DomainEvent> events) {
         events.forEach(this::publish);
     }

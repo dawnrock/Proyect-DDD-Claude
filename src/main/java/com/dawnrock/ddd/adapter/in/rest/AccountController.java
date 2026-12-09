@@ -44,6 +44,14 @@ public class AccountController {
 
     private final CheckingAccountQueries queries;
 
+    /**
+     * Abre una cuenta corriente con su depósito inicial. Responde 201 con la cuenta y su URL en la cabecera
+     * {@code Location}.
+     *
+     * @param authentication usuario que pide la apertura
+     * @param request        datos del titular, el depósito inicial y la divisa de la cuenta
+     * @return la cuenta abierta
+     */
     @PostMapping
     public ResponseEntity<AccountSummaryResponse> openAccount(
             Authentication authentication, @Valid @RequestBody OpenAccountRequest request) {
@@ -55,22 +63,49 @@ public class AccountController {
         return ResponseEntity.created(URI.create("/api/accounts/" + body.id())).body(body);
     }
 
-    /** Sustituye el IBAN de la cuenta por otro que genera el banco. Solo administradores (R32). */
+    /**
+     * Sustituye el IBAN de la cuenta por otro que genera el banco. Solo administradores (R32).
+     *
+     * @param authentication usuario que pide el cambio
+     * @param id             cuenta a la que se cambia el IBAN
+     * @return la cuenta con su nuevo IBAN
+     */
     @PostMapping("/{id}/account-number")
     public AccountSummaryResponse regenerateAccountNumber(Authentication authentication, @PathVariable UUID id) {
         return toResponse(commands.regenerateAccountNumber(CurrentCaller.from(authentication), id));
     }
 
+    /**
+     * Lista las cuentas que puede ver quien pide la petición.
+     *
+     * @param authentication usuario que pide la lista
+     * @return resúmenes de las cuentas visibles para ese usuario
+     */
     @GetMapping
     public List<AccountSummaryResponse> listAccounts(Authentication authentication) {
         return queries.listAccounts(CurrentCaller.from(authentication)).stream().map(AccountController::toResponse).toList();
     }
 
+    /**
+     * Devuelve el detalle de una cuenta, con su titular y sus movimientos.
+     *
+     * @param authentication usuario que pide la cuenta
+     * @param id             identificador de la cuenta
+     * @return el detalle de la cuenta
+     */
     @GetMapping("/{id}")
     public AccountDetailsResponse findAccount(Authentication authentication, @PathVariable UUID id) {
         return toResponse(queries.findAccount(CurrentCaller.from(authentication), id));
     }
 
+    /**
+     * Ingresa un importe en la cuenta. Sin divisa en la petición, el ingreso es en EUR. Responde 201 con el movimiento.
+     *
+     * @param authentication usuario que hace el ingreso
+     * @param id             cuenta a la que se ingresa
+     * @param request        importe y divisa del ingreso
+     * @return el movimiento de ingreso creado
+     */
     @PostMapping("/{id}/deposits")
     public ResponseEntity<TransactionResponse> deposit(
             Authentication authentication, @PathVariable UUID id, @Valid @RequestBody MovementRequest request) {
@@ -80,6 +115,15 @@ public class AccountController {
                 .body(toResponse(movements.deposit(CurrentCaller.from(authentication), command)));
     }
 
+    /**
+     * Retira un importe de la cuenta. Sin divisa en la petición, la retirada es en EUR. Si el saldo no lo permite, el
+     * movimiento queda rechazado y el saldo no cambia.
+     *
+     * @param authentication usuario que hace la retirada
+     * @param id             cuenta de la que se retira
+     * @param request        importe y divisa de la retirada
+     * @return el movimiento de retirada, aprobado o rechazado
+     */
     @PostMapping("/{id}/withdrawals")
     public ResponseEntity<TransactionResponse> withdraw(
             Authentication authentication, @PathVariable UUID id, @Valid @RequestBody MovementRequest request) {

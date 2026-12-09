@@ -24,13 +24,19 @@ public final class OriginPseudonym {
 
     private final SecretKeySpec key;
 
+    /** Crea el seudónimo con una clave aleatoria nueva, que solo vive en memoria. */
     public OriginPseudonym() {
         byte[] secret = new byte[KEY_BYTES];
         RANDOM.nextBytes(secret);
         this.key = new SecretKeySpec(secret, ALGORITHM);
     }
 
-    /** El seudónimo de la IP {@code ip} (sin IP, el de un origen desconocido). */
+    /**
+     * El seudónimo de la IP {@code ip} (sin IP, el de un origen desconocido).
+     *
+     * @param ip la IP de origen; nula o vacía si no se conoce
+     * @return el seudónimo, con 12 dígitos hexadecimales
+     */
     public String of(String ip) {
         String limitKey = ip == null || ip.isBlank() ? UNKNOWN : LimitKeys.of(ip);
         try {

@@ -16,6 +16,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AuditLogListener {
 
+    /**
+     * Anota en el log un evento de dominio: su tipo, su cuenta y su instante.
+     *
+     * @param event el evento de dominio que se audita
+     */
     @EventListener
     public void on(DomainEvent event) {
         log.info("Auditoría · {} · cuenta {} · {}", event.getClass().getSimpleName(), event.accountId(),

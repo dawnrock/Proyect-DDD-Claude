@@ -22,6 +22,14 @@ public class AccountDetailController {
 
     private final AccountDetailView detailView;
 
+    /**
+     * Prepara el detalle de una cuenta, con sus movimientos y sus formularios, para la vista.
+     *
+     * @param id             identificador de la cuenta
+     * @param authentication identidad de quien pide la página
+     * @param model          modelo de la vista
+     * @return nombre de la vista del detalle
+     */
     @GetMapping("/accounts/{id}")
     public String detail(@PathVariable UUID id, Authentication authentication, Model model) {
         return detailView.render(id, CurrentCaller.from(authentication), model, false);

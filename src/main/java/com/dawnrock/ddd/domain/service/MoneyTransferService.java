@@ -17,6 +17,9 @@ public class MoneyTransferService {
     /**
      * Intenta retirar el importe del origen y, solo si la retirada se aprueba, lo ingresa en el destino.
      *
+     * @param source la cuenta de origen, de la que sale el importe
+     * @param target la cuenta de destino, en la que se ingresa si la retirada se aprueba
+     * @param amount el importe a transferir, en la divisa de la cuenta de destino
      * @return la retirada registrada en el origen; su estado es el resultado de la transferencia
      */
     public Transaction transfer(CheckingAccount source, CheckingAccount target, MonetaryAmount amount) {

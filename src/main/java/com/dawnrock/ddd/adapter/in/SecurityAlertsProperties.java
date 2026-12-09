@@ -20,6 +20,7 @@ public record SecurityAlertsProperties(Integer threshold, Duration window) {
     /** Cada tipo guarda como mucho este número de instantes: acota la memoria de los contadores. */
     static final int MAX_THRESHOLD = 1000;
 
+    /** Pone los valores por defecto del umbral y de la ventana, y valida que sean positivos y acotados. */
     public SecurityAlertsProperties {
         threshold = Objects.requireNonNullElse(threshold, DEFAULT_THRESHOLD);
         window = Objects.requireNonNullElse(window, DEFAULT_WINDOW);

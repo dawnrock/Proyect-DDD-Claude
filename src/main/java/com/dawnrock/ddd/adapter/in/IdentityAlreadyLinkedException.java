@@ -10,9 +10,17 @@ import com.dawnrock.ddd.domain.model.Translatable;
  */
 public class IdentityAlreadyLinkedException extends RuntimeException implements Translatable {
 
+    /** Proveedor de la identidad, por ejemplo {@code auth0}. */
     private final String provider;
+    /** Usuario local al que no se pudo vincular la identidad. */
     private final String username;
 
+    /**
+     * Crea la excepción para el usuario y el proveedor que ya tienen otra vinculación.
+     *
+     * @param provider proveedor de la identidad, por ejemplo {@code auth0}
+     * @param username usuario local al que no se pudo vincular la identidad
+     */
     public IdentityAlreadyLinkedException(String provider, String username) {
         super("El usuario %s ya está vinculado a otra cuenta de %s".formatted(username, provider));
         this.provider = provider;

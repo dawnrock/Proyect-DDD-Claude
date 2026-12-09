@@ -24,7 +24,11 @@ public class ConvertedDepositForm {
 
     private String currency;
 
-    /** Si hay con qué repetir la cotización (una petición manipulada puede no traerlo). */
+    /**
+     * Si hay con qué repetir la cotización (una petición manipulada puede no traerlo).
+     *
+     * @return {@code true} si el importe y una divisa de tres letras están presentes
+     */
     public boolean canRequote() {
         return amount != null && currency != null && currency.matches("[A-Z]{3}");
     }

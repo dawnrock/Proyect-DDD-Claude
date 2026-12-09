@@ -39,6 +39,19 @@ public class WithdrawalWebController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Procesa una retirada desde el detalle de la cuenta. Una retirada rechazada por el saldo se muestra como aviso de
+     * rechazo; un error de dominio, en el formulario.
+     *
+     * @param id             identificador de la cuenta
+     * @param form           importe y divisa de la retirada
+     * @param result         resultado de la validación del formulario
+     * @param model          modelo de la vista
+     * @param redirect       atributos para la redirección tras la retirada (Post/Redirect/Get)
+     * @param authentication sesión del usuario que retira
+     * @param htmx           {@code true} si la petición viene de htmx y solo se responde el panel
+     * @return la vista del detalle de la cuenta o la redirección hacia ella
+     */
     @PostMapping("/accounts/{id}/withdrawals")
     public String withdraw(@PathVariable UUID id, @Valid @ModelAttribute("withdrawalForm") MovementForm form,
                            BindingResult result, Model model, RedirectAttributes redirect, Authentication authentication,

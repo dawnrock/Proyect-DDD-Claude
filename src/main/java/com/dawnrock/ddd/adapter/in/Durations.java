@@ -13,14 +13,24 @@ public final class Durations {
     private Durations() {
     }
 
-    /** {@code 30 min} → 30, {@code 30 min 1 s} → 31, {@code 20 s} → 1. */
+    /**
+     * Minutos enteros de una duración, redondeados hacia arriba.
+     *
+     * @param duration duración a redondear
+     * @return los minutos, con un mínimo de uno: {@code 30 min} → 30, {@code 30 min 1 s} → 31, {@code 20 s} → 1
+     */
     public static long minutesRoundedUp(Duration duration) {
         long minutes = duration.toMinutes();
         boolean partialMinute = duration.compareTo(Duration.ofMinutes(minutes)) > 0;
         return Math.max(AT_LEAST_ONE, partialMinute ? minutes + 1 : minutes);
     }
 
-    /** {@code 91 s} → 91, {@code 90,001 s} → 91, {@code 0,2 s} → 1. */
+    /**
+     * Segundos enteros de una duración, redondeados hacia arriba.
+     *
+     * @param duration duración a redondear
+     * @return los segundos, con un mínimo de uno: {@code 91 s} → 91, {@code 90,001 s} → 91, {@code 0,2 s} → 1
+     */
     public static long secondsRoundedUp(Duration duration) {
         long seconds = duration.toSeconds();
         boolean partialSecond = duration.compareTo(Duration.ofSeconds(seconds)) > 0;

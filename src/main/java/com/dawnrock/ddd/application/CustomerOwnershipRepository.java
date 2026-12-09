@@ -16,14 +16,28 @@ public interface CustomerOwnershipRepository {
      * Asigna el usuario al cliente. Asignar de nuevo el mismo par no cambia nada; asignar otro usuario al mismo
      * cliente sustituye al anterior (los casos de uso solo asignan un usuario a un cliente nuevo).
      *
+     * @param customer documento del cliente
+     * @param username usuario que entra como ese cliente
      * @throws IllegalArgumentException si el usuario ya es de otro cliente (R30)
      * @throws NullPointerException si el documento o el usuario son nulos
      */
     void assign(TaxId customer, String username);
 
-    /** @throws NullPointerException si el documento es nulo */
+    /**
+     * Busca el usuario que entra como un cliente.
+     *
+     * @param customer documento del cliente
+     * @return el usuario del cliente; vacío si no tiene ninguno
+     * @throws NullPointerException si el documento es nulo
+     */
     Optional<String> usernameOf(TaxId customer);
 
-    /** @throws NullPointerException si el usuario es nulo */
+    /**
+     * Busca el cliente al que pertenece un usuario.
+     *
+     * @param username usuario que entra
+     * @return el documento del cliente; vacío si el usuario no es de ningún cliente
+     * @throws NullPointerException si el usuario es nulo
+     */
     Optional<TaxId> customerOf(String username);
 }

@@ -30,6 +30,19 @@ public record CurrencyLedgerTotals(String currency, BigDecimal amountIn, BigDeci
                                    BigDecimal marginEarned, long operations, BigDecimal revaluation,
                                    Optional<BigDecimal> lastRevaluationRate, Optional<LocalDate> lastRevaluationDate) {
 
+    /**
+     * Valida que los componentes no sean nulos.
+     *
+     * @param currency            divisa (ISO 4217)
+     * @param amountIn            ingresos o importe recibido en los cambios, en esa divisa
+     * @param amountOut           retiradas, en esa divisa
+     * @param ledgerValue         valor en la divisa del libro
+     * @param marginEarned        margen ganado en los cambios, en la divisa del libro
+     * @param operations          número de asientos de esa divisa
+     * @param revaluation         diferencia acumulada de las revalorizaciones, en la divisa del libro
+     * @param lastRevaluationRate tipo de la última revalorización; vacío si no se ha revalorizado
+     * @param lastRevaluationDate fecha de ese tipo; vacía si no se ha revalorizado
+     */
     public CurrencyLedgerTotals {
         Objects.requireNonNull(currency, "currency");
         Objects.requireNonNull(amountIn, "amountIn");
@@ -41,7 +54,16 @@ public record CurrencyLedgerTotals(String currency, BigDecimal amountIn, BigDeci
         Objects.requireNonNull(lastRevaluationDate, "lastRevaluationDate");
     }
 
-    /** Una divisa sin revalorizar (#261). */
+    /**
+     * Una divisa sin revalorizar (#261): la revalorización es cero y no hay tipo ni fecha.
+     *
+     * @param currency     divisa (ISO 4217)
+     * @param amountIn     en esa divisa: ingresos o importe recibido en los cambios
+     * @param amountOut    en esa divisa: retiradas
+     * @param ledgerValue  en la divisa del libro: valor del saldo de esa divisa
+     * @param marginEarned en la divisa del libro: margen ganado en los cambios
+     * @param operations   número de asientos de esa divisa
+     */
     public CurrencyLedgerTotals(String currency, BigDecimal amountIn, BigDecimal amountOut, BigDecimal ledgerValue,
                                 BigDecimal marginEarned, long operations) {
         this(currency, amountIn, amountOut, ledgerValue, marginEarned, operations, BigDecimal.ZERO, Optional.empty(),

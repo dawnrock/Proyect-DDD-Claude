@@ -44,7 +44,14 @@ public class RevaluationService implements RevaluationCommands {
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
-    /** Recibe sus colaboradores ya construidos: los entrega {@code config.GeneralLedgerConfiguration}. */
+    /**
+     * Recibe sus colaboradores ya construidos: los entrega {@code config.GeneralLedgerConfiguration}.
+     *
+     * @param journal    repositorio del libro mayor, para leer y guardar los asientos
+     * @param rates      proveedor de los tipos de cambio del día
+     * @param unitOfWork unidad de trabajo en la que se asienta cada divisa
+     * @param clock      reloj del que sale el instante de cada asiento
+     */
     public RevaluationService(JournalEntryRepository journal, ExchangeRateProvider rates, UnitOfWork unitOfWork,
                               Clock clock) {
         this.journal = journal;

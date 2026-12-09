@@ -12,6 +12,7 @@ import java.util.UUID;
  */
 public record ReverseEntryCommand(UUID entryId, String reason) {
 
+    /** Valida que el asiento y el motivo estén presentes y que el motivo cumpla su formato. */
     public ReverseEntryCommand {
         Objects.requireNonNull(entryId, "entryId");
         Objects.requireNonNull(reason, "reason");

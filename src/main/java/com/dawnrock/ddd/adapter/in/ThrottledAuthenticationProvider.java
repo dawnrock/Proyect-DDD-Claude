@@ -26,6 +26,13 @@ public class ThrottledAuthenticationProvider implements AuthenticationProvider {
     private final LoginAttempts attempts;
     private final SecurityEvents events;
 
+    /**
+     * Crea el proveedor sobre el de usuario y contraseña, con el registro de intentos y el de eventos de seguridad.
+     *
+     * @param delegate proveedor que comprueba la contraseña
+     * @param attempts intentos de inicio de sesión, con su bloqueo
+     * @param events registro de eventos de seguridad
+     */
     public ThrottledAuthenticationProvider(AuthenticationProvider delegate, LoginAttempts attempts,
                                            SecurityEvents events) {
         this.delegate = delegate;

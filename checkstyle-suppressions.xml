@@ -6,4 +6,7 @@
 <suppressions>
     <!-- Los números de los tests son datos de prueba (deposit(100), "30.00"): se leen mejor como literales (#167) -->
     <suppress checks="MagicNumber" files="[\\/]src[\\/]test[\\/]"/>
+    <!-- Los tests no se documentan con Javadoc (#269, ADR 0036): su nombre y su @DisplayName dicen qué comprueban -->
+    <suppress checks="MissingJavadocType|MissingJavadocMethod|JavadocVariable|JavadocType|JavadocMethod"
+              files="[\\/]src[\\/]test[\\/]"/>
 </suppressions>

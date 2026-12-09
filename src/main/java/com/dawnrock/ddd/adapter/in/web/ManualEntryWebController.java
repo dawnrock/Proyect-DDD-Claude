@@ -53,6 +53,17 @@ public class ManualEntryWebController {
 
     private final WebFormat fmt;
 
+    /**
+     * Asienta un asiento manual de dos líneas. Si las dos cuentas son la misma, o el formulario o el dominio lo rechazan,
+     * vuelve a pintar la página con el error; si se asienta, redirige al libro mayor con el aviso.
+     *
+     * @param form           asiento de dos líneas tal como lo escribe el administrador
+     * @param result         resultado de la validación del formulario
+     * @param model          modelo de la vista
+     * @param redirect       atributos de la redirección
+     * @param authentication identidad del administrador que asienta
+     * @return redirección al libro mayor, o nombre de la vista del libro mayor si se rechaza
+     */
     @PostMapping("/bank/general-ledger/entries")
     public String post(@Valid @ModelAttribute(GeneralLedgerPage.FORM) ManualEntryForm form, BindingResult result,
                        Model model, RedirectAttributes redirect, Authentication authentication) {
@@ -73,6 +84,17 @@ public class ManualEntryWebController {
         return page.render(caller, model);
     }
 
+    /**
+     * Anula un asiento manual con el motivo del formulario. Un error de validación o del dominio se muestra como rechazo;
+     * en cualquier caso vuelve al libro mayor.
+     *
+     * @param id             identificador del asiento que se anula
+     * @param form           motivo de la anulación
+     * @param result         resultado de la validación del formulario
+     * @param redirect       atributos de la redirección
+     * @param authentication identidad del administrador que anula
+     * @return redirección al libro mayor
+     */
     @PostMapping("/bank/general-ledger/entries/{id}/reversal")
     public String reverse(@PathVariable UUID id, @Valid @ModelAttribute("reversalForm") ReversalForm form,
                           BindingResult result, RedirectAttributes redirect, Authentication authentication) {

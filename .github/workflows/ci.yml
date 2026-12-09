@@ -84,6 +84,11 @@ jobs:
       - name: Build y tests (JUnit + ArchUnit)
         run: ./mvnw -B verify
 
+      # Javadoc en español (#269, ADR 0036): falla con una referencia rota, una etiqueta mal puesta o una traducción del
+      # doclet que no carga. La completitud de los comentarios la comprueba Checkstyle dentro de verify.
+      - name: Javadoc (web en español)
+        run: ./mvnw -B javadoc:javadoc
+
       # Pruebas de contrato (#107, ADR 0013): la API real, con el perfil demo, frente a docs/api/openapi.yaml.
       - name: Instalar Schemathesis
         run: pip install schemathesis==4.33.4

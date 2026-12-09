@@ -29,6 +29,17 @@ public class AccountNumberWebController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Asigna a la cuenta otro IBAN de monA Bank y vuelve a su detalle con un aviso. Solo lo puede pedir un administrador,
+     * y lo decide la aplicación.
+     *
+     * @param id             identificador de la cuenta
+     * @param model          modelo de la vista
+     * @param redirect       atributos de la redirección
+     * @param authentication identidad de quien pide el cambio
+     * @param htmx           {@code true} si la petición llega desde htmx
+     * @return nombre de la vista del detalle, o la redirección a ella
+     */
     @PostMapping("/accounts/{id}/account-number")
     public String regenerateAccountNumber(
             @PathVariable UUID id, Model model, RedirectAttributes redirect, Authentication authentication,

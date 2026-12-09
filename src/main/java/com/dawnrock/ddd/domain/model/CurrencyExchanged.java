@@ -24,6 +24,10 @@ public record CurrencyExchanged(UUID accountId, UUID quoteId, MonetaryAmount ori
                                 BigDecimal appliedRate, MonetaryAmount marketValue, MonetaryAmount converted,
                                 MonetaryAmount marginEarned, Instant occurredOn) implements DomainEvent {
 
+    /**
+     * Valida que todos los componentes estén presentes y que el valor de mercado sea lo convertido más un margen no
+     * negativo.
+     */
     public CurrencyExchanged {
         Objects.requireNonNull(accountId, "La cuenta del evento es obligatoria");
         Objects.requireNonNull(quoteId, "La cotización del evento es obligatoria");

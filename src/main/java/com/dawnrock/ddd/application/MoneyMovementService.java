@@ -30,7 +30,17 @@ public class MoneyMovementService implements MoneyMovementCommands {
     private final AccountAccess access;
     private final DueSegmentReview dueSegmentReview;
 
-    /** Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}. */
+    /**
+     * Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}.
+     *
+     * @param repository      repositorio de cuentas corrientes
+     * @param ownership       relación entre cuentas y usuarios propietarios
+     * @param publisher       publicador de los eventos de dominio
+     * @param transferService servicio de dominio que mueve el dinero entre dos cuentas
+     * @param segmentReview   servicio que revisa el segmento de una cuenta
+     * @param clock           reloj que decide si una revisión está vencida
+     * @param unitOfWork      unidad de trabajo en la que se ejecuta cada caso de uso
+     */
     public MoneyMovementService(CheckingAccountRepository repository, AccountOwnershipRepository ownership,
                                 DomainEventPublisher publisher, MoneyTransferService transferService,
                                 SegmentReviewService segmentReview, Clock clock, UnitOfWork unitOfWork) {

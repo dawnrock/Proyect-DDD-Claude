@@ -30,7 +30,17 @@ public class AccountOpeningService implements AccountOpeningCommands {
     private final AccountOpener opener;
     private final CustomerDirectory directory;
 
-    /** Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}. */
+    /**
+     * Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}.
+     *
+     * @param repository        repositorio de las cuentas corrientes
+     * @param ownership         propietario de cada cuenta
+     * @param publisher         publicador de los eventos del dominio
+     * @param factory           factoría que abre las cuentas
+     * @param unitOfWork        unidad de trabajo de los casos de uso
+     * @param customers         repositorio de clientes
+     * @param customerOwnership usuario de cada cliente
+     */
     public AccountOpeningService(CheckingAccountRepository repository, AccountOwnershipRepository ownership,
                                  DomainEventPublisher publisher, CheckingAccountFactory factory,
                                  UnitOfWork unitOfWork, CustomerRepository customers,

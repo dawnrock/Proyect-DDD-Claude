@@ -14,6 +14,13 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public final class RealisticModeCheck {
 
+    /**
+     * Comprueba al arrancar que el modo realista tiene completa la configuración de Auth0. Si falta alguna variable
+     * sin autenticación local, lanza {@link IllegalStateException} con los nombres de las que faltan.
+     *
+     * @param auth  la configuración de autenticación; sin autenticación local exige Auth0
+     * @param auth0 la configuración de Auth0 que se comprueba
+     */
     public RealisticModeCheck(AuthProperties auth, Auth0Properties auth0) {
         List<String> missing = auth0.missingForRealisticMode();
         if (!auth.local() && !missing.isEmpty()) {

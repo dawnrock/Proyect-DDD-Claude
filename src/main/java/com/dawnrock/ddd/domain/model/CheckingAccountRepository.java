@@ -16,18 +16,37 @@ public interface CheckingAccountRepository {
     /**
      * Guarda la cuenta, o la sustituye si ya existe una con su id.
      *
+     * @param account cuenta a guardar
+     * @return la cuenta guardada
+     *
      * @throws NullPointerException si la cuenta es nula
      * @throws IllegalStateException si otra cuenta ya usa su número de cuenta (equivale a un índice único en una base
      *     de datos)
      */
     CheckingAccount save(CheckingAccount account);
 
-    /** @throws NullPointerException si el id es nulo */
+    /**
+     * Busca una cuenta por su id.
+     *
+     * @param id identificador de la cuenta
+     * @return la cuenta, o vacío si no existe
+     * @throws NullPointerException si el id es nulo
+     */
     Optional<CheckingAccount> findById(UUID id);
 
-    /** @throws NullPointerException si el número de cuenta es nulo */
+    /**
+     * Busca una cuenta por su número de cuenta.
+     *
+     * @param accountNumber número de cuenta a buscar
+     * @return la cuenta, o vacío si ninguna la tiene
+     * @throws NullPointerException si el número de cuenta es nulo
+     */
     Optional<CheckingAccount> findByAccountNumber(AccountNumber accountNumber);
 
-    /** Todas las cuentas, ordenadas por número de cuenta, en una lista que no se puede modificar. */
+    /**
+     * Todas las cuentas, ordenadas por número de cuenta, en una lista que no se puede modificar.
+     *
+     * @return las cuentas, ordenadas por número de cuenta
+     */
     List<CheckingAccount> findAll();
 }

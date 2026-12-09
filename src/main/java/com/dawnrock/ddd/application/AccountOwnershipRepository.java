@@ -17,16 +17,26 @@ public interface AccountOwnershipRepository {
     /**
      * Asigna la cuenta a un usuario, sustituyendo al propietario anterior si lo hubiera.
      *
+     * @param accountId cuenta a asignar
+     * @param username  usuario que pasa a ser su propietario
      * @throws NullPointerException si el id de la cuenta o el usuario son nulos
      */
     void assign(UUID accountId, String username);
 
-    /** @throws NullPointerException si el id de la cuenta es nulo */
+    /**
+     * Usuario propietario de la cuenta, si tiene uno.
+     *
+     * @param accountId id de la cuenta
+     * @return el usuario propietario, o vacío si la cuenta no tiene ninguno
+     * @throws NullPointerException si el id de la cuenta es nulo
+     */
     Optional<String> ownerOf(UUID accountId);
 
     /**
      * Ids de las cuentas de un usuario.
      *
+     * @param username usuario cuyas cuentas se piden
+     * @return ids de las cuentas de ese usuario
      * @throws NullPointerException si el usuario es nulo
      */
     Set<UUID> accountsOf(String username);

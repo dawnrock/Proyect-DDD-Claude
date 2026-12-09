@@ -15,6 +15,7 @@ import java.util.Objects;
  */
 public record CurrencyConversion(MonetaryAmount original, BigDecimal appliedRate, MonetaryAmount converted) {
 
+    /** Comprueba que hay componentes y que el importe convertido es el original por el tipo aplicado (R37). */
     public CurrencyConversion {
         Objects.requireNonNull(original, "El importe original es obligatorio");
         Objects.requireNonNull(appliedRate, "El tipo aplicado es obligatorio");

@@ -20,6 +20,12 @@ public record QuotePolicyProperties(BigDecimal margin, Duration quoteValidity) {
     static final BigDecimal DEFAULT_MARGIN = new BigDecimal("0.005");
     static final Duration DEFAULT_VALIDITY = Duration.ofSeconds(30);
 
+    /**
+     * Pone los valores por defecto a los componentes que no se indican.
+     *
+     * @param margin        margen del banco; si es nulo, 0,005 (0,5 %)
+     * @param quoteValidity validez de la cotización; si es nula, 30 segundos
+     */
     public QuotePolicyProperties {
         margin = Objects.requireNonNullElse(margin, DEFAULT_MARGIN);
         quoteValidity = Objects.requireNonNullElse(quoteValidity, DEFAULT_VALIDITY);

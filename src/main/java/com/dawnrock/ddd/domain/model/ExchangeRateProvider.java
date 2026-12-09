@@ -15,6 +15,8 @@ public interface ExchangeRateProvider {
     /**
      * El tipo de mercado vigente: unidades de {@code to} por unidad de {@code from}.
      *
+     * @param from divisa de origen
+     * @param to   divisa de destino
      * @return el tipo, o vacío si el proveedor no publica ese par
      * @throws ExchangeRateUnavailableException si el proveedor no puede responder
      */

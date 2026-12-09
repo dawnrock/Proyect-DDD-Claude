@@ -20,6 +20,13 @@ import com.dawnrock.ddd.application.SignUpCommand;
  * titular. El titular se identifica por su documento ({@code holderTaxId}); para un cliente nuevo hacen falta nombre,
  * correo y usuario, y para uno existente van en blanco o coinciden con los suyos (contrato
  * {@code docs/contracts/customer-sign-up.md}). {@code currency} es opcional ({@code EUR}).
+ *
+ * @param holderTaxId    documento del titular, con el que se identifica a un cliente
+ * @param holderName     nombre del titular; obligatorio solo para un cliente nuevo
+ * @param holderEmail    correo del titular; puede ir en blanco
+ * @param initialDeposit ingreso inicial con el que se abre la cuenta
+ * @param currency       divisa de la cuenta; {@code EUR} si se omite
+ * @param ownerUsername  usuario del cliente que verá y operará la cuenta; obligatorio solo para un cliente nuevo
  */
 public record OpenAccountRequest(
         @NotBlank(message = "{validation.holder-tax-id.required}")

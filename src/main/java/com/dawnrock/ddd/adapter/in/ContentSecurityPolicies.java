@@ -32,8 +32,12 @@ public final class ContentSecurityPolicies {
     }
 
     /**
+     * Política de la cadena web (páginas y login): solo recursos propios, y un único script en línea con el nonce de la
+     * petición.
+     *
      * @param nonce       el nonce de esta petición ({@code CspNonce})
      * @param auth0Origin el origen de Auth0 ({@code https://<dominio>}), si está configurado
+     * @return la política como texto para la cabecera {@code Content-Security-Policy}
      */
     public static String web(String nonce, Optional<String> auth0Origin) {
         return "default-src 'self'; script-src 'self' 'nonce-" + nonce + "'; style-src 'self'; img-src 'self' data:; "
@@ -41,7 +45,12 @@ public final class ContentSecurityPolicies {
                 + "form-action 'self'" + auth0Origin.map(origin -> " " + origin).orElse("");
     }
 
-    /** @param auth0Origin el origen de Auth0 ({@code https://<dominio>}), si está configurado */
+    /**
+     * Política de la página de Swagger UI: carga sus recursos de jsDelivr y, con Auth0, pide el token al tenant.
+     *
+     * @param auth0Origin el origen de Auth0 ({@code https://<dominio>}), si está configurado
+     * @return la política como texto para la cabecera {@code Content-Security-Policy}
+     */
     public static String apiDocs(Optional<String> auth0Origin) {
         return "default-src 'self'; script-src 'self' " + SWAGGER_UI_DIST + "; style-src 'self' " + SWAGGER_UI_DIST
                 + " 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
@@ -49,6 +58,11 @@ public final class ContentSecurityPolicies {
                 + "; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
     }
 
+    /**
+     * Política de la API: solo devuelve JSON, así que no carga nada ni se puede enmarcar.
+     *
+     * @return la política como texto para la cabecera {@code Content-Security-Policy}
+     */
     public static String api() {
         return "default-src 'none'; frame-ancestors 'none'";
     }

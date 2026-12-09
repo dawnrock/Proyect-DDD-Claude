@@ -32,7 +32,11 @@ public class LocaleConfiguration implements WebMvcConfigurer {
 
     private static final Duration COOKIE_MAX_AGE = Duration.ofDays(365);
 
-    /** El nombre del bean es el que busca el {@code DispatcherServlet}. */
+    /**
+     * El nombre del bean es el que busca el {@code DispatcherServlet}.
+     *
+     * @return el resolutor de idioma, con {@code Accept-Language} como respaldo cuando no hay cookie
+     */
     @Bean
     public LocaleResolver localeResolver() {
         CookieLocaleResolver resolver = new SupportedCookieLocaleResolver();
@@ -45,7 +49,12 @@ public class LocaleConfiguration implements WebMvcConfigurer {
         return resolver;
     }
 
-    /** El traductor de errores de la API y de la web, con los ficheros de mensajes de la aplicación. */
+    /**
+     * El traductor de errores de la API y de la web, con los ficheros de mensajes de la aplicación.
+     *
+     * @param messageSource los mensajes de la aplicación, en cada idioma soportado
+     * @return el traductor de errores que usan la API y la web
+     */
     @Bean
     public ErrorMessages errorMessages(MessageSource messageSource) {
         return new ErrorMessages(messageSource);

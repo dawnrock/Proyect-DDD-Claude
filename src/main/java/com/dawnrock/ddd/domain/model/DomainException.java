@@ -12,10 +12,14 @@ import java.util.Locale;
  */
 public abstract class DomainException extends RuntimeException implements Translatable {
 
+    /** Clave del mensaje, que el adaptador de entrada usa para traducirlo. */
     private final String code;
+    /** Datos del mensaje, en el orden de sus marcas {0}, {1}… */
     private final List<Object> arguments;
 
     /**
+     * Crea la excepción con el código del mensaje, su texto en español y sus datos.
+     *
      * @param code         clave del mensaje
      * @param spanishText  el texto en español con el formato de {@link MessageFormat} ({@code {0}}, {@code {1}}…)
      * @param arguments    los datos del mensaje

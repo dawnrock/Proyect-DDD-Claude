@@ -15,6 +15,13 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 @JsonPropertyOrder({"accessToken", "expiresIn", "tokenType"})
 public record TokenResponse(String accessToken, String tokenType, long expiresIn) {
 
+    /**
+     * Comprueba que el token y su tipo no son nulos.
+     *
+     * @param accessToken el JWT firmado
+     * @param tokenType   tipo del token
+     * @param expiresIn   segundos hasta que caduca
+     */
     public TokenResponse {
         Objects.requireNonNull(accessToken, "accessToken");
         Objects.requireNonNull(tokenType, "tokenType");

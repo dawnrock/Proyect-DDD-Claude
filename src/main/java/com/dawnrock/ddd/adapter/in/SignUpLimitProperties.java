@@ -23,6 +23,15 @@ public record SignUpLimitProperties(Integer maxPerIp, Integer maxTotal, Duration
     static final Duration DEFAULT_WINDOW = Duration.ofHours(1);
     static final int DEFAULT_MAX_FAILURES_PER_IP = 10;
 
+    /**
+     * Valida los límites y pone el valor por defecto donde falte uno. Lanza {@link IllegalStateException} si algún
+     * límite no es positivo o si el total es menor que el de una IP.
+     *
+     * @param maxPerIp altas desde una IP dentro de la ventana; {@code null} para el valor por defecto
+     * @param maxTotal altas desde todas las IP juntas dentro de la ventana; {@code null} para el valor por defecto
+     * @param window ventana deslizante; {@code null} para el valor por defecto
+     * @param maxFailuresPerIp altas fallidas por IP; {@code null} para el valor por defecto
+     */
     public SignUpLimitProperties {
         maxPerIp = Objects.requireNonNullElse(maxPerIp, DEFAULT_MAX_PER_IP);
         maxTotal = Objects.requireNonNullElse(maxTotal, DEFAULT_MAX_TOTAL);

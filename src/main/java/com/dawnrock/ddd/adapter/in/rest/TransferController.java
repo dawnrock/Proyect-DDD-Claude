@@ -28,6 +28,14 @@ public class TransferController {
 
     private final MoneyMovementCommands movements;
 
+    /**
+     * Ejecuta una transferencia entre dos cuentas y responde 201 con su resultado. Si el saldo del origen no basta, la
+     * transferencia llega con estado {@code REJECTED}, no como error.
+     *
+     * @param authentication usuario que pide la transferencia
+     * @param request        origen, destino, importe y divisa de la transferencia
+     * @return respuesta 201 con el resultado de la transferencia
+     */
     @PostMapping
     public ResponseEntity<TransferResponse> transfer(
             Authentication authentication, @Valid @RequestBody TransferRequest request) {

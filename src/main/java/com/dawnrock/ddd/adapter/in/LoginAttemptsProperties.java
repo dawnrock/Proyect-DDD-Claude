@@ -19,6 +19,7 @@ public record LoginAttemptsProperties(Integer maxPerUser, Integer maxPerIp, Dura
     static final int DEFAULT_MAX_PER_IP = 10;
     static final Duration DEFAULT_LOCKOUT = Duration.ofMinutes(30);
 
+    /** Pone los valores por defecto de los límites que no se configuran y valida que sean positivos. */
     public LoginAttemptsProperties {
         maxPerUser = Objects.requireNonNullElse(maxPerUser, DEFAULT_MAX_PER_USER);
         maxPerIp = Objects.requireNonNullElse(maxPerIp, DEFAULT_MAX_PER_IP);

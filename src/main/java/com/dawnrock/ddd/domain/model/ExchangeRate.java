@@ -21,6 +21,7 @@ public record ExchangeRate(Currency from, Currency to, BigDecimal rate, LocalDat
     /** Decimales máximos de un tipo de cambio: los demás se redondean con HALF_EVEN. */
     public static final int MAX_RATE_DIGITS = 12;
 
+    /** Valida los datos del tipo y reduce sus decimales a {@code MAX_RATE_DIGITS} como mucho (R33). */
     public ExchangeRate {
         Objects.requireNonNull(from, "La divisa de origen es obligatoria");
         Objects.requireNonNull(to, "La divisa de destino es obligatoria");
@@ -41,6 +42,8 @@ public record ExchangeRate(Currency from, Currency to, BigDecimal rate, LocalDat
     /**
      * Convierte un importe en la divisa de origen a la de destino, redondeado (HALF_UP) a los decimales de esta (R12).
      *
+     * @param amount importe en la divisa de origen
+     * @return el importe en la divisa de destino, redondeado a sus decimales
      * @throws CurrencyMismatchException si el importe no está en la divisa de origen (R33)
      */
     public MonetaryAmount convert(MonetaryAmount amount) {

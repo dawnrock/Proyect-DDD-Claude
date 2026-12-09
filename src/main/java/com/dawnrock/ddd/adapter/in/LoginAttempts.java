@@ -44,12 +44,24 @@ public class LoginAttempts {
     private final Map<String, Instant> announcedIpLocks = new HashMap<>();
     private int attemptsSincePrune;
 
+    /**
+     * Crea el registro de intentos con sus límites y el reloj que marca el instante de cada fallo.
+     *
+     * @param properties los límites por usuario y por IP, y la duración del bloqueo
+     * @param clock      el reloj con el que se miden las ventanas de los fallos
+     */
     public LoginAttempts(LoginAttemptsProperties properties, Clock clock) {
         this.properties = properties;
         this.clock = clock;
     }
 
-    /** Tiempo que le queda al bloqueo de ese usuario desde esa IP; vacío si puede intentarlo. */
+    /**
+     * Tiempo que le queda al bloqueo de ese usuario desde esa IP; vacío si puede intentarlo.
+     *
+     * @param username el usuario que intenta entrar
+     * @param ip       la IP del cliente
+     * @return el tiempo que falta para levantar el bloqueo, o vacío si puede intentarlo
+     */
     public synchronized Optional<Duration> lockedFor(String username, String ip) {
         Instant now = clock.instant();
         Optional<Duration> pair = remaining(byUserAndIp, pairKey(username, ip), properties.maxPerUser(), now);
@@ -63,6 +75,10 @@ public class LoginAttempts {
     /**
      * Empieza un intento: si hay bloqueo, devuelve lo que le queda y no reserva nada; si no, lo reserva como fallo de la
      * pareja y de la IP y devuelve vacío.
+     *
+     * @param username el usuario que intenta entrar
+     * @param ip       la IP del cliente
+     * @return lo que le queda al bloqueo si lo hay, o vacío si el intento queda reservado
      */
     public synchronized Optional<Duration> tryAttempt(String username, String ip) {
         String key = LimitKeys.of(ip);
@@ -83,6 +99,8 @@ public class LoginAttempts {
      * entera con el bloqueo ya puesto. Mientras dura un bloqueo no se reserva nada más, así que se reconoce por el
      * instante de su último fallo; uno nuevo, cuando el anterior caduca, vuelve a contar.
      *
+     * @param username el usuario cuyo intento ha fallado
+     * @param ip       la IP del cliente
      * @return {@code true} si con este fallo empieza un bloqueo que nadie había anunciado
      */
     public synchronized boolean failed(String username, String ip) {
@@ -102,13 +120,23 @@ public class LoginAttempts {
         return !lastFailure.equals(announced.put(key, lastFailure));
     }
 
-    /** El intento acertó: se borran los fallos de la pareja y se devuelve la reserva de la IP. */
+    /**
+     * El intento acertó: se borran los fallos de la pareja y se devuelve la reserva de la IP.
+     *
+     * @param username el usuario que ha entrado
+     * @param ip       la IP del cliente
+     */
     public synchronized void succeeded(String username, String ip) {
         byUserAndIp.remove(pairKey(username, ip));
         undoLast(byIp, LimitKeys.of(ip));
     }
 
-    /** El intento terminó sin que fallaran las credenciales (cuenta deshabilitada...): se devuelven sus dos reservas. */
+    /**
+     * El intento terminó sin que fallaran las credenciales (cuenta deshabilitada...): se devuelven sus dos reservas.
+     *
+     * @param username el usuario del intento
+     * @param ip       la IP del cliente
+     */
     public synchronized void released(String username, String ip) {
         undoLast(byUserAndIp, pairKey(username, ip));
         undoLast(byIp, LimitKeys.of(ip));

@@ -19,12 +19,23 @@ public class ForbiddenOperationEvents {
     private final SecurityEvents events;
     private final ClientIpResolver clientIps;
 
+    /**
+     * Crea el registrador con el registro de eventos y el resolutor de la IP del cliente.
+     *
+     * @param events    registro de eventos de seguridad donde se anota el rechazo
+     * @param clientIps resolutor de la IP del cliente de cada petición
+     */
     public ForbiddenOperationEvents(SecurityEvents events, ClientIpResolver clientIps) {
         this.events = events;
         this.clientIps = clientIps;
     }
 
-    /** Registra el evento si {@code rejection} es una operación reservada; la IP sale de la petición. */
+    /**
+     * Registra el evento si {@code rejection} es una operación reservada; la IP sale de la petición.
+     *
+     * @param rejection rechazo del caso de uso, que puede ser una operación reservada
+     * @param request   petición en la que se produjo el rechazo
+     */
     public void recordIfForbidden(OperationNotAllowedException rejection, WebRequest request) {
         if (rejection instanceof ForbiddenOperationException forbidden) {
             HttpServletRequest servlet = request instanceof NativeWebRequest web

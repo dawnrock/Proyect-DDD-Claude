@@ -8,6 +8,8 @@ import java.util.regex.Pattern;
  * Documento de identidad español: DNI (8 dígitos y una letra) o NIE ({@code X}, {@code Y} o {@code Z}, 7 dígitos y una
  * letra). Se normaliza (sin espacios, en mayúsculas) y se comprueba la letra de control (R27). Identifica al titular
  * ante la agencia tributaria que verifica sus ingresos.
+ *
+ * @param value el DNI o el NIE tal como se escribió; se guarda normalizado
  */
 public record TaxId(String value) {
 
@@ -16,6 +18,7 @@ public record TaxId(String value) {
     /** Posición de la letra de control, tras los 8 caracteres numéricos (o la letra del NIE y 7 dígitos). */
     private static final int CONTROL_LETTER_POSITION = 8;
 
+    /** Normaliza el documento y comprueba su formato y su letra de control. */
     public TaxId {
         Objects.requireNonNull(value, "El NIF es obligatorio");
         value = value.replace(" ", "").toUpperCase(Locale.ROOT);

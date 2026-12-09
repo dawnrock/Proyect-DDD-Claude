@@ -21,6 +21,10 @@ public record PostManualEntryCommand(String reason, List<ManualLineCommand> line
     /** Número máximo de líneas de un asiento manual: un límite técnico de la entrada, no una regla de negocio. */
     public static final int MAX_LINES = 20;
 
+    /**
+     * Valida que el motivo y las líneas estén presentes, que el motivo no exceda su longitud y que no haya más de
+     * {@link #MAX_LINES} líneas.
+     */
     public PostManualEntryCommand {
         Objects.requireNonNull(reason, "reason");
         lines = List.copyOf(Objects.requireNonNull(lines, "lines"));
@@ -31,7 +35,14 @@ public record PostManualEntryCommand(String reason, List<ManualLineCommand> line
         }
     }
 
-    /** El asiento de dos líneas de la web: una al debe y otra al haber por el mismo importe. */
+    /**
+     * El asiento de dos líneas de la web: una al debe y otra al haber por el mismo importe.
+     *
+     * @param reason motivo del asiento
+     * @param debit  línea al debe
+     * @param credit línea al haber
+     * @return el asiento con esas dos líneas
+     */
     public static PostManualEntryCommand of(String reason, ManualLineCommand debit, ManualLineCommand credit) {
         return new PostManualEntryCommand(reason, List.of(debit, credit));
     }

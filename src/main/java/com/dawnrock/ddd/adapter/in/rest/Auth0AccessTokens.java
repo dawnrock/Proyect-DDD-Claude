@@ -29,12 +29,24 @@ public class Auth0AccessTokens implements Converter<Jwt, AbstractAuthenticationT
 
     private final UserDetailsService users;
 
+    /**
+     * Crea el convertidor con la vinculación de identidades externas y el servicio de usuarios locales.
+     *
+     * @param identities vinculación de identidades externas con los usuarios locales
+     * @param users      servicio que carga los usuarios locales por su nombre
+     */
     public Auth0AccessTokens(ExternalIdentities identities, UserDetailsService users) {
         this.identities = identities;
         this.users = users;
     }
 
-    /** Fechas del token, emisor del tenant y audiencia de la API: un token para otra API del tenant no vale aquí. */
+    /**
+     * Fechas del token, emisor del tenant y audiencia de la API: un token para otra API del tenant no vale aquí.
+     *
+     * @param issuer   emisor del tenant de Auth0 que debe tener el token
+     * @param audience audiencia de la API que debe tener el token
+     * @return validador de fechas, emisor y audiencia del token
+     */
     public static OAuth2TokenValidator<Jwt> validator(String issuer, String audience) {
         return JwtValidators.createDefaultWithValidators(new JwtIssuerValidator(issuer),
                 new JwtAudienceValidator(audience));

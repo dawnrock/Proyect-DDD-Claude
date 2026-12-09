@@ -41,6 +41,14 @@ public class AccessTokenIssuer {
     private final JwtEncoder encoder;
     private final JwtProperties properties;
 
+    /**
+     * Crea el emisor con el proveedor de autenticación de la web, el codificador que firma los tokens y los ajustes del
+     * token.
+     *
+     * @param provider   proveedor de autenticación con límite de intentos
+     * @param encoder    codificador que firma los tokens
+     * @param properties emisor y duración de los tokens
+     */
     public AccessTokenIssuer(ThrottledAuthenticationProvider provider, JwtEncoder encoder, JwtProperties properties) {
         // El mismo proveedor con límite de intentos que el inicio de sesión de la web (#130, ADR 0017)
         this.authenticationManager = new ProviderManager(provider);
@@ -49,7 +57,12 @@ public class AccessTokenIssuer {
     }
 
     /**
-     * @param details detalles de la petición, con la IP desde la que se pide (cuenta para el límite de intentos)
+     * Comprueba las credenciales y emite un token JWT firmado para ese usuario.
+     *
+     * @param username nombre del usuario que pide el token
+     * @param password contraseña que se comprueba contra la del usuario
+     * @param details  detalles de la petición, con la IP desde la que se pide (cuenta para el límite de intentos)
+     * @return respuesta con el token, su tipo ({@code Bearer}) y su duración en segundos
      * @throws TooManyLoginAttemptsException si hay demasiados intentos fallidos recientes, sin comprobar la contraseña
      * @throws AuthenticationException       si el usuario no existe o la contraseña no es la suya (no se distingue cuál)
      */

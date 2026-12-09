@@ -27,7 +27,15 @@ public class CheckingAccountQueryService implements CheckingAccountQueries {
     private final UsernameAvailability usernames;
     private final CustomerRepository customers;
 
-    /** Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}. */
+    /**
+     * Recibe sus colaboradores ya construidos: los entrega {@code config.DomainConfiguration}.
+     *
+     * @param repository        repositorio de las cuentas corrientes
+     * @param ownership         propietario de cada cuenta
+     * @param unitOfWork        unidad de trabajo de los casos de uso
+     * @param customers         repositorio de clientes
+     * @param customerOwnership usuario de cada cliente
+     */
     public CheckingAccountQueryService(CheckingAccountRepository repository, AccountOwnershipRepository ownership,
                                        UnitOfWork unitOfWork, CustomerRepository customers,
                                        CustomerOwnershipRepository customerOwnership) {

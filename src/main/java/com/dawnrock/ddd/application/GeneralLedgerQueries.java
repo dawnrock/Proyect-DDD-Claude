@@ -13,6 +13,8 @@ public interface GeneralLedgerQueries {
     /**
      * Resumen del libro mayor.
      *
+     * @param caller quien consulta
+     * @return el libro mayor, con una fila por divisa y el total
      * @throws ForbiddenOperationException si quien lo pide no es administrador
      */
     GeneralLedgerSummary summary(Caller caller);
@@ -20,6 +22,8 @@ public interface GeneralLedgerQueries {
     /**
      * Los asientos manuales y sus anulaciones, del más reciente al más antiguo (#260).
      *
+     * @param caller quien consulta
+     * @return los asientos manuales y sus anulaciones
      * @throws ForbiddenOperationException si quien lo pide no es administrador
      */
     List<ManualEntrySummary> manualEntries(Caller caller);

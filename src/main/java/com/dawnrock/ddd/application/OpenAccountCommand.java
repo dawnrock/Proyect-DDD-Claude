@@ -18,6 +18,7 @@ import java.util.Objects;
  * @param holderTaxId   documento (DNI o NIE) del titular; lo normaliza {@code TaxId}
  * @param holderEmail   correo del titular; obligatorio solo si el documento aún no es de un cliente (vacío si es
  *                      {@code null})
+ * @param initialDeposit depósito inicial con el que se abre la cuenta, en la divisa indicada
  * @param ownerUsername usuario (cliente) propietario de la cuenta: solo él y los administradores podrán verla y
  *                      operarla. Obligatorio solo si el documento aún no es de un cliente; si lo es, la cuenta es para
  *                      su usuario (vacío si es {@code null})
@@ -51,6 +52,10 @@ public record OpenAccountCommand(String holderName, String holderTaxId, String h
     static final String OWNER_USERNAME_TEXT = "El usuario del titular debe tener " + USERNAME_FORMAT;
     static final String TAX_ID_TEXT = "El documento debe ser un DNI o un NIE";
 
+    /**
+     * Valida los campos al construirse, en el orden del documento, y pone los valores por defecto: nombre, correo y
+     * usuario en blanco si son {@code null}, y divisa en euros.
+     */
     public OpenAccountCommand {
         holderName = Objects.requireNonNullElse(holderName, "");
         Objects.requireNonNull(holderTaxId, "holderTaxId");
@@ -67,12 +72,27 @@ public record OpenAccountCommand(String holderName, String holderTaxId, String h
         CommandValidation.requireValidInitialDeposit(initialDeposit, currency);
     }
 
-    /** La apertura para quien ya es cliente: solo su documento y el depósito, en euros. */
+    /**
+     * La apertura para quien ya es cliente: solo su documento y el depósito, en euros.
+     *
+     * @param holderTaxId    documento (DNI o NIE) del cliente que ya existe
+     * @param initialDeposit depósito inicial, en euros
+     * @return la orden de apertura para ese titular
+     */
     public static OpenAccountCommand forHolder(String holderTaxId, BigDecimal initialDeposit) {
         return new OpenAccountCommand(null, holderTaxId, null, initialDeposit, null, null);
     }
 
-    /** La apertura con todos los datos del titular, en euros. */
+    /**
+     * La apertura con todos los datos del titular, en euros.
+     *
+     * @param holderName     nombre del titular, para un cliente nuevo
+     * @param holderTaxId    documento (DNI o NIE) del titular
+     * @param holderEmail    correo del titular, para un cliente nuevo
+     * @param initialDeposit depósito inicial, en euros
+     * @param ownerUsername  usuario propietario de la cuenta
+     * @return la orden de apertura con esos datos
+     */
     public static OpenAccountCommand of(String holderName, String holderTaxId, String holderEmail,
                                         BigDecimal initialDeposit, String ownerUsername) {
         return new OpenAccountCommand(holderName, holderTaxId, holderEmail, initialDeposit, ownerUsername, null);

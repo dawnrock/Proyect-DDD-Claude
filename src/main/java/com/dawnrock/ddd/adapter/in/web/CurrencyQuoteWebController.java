@@ -54,6 +54,18 @@ public class CurrencyQuoteWebController {
 
     private final Clock clock;
 
+    /**
+     * Cotiza el cambio de una divisa a la de la cuenta. Un error del formulario o del dominio se muestra en el formulario;
+     * si la cotización se emite, se pinta en el detalle con sus segundos de validez.
+     *
+     * @param id             identificador de la cuenta
+     * @param form           importe y divisa que se quieren cambiar
+     * @param result         resultado de la validación del formulario
+     * @param model          modelo de la vista
+     * @param authentication identidad de quien cotiza
+     * @param htmx           {@code true} si la petición llega desde htmx
+     * @return nombre de la vista del detalle
+     */
     @PostMapping("/accounts/{id}/currency-quotes")
     public String quote(@PathVariable UUID id, @Valid @ModelAttribute(DEPOSIT_FORM) MovementForm form,
                         BindingResult result, Model model, Authentication authentication,
@@ -72,6 +84,20 @@ public class CurrencyQuoteWebController {
         return detailView.render(id, caller, model, htmx);
     }
 
+    /**
+     * Acepta una cotización y hace el ingreso convertido en la cuenta. Si la cotización está caducada, usada o es
+     * desconocida, o el dominio rechaza el ingreso, se muestra el error en el panel; si se acepta, vuelve al detalle con
+     * el aviso.
+     *
+     * @param id             identificador de la cuenta
+     * @param form           cotización que se acepta, con el importe y la divisa para repetirla
+     * @param result         resultado de la validación del formulario
+     * @param model          modelo de la vista
+     * @param redirect       atributos de la redirección
+     * @param authentication identidad de quien acepta la cotización
+     * @param htmx           {@code true} si la petición llega desde htmx
+     * @return nombre de la vista del detalle, o la redirección a ella con el aviso
+     */
     @PostMapping("/accounts/{id}/converted-deposits")
     public String accept(@PathVariable UUID id, @Valid @ModelAttribute("quoteRetry") ConvertedDepositForm form,
                          BindingResult result, Model model, RedirectAttributes redirect, Authentication authentication,

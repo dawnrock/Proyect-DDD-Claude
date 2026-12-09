@@ -317,6 +317,25 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Javadoc en español (#269, ADR 0036): comentarios y textos fijos de la web traducidos. El JDK solo trae
+                 de, ja y zh_CN; las traducciones _es de los recursos del doclet se cargan con patch-module.
+                 doclint sin "missing": javadoc no ve lo que genera Lombok; la completitud la comprueba Checkstyle. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <locale>es</locale>
+                    <additionalJOptions>
+                        <additionalJOption>-J--patch-module=jdk.javadoc=${project.basedir}/src/javadoc/doclet-es</additionalJOption>
+                    </additionalJOptions>
+                    <doclint>all,-missing</doclint>
+                    <failOnWarnings>true</failOnWarnings>
+                    <show>protected</show>
+                    <doctitle>monA Bank · Documentación del código</doctitle>
+                    <windowtitle>monA Bank · Documentación del código</windowtitle>
+                    <bottom>Proyecto de práctica de DDD y arquitectura hexagonal.</bottom>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 

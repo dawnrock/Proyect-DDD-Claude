@@ -15,12 +15,18 @@ import com.dawnrock.ddd.domain.model.Translatable;
  */
 public abstract class NotFoundException extends RuntimeException implements Translatable {
 
+    /** Código con el que el adaptador de entrada traduce el mensaje (ADR 0029). */
     private final String code;
+    /** Datos del mensaje, que el adaptador de entrada usa al traducirlo. */
     private final List<Object> arguments;
 
     /**
      * Con un código y sus datos para que el adaptador de entrada lo traduzca (ADR 0029); el texto en español, con el
      * formato de {@link MessageFormat}, es el de {@link #getMessage()} para los logs.
+     *
+     * @param code        código del mensaje para traducirlo
+     * @param spanishText texto en español del mensaje, con el formato de {@link MessageFormat}
+     * @param arguments   datos que se insertan en el texto; pueden ser {@code null}
      */
     protected NotFoundException(String code, String spanishText, Object... arguments) {
         super(new MessageFormat(spanishText, Locale.ROOT).format(arguments));

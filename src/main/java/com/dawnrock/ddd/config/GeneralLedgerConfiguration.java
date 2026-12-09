@@ -20,6 +20,12 @@ public class GeneralLedgerConfiguration {
     /**
      * Implementa {@code GeneralLedgerQueries} y {@code GeneralLedgerCommands}: asienta los sucesos, da el resumen y
      * asienta y anula asientos manuales, solo para el administrador.
+     *
+     * @param journal    repositorio de asientos del libro mayor
+     * @param accounts   repositorio de cuentas corrientes
+     * @param unitOfWork unidad de trabajo de cada caso de uso
+     * @param clock      reloj que da la hora de cada operación
+     * @return el servicio del libro mayor
      */
     @Bean
     public GeneralLedgerService generalLedgerService(JournalEntryRepository journal, CheckingAccountRepository accounts,
@@ -27,14 +33,27 @@ public class GeneralLedgerConfiguration {
         return new GeneralLedgerService(journal, accounts, unitOfWork, clock);
     }
 
-    /** Implementa {@code RevaluationCommands}: revaloriza la posición en divisa (#261). */
+    /**
+     * Implementa {@code RevaluationCommands}: revaloriza la posición en divisa (#261).
+     *
+     * @param journal    repositorio de asientos del libro mayor
+     * @param rates      proveedor de los tipos de cambio
+     * @param unitOfWork unidad de trabajo de cada caso de uso
+     * @param clock      reloj que da la hora de cada operación
+     * @return el servicio de revalorización
+     */
     @Bean
     public RevaluationService revaluationService(JournalEntryRepository journal, ExchangeRateProvider rates,
                                                  UnitOfWork unitOfWork, Clock clock) {
         return new RevaluationService(journal, rates, unitOfWork, clock);
     }
 
-    /** Consumidor de los eventos de dominio que se asientan: Spring le entrega cada evento por su {@code @EventListener}. */
+    /**
+     * Consumidor de los eventos de dominio que se asientan: Spring le entrega cada evento por su {@code @EventListener}.
+     *
+     * @param ledger servicio del libro mayor que asienta los eventos
+     * @return el consumidor que asienta los eventos en el libro mayor
+     */
     @Bean
     public GeneralLedgerListener generalLedgerListener(GeneralLedgerService ledger) {
         return new GeneralLedgerListener(ledger);

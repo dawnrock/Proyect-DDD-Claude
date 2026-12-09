@@ -19,6 +19,15 @@ public class AccountSegmentReviewService implements SegmentReviewCommands {
     private final AccountUnitOfWork accountUnit;
     private final DueSegmentReview dueSegmentReview;
 
+    /**
+     * Recibe sus colaboradores ya construidos: los entrega {@code config}.
+     *
+     * @param repository    repositorio de las cuentas corrientes
+     * @param publisher     publicador de los eventos del dominio
+     * @param segmentReview revisión del segmento de una cuenta
+     * @param clock         reloj para saber si toca revisar una cuenta
+     * @param unitOfWork    unidad de trabajo de los casos de uso
+     */
     public AccountSegmentReviewService(CheckingAccountRepository repository, DomainEventPublisher publisher,
                                        SegmentReviewService segmentReview, Clock clock, UnitOfWork unitOfWork) {
         this.repository = repository;

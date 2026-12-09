@@ -27,6 +27,11 @@ public class ApiDocsController {
 
     private final Auth0Properties auth0;
 
+    /**
+     * Redirige a la página estática de Swagger UI.
+     *
+     * @return redirección a {@code /api-docs/index.html}
+     */
     @GetMapping("/api-docs")
     public String apiDocs() {
         return "redirect:/api-docs/index.html";
@@ -35,6 +40,8 @@ public class ApiDocsController {
     /**
      * Lo que Swagger UI necesita para «Authorize» con Auth0: el cliente público (SPA) y la audiencia de la API. Sin
      * tenant, audiencia o cliente, {@code enabled} es {@code false} y la página funciona como antes.
+     *
+     * @return mapa con {@code enabled}; si está activo, también {@code clientId} y {@code audience}
      */
     @GetMapping("/api-docs/oauth-config")
     @ResponseBody
@@ -52,6 +59,8 @@ public class ApiDocsController {
     /**
      * Documento de descubrimiento mínimo del tenant para el esquema {@code openIdConnect} del contrato: solo
      * Authorization Code con PKCE (S256). Se construye con el dominio, sin llamar a Auth0. Sin Auth0 para la API, 404.
+     *
+     * @return documento de descubrimiento, o {@code 404} si Auth0 no está configurado para la API
      */
     @GetMapping("/api-docs/openid-configuration")
     @ResponseBody

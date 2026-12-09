@@ -46,7 +46,11 @@ public class OpenAccountForm {
     @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.format}")
     private String currency = "EUR";
 
-    /** Como en el alta (#152): el usuario del titular se envía en minúsculas y sin espacios alrededor. */
+    /**
+     * Como en el alta (#152): el usuario del titular se envía en minúsculas y sin espacios alrededor.
+     *
+     * @param ownerUsername usuario que verá y operará la cuenta, tal como lo escribe el administrador
+     */
     public void setOwnerUsername(String ownerUsername) {
         this.ownerUsername = Usernames.normalize(ownerUsername);
     }

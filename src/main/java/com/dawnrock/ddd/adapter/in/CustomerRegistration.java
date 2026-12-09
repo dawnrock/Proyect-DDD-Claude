@@ -56,7 +56,9 @@ public class CustomerRegistration {
      * Da de alta al cliente, le abre su primera cuenta y crea su usuario. Los pasos van bajo un mismo cierre, así que
      * dos altas con el mismo usuario no pueden pasar a la vez la comprobación del primero.
      *
-     * @param clientIp IP del cliente, para el límite de altas (la da {@link ClientIpResolver})
+     * @param command     datos del alta: nombre, documento, correo, usuario, depósito inicial y divisa
+     * @param rawPassword contraseña en claro, que se guarda cifrada en el usuario
+     * @param clientIp    IP del cliente, para el límite de altas (la da {@link ClientIpResolver})
      * @return el resumen de la cuenta abierta, con el IBAN asignado
      * @throws TooManySignUpsException si la IP o el total de altas llegó al límite (no se abre nada)
      * @throws UsernameTakenException si el usuario ya existe (no se abre nada)
@@ -81,6 +83,7 @@ public class CustomerRegistration {
      * pasos y reglas que {@link #register}, pero el usuario se crea con una contraseña inutilizable y queda vinculado a
      * la identidad ({@link ExternalIdentities}). Contrato: {@code docs/contracts/auth0-sign-up.md}.
      *
+     * @param command  datos del alta; el correo que se guarda es el que Auth0 ha verificado
      * @param pending  la identidad de Auth0 pendiente de la sesión
      * @param clientIp IP del cliente, para el límite de altas
      * @return el resumen de la cuenta abierta, con el IBAN asignado
@@ -148,6 +151,9 @@ public class CustomerRegistration {
     /**
      * Registra un alta rechazada por el límite de altas (#232, ADR 0031): la del último paso, aquí, y la del paso 1 de la
      * web, que lo comprueba antes de reservar. Un solo sitio para el evento y su motivo.
+     *
+     * @param events   registro de eventos de seguridad donde se anota el rechazo
+     * @param clientIp IP del cliente cuya alta se rechaza
      */
     public static void recordRejection(SecurityEvents events, String clientIp) {
         events.record(SecurityEvent.SIGN_UP_REJECTED, clientIp, LIMIT_REACHED);

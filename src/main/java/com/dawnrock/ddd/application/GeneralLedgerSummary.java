@@ -13,6 +13,13 @@ import java.util.Objects;
  */
 public record GeneralLedgerSummary(String ledgerCurrency, List<CurrencyLedgerTotals> currencies, LedgerTotals total) {
 
+    /**
+     * Valida la divisa del libro y el total, y copia la lista de filas.
+     *
+     * @param ledgerCurrency divisa en la que se lleva el libro
+     * @param currencies     filas por divisa
+     * @param total          total del libro
+     */
     public GeneralLedgerSummary {
         Objects.requireNonNull(ledgerCurrency, "ledgerCurrency");
         Objects.requireNonNull(total, "total");

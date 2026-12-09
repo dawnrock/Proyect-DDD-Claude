@@ -10,6 +10,8 @@ public interface GeneralLedgerCommands {
     /**
      * Asienta un asiento manual (R43).
      *
+     * @param caller  quien asienta
+     * @param command líneas del asiento y motivo
      * @return el asiento asentado
      * @throws ForbiddenOperationException si quien lo pide no es administrador
      * @throws com.dawnrock.ddd.domain.model.InvalidJournalEntryException si el asiento incumple R43
@@ -19,6 +21,8 @@ public interface GeneralLedgerCommands {
     /**
      * Anula un asiento manual con un asiento de anulación (R44).
      *
+     * @param caller  quien anula
+     * @param command asiento que se anula y motivo
      * @return el asiento de anulación
      * @throws ForbiddenOperationException si quien lo pide no es administrador
      * @throws JournalEntryNotFoundException si no existe el asiento

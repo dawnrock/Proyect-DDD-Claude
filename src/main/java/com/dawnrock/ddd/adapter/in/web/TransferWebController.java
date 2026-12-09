@@ -41,6 +41,20 @@ public class TransferWebController {
 
     private final ErrorMessages messages;
 
+    /**
+     * Transfiere un importe desde la cuenta de origen a la cuenta de destino (IBAN del formulario). Un destino inexistente
+     * se avisa en el formulario; una transferencia rechazada por el saldo se avisa como rechazo. Si el formulario o el
+     * dominio la rechazan, vuelve a pintar el detalle con el error.
+     *
+     * @param id             identificador de la cuenta de origen
+     * @param form           IBAN de destino, importe y divisa de la transferencia
+     * @param result         resultado de la validación del formulario
+     * @param model          modelo de la vista
+     * @param redirect       atributos de la redirección
+     * @param authentication identidad de quien transfiere
+     * @param htmx           {@code true} si la petición llega desde htmx
+     * @return nombre de la vista del detalle, o la redirección a ella con el aviso
+     */
     @PostMapping("/accounts/{id}/transfers")
     public String transfer(@PathVariable UUID id, @Valid @ModelAttribute("transferForm") TransferForm form,
                            BindingResult result, Model model, RedirectAttributes redirect, Authentication authentication,

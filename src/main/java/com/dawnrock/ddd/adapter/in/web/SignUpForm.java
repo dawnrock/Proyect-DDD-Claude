@@ -111,6 +111,14 @@ public class SignUpForm {
      * Pone el formulario en modo Auth0 para la identidad {@code subject}, con el correo que da Auth0 (editable y solo
      * informativo; vacío si no hay). El navegador no puede activar el modo ni cambiar la identidad: no hay setters.
      */
+    /**
+     * Pone el formulario en modo Auth0 para la identidad {@code subject}, con el correo que da Auth0 (editable y solo
+     * informativo; vacío si no hay). El navegador no puede activar el modo ni cambiar la identidad: no hay setters.
+     *
+     * @param subject   identificador ({@code sub}) de la identidad de Auth0
+     * @param email     correo que da Auth0, o {@code null}
+     * @param startedAt instante en que empieza el alta en modo Auth0
+     */
     public void startExternalIdentity(String subject, String email, Instant startedAt) {
         externalIdentity = true;
         externalSubject = subject;
@@ -122,6 +130,13 @@ public class SignUpForm {
      * Si el paso 1 tiene errores que el cliente pueda arreglar. En modo Auth0 el correo es el verificado de Auth0, de
      * solo lectura (#233): sus errores (un valor manipulado por el navegador) no cuentan.
      */
+    /**
+     * Si el paso 1 tiene errores que el cliente pueda arreglar. En modo Auth0 el correo es el verificado de Auth0, de
+     * solo lectura (#233): sus errores (un valor manipulado por el navegador) no cuentan.
+     *
+     * @param result resultado de la validación del paso 1
+     * @return {@code true} si hay errores que el cliente puede corregir
+     */
     public boolean hasErrorsToFix(BindingResult result) {
         if (!externalIdentity) {
             return result.hasErrors();
@@ -129,10 +144,12 @@ public class SignUpForm {
         return result.getGlobalErrorCount() + result.getFieldErrorCount() - result.getFieldErrorCount("email") > 0;
     }
 
+    /** Marca el paso 1 como completado, para poder pasar al paso 2. */
     public void completePersonalData() {
         personalDataDone = true;
     }
 
+    /** Marca el paso 2 como completado, para poder pasar al paso 3. */
     public void completeAccess() {
         accessDone = true;
     }
@@ -158,6 +175,8 @@ public class SignUpForm {
     /**
      * El usuario se guarda en minúsculas y sin espacios alrededor (#152): «Margaret» se da de alta como «margaret». Solo
      * en la web; la API exige el formato exacto. Lombok no genera este setter porque ya existe.
+     *
+     * @param username usuario tal como lo escribe el cliente
      */
     public void setUsername(String username) {
         this.username = Usernames.normalize(username);
