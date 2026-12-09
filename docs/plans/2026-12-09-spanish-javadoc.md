@@ -157,17 +157,17 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **Acceptance criteria:**
   - [x] The site's overview lists every package with its description; `./mvnw verify` green.
 
-### [ ] T13 — Checkstyle guard for Javadoc completeness (~10 min)
+### [x] T13 — Checkstyle guard for Javadoc completeness (~10 min)
 
 - **Layer:** build
 - **Files:** `checkstyle.xml`, `checkstyle-suppressions.xml`
 - **Depends on:** T6-T12
 - **What to do:**
-  1. Add `MissingJavadocType` and `MissingJavadocMethod` (scope `protected`), `JavadocType` (record components) and `JavadocMethod` (`@param`/`@return`/`@throws`), suppressed for `src/test` with a comment explaining why.
+  1. Add `MissingJavadocType` and `MissingJavadocMethod` (scope `protected`), `JavadocVariable` (public and protected constants), `JavadocType` (record components) and `JavadocMethod` (`@param`/`@return`/`@throws`), suppressed for `src/test` with a comment explaining why.
   2. Break it on purpose (remove one comment) to see `./mvnw verify` fail, then restore it.
 - **Acceptance criteria:**
-  - [ ] `./mvnw verify` green with the guard; it fails when a public method loses its comment.
-  - [ ] `./mvnw javadoc:javadoc` ends with no warnings.
+  - [x] `./mvnw verify` green with the guard; it fails when a public method loses its comment.
+  - [x] `./mvnw javadoc:javadoc` ends with no warnings.
 
 ### [ ] T14 — Convention and project status (~10 min)
 

@@ -21,9 +21,13 @@ import java.util.Optional;
 public record CurrencyRevaluation(String currency, Optional<BigDecimal> rate, Optional<LocalDate> rateDate,
                                   BigDecimal difference, String status) {
 
+    /** Se ha asentado la diferencia. */
     public static final String BOOKED = "BOOKED";
+    /** Sin diferencia: no se asienta nada. */
     public static final String UNCHANGED = "UNCHANGED";
+    /** Ya estaba revalorizada con el tipo de esa fecha. */
     public static final String ALREADY_REVALUED = "ALREADY_REVALUED";
+    /** El proveedor no publica el par. */
     public static final String NO_RATE = "NO_RATE";
 
     /** Los estados posibles, en el orden en que se documentan. */
