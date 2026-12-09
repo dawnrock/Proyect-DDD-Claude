@@ -146,16 +146,16 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **What to do:** as T6, review by sample.
 - **Acceptance criteria:** as T6, for these files.
 
-### [ ] T12 — `package-info.java` for every package (~10 min, Haiku sub-agent)
+### [x] T12 — `package-info.java` for every package (~10 min, Haiku sub-agent)
 
 - **Layer:** all
-- **Files:** one `package-info.java` per package under `src/main/java/com/dawnrock/ddd`
+- **Files:** one `package-info.java` per package under `src/main/java/com/dawnrock/ddd`, except the root one (ArchUnit only allows `DddLabApplication` outside the hexagon's packages, and `package-info` counts as a class)
 - **Depends on:** T6-T11
 - **What to do:**
   1. A sub-agent writes a short Spanish description of each package (its role in the hexagon, after `docs/arquitectura/fase-2-hexagonal.md`); Claude reviews all of them.
   2. Check that ArchUnit, Checkstyle and PMD accept the new files.
 - **Acceptance criteria:**
-  - [ ] The site's overview lists every package with its description; `./mvnw verify` green.
+  - [x] The site's overview lists every package with its description; `./mvnw verify` green.
 
 ### [ ] T13 — Checkstyle guard for Javadoc completeness (~10 min)
 
