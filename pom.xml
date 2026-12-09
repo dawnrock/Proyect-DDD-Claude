@@ -319,6 +319,8 @@
             </plugin>
             <!-- Javadoc en español (#269, ADR 0036): comentarios y textos fijos de la web traducidos. El JDK solo trae
                  de, ja y zh_CN; las traducciones _es de los recursos del doclet se cargan con patch-module.
+                 La ruta es relativa al directorio desde el que el plugin lanza javadoc (target/reports/apidocs):
+                 con una absoluta, Windows parte la opción si la ruta del repositorio tiene espacios.
                  doclint sin "missing": javadoc no ve lo que genera Lombok; la completitud la comprueba Checkstyle. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -326,7 +328,7 @@
                 <configuration>
                     <locale>es</locale>
                     <additionalJOptions>
-                        <additionalJOption>-J--patch-module=jdk.javadoc=${project.basedir}/src/javadoc/doclet-es</additionalJOption>
+                        <additionalJOption>-J--patch-module=jdk.javadoc=../../../src/javadoc/doclet-es</additionalJOption>
                     </additionalJOptions>
                     <doclint>all,-missing</doclint>
                     <failOnWarnings>true</failOnWarnings>
