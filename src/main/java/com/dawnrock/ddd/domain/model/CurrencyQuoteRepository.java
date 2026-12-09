@@ -14,12 +14,20 @@ public interface CurrencyQuoteRepository {
     /**
      * Guarda la cotización, o la sustituye si ya existe una con su id (por ejemplo, al marcarla como usada).
      *
+     * @param quote cotización a guardar
+     * @return la cotización tal como quedó guardada
      * @throws NullPointerException si la cotización es nula
      * @throws QuoteAlreadyRedeemedException si otra unidad de trabajo la guardó usada antes (R36: bloqueo optimista en la
      *     base de datos); la que pierde la carrera deshace todo
      */
     CurrencyQuote save(CurrencyQuote quote);
 
-    /** @throws NullPointerException si el id es nulo */
+    /**
+     * Busca una cotización por su id.
+     *
+     * @param id identificador de la cotización
+     * @return la cotización, o vacío si no existe ninguna con ese id
+     * @throws NullPointerException si el id es nulo
+     */
     Optional<CurrencyQuote> findById(UUID id);
 }

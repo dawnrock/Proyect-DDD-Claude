@@ -6,6 +6,10 @@ package com.dawnrock.ddd.domain.model;
  */
 public interface AccountNumberSequence {
 
-    /** Un número de cuenta nuevo, que no se ha entregado antes. */
+    /**
+     * Un número de cuenta nuevo, que no se ha entregado antes.
+     *
+     * @return el número de cuenta nuevo
+     */
     AccountNumber next();
 }

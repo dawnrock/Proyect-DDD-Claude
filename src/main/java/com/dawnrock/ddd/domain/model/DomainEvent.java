@@ -10,9 +10,17 @@ import java.util.UUID;
  */
 public interface DomainEvent {
 
-    /** Cuenta en la que ha ocurrido. */
+    /**
+     * Cuenta en la que ha ocurrido.
+     *
+     * @return identificador de la cuenta
+     */
     UUID accountId();
 
-    /** Instante en que ocurrió. */
+    /**
+     * Instante en que ocurrió.
+     *
+     * @return instante del suceso
+     */
     Instant occurredOn();
 }

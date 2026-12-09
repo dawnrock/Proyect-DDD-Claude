@@ -56,12 +56,17 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
                                  MonetaryAmount revaluation, Optional<BigDecimal> lastRevaluationRate,
                                  Optional<LocalDate> lastRevaluationDate) {
 
-        /** El saldo de la posición en esa divisa: lo que entró menos lo que salió (#261: lo que se revaloriza). */
+        /**
+         * El saldo de la posición en esa divisa: lo que entró menos lo que salió (#261: lo que se revaloriza).
+         *
+         * @return saldo de la posición, en su divisa
+         */
         public MonetaryAmount foreignBalance() {
             return amountIn.subtract(amountOut);
         }
     }
 
+    /** Comprueba que ningún componente es nulo y guarda copias inmutables de las filas y de los saldos. */
     public GeneralLedgerReport {
         currencies = List.copyOf(Objects.requireNonNull(currencies, "Las filas del informe son obligatorias"));
         balances = Map.copyOf(new EnumMap<>(Objects.requireNonNull(balances, "Los saldos del informe son obligatorios")));
@@ -69,7 +74,12 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
         Objects.requireNonNull(credits, "El haber del informe es obligatorio");
     }
 
-    /** Pliega los asientos en el informe del libro mayor. */
+    /**
+     * Pliega los asientos en el informe del libro mayor.
+     *
+     * @param entries asientos del libro mayor que se pliegan
+     * @return el informe con los totales, saldos y número de asientos de esos asientos
+     */
     public static GeneralLedgerReport of(Collection<JournalEntry> entries) {
         Objects.requireNonNull(entries, "Los asientos son obligatorios");
         Map<LedgerAccount, MonetaryAmount> balances = new EnumMap<>(LedgerAccount.class);
@@ -181,7 +191,12 @@ public record GeneralLedgerReport(List<CurrencyTotals> currencies, Map<LedgerAcc
         counted.count();
     }
 
-    /** El saldo de una cuenta contable. */
+    /**
+     * El saldo de una cuenta contable.
+     *
+     * @param account cuenta contable cuyo saldo se pide
+     * @return saldo de esa cuenta, en euros (la divisa del libro)
+     */
     public MonetaryAmount balance(LedgerAccount account) {
         return balances.get(Objects.requireNonNull(account, "La cuenta contable es obligatoria"));
     }

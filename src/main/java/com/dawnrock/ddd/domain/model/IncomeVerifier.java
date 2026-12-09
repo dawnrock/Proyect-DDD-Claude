@@ -11,6 +11,8 @@ public interface IncomeVerifier {
     /**
      * Ingresos anuales verificados del titular, o vacío si la agencia no puede verificarlos.
      *
+     * @param taxId NIF del titular
+     * @return ingresos anuales verificados, o vacío si la agencia no puede verificarlos
      * @throws NullPointerException si el NIF es nulo
      */
     Optional<MonetaryAmount> verifiedAnnualIncome(TaxId taxId);

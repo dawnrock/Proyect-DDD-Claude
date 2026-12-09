@@ -7,6 +7,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Cuenta corriente: la cuenta de un titular en una sola divisa, con su saldo y su lista de movimientos. Es la raíz del
+ * agregado y el único punto de entrada para operar con ella: protege sus reglas de negocio.
+ */
 public class CheckingAccount {
 
     private static final MonetaryAmount MINIMUM_INITIAL_DEPOSIT = MonetaryAmount.euros("50.00");
@@ -46,8 +50,13 @@ public class CheckingAccount {
      * es la suma de los ingresos aprobados menos las retiradas aprobadas; solo un titular de alto patrimonio tiene
      * revisión de segmento pendiente.
      *
+     * @param id                identificador de la cuenta ya guardada
+     * @param accountNumber     número de cuenta
+     * @param primaryHolder     titular de la cuenta
+     * @param currentBalance    saldo guardado, en la divisa de la cuenta
      * @param nextSegmentReview cuándo toca revisar el segmento, o {@code null} si no hay revisión pendiente
      * @param transactions los movimientos en el orden en que se registraron
+     * @return la cuenta reconstruida, con el mismo id
      * @throws IllegalStateException si lo guardado no es coherente
      */
     public static CheckingAccount reconstitute(UUID id, AccountNumber accountNumber, AccountHolder primaryHolder,
@@ -82,6 +91,12 @@ public class CheckingAccount {
         return account;
     }
 
+    /**
+     * Ingreso de un importe en la cuenta. Se aprueba siempre que el importe sea positivo.
+     *
+     * @param amount importe del ingreso
+     * @return el movimiento de ingreso, ya aprobado
+     */
     public Transaction deposit(MonetaryAmount amount) {
         requirePositive(amount);
         return deposit(Transaction.deposit(id, amount));
@@ -90,6 +105,9 @@ public class CheckingAccount {
     /**
      * Ingreso del importe convertido de otra divisa (#257, R37): mismas reglas que {@link #deposit(MonetaryAmount)}
      * sobre el importe convertido, que debe estar en la divisa de la cuenta (R4); el movimiento guarda el cambio.
+     *
+     * @param conversion cambio de divisa cuyo importe convertido se ingresa
+     * @return el movimiento de ingreso, ya aprobado
      */
     public Transaction deposit(CurrencyConversion conversion) {
         Objects.requireNonNull(conversion, "El cambio de divisa es obligatorio");
@@ -97,7 +115,13 @@ public class CheckingAccount {
         return deposit(Transaction.convertedDeposit(id, conversion));
     }
 
-    /** Ingreso que llega por una transferencia desde {@code source}; mismas reglas que {@link #deposit}. */
+    /**
+     * Ingreso que llega por una transferencia desde {@code source}; mismas reglas que {@link #deposit}.
+     *
+     * @param amount importe que llega
+     * @param source cuenta de origen de la transferencia
+     * @return el movimiento de ingreso, ya aprobado
+     */
     public Transaction depositFromTransfer(MonetaryAmount amount, AccountNumber source) {
         requirePositive(amount);
         requireOtherAccount(source);
@@ -117,12 +141,26 @@ public class CheckingAccount {
         return transaction;
     }
 
+    /**
+     * Retirada de un importe de la cuenta. Se aprueba si el saldo resultante es válido; si no, se rechaza y el saldo no
+     * cambia.
+     *
+     * @param amount importe a retirar
+     * @return el movimiento de retirada, aprobado o rechazado
+     */
     public Transaction tryWithdraw(MonetaryAmount amount) {
         requirePositive(amount);
         return tryWithdraw(Transaction.withdrawal(id, amount));
     }
 
-    /** Retirada que sale por una transferencia hacia {@code target}; mismas reglas que {@link #tryWithdraw}, también si se rechaza. */
+    /**
+     * Retirada que sale por una transferencia hacia {@code target}; mismas reglas que {@link #tryWithdraw}, también si se
+     * rechaza.
+     *
+     * @param amount importe que sale
+     * @param target cuenta de destino de la transferencia
+     * @return el movimiento de retirada, aprobado o rechazado
+     */
     public Transaction tryWithdrawForTransfer(MonetaryAmount amount, AccountNumber target) {
         requirePositive(amount);
         requireOtherAccount(target);
@@ -159,7 +197,12 @@ public class CheckingAccount {
         return transaction;
     }
 
-    /** Si a {@code now} ya le toca revisión al segmento del titular. */
+    /**
+     * Si a {@code now} ya le toca revisión al segmento del titular.
+     *
+     * @param now instante de referencia para comprobar la revisión
+     * @return {@code true} si la revisión ya está vencida
+     */
     public boolean segmentReviewDue(Instant now) {
         return segment.reviewDue(now);
     }
@@ -168,6 +211,8 @@ public class CheckingAccount {
      * Resuelve una revisión vencida con el resultado de verificar de nuevo los ingresos del titular. Si siguen siendo
      * altos conserva el alto patrimonio y la siguiente revisión es seis meses después; si no, vuelve a minorista.
      *
+     * @param now               instante en que se resuelve la revisión
+     * @param incomeStillHigh   {@code true} si la verificación de ingresos sigue dando ingresos altos
      * @throws IllegalStateException si la revisión aún no está vencida
      */
     public void resolveSegmentReview(Instant now, boolean incomeStillHigh) {
@@ -176,17 +221,31 @@ public class CheckingAccount {
         }
     }
 
+    /**
+     * Movimientos de la cuenta, en el orden en que se registraron.
+     *
+     * @return la lista de movimientos
+     */
     public List<Transaction> transactions() {
         return transactions.asList();
     }
 
-    /** Entrega los eventos registrados desde la última recogida y los olvida, para no publicarlos dos veces. */
+    /**
+     * Entrega los eventos registrados desde la última recogida y los olvida, para no publicarlos dos veces.
+     *
+     * @return los eventos pendientes de publicar
+     */
     public List<DomainEvent> pullDomainEvents() {
         List<DomainEvent> pulled = List.copyOf(domainEvents);
         domainEvents.clear();
         return pulled;
     }
 
+    /**
+     * Identificador de la cuenta, asignado al abrirla.
+     *
+     * @return el id de la cuenta
+     */
     public UUID id() {
         return id;
     }
@@ -194,6 +253,8 @@ public class CheckingAccount {
     /**
      * Sustituye el número de cuenta por otro que haya generado monA Bank y que sea distinto del actual (R32). Que no
      * lo use otra cuenta no lo sabe el agregado: lo comprueba el repositorio al guardar.
+     *
+     * @param newAccountNumber número de cuenta nuevo, generado por monA Bank y distinto del actual
      */
     public void reassignAccountNumber(AccountNumber newAccountNumber) {
         Objects.requireNonNull(newAccountNumber, "El número de cuenta es obligatorio");
@@ -208,14 +269,29 @@ public class CheckingAccount {
         this.accountNumber = newAccountNumber;
     }
 
+    /**
+     * Número de cuenta (IBAN) que identifica la cuenta.
+     *
+     * @return el número de cuenta
+     */
     public AccountNumber accountNumber() {
         return accountNumber;
     }
 
+    /**
+     * Titular al que pertenece la cuenta.
+     *
+     * @return el titular de la cuenta
+     */
     public AccountHolder primaryHolder() {
         return primaryHolder;
     }
 
+    /**
+     * Saldo de la cuenta, en su divisa.
+     *
+     * @return el saldo actual
+     */
     public MonetaryAmount currentBalance() {
         return currentBalance;
     }
@@ -223,6 +299,8 @@ public class CheckingAccount {
     /**
      * Cuándo toca revisar el segmento del titular; vacío si no hay revisión pendiente. Solo la tiene una cuenta de alto
      * patrimonio cuyo saldo está por debajo del patrimonio mínimo.
+     *
+     * @return la fecha de la próxima revisión, o vacío si no hay revisión pendiente
      */
     public Optional<Instant> nextSegmentReview() {
         return segment.nextReview();

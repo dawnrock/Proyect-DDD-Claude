@@ -10,6 +10,12 @@ import java.util.List;
  */
 public class ExchangeRateUnavailableException extends RuntimeException implements Translatable {
 
+    /**
+     * Crea el error con el motivo del fallo y su causa original.
+     *
+     * @param detail motivo del fallo, que se añade al mensaje
+     * @param cause  excepción original que lo provocó
+     */
     public ExchangeRateUnavailableException(String detail, Throwable cause) {
         super("El servicio de tipos de cambio no está disponible: " + detail, cause);
     }

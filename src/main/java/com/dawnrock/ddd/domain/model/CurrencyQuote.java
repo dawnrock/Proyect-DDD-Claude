@@ -65,9 +65,13 @@ public final class CurrencyQuote {
     /**
      * Emite una cotización a {@code now}, válida durante {@code validity}.
      *
+     * @param accountId  cuenta para la que se emite
      * @param original   importe en la divisa de origen
      * @param marketRate tipo de mercado del proveedor, de la divisa del importe a la de la cuenta
      * @param margin     margen del banco como fracción ({@code 0.005} es un 0,5 %)
+     * @param now        instante de la emisión
+     * @param validity   cuánto tiempo se puede canjear la cotización, desde {@code now}
+     * @return la cotización emitida, con un id nuevo
      * @throws CurrencyMismatchException    si el importe no está en la divisa de origen del tipo (R33)
      * @throws QuoteAmountTooSmallException si el importe convertido se queda en cero (R34)
      */
@@ -91,6 +95,17 @@ public final class CurrencyQuote {
      * comprueba que lo guardado es coherente (el tipo aplicado y el importe convertido salen del tipo de mercado y del
      * margen, y no caduca antes de emitirse).
      *
+     * @param id              identificador de la cotización guardada
+     * @param accountId       cuenta de la cotización
+     * @param originalAmount  importe original guardado
+     * @param marketRate      tipo de mercado guardado
+     * @param margin          margen guardado
+     * @param appliedRate     tipo aplicado guardado, que debe cuadrar con el tipo de mercado y el margen
+     * @param convertedAmount importe convertido guardado
+     * @param quotedAt        instante de la emisión
+     * @param expiresAt       instante de caducidad
+     * @param redeemed        si la cotización ya se canjeó
+     * @return la cotización reconstruida, sin eventos pendientes
      * @throws IllegalStateException si lo guardado no es coherente
      */
     public static CurrencyQuote reconstitute(UUID id, UUID accountId, MonetaryAmount originalAmount,
@@ -117,6 +132,9 @@ public final class CurrencyQuote {
      * {@link CurrencyExchanged} y devuelve el cambio que se ingresa. Una cotización ya usada se rechaza como tal aunque
      * además haya caducado.
      *
+     * @param accountId la cuenta en la que se quiere canjear
+     * @param now       instante del canje
+     * @return el cambio que se ingresa, en la divisa de la cuenta
      * @throws IllegalArgumentException      si la cotización es de otra cuenta (la aplicación lo trata como inexistente)
      * @throws QuoteAlreadyRedeemedException si ya se usó (R36)
      * @throws QuoteExpiredException         si {@code now} es el instante de caducidad o posterior (R35)
@@ -139,43 +157,85 @@ public final class CurrencyQuote {
         return new CurrencyConversion(originalAmount, appliedRate, convertedAmount);
     }
 
-    /** Entrega los eventos registrados desde la última recogida y los olvida, para no publicarlos dos veces. */
+    /**
+     * Entrega los eventos registrados desde la última recogida y los olvida, para no publicarlos dos veces.
+     *
+     * @return los eventos pendientes, en el orden en que se registraron
+     */
     public List<DomainEvent> pullDomainEvents() {
         List<DomainEvent> pulled = List.copyOf(domainEvents);
         domainEvents.clear();
         return pulled;
     }
 
+    /**
+     * Identificador único de la cotización. El evento {@link CurrencyExchanged} del canje lo lleva como {@code quoteId}.
+     *
+     * @return el id de la cotización
+     */
     public UUID id() {
         return id;
     }
 
+    /**
+     * Cuenta para la que se emitió; solo puede canjearse en ella (R36).
+     *
+     * @return el id de la cuenta de la cotización
+     */
     public UUID accountId() {
         return accountId;
     }
 
+    /**
+     * Importe que entrega el cliente, en la divisa de origen.
+     *
+     * @return el importe original
+     */
     public MonetaryAmount originalAmount() {
         return originalAmount;
     }
 
-    /** El tipo de mercado del proveedor, sin margen; de él salen la divisa de la cuenta y el día del tipo. */
+    /**
+     * El tipo de mercado del proveedor, sin margen; de él salen la divisa de la cuenta y el día del tipo.
+     *
+     * @return el tipo de mercado
+     */
     public ExchangeRate marketRate() {
         return marketRate;
     }
 
+    /**
+     * Margen del banco como fracción: {@code 0.005} es un 0,5 %.
+     *
+     * @return el margen aplicado
+     */
     public BigDecimal margin() {
         return margin;
     }
 
+    /**
+     * Tipo que se aplica al cliente: el tipo de mercado por {@code (1 − margen)}, con 8 decimales.
+     *
+     * @return el tipo aplicado
+     */
     public BigDecimal appliedRate() {
         return appliedRate;
     }
 
+    /**
+     * Importe que recibe el cliente, en la divisa de la cuenta.
+     *
+     * @return el importe convertido
+     */
     public MonetaryAmount convertedAmount() {
         return convertedAmount;
     }
 
-    /** Lo que valen el importe original al tipo de mercado, redondeado a la divisa de la cuenta (R12). */
+    /**
+     * Lo que vale el importe original al tipo de mercado, redondeado a la divisa de la cuenta (R12).
+     *
+     * @return el valor de mercado, en la divisa de la cuenta
+     */
     public MonetaryAmount marketValue() {
         return marketRate.convert(originalAmount);
     }
@@ -183,20 +243,36 @@ public final class CurrencyQuote {
     /**
      * El margen ganado por el banco: el valor de mercado menos el importe convertido (R40). Nunca es negativo, porque el
      * tipo aplicado no supera al de mercado y ambos importes se redondean igual.
+     *
+     * @return el margen ganado por el banco
      */
     public MonetaryAmount marginEarned() {
         return marketValue().subtract(convertedAmount);
     }
 
+    /**
+     * Instante en que se emitió la cotización.
+     *
+     * @return el instante de emisión
+     */
     public Instant quotedAt() {
         return quotedAt;
     }
 
-    /** A partir de este instante la cotización ya no se puede canjear (R35). */
+    /**
+     * A partir de este instante la cotización ya no se puede canjear (R35).
+     *
+     * @return el instante de caducidad
+     */
     public Instant expiresAt() {
         return expiresAt;
     }
 
+    /**
+     * Indica si la cotización ya se canjeó; una cotización canjeada no admite otro canje (R36).
+     *
+     * @return {@code true} si ya se canjeó
+     */
     public boolean isRedeemed() {
         return redeemed;
     }

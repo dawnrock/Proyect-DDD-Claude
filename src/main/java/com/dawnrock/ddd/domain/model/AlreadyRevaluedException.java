@@ -11,6 +11,12 @@ import java.util.Currency;
  */
 public final class AlreadyRevaluedException extends RuntimeException {
 
+    /**
+     * Crea la excepción con la divisa y la fecha del tipo que ya la revalorizó.
+     *
+     * @param currency divisa que ya está revalorizada
+     * @param rateDate fecha del tipo con el que se revalorizó
+     */
     public AlreadyRevaluedException(Currency currency, LocalDate rateDate) {
         super("La divisa %s ya está revalorizada con el tipo del %s".formatted(currency.getCurrencyCode(), rateDate));
     }

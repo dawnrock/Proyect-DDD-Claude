@@ -15,6 +15,13 @@ public final class HighNetWorthIncome {
     private HighNetWorthIncome() {
     }
 
+    /**
+     * Indica si los ingresos verificados superan el umbral de alto patrimonio (R20).
+     * Sin ingresos verificados, no lo superan.
+     *
+     * @param verifiedAnnualIncome ingresos anuales verificados, o vacío si no se han podido verificar
+     * @return {@code true} si los ingresos superan los 100.000,00 €
+     */
     public static boolean isMetBy(Optional<MonetaryAmount> verifiedAnnualIncome) {
         return Objects.requireNonNull(verifiedAnnualIncome, "Los ingresos verificados son obligatorios")
                 .map(income -> THRESHOLD.isLessThan(income))

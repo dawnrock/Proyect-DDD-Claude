@@ -95,7 +95,7 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **Acceptance criteria:**
   - [ ] The step runs in the PR's CI and is green.
 
-### [ ] T6 — Comments: `domain.model`, first half (~10 min, Haiku sub-agents)
+### [x] T6 — Comments: `domain.model`, first half (~10 min, Haiku sub-agents)
 
 - **Layer:** domain
 - **Files:** `src/main/java/com/dawnrock/ddd/domain/model/**` (first half alphabetically, including the 8 files without any Javadoc)
@@ -103,8 +103,8 @@ Produce the project's **Javadoc in Spanish**: every public and protected element
 - **What to do:**
   1. Run the sub-agents on the batches; then the comments-only check, the doclint count of the package and a full review of the diff (domain: every comment read, glossary terms checked).
 - **Acceptance criteria:**
-  - [ ] Comments-only check passes for every file; no `no comment`, `no @param` or `no @return` left in these files.
-  - [ ] `./mvnw verify` green.
+  - [x] Comments-only check passes for every file; no `no comment`, `no @param` or `no @return` left in these files.
+  - [x] `./mvnw verify` green.
 
 ### [ ] T7 — Comments: `domain.model`, second half, and `domain.service` (~10 min, Haiku sub-agents)
 

@@ -20,6 +20,9 @@ public final class CurrencyQuoteFactory {
     private final Duration validity;
 
     /**
+     * Crea la factoría con el proveedor de tipos de cambio y la política del banco.
+     *
+     * @param provider proveedor que da el tipo de mercado de cada par
      * @param margin   margen del banco como fracción, desde 0 hasta menos de 1 ({@code 0.005} es un 0,5 %)
      * @param validity cuánto dura una cotización; positiva
      */
@@ -39,6 +42,10 @@ public final class CurrencyQuoteFactory {
      * Cotiza el cambio de {@code original} a la divisa de la cuenta. Con la divisa de la propia cuenta no pregunta al
      * proveedor.
      *
+     * @param account  cuenta para la que se cotiza; su divisa es la de destino
+     * @param original importe a cotizar, en la divisa de origen
+     * @param now      instante de la cotización
+     * @return la cotización emitida
      * @throws UnsupportedCurrencyPairException  si el importe está en la divisa de la cuenta o el proveedor no publica el
      *                                           par (R34)
      * @throws ExchangeRateUnavailableException  si el proveedor no puede responder
