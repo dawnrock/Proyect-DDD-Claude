@@ -8,7 +8,7 @@
 // Variables de entorno (nunca en el repositorio; ver docs/ia/notificaciones.md):
 //   TELEGRAM_BOT_TOKEN  token que da @BotFather
 //   TELEGRAM_CHAT_ID    id del chat al que se envía
-//   TELEGRAM_DISABLED   si vale 1, no envía nada (también silencia el hook notify-telegram.mjs)
+//   TELEGRAM_DISABLED   si vale 1, no envía nada
 //
 // Sin variables, termina con código 0 y un aviso: las notificaciones son opcionales.
 import { readFileSync } from 'node:fs';

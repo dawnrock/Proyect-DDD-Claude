@@ -32,7 +32,7 @@ git diff --name-only origin/Monolithic...HEAD | PR_BODY="Closes #5" node scripts
 
 ## notify.mjs
 
-Envía un mensaje push a Telegram. Lo usan el hook `notify-telegram.mjs` y el CI cuando falla; las skills ya no avisan. Configuración en [docs/ia/notificaciones.md](../docs/ia/notificaciones.md).
+Envía un mensaje push a Telegram. Lo usa el CI cuando falla; ni las skills ni los hooks avisan ya. Configuración en [docs/ia/notificaciones.md](../docs/ia/notificaciones.md).
 
 ```bash
 node scripts/notify.mjs "Prueba desde Proyect-DDD-Claude"
