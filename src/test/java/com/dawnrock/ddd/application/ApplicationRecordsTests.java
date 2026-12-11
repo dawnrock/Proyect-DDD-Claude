@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Las vistas de la aplicación como {@code record} (#219): sus valores por defecto y sus factorías se comportan como los
- * de Immutables.
+ * Las vistas de la aplicación como {@code record} (#219): sus valores por defecto, fijados en el constructor compacto, y
+ * sus factorías.
  */
 class ApplicationRecordsTests {
 
@@ -37,7 +37,7 @@ class ApplicationRecordsTests {
         }
 
         @Test
-        @DisplayName("con documento y correo nulos los toma como vacíos, como el valor por defecto de Immutables")
+        @DisplayName("con documento y correo nulos los toma como vacíos")
         void takesNullTaxIdAndEmailAsEmpty() {
             AccountDetails details = new AccountDetails(ID, "ES8099990001450000000001", "Ada Lovelace", null, null,
                     "RETAIL", BigDecimal.TEN, "EUR", List.of());

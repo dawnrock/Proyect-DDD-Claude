@@ -17,8 +17,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * El JSON exacto de las respuestas de la API (#219): nombres, orden de los campos (alfabético: el de Jackson 3 por
- * defecto) y campos ausentes. Fija lo que escribía Immutables para que el paso a {@code record} no cambie el contrato
- * ({@code docs/api/openapi.yaml}).
+ * defecto) y campos ausentes, tal como los publica el contrato ({@code docs/api/openapi.yaml}).
  */
 @JsonTest
 class RecordJsonTests {
