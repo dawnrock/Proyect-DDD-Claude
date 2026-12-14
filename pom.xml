@@ -37,7 +37,7 @@
         <spring-boot.run.profiles>demo</spring-boot.run.profiles>
         <!-- Análisis estático en ./mvnw verify (ADR 0020), con las versiones del curso de Clean Code -->
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
-        <checkstyle.version>14.4.0</checkstyle.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <!-- Línea base de PMD; ./mvnw pmd:pmd -Dpmd.baseline= enseña también los smells que ya existían -->
         <pmd.baseline>${project.basedir}/pmd-baseline.properties</pmd.baseline>
