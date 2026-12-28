@@ -25,6 +25,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtIssuerAuthenticationManagerResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.firewall.RequestRejectedHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.security.web.session.DisableEncodeUrlFilter;
@@ -121,6 +122,18 @@ public class ApiSecurityConfig {
                                 ContentSecurityPolicies.PERMISSIONS_POLICY)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .build();
+    }
+
+    /**
+     * Responde a las peticiones que rechaza el cortafuegos de Spring Security antes de llegar a ninguna cadena (#282). Es
+     * único para toda la aplicación: solo cambia la respuesta de la API.
+     *
+     * @param errors escribe las respuestas de error de la API
+     * @return el manejador, con un 400 {@code ProblemDetail} en la API y la respuesta de Spring Security en la web
+     */
+    @Bean
+    public RequestRejectedHandler requestRejectedHandler(ApiErrorResponses errors) {
+        return errors.malformedRequests();
     }
 
     /**

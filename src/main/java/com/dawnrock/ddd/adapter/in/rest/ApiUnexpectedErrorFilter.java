@@ -13,7 +13,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -26,7 +25,6 @@ import lombok.extern.slf4j.Slf4j;
  * llegan aquí como excepción. Va el primero de la cadena de {@link ApiSecurityConfig}.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class ApiUnexpectedErrorFilter extends OncePerRequestFilter {
 
     /** Código estable de un fallo imprevisto. */
@@ -36,10 +34,19 @@ final class ApiUnexpectedErrorFilter extends OncePerRequestFilter {
 
     private final ErrorMessages messages;
     private final LocaleResolver locales;
+    private final ApiMalformedRequests malformed;
+
+    ApiUnexpectedErrorFilter(ErrorMessages messages, LocaleResolver locales) {
+        super();
+        this.messages = messages;
+        this.locales = locales;
+        this.malformed = new ApiMalformedRequests(messages, locales);
+    }
 
     /**
      * Deja pasar la petición y, si falla, responde con el 500. Con la respuesta ya enviada no se puede reescribir: la
-     * excepción sigue. Un {@link IOException} tampoco se trata: es el cliente, que ha cortado la conexión.
+     * excepción sigue. Un {@link IOException} tampoco se trata: es el cliente, que ha cortado la conexión. Una petición mal
+     * formada no es un fallo nuestro: la responde {@link ApiMalformedRequests} con un 400.
      */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -47,8 +54,12 @@ final class ApiUnexpectedErrorFilter extends OncePerRequestFilter {
         try {
             chain.doFilter(request, response);
         } catch (ServletException | RuntimeException e) {
-            if (response.isCommitted()) {
+            if (response.isCommitted() || ApiMalformedRequests.isRejectedByTheFirewall(e)) {
                 throw e;
+            }
+            if (ApiMalformedRequests.isUndecodableParameter(e)) {
+                malformed.answer(request, response);
+                return;
             }
             log.error("Fallo imprevisto en la API", e);
             // Solo el cuerpo: reset() quitaría también las cabeceras de seguridad

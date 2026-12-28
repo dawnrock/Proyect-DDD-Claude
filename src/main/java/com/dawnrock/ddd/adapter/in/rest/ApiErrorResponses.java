@@ -112,6 +112,11 @@ final class ApiErrorResponses implements AuthenticationEntryPoint, AccessDeniedH
         return new ApiUnexpectedErrorFilter(messages, locales);
     }
 
+    /** Quien responde a lo que rechaza el cortafuegos de Spring Security (#282), con los mismos textos e idioma. */
+    ApiMalformedRequests malformedRequests() {
+        return new ApiMalformedRequests(messages, locales);
+    }
+
     /** La operación reservada al administrador que se intentaba, según la ruta. */
     private static ForbiddenOperationException reservedOperation(String path) {
         if (path.startsWith("/api/bank/")) {

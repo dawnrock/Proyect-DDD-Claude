@@ -50,6 +50,8 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     static final String UNSUPPORTED_MEDIA_TYPE_TITLE = "problem.unsupported-media-type.title";
     static final String TOO_MANY_ATTEMPTS_TITLE = "problem.too-many-attempts.title";
     static final String TOO_MANY_SIGN_UPS_TITLE = "problem.too-many-sign-ups.title";
+    /** Código de una petición mal formada: la que no entiende Spring y la que no llega a un controlador. */
+    static final String MALFORMED = "request.malformed";
     private static final String MEDIA_TYPE_UNSUPPORTED = "media-type.unsupported";
 
     private final ApiProblems problems;
@@ -158,7 +160,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         ResponseEntity<Object> response = super.handleExceptionInternal(exception, body, headers, status, request);
         if (response != null && response.getBody() instanceof ProblemDetail problem
                 && status.value() == HttpStatus.BAD_REQUEST.value()) {
-            problems.complete(problem, BAD_REQUEST_TITLE, "request.malformed");
+            problems.complete(problem, BAD_REQUEST_TITLE, MALFORMED);
         }
         if (status.value() == HttpStatus.INTERNAL_SERVER_ERROR.value()) {
             log.error("Fallo imprevisto en la API", exception);

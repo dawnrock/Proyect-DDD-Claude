@@ -6,7 +6,7 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
 - **Status:** in progress
-- **Total estimate:** ~65 min (7 tasks)
+- **Total estimate:** ~75 min (8 tasks)
 
 ## Goal
 
@@ -14,7 +14,7 @@
 
 ### Out of scope
 
-- The API errors other than the 500 that Spring answers by itself: a 404 of an unknown path and a 405 get its JSON.
+- The API errors other than the 500 that Spring answers by itself: a 404 of an unknown path and a 405 get its JSON. The 400 of a malformed request does change (T6).
 - `docs/ia/pendientes.md`, review of #150: turning `DataIntegrityViolationException` and `OptimisticLockingFailureException` into 4xx errors. They stay 500, now with our answer.
 - Alerts for 500s (Telegram, `security` logger): an unexpected failure is not a security event (ADR 0031).
 - `Monolithic`: frozen.
@@ -108,11 +108,28 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
 - **Acceptance criteria:**
   - [x] With `./mvnw spring-boot:run`, `curl localhost:8080/error` no longer carries `message` (it does today).
 
-### [ ] T6 — The 500 in the contract (~10 min)
+### [x] T6 — A malformed request to the API is a 400 of ours (~10 min)
+
+Added on 2026-12-28 while running the contract tests of T7, with the user's "yes". Two findings:
+
+- **Already in `Hexagonal`:** Spring Security's firewall rejects a path such as `/api/accounts/%C2%8A%25/deposits` before the filter chain, and the 400 carries Spring's JSON. The contract promises a `ProblemDetail` (Schemathesis ST105; the CI does not generate that case).
+- **Regression of T3:** a query that cannot be decoded (`?x=%FF`) makes Tomcat throw `InvalidParameterException`, which it turned into a 400. The new filter answered 500 and logged an error.
+
+- **Layer:** adapter.in (rest)
+- **Files:** `ApiMalformedRequests.java`, `ApiUnexpectedErrorFilter.java`, `ApiErrorResponses.java`, `ApiSecurityConfig.java`, `i18n/messages*.properties` and their tests
+- **Depends on:** T3
+- **What to do:**
+  1. `ApiMalformedRequests`: the `RequestRejectedHandler` of the firewall. For `/api/**` it writes a 400 `ProblemDetail` with `request.malformed`; for the web, what Spring Security did (the `error/4xx` page).
+  2. The filter lets the firewall's exception go on (it reaches that handler) and answers the same 400 to an `InvalidParameterException`. Neither is logged as an error.
+- **Acceptance criteria:**
+  - [x] Both requests give a 400 `ProblemDetail`, translated, and nothing in the error log.
+  - [x] The same path on the web gives the generic page of T1.
+
+### [ ] T7 — The 500 in the contract (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md`
-- **Depends on:** T3, T4
+- **Depends on:** T3, T4, T6
 - **What to do:**
   1. Response `InternalServerError` in `components`, with its example, and `'500'` in the 16 operations; `server.unexpected` in the list of fixed codes of `ProblemDetail`.
   2. `info.version` 2.10.0 (minor: a compatible addition, as the 429s of 2.1.0 were) and its entry in the changelog.
@@ -121,11 +138,11 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
   - [ ] `npx @redocly/cli@2.71.0 lint docs/api/openapi.yaml` without errors and `scripts/check-contract-version.mjs` passes.
   - [ ] `node scripts/contract-test.mjs` passes, and fails with the operation broken on purpose.
 
-### [ ] T7 — Threat model and project status (~10 min)
+### [ ] T8 — Threat model and project status (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`, `docs/ia/estado-del-proyecto.md`, `decisiones.md`, `pendientes.md`, `historial.md`
-- **Depends on:** T1-T6
+- **Depends on:** T1-T7
 - **What to do:**
   1. W18 and P13 to «covered», with their tests; «Open threats» empty again; «Last reviewed».
   2. `decisiones.md`: why a filter and not an `@ExceptionHandler`. `pendientes.md`: remove the entry of W18 and P13, and note what stays out of scope. Status and history.

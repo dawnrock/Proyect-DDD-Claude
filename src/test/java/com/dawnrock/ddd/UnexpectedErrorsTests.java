@@ -18,8 +18,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -33,6 +38,7 @@ import com.dawnrock.ddd.support.ApiTokens;
  */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("demo")
+@ExtendWith(OutputCaptureExtension.class)
 class UnexpectedErrorsTests {
 
 	private static final String SECRET = "detalle interno que nadie debe ver";
@@ -105,6 +111,15 @@ class UnexpectedErrorsTests {
 		}
 
 		@Test
+		@DisplayName("Una dirección con caracteres no admitidos enseña la misma página genérica")
+		void anAddressWithForbiddenCharactersShowsTheSameGenericPage() throws Exception {
+			HttpResponse<String> response = page("/login%25", "es");
+
+			assertThat(response.statusCode()).isEqualTo(400);
+			assertThat(response.body()).contains("Error 400", "No podemos atender la petición");
+		}
+
+		@Test
 		@DisplayName("Una dirección que no existe conserva su página 404")
 		void anUnknownPathKeepsIts404Page() throws Exception {
 			HttpResponse<String> response = page("/no-existe", "es");
@@ -125,5 +140,21 @@ class UnexpectedErrorsTests {
 				.hasValueSatisfying(type -> assertThat(type).startsWith("application/problem+json"));
 		assertThat(response.body()).contains("\"title\":\"Unexpected error\"", "\"code\":\"server.unexpected\"")
 				.doesNotContain(SECRET);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"/api/accounts/%C2%8A%25/deposits", "/api/accounts?x=%FF"})
+	@DisplayName("En la API, una dirección mal formada es un 400 de quien la envía, no un fallo imprevisto")
+	void inTheApiAMalformedAddressIsABadRequestAndNotAnUnexpectedFailure(String path, CapturedOutput output)
+			throws Exception {
+		HttpResponse<String> response = send(request(path).header("Accept-Language", "en")
+				.header("Authorization", ApiTokens.bearer(http, "http://localhost:" + port, "ada", "demo")));
+
+		assertThat(response.statusCode()).isEqualTo(400);
+		assertThat(response.headers().firstValue("Content-Type"))
+				.hasValueSatisfying(type -> assertThat(type).startsWith("application/problem+json"));
+		assertThat(response.body()).contains("\"title\":\"Invalid request\"", "\"code\":\"request.malformed\"",
+				"The request is malformed");
+		assertThat(output).doesNotContain("Fallo imprevisto en la API");
 	}
 }

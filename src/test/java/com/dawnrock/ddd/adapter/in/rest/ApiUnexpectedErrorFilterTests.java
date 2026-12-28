@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +19,7 @@ import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.web.servlet.i18n.FixedLocaleResolver;
 
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
@@ -122,5 +124,31 @@ class ApiUnexpectedErrorFilterTests {
 
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getContentAsString()).isEqualTo("1");
+    }
+
+    @Test
+    @DisplayName("Un parámetro que no se puede descodificar es un 400 de quien lo envía, no un fallo imprevisto")
+    void aParameterThatCannotBeDecodedIsABadRequest(CapturedOutput output) throws Exception {
+        filter("es").doFilter(request, response, (req, res) -> {
+            throw new ServletException(new InvalidParameterException("parámetro " + SECRET));
+        });
+
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(response.getContentAsString(StandardCharsets.UTF_8))
+                .contains("\"title\":\"Petición no válida\"", "\"code\":\"request.malformed\"").doesNotContain(SECRET);
+        assertThat(output).doesNotContain("Fallo imprevisto en la API");
+    }
+
+    @Test
+    @DisplayName("Lo que rechaza el cortafuegos de Spring Security sigue su camino: lo responde ApiMalformedRequests")
+    void whatTheFirewallRejectsGoesOn(CapturedOutput output) {
+        FilterChain chain = (req, res) -> {
+            throw new ServletException(new RequestRejectedException("cabecera no admitida"));
+        };
+
+        assertThatExceptionOfType(ServletException.class)
+                .isThrownBy(() -> filter("es").doFilter(request, response, chain));
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(output).doesNotContain("Fallo imprevisto en la API");
     }
 }
