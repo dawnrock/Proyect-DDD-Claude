@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,9 @@ import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.CurrencyLedgerTotals;
+import com.dawnrock.ddd.application.FailedEventQueries;
+import com.dawnrock.ddd.application.FailedEventSummary;
+import com.dawnrock.ddd.application.FailedEventsSummary;
 import com.dawnrock.ddd.application.ForbiddenOperationException;
 import com.dawnrock.ddd.application.GeneralLedgerQueries;
 import com.dawnrock.ddd.application.GeneralLedgerSummary;
@@ -52,6 +56,14 @@ class GeneralLedgerWebControllerTests {
 
     @MockitoBean
     private GeneralLedgerQueries ledger;
+
+    @MockitoBean
+    private FailedEventQueries failedEvents;
+
+    @BeforeEach
+    void nothingIsUndelivered() {
+        when(failedEvents.failedEvents(any(Caller.class))).thenReturn(new FailedEventsSummary(0, 0, List.of()));
+    }
 
     static GeneralLedgerSummary summary() {
         CurrencyLedgerTotals eur = new CurrencyLedgerTotals("EUR", new BigDecimal("100.00"), new BigDecimal("20.00"),
@@ -177,6 +189,40 @@ class GeneralLedgerWebControllerTests {
         mvc.perform(get("/bank/general-ledger"))
                 .andExpect(content().string(containsString("Todavía no hay asientos en el libro mayor.")))
                 .andExpect(content().string(not(containsString("<table"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Sin eventos sin entregar, la página no enseña esa sección")
+    void withoutUndeliveredEventsThereIsNoSection() throws Exception {
+        when(ledger.summary(any(Caller.class))).thenReturn(summary());
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(not(containsString("undelivered-title"))))
+                .andExpect(content().string(not(containsString("failed-events/retry"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Con eventos sin entregar, dice cuántos son, los detalla y ofrece reintentarlos")
+    void undeliveredEventsAreCountedListedAndCanBeRetried() throws Exception {
+        UUID account = UUID.fromString("55555555-5555-5555-5555-555555555555");
+        Instant when = Instant.parse("2026-12-07T10:00:00Z");
+        when(ledger.summary(any(Caller.class))).thenReturn(summary());
+        when(failedEvents.failedEvents(Caller.administrator("admin"))).thenReturn(new FailedEventsSummary(41, 1, List.of(
+                new FailedEventSummary("MoneyDeposited", account, when, Optional.empty()),
+                new FailedEventSummary("CurrencyExchanged", account, when, Optional.of(when.plusSeconds(1800))))));
+
+        mvc.perform(get("/bank/general-ledger"))
+                .andExpect(content().string(containsString("Eventos sin entregar</h2>")))
+                .andExpect(content().string(containsString(">41</dd>")))
+                .andExpect(content().string(containsString("<td>Ingreso</td>")))
+                .andExpect(content().string(containsString("<td>Cambio de divisa</td>")))
+                .andExpect(content().string(containsString("href=\"/accounts/" + account + "\"")))
+                .andExpect(content().string(containsString(">Sin más intentos</td>")))
+                .andExpect(content().string(containsString("07/12/2026 11:30</td>")))
+                .andExpect(content().string(containsString("action=\"/bank/general-ledger/failed-events/retry\"")))
+                .andExpect(content().string(containsString("name=\"_csrf\"")));
     }
 
     private static final UUID MANUAL_ID = UUID.fromString("33333333-3333-3333-3333-333333333333");

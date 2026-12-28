@@ -39,6 +39,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
 import com.dawnrock.ddd.application.Caller;
+import com.dawnrock.ddd.application.FailedEventQueries;
+import com.dawnrock.ddd.application.FailedEventsSummary;
 import com.dawnrock.ddd.application.ForbiddenOperationException;
 import com.dawnrock.ddd.application.GeneralLedgerCommands;
 import com.dawnrock.ddd.application.GeneralLedgerQueries;
@@ -69,8 +71,12 @@ class ManualEntryWebControllerTests {
     @MockitoBean
     private GeneralLedgerQueries queries;
 
+    @MockitoBean
+    private FailedEventQueries failedEvents;
+
     @BeforeEach
     void stubTheLedger() {
+        when(failedEvents.failedEvents(any(Caller.class))).thenReturn(new FailedEventsSummary(0, 0, List.of()));
         when(queries.summary(any(Caller.class))).thenReturn(GeneralLedgerWebControllerTests.summary());
     }
 

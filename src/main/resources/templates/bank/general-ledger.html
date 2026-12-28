@@ -94,6 +94,43 @@
         <p class="d-flex align-items-center gap-2 text-success" th:if="${ledger.total().reconciled()}"><svg th:replace="~{fragments/icons :: icon('circle-check')}"></svg><span th:text="#{bank.ledger.reconciled}">Cuadran</span></p>
         <p class="d-flex align-items-center gap-2 text-warning" th:unless="${ledger.total().reconciled()}"><svg th:replace="~{fragments/icons :: icon('clock')}"></svg><span th:text="#{bank.ledger.pending}">Pendiente de conciliar</span></p>
     </section>
+
+    <!--/* Eventos sin entregar (#298): por qué el libro puede no cuadrar. Sin ninguno, la sección no existe. */-->
+    <section class="mt-5" aria-labelledby="undelivered-title" th:unless="${undelivered.none()}">
+        <h2 id="undelivered-title" class="h5 mb-3" th:text="#{bank.ledger.undelivered.title}">Eventos sin entregar</h2>
+        <div class="alert alert-warning d-flex align-items-center gap-2"><svg th:replace="~{fragments/icons :: icon('triangle-alert')}"></svg><span th:text="#{bank.ledger.undelivered.explanation}">Hay sucesos que todavía no se han entregado, y por eso el libro puede no cuadrar.</span></div>
+        <dl class="row mb-2">
+            <dt class="col-sm-4 col-md-3 fw-normal text-body-secondary" th:text="#{bank.ledger.undelivered.failed}">Sin más intentos</dt>
+            <dd class="col-sm-8 col-md-9" th:text="${undelivered.failed()}">0</dd>
+            <dt class="col-sm-4 col-md-3 fw-normal text-body-secondary" th:text="#{bank.ledger.undelivered.retrying}">Se están reintentando</dt>
+            <dd class="col-sm-8 col-md-9" th:text="${undelivered.retrying()}">0</dd>
+        </dl>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <caption class="visually-hidden" th:text="#{bank.ledger.undelivered.caption}">Eventos sin entregar más recientes</caption>
+                <thead>
+                <tr>
+                    <th scope="col" th:text="#{bank.ledger.undelivered.event}">Suceso</th>
+                    <th scope="col" th:text="#{bank.ledger.undelivered.account}">Cuenta</th>
+                    <th scope="col" th:text="#{bank.ledger.undelivered.date}">Fecha</th>
+                    <th scope="col" th:text="#{bank.ledger.undelivered.next-attempt}">Siguiente intento</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${undelivered.latest()}">
+                    <td th:text="#{${'bank.ledger.undelivered.type.' + e.type()}}">Ingreso</td>
+                    <td><a th:href="@{/accounts/{id}(id=${e.accountId()})}" th:text="${#strings.substring(e.accountId().toString(), 0, 8)}">00000000</a></td>
+                    <td class="text-nowrap" th:text="${@fmt.dateTime(e.occurredOn())}">07/12/2026 10:00</td>
+                    <td class="text-nowrap" th:text="${e.nextAttemptAt().isPresent()} ? ${@fmt.dateTime(e.nextAttemptAt().get())} : #{bank.ledger.undelivered.failed}">Sin más intentos</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <form method="post" th:action="@{/bank/general-ledger/failed-events/retry}">
+            <button class="btn btn-primary" type="submit" th:text="#{bank.ledger.undelivered.retry}">Reintentar todos</button>
+        </form>
+    </section>
+
     <!--/* Asientos manuales (#260): el formulario de asentar uno de dos líneas. Sin JavaScript funciona igual: el servidor
          vuelve a pintar la página con el formulario relleno y el mensaje de cada campo. */-->
     <section class="mt-5" aria-labelledby="manual-title">

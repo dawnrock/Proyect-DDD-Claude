@@ -3,10 +3,13 @@ package com.dawnrock.ddd.adapter.out.event;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Currency;
 import java.util.List;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -14,6 +17,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.EncodedResource;
+import org.springframework.core.io.support.PropertiesLoaderUtils;
 
 import com.dawnrock.ddd.domain.model.AccountNumber;
 import com.dawnrock.ddd.domain.model.CheckingAccountOpened;
@@ -79,6 +86,17 @@ class DomainEventTypesTests {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> types.fromJson("MoneyTeleported", "{}"))
                 .withMessageContaining("MoneyTeleported");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "_en", "_ca", "_eu"})
+    @DisplayName("Cada evento registrado tiene su nombre para la página de eventos sin entregar, en los cuatro idiomas")
+    void everyRegisteredEventHasItsNameInEveryLanguage(String language) throws IOException {
+        Properties texts = PropertiesLoaderUtils.loadProperties(new EncodedResource(
+                new ClassPathResource("i18n/messages" + language + ".properties"), StandardCharsets.UTF_8));
+
+        assertThat(types.registeredNames()).allSatisfy(name ->
+                assertThat(texts.getProperty("bank.ledger.undelivered.type." + name)).as(name).isNotBlank());
     }
 
     @Test

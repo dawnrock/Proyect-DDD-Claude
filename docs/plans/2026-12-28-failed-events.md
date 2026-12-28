@@ -126,7 +126,7 @@ What the code does today and what the design rests on:
   - [x] Three events given up in one pass produce one alert; another one within the silence produces a second alert only when it ends (with `MutableClock`).
   - [x] With an alert port that throws, the other events of the pass are delivered.
 
-### [ ] T6 — The section in «Libro mayor» (~10 min)
+### [x] T6 — The section in «Libro mayor» (~10 min)
 
 - **Side:** web
 - **Layer:** adapter.in
@@ -137,8 +137,8 @@ What the code does today and what the design rests on:
   2. `POST /bank/general-ledger/failed-events/retry` → redirect to the page with the notice «N eventos se entregarán en unos segundos», or «No había eventos que reintentar».
   3. A readable name for each of the six event types, in the four languages, with a test that no registered type lacks its name.
 - **Acceptance criteria:**
-  - [ ] Without events given up or waiting, the page has no new section.
-  - [ ] The administrator retries with a redirect; a customer gets 403, and without the CSRF token too.
+  - [x] Without events given up or waiting, the page has no new section.
+  - [x] The administrator retries with a redirect; a customer gets 403, and without the CSRF token too.
 
 ### [ ] T7 — End to end (~5 min)
 

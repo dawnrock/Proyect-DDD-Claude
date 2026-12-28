@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.ui.Model;
 
 import com.dawnrock.ddd.application.Caller;
+import com.dawnrock.ddd.application.FailedEventQueries;
 import com.dawnrock.ddd.application.GeneralLedgerQueries;
 import com.dawnrock.ddd.application.ManualLineCommand;
 
@@ -28,8 +29,11 @@ class GeneralLedgerPage {
 
     private final GeneralLedgerQueries queries;
 
+    private final FailedEventQueries failedEvents;
+
     String render(Caller caller, Model model) {
         model.addAttribute("ledger", queries.summary(caller));
+        model.addAttribute("undelivered", failedEvents.failedEvents(caller));
         model.addAttribute("manualEntries", queries.manualEntries(caller));
         model.addAttribute("manualAccounts", ManualLineCommand.ACCOUNTS);
         model.addAttribute("foreignCurrencies", FOREIGN_CURRENCIES);
