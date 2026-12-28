@@ -139,4 +139,15 @@ class WebSecurityConfigOAuth2Tests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?logout"));
     }
+
+    @Test
+    @DisplayName("Cerrar una sesión que ya ha caducado lleva también al /oidc/logout de Auth0, sin id_token_hint (#294)")
+    void logoutOfAnExpiredSessionAlsoGoesToAuth0() throws Exception {
+        String clientId = registrations.findByRegistrationId("auth0").getClientId();
+
+        mvc.perform(post("/logout"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("https://tenant.example.auth0.com/oidc/logout?client_id=" + clientId
+                        + "&post_logout_redirect_uri=http%3A%2F%2Flocalhost%2Flogin%3Flogout"));
+    }
 }

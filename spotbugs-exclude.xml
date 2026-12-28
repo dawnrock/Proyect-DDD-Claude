@@ -34,6 +34,15 @@
         <Bug pattern="UNVALIDATED_REDIRECT"/>
     </Match>
 
+    <!-- Cerrar una sesión caducada (#294) redirige a /oidc/logout del dominio de Auth0 configurado o a /login?logout de la
+         propia aplicación. De la petición solo sale la dirección de vuelta, que va como parámetro codificado y que Auth0
+         compara con sus Allowed Logout URLs. -->
+    <Match>
+        <Class name="com.dawnrock.ddd.adapter.in.web.WebLogout"/>
+        <Method name="~lambda\$ofExpiredSession\$.*"/>
+        <Bug pattern="UNVALIDATED_REDIRECT"/>
+    </Match>
+
     <!-- DemoPasswordCheck (#242): «demo» no es una credencial con la que la aplicación entre en ningún sitio, sino la
          contraseña pública del README que se busca para impedir que un despliegue con el perfil prod arranque con ella. -->
     <Match>

@@ -47,7 +47,7 @@ No domain, application or persistence change, and no new dependency.
 - **Acceptance criteria:**
   - [x] `./mvnw verify` passes without touching any test.
 
-### [ ] T2 — Signing out of an expired session (~15 min)
+### [x] T2 — Signing out of an expired session (~15 min)
 
 - **Layer:** adapter.in
 - **Files:** `WebLogout.java`, `WebSecurityConfig.java`, `WebSecurityTests.java`, `WebSecurityConfigOAuth2Tests.java`
@@ -57,10 +57,10 @@ No domain, application or persistence change, and no new dependency.
   2. Tests that must keep passing: a signed-in user without a token, or with an invalid one, gets 403 and stays signed in; another form without a token gets 403; the htmx sign-out keeps its `HX-Redirect`.
   3. Write an `AccessDeniedHandler` that takes `POST /logout` with `MissingCsrfTokenException` and nobody signed in, and delegates everything else to `HtmxLoginRedirect`. Encode the query parameters.
 - **Acceptance criteria:**
-  - [ ] The new tests pass, and they fail without the handler.
-  - [ ] Without the «nobody signed in» condition, the test of the signed-in user fails.
+  - [x] The new tests pass, and they fail without the handler.
+  - [x] Without the «nobody signed in» condition, the test of the signed-in user fails.
 
-### [ ] T3 — Try it in the running application (~5 min)
+### [x] T3 — Try it in the running application (~5 min)
 
 - **Layer:** tests
 - **Files:** —
@@ -68,7 +68,7 @@ No domain, application or persistence change, and no new dependency.
 - **What to do:**
   1. Start with `--app.security.session.max-lifetime=1m`, sign in, wait and send the sign-out form: once without Auth0 and once with made-up `app.auth.auth0.*` values, reading only the `Location` header.
 - **Acceptance criteria:**
-  - [ ] Without Auth0 it answers 302 to `/login?logout`; with it, 302 to the tenant's `/oidc/logout`.
+  - [x] Without Auth0 it answers 302 to `/login?logout`; with it, 302 to the tenant's `/oidc/logout`.
 
 ### [ ] T4 — Decision, threat model and status (~5 min)
 

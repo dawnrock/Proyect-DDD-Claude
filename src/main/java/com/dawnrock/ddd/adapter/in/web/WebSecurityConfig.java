@@ -87,6 +87,7 @@ public class WebSecurityConfig {
                     .authenticationDetailsSource(clientIp)
                     .permitAll());
         }
+        WebLogout logout = new WebLogout(auth0);
         return http
                 // Antes de que Spring Security lea la sesión: con la caducada, el resto ve una petición anónima
                 .addFilterBefore(new SessionLifetimeFilter(sessionLifetime, clock.getIfAvailable(Clock::systemUTC)),
@@ -109,11 +110,12 @@ public class WebSecurityConfig {
                         .addHeaderWriter(new StaticHeadersWriter(PERMISSIONS_POLICY_HEADER,
                                 ContentSecurityPolicies.PERMISSIONS_POLICY))
                         .addHeaderWriter(contentSecurityPolicy(auth0Origin(auth0Properties))))
-                .logout(logout -> logout.logoutSuccessHandler(new WebLogout(auth0).success()))
+                .logout(signOut -> signOut.logoutSuccessHandler(logout.success()))
                 .exceptionHandling(errors -> {
                     // htmx (#125): una sesión caducada lleva al login con HX-Redirect en vez de pintarlo en el panel
                     HtmxLoginRedirect htmx = HtmxLoginRedirect.forPages("/login", "/error/403");
-                    errors.authenticationEntryPoint(htmx).accessDeniedHandler(htmx);
+                    // Cerrar una sesión ya caducada (#294) no es una denegación: también acaba en el login
+                    errors.authenticationEntryPoint(htmx).accessDeniedHandler(logout.ofExpiredSession(htmx));
                 })
                 .build();
     }
