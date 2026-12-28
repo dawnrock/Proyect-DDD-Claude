@@ -61,7 +61,7 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
   - [x] It contains neither the exception's message nor «Whitelabel».
   - [x] A 400 gets the generic page, and the 403 and the 404 keep theirs.
 
-### [ ] T2 — Filter that answers the API's unexpected errors (~10 min)
+### [x] T2 — Filter that answers the API's unexpected errors (~10 min)
 
 - **Layer:** adapter.in (rest)
 - **Files:** `ApiUnexpectedErrorFilter.java`, `ApiUnexpectedErrorFilterTests.java`, `i18n/messages*.properties`
@@ -70,9 +70,9 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
   1. Package-private `OncePerRequestFilter` that catches `ServletException` and `RuntimeException`, logs them with `log.error` and writes the 500 with `ApiErrorResponses.writeProblem`, in the language of the `LocaleResolver`: `problem.unexpected.title`, `problem.unexpected.detail`, `server.unexpected`.
   2. If the response is already committed, it rethrows: nothing can be rewritten. `resetBuffer()` and not `reset()`, which would drop the security headers. An `IOException` goes through: it is the client that left.
 - **Acceptance criteria:**
-  - [ ] A chain that throws gives a 500 `application/problem+json` in Spanish and in English, without the exception's message.
-  - [ ] With the response committed, the exception goes on; an `IOException` too.
-  - [ ] The log has the exception with its stack trace (`OutputCaptureExtension`).
+  - [x] A chain that throws gives a 500 `application/problem+json` in Spanish and in English, without the exception's message.
+  - [x] With the response committed, the exception goes on; an `IOException` too.
+  - [x] The log has the exception with its stack trace (`OutputCaptureExtension`).
 
 ### [ ] T3 — The filter in the API's security chain (~10 min)
 
