@@ -63,7 +63,7 @@ What was measured with the real application and what the design rests on:
   - [x] Below 576 px, the link and the button measure at least 44 × 44 px and keep their accessible name.
   - [x] From 576 px up, both labels are seen.
 
-### [ ] T3 — Documentation (~5 min)
+### [x] T3 — Documentation (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/pendientes.md`, `decisiones.md`, `historial.md`, `estado-del-proyecto.md`
@@ -71,7 +71,7 @@ What was measured with the real application and what the design rests on:
 - **What to do:**
   1. Remove the pending note «Header on a phone», record the decision (icons only below 576 px) and update the status.
 - **Acceptance criteria:**
-  - [ ] `node scripts/check-analysis-docs.mjs` passes and the pending note is gone.
+  - [x] `node scripts/check-analysis-docs.mjs` passes and the pending note is gone.
 
 ## Global acceptance criteria
 

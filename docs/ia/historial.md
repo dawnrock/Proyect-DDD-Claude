@@ -128,3 +128,4 @@
 | 2026-12-28 | #295 | #294 | Signing out of an expired session no longer shows the 403 page: it goes to Auth0's logout (or to the login without Auth0); found in the review of #290 |
 | 2026-12-28 | #297 | #296 | The technical and functional analyses describe today's application (they were frozen at #103), and `check-analysis-docs.mjs` fails the CI when they name a class that does not exist or miss a rule of the glossary |
 | 2026-12-28 | #299 | #298 | An event that cannot be delivered is retried over half an hour (Flyway V8), alerts by Telegram when its attempts run out, and the administrator sees it in «Libro mayor» and retries it |
+| 2026-12-28 | #301 | #300 | The header no longer overflows on a phone: «Libro mayor» and «Cerrar sesión» are icons below 576 px and a long username is cut |
