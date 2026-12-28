@@ -62,7 +62,7 @@ What the code does today and what the design rests on:
 - **Acceptance criteria:**
   - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against it.
 
-### [ ] T1 — Use cases (~5 min)
+### [x] T1 — Use cases (~5 min)
 
 - **Side:** back
 - **Layer:** application, config
@@ -72,7 +72,7 @@ What the code does today and what the design rests on:
   1. Test first with an in-memory double of `FailedEvents`: both counts and latest, retry returns the number, a customer gets `ForbiddenOperationException` in both.
   2. Each operation runs in the unit of work. The retry leaves an audit line in the log: who and how many.
 - **Acceptance criteria:**
-  - [ ] `FailedEventServiceTests` passes, without Spring.
+  - [x] `FailedEventServiceTests` passes, without Spring.
 
 ### [x] T2 — Wait between attempts (~10 min)
 
