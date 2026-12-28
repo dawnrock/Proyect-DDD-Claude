@@ -1,6 +1,6 @@
 # Contract: foreign-currency deposit with an exchange-rate quote
 
-- **Issue:** [#257](https://github.com/dawnrock/Proyect-DDD-Claude/issues/257) · **Plan:** `docs/plans/2026-12-06-foreign-currency-deposit.md`
+- **Issue:** [#257](https://github.com/dawnrock/Proyect-DDD-Claude/issues/257) · **Plan:** on the issue (removed from `docs/plans/`; in the git history)
 - **Status:** frozen at `27da7c3`
 - **Agreed by:** backend-dev, web-dev (rounds: 1; both agreed with changes that did not conflict; the teammates could not message each other, so the lead merged both reviews and settled their questions)
 

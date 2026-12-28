@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (`security-watch`)
+- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#280, Top 10:2025)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -25,7 +25,7 @@ Out of scope: Auth0's and Neon's own security, Render's and Cloudflare's infrast
 | **A1 · Accounts and balances** | `checking_account` and transactions (Neon) | Money: an unauthorised withdrawal or transfer, or a wrong balance. |
 | **A2 · Identities** | Auth0 users; local users (`users`, BCrypt); the links `sub` ↔ user | Whoever holds one acts as that customer or as the administrator. |
 | **A3 · Customer personal data** | Customer (name, DNI/NIE, e-mail) in Neon | GDPR-relevant personal data. A DNI/NIE identifies a person. |
-| **A4 · Secrets** | Render variables (`SPRING_DATASOURCE_*`, `APP_AUTH_AUTH0_*`, `APP_JWT_SECRET`); GitHub secrets (`CLAUDE_CODE_OAUTH_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) | They give access to everything above, or to the CI. |
+| **A4 · Secrets** | Render variables (`SPRING_DATASOURCE_*`, `APP_AUTH_AUTH0_*`, `APP_JWT_SECRET`, `APP_ALERTS_TELEGRAM_*`); GitHub secrets (`CLAUDE_CODE_OAUTH_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) | They give access to everything above, or to the CI. |
 | **A5 · Integrity of the code and the build** | GitHub repository, Actions, Maven and npm dependencies, the Docker image | A compromised build runs with all of the above. |
 | **A6 · Event and audit trail** | Outbox table, application logs on Render | Being able to tell who did what, and to deliver what was promised. |
 | **A7 · The bank's books** | General ledger (`journal_entry`, `journal_line`, Neon; #259) | What the bank owes its customers and what it earns: a wrong or leaked ledger misstates both. |
@@ -46,7 +46,7 @@ Out of scope: Auth0's and Neon's own security, Render's and Cloudflare's infrast
 Four boundaries:
 - **B1 · Internet ↔ the edge:** Cloudflare and Render's proxy.
 - **B2 · The edge ↔ the application:** the Spring Boot container.
-- **B3 · The application ↔ managed services:** Auth0 and Neon, drawn as two boxes.
+- **B3 · The application ↔ external services:** Auth0, Neon, Frankfurter and Telegram.
 - **B4 · GitHub ↔ the CI runners.**
 
 The simulated tax agency and the outbox consumers run inside the application process today. They are listed because a real adapter would add a boundary.
@@ -63,8 +63,10 @@ The simulated tax agency and the outbox consumers run inside the application pro
 | **F8** | Cloudflare → Render → application | `X-Forwarded-For`: the client IP that the limits count. `X-Forwarded-Proto`: HTTPS, which decides HSTS | Client IP: `ClientIpResolver` with the Cloudflare and internal ranges of `app.security.trusted-proxies` (#133). Scheme: Tomcat's remote-IP handling (`server.forward-headers-strategy=native`), with its default internal proxies | B1, B2 |
 | **F9** | GitHub ↔ CI runners | Source code, third-party actions, Maven and npm packages, repository secrets | GitHub's `GITHUB_TOKEN` with per-job `permissions`; secrets absent on Dependabot PRs | B4 |
 | **F10** | Application → Frankfurter (ECB exchange rates, `prod`) | A currency pair out, a rate and a date back; no customer data | None (public service, no key), TLS | B3 |
+| **F11** | Application → Telegram Bot API (security alerts) | The type of a security event, how many times it was repeated and in how long; no personal data (ADR 0031) | The bot token, in the URL (`APP_ALERTS_TELEGRAM_BOT_TOKEN`), TLS | B3 |
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "stepBefore"}}}%%
 flowchart TB
     subgraph B1["B1 · Internet"]
         BR["Browser"]
@@ -79,6 +81,7 @@ flowchart TB
         API["API chain<br/>ApiSecurityConfig"]
         HEX["Hexagon<br/>application + domain"]
         OUT["Outbox relay"]
+        SEV["Security events"]
         TAX["Tax agency<br/>(simulated)"]
     end
     subgraph B3A["B3 · Identity provider"]
@@ -86,6 +89,12 @@ flowchart TB
     end
     subgraph B3D["B3 · Database"]
         DB[("Neon PostgreSQL")]
+    end
+    subgraph B3R["B3 · Exchange rates"]
+        FX["Frankfurter<br/>(ECB rates)"]
+    end
+    subgraph B3T["B3 · Alerts"]
+        TG["Telegram<br/>Bot API"]
     end
     subgraph B4["B4 · GitHub"]
         GH["Repository + Actions<br/>secrets, third-party actions"]
@@ -98,17 +107,18 @@ flowchart TB
     BR -- "F2 OIDC + PKCE" --> A0
     WEB --> HEX
     API --> HEX
-    WEB -- "F4 token, JWKS" --> A0
-    API -- "F4 JWKS" --> A0
+    B2 -- "F4" --> A0
     HEX -- "F5 TLS" --> DB
     OUT -- "F6 events" --> HEX
     HEX -- "F7" --> TAX
+    HEX -- "F10" ---> FX
+    SEV -- "F11" ----> TG
     GH -- "F9 build + image" --> HEX
 
     classDef node fill:#f2f2f2,stroke:#333,color:#111
     classDef store fill:#d9d9d9,stroke:#333,color:#111
     classDef hostile fill:#ffffff,stroke:#333,stroke-dasharray:4 3,color:#111
-    class BR,AC,CF,WEB,API,HEX,OUT,TAX,A0,GH node
+    class BR,AC,CF,WEB,API,HEX,OUT,SEV,TAX,A0,FX,TG,GH node
     class DB store
     class ATT hostile
     style B1 fill:#ffffff,stroke:#666
@@ -116,6 +126,8 @@ flowchart TB
     style B2 fill:#fafafa,stroke:#333,stroke-width:2px
     style B3A fill:#ffffff,stroke:#666
     style B3D fill:#ffffff,stroke:#666
+    style B3R fill:#ffffff,stroke:#666
+    style B3T fill:#ffffff,stroke:#666
     style B4 fill:#ffffff,stroke:#666
 ```
 
@@ -150,6 +162,7 @@ Letters:
 | W15 | **D** An Auth0 outage blocks every sign-in | No fallback in production; the way back is `APP_AUTH_LOCAL=true` | accepted | `pendientes.md` «Realistic mode» |
 | W16 | **S/E** A public deployment keeps the demo users' public password (`demo`, in the README), so anyone with an Auth0 account links the **administrator** to themselves (W3), or signs in as them in the local-mode rollback | With the `prod` profile, in either authentication mode, the application does not start while a configured user (`app.security.users[*]`, checked with BCrypt whatever the salt, or `APP_ADMIN_PASSWORD`) can sign in with `demo`. Render's hashes were checked on 2026-12-02: none is `demo`. Users already in the database but no longer configured are not checked | covered / accepted | #242, `DemoPasswordCheck`, `ProdProfileTests`; `pendientes.md` «Threat model» |
 | W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with `management.endpoint.health.roles=ADMIN`: only the administrator (a form sign-in or an Auth0 identity linked to them, both `ROLE_ADMIN`) sees the details. Anonymous visitors and customers only get the status | covered | #243, `application.properties`, `theHealthDetailsAreForTheAdministratorOnly` |
+| W18 | **I** An unexpected failure (500) is answered by the framework: Spring Boot's «Whitelabel Error Page», in English and without the bank's layout, which tells an attacker the framework and the customer nothing | In the packaged jar (production) no exception message or stack trace is shown (tried on 2026-12-28), and the failure is logged. With `./mvnw spring-boot:run`, DevTools turns both on: local mode only, because the jar does not include it. There is no `error/500` page: only `error/403` and `error/404` | open | #282 |
 
 ### API: F3 API client ↔ REST, F4 application → Auth0
 
@@ -167,8 +180,9 @@ Letters:
 | P10 | **D** Token-endpoint brute force or sign-up floods through the API | `POST /api/auth/token` and `POST /api/customers` share the web's limits. Both exist only in local mode | covered | ADR 0017, ADR 0018 |
 | P11 | **D** Auth0's keys cannot be read | 503 with `auth.unavailable`; no cached fallback beyond the decoder's own cache | accepted | `Auth0UnavailableException`, `ApiErrorResponses`; `pendientes.md` «The API with Auth0 tokens» |
 | P12 | **E** A customer calls an administrator operation, or operates on someone else's account | `hasRole("ADMIN")` on `POST /api/accounts`, the IBAN regeneration and `/api/bank/**` (the general ledger, #259, 403 `error.forbidden.general-ledger`; its manual entries, #260, 403 `error.forbidden.journal-entries`); the use cases check `Caller` (`caller.admin()`, `AccountAccess`); no method security, with the checks in `application` (ArchUnit) | covered | `ApiSecurityConfig`, `AccountAccess`, `nobodyUsesMethodSecurity` |
+| P13 | **I** An unexpected failure (500) in the API answers with Spring Boot's JSON (`timestamp`, `status`, `error`, `path`), not with `ProblemDetail`, so clients have no stable `code` | In the packaged jar (production) no exception message or stack trace is shown (tried on 2026-12-28), and the failure is logged. With `./mvnw spring-boot:run`, DevTools turns both on: local mode only, because the jar does not include it. `RestExceptionHandler` has no handler for the unexpected | open | #282 |
 
-### Data and background work: F5 Neon, F6 outbox, F7 tax agency, F10 exchange rates
+### Data and background work: F5 Neon, F6 outbox, F7 tax agency, F10 exchange rates, F11 alerts
 
 | # | Threat | Measure | Status | Link |
 | - | ------ | ------- | ------ | ---- |
@@ -185,6 +199,8 @@ Letters:
 | D12 | **T/R** The administrator misstates the books with manual entries, or denies having posted one | Manual entries are append-only: never edited or deleted, corrected only by a reversal (R44); each one stores who posted it and why, and the service logs it; they can never touch customer deposits, so the reconciliation with the accounts (R42) holds whatever is posted (R43). One administrator acts alone: no four-eyes approval | covered / accepted | ADR 0034, R43, R44, `ManualJournalEntriesEndToEndTests` |
 | D13 | **T** A wrong rate from the exchange-rate provider (F10) is booked by a revaluation and misstates the foreign-currency position and the unrealized FX result | The rate is validated as in D8 before any booking; a revaluation stores its rate and date, so it can be traced; each revaluation brings the booked value to that day's rate whatever happened before, so the next one corrects a wrong rate; nothing is booked if the provider cannot answer (R46); revaluations never touch customer deposits (R42) | covered / accepted | ADR 0035, R45, R46, `FxRevaluationEndToEndTests` |
 | D10 | **T** Two simultaneous accepts redeem one quote twice | Optimistic lock (`@Version`) on `currency_quote`; the loser gets `QuoteAlreadyRedeemedException` and its unit of work rolls back | covered | ADR 0032, R36, `JpaCurrencyQuoteRepositoryTests` |
+| D14 | **T** A use case fails half-way and leaves the money moved on one side only, or an event of something that did not happen | One transaction per unit of work: if it fails, everything it saved is rolled back, the outbox rows included | covered | ADR 0019, ADR 0021, `TransactionalUnitOfWorkTests`, `OutboxDomainEventPublisherTests` |
+| D15 | **R/D** Telegram (F11) is down, slow or rejects the message, so a security alert is lost or delays the request that caused it | The alert is sent asynchronously with a 5-second timeout, and its failure never reaches the caller: it only leaves a warning, without the URL, which carries the token. The event itself is already in the `security` logger. A lost alert is not retried | covered / accepted | ADR 0031, `TelegramSecurityAlerts` (asynchronous sending and timeout, not covered by a test), `TelegramSecurityAlertsTests`, `SecurityEventsTests`; `pendientes.md` «Threat model» |
 
 ### Supply chain and CI: F9
 
@@ -222,29 +238,33 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 
 ## Not applicable
 
-- **A10 · Server-side request forgery.** The application makes no outbound HTTP call built from user input. The only outbound calls are to Auth0, at URLs fixed by configuration (`APP_AUTH_AUTH0_*`), and there is no HTTP client in the code besides Spring Security's own.
+- **Server-side request forgery (part of A01:2025).** No outbound call goes to a host that a user can choose, and the two clients of the project (the JDK `HttpClient` of F10 and F11) do not follow redirects. There are three destinations: Auth0, at URLs fixed by configuration (`APP_AUTH_AUTH0_*`), called by Spring Security; Frankfurter (F10), whose base URL is configuration (`app.exchange-rates.base-url`) and where only the currency codes vary; and Telegram (F11), a constant in `TelegramSecurityAlerts`.
 - **File uploads.** Nothing accepts files; multipart is disabled (`spring.servlet.multipart.enabled=false`, #113).
 - **Deserialisation of untrusted types.** Jackson binds JSON to records and enums, with no polymorphic typing (`@JsonTypeInfo` or default typing is not used). There is no Java serialisation of request data.
 - **XML external entities (XXE).** The application parses no XML.
 - **Payment card data.** There are no cards: only account balances and transfers between accounts of the same bank.
 
-## OWASP Top 10 (2021) map
+## OWASP Top 10:2025 map
 
-| Category | Where |
-| -------- | ----- |
-| A01 Broken access control | W12, W14, W17, P12 |
-| A02 Cryptographic failures | W5, P1, D1 |
-| A03 Injection | W7, P5, D2, S9 |
-| A04 Insecure design | This model (ADR 0030); accepted risks argued above |
-| A05 Security misconfiguration | W8, W9, W16, W17, D4, P9 |
-| A06 Vulnerable and outdated components | S2, S6, S7 |
-| A07 Identification and authentication failures | W1-W5, W16, P1-P4 |
-| A08 Software and data integrity failures | S1, S4, S5, S8, D5 |
-| A09 Security logging and monitoring failures | W10, P7 (ADR 0031) |
-| A10 Server-side request forgery | Not applicable (above) |
+The categories of the [2025 edition](https://owasp.org/Top10/2025/). Documents, code comments and issues from before 2026-12-28 cite the 2021 numbers: the second column translates them.
+
+| 2025 | In 2021 | Where |
+| ---- | ------- | ----- |
+| A01 Broken access control | A01, and A10 (server-side request forgery) | W12, W14, W17, P12; request forgery is not applicable (above) |
+| A02 Security misconfiguration | A05 | W8, W9, W16, W17, D4, P9 |
+| A03 Software supply chain failures | A06 (vulnerable and outdated components), widened | S1, S2, S6, S7, S8 |
+| A04 Cryptographic failures | A02 | W5, P1, D1 |
+| A05 Injection | A03 | W7, P5, D2, S9 |
+| A06 Insecure design | A04 | This model (ADR 0030); accepted risks argued above |
+| A07 Authentication failures | A07 | W1-W5, W16, P1-P4 |
+| A08 Software or data integrity failures | A08 | S1, S4, S5, S8, D5 |
+| A09 Security logging and alerting failures | A09 | W10, P7, D15 (ADR 0031) |
+| A10 Mishandling of exceptional conditions | New | Error answers: W11, W18, P8, P13. Failing open: P4. A failure half-way: D5, D14. An external service down or answering wrongly: W15, P11, D6, D8, D9, D13, D15 |
 
 ## Open threats
 
-None at the moment: #232 (ADR 0031) closed W10 and P7, the last open rows.
+| Rows | Threat | Issue |
+| ---- | ------ | ----- |
+| W18, P13 | Unexpected failures (500) get the framework's answer, on the web and in the API | #282 |
 
 New open threats get their own issue, created with the user's "yes".

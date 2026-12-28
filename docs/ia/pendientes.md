@@ -30,6 +30,8 @@
     - **Same bot as CI (user's decision, 2026-12-04):** the token lives in GitHub, Render and `.claude/settings.local.json`; rotating it means changing all three.
     - Counters and the pseudonym key are in memory: lost on restart, and with several instances each counts on its own.
     - Successful API calls are not logged one by one (only rejections and stored transactions).
+    - A Telegram alert that fails is not retried (D15); the event stays in the `security` logger. No test covers a slow Telegram (asynchronous sending, 5-second timeout).
+  - **Unexpected failures (W18, P13, open in #282):** a 500 gets Spring Boot's default answer, on the web and in the API. With `spring-boot:run`, DevTools also shows the exception message and the stack trace (`spring.web.error.include-message` and `include-stacktrace`): #282 should decide whether to turn them off there too.
   - **CI script injection, limits of the guard (S8, #244 review):** `check-workflow-expressions.mjs` only reads the `run:` keys of `.github/workflows/`. A `with:` input that is code (`actions/github-script`'s `script:`) or a composite action in `.github/actions/` is not checked. Neither exists today; whoever adds one passes values through `env:` (`scripts/README.md`).
   - **Demo password, residual (W16, #242 review):**
     - `DemoPasswordCheck` only checks the **configured** users. A user already stored in Neon with the `demo` password but removed from `APP_SECURITY_USERS_*` (or renamed) would still get in. Today the four configured names are the only users with a configured password, so there is none.
@@ -102,7 +104,6 @@
 - **Exchange rates (#257, ADR 0032):**
   - **Owner check after the deploy:** done by the user on 2026-12-07: on Render, 100 GBP quoted and deposited with the ECB rate from Frankfurter (no 503), so the adapter's URL and response shape (taken from the documentation; the cloud session could not reach `api.frankfurter.dev`) are right. If it ever answers 503, the URL or the shape changed (`APP_EXCHANGE_RATES_BASE_URL`).
   - The Frankfurter response body size is not limited (threat model D8), and expired quotes are never deleted from `currency_quote`.
-  - The threat model's diagram does not draw F10 yet (diagrams are shown to the user before they are committed).
   - In es and en the web shows GBP as «GBP», not «£» (that is how the JDK formats it); `WebFormat.money` was not changed.
   - **Review leftovers (`revisor-ddd`, minor):** `Transaction` takes `Instant.now()` while `CurrencyQuote.redeem` uses the `Clock`, so a converted deposit's instant can differ slightly from its redemption's; the margin is validated both in `CurrencyQuoteFactory` and in `CurrencyQuote`; `redeem` on another account throws `IllegalArgumentException` (the service filters it first, as a 404); a provider rate is accepted however old its date is (ECB rates skip weekends and holidays).
 
