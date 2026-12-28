@@ -92,7 +92,7 @@ What is wrong today, checked against the code on 2026-12-28:
   - [x] The script finds nothing in the technical analysis.
   - [x] Every statement of section 10 has been checked against the code.
 
-### [ ] T5 — Functional: actors, areas and model (sections 1 to 4) (~10 min)
+### [x] T5 — Functional: actors, areas and model (sections 1 to 4) (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/analysis/functional-analysis.md`
@@ -103,9 +103,9 @@ What is wrong today, checked against the code on 2026-12-28:
   3. Areas: currency exchange and the general ledger enter the diagram and get their own subsection; identity explains the realistic mode and the local one.
   4. Model: `CurrencyQuote`, `JournalEntry` and `Revaluation` with their value objects, the events (`CurrencyExchanged` included) with the ledger as a third consumer, and today's domain errors.
 - **Acceptance criteria:**
-  - [ ] Every `DomainException` subclass and every domain event of `domain.model` appears.
+  - [x] Every `DomainException` subclass and every domain event of `domain.model` appears.
 
-### [ ] T6 — Functional: use cases, rules, errors and limits (sections 5 to 8) (~10 min)
+### [x] T6 — Functional: use cases, rules, errors and limits (sections 5 to 8) (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/analysis/functional-analysis.md`
@@ -116,8 +116,8 @@ What is wrong today, checked against the code on 2026-12-28:
   3. Rules R33-R46, summarised in Spanish from the glossary; check R1-R32 against it.
   4. Errors (429, 503, expired session) and the limitations that are still true.
 - **Acceptance criteria:**
-  - [ ] The script finds nothing in either document.
-  - [ ] Every path of `openapi.yaml` is in the table of use cases.
+  - [x] The script finds nothing in either document.
+  - [x] Every path of `openapi.yaml` is in the table of use cases.
 
 ### [ ] T7 — Persistence leftovers in the glossary and the phase-2 design (~10 min)
 
