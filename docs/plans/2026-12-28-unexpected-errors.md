@@ -125,7 +125,7 @@ Added on 2026-12-28 while running the contract tests of T7, with the user's "yes
   - [x] Both requests give a 400 `ProblemDetail`, translated, and nothing in the error log.
   - [x] The same path on the web gives the generic page of T1.
 
-### [ ] T7 — The 500 in the contract (~10 min)
+### [x] T7 — The 500 in the contract (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md`
@@ -135,8 +135,8 @@ Added on 2026-12-28 while running the contract tests of T7, with the user's "yes
   2. `info.version` 2.10.0 (minor: a compatible addition, as the 429s of 2.1.0 were) and its entry in the changelog.
   3. A documented 500 must not blind the contract tests: with an operation broken on purpose, Schemathesis must still fail (`not_a_server_error`). If it does not, exclude the 500 in `schemathesis.toml`.
 - **Acceptance criteria:**
-  - [ ] `npx @redocly/cli@2.71.0 lint docs/api/openapi.yaml` without errors and `scripts/check-contract-version.mjs` passes.
-  - [ ] `node scripts/contract-test.mjs` passes, and fails with the operation broken on purpose.
+  - [x] `npx @redocly/cli@2.71.0 lint docs/api/openapi.yaml` without errors and `scripts/check-contract-version.mjs` passes.
+  - [x] `node scripts/contract-test.mjs` passes, and fails with the operation broken on purpose.
 
 ### [ ] T8 — Threat model and project status (~10 min)
 
