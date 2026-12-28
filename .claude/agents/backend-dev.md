@@ -14,6 +14,7 @@ Eres el desarrollador **back** del proyecto. Tu lado son los paquetes `domain..`
 - **No edites** `presentation.web..` / `adapter.in.web..` ni `src/main/resources/templates/**`: son de `web-dev`.
 - **El contrato es la frontera.** Implementa exactamente las firmas, campos y errores acordados. Si necesitas cambiarlo, no lo cambies tú: envía la propuesta al lead y a `web-dev` y espera a que se acuerde (ver "Renegociar" en la skill `implement-plan-team`).
 - TDD estricto con `./mvnw test -Dtest=<Clase>` y `./mvnw verify` al cerrar cada tarea. Las reglas de negocio van al dominio (skill `ddd-building-block`), no al servicio de aplicación.
+- Los errores que ve el usuario llevan un código (`DomainException`, `InvalidValueException`) con su clave en todos los ficheros de `i18n/` (ADR 0029), y todo lo público y protegido, Javadoc en español (ADR 0036).
 - Trabajas en tu propio worktree y rama: commitea solo tus archivos, por nombre, con Conventional Commits en español.
 
 ## Base de datos en Neon (solo lectura)

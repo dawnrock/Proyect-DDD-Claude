@@ -34,7 +34,7 @@ node scripts/contract-test.mjs                       # pruebas de contrato (Sche
 
 **Fase 1 · `Monolithic` (capas):** `presentation` (`web` Thymeleaf, `rest`) → `application` → `domain` (`model`, `service`) y `persistence`; `persistence` solo conoce `domain`, y `domain` no conoce a nadie. Del dominio, `presentation` solo conoce `DomainException` y sus subclases, para traducirlas (D4). Las capas usan clases concretas, sin interfaces de puerto (ADR 0004). Lo verifica `LayeredArchitectureTests` (ArchUnit).
 
-**Fase 2 · `Hexagonal`:** `domain.model` (modelo + puertos de salida), `domain.service`, `application` (servicios + puertos de entrada `*Commands`/`*Queries`, `listener`), `adapter.in.{cli,rest,web}`, `adapter.out.{persistence,event,taxagency}`, `config`. Las dependencias apuntan siempre hacia el hexágono. Lo verifica `HexagonalArchitectureTests`.
+**Fase 2 · `Hexagonal`:** `domain.model` (modelo + puertos de salida), `domain.service`, `application` (servicios + puertos de entrada `*Commands`/`*Queries`, `listener`), `adapter.in.{cli,rest,web,scheduler}`, `adapter.out.{persistence,event,taxagency,exchangerate,telegram}`, `config`. Las dependencias apuntan siempre hacia el hexágono. Lo verifica `HexagonalArchitectureTests`.
 
 En ambas fases el dominio no depende de Spring ni de `jakarta` y su estado es privado (`DomainIsolationTests`).
 

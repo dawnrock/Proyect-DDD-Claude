@@ -1,20 +1,37 @@
 package com.dawnrock.ddd.adapter.in.rest;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.dawnrock.ddd.adapter.in.SecuritySupport;
+import com.dawnrock.ddd.adapter.in.TestUsers;
+import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.{{InputPort}};
 
+@WithMockUser(username = "admin", roles = "ADMIN")
 @WebMvcTest({{Resource}}Controller.class)
+@Import({ApiSecurityConfig.class, SecuritySupport.class, TestUsers.class})
+@DisplayName("GET /api/{{resource}}/{id}")
 class {{Resource}}ControllerTests {
+
+    private static final UUID ID = UUID.fromString("11111111-2222-3333-4444-555555555555");
 
     @Autowired
     private MockMvc mvc;
@@ -24,11 +41,21 @@ class {{Resource}}ControllerTests {
 
     @Test
     @DisplayName("{{Devuelve ... cuando ...}}")
-    void {{devuelve_cuando}}() throws Exception {
-        given({{inputPort}}.{{query}}("id")).willReturn({{fixture}});
+    void {{returnsSomethingWhenSomethingInEnglishCamelCase}}() throws Exception {
+        given({{inputPort}}.{{query}}(any(Caller.class), eq(ID))).willReturn({{fixture}});
 
-        mvc.perform(get("/api/{{resource}}/id"))
-           .andExpect(status().isOk())
-           .andExpect(jsonPath("$.{{field}}").value("{{valor}}"));
+        mvc.perform(get("/api/{{resource}}/{id}", ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.{{field}}").value("{{valor}}"));
+    }
+
+    @Test
+    @WithAnonymousUser
+    @DisplayName("Sin credenciales responde 401 y no llama al puerto")
+    void withoutCredentialsResponds401AndDoesNotCallThePort() throws Exception {
+        mvc.perform(get("/api/{{resource}}/{id}", ID))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions({{inputPort}});
     }
 }

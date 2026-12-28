@@ -15,6 +15,7 @@ Issue indicada por el usuario: $ARGUMENTS
 
 - Acepta `42`, `#42` o la URL. Si no hay número, pídelo con `AskUserQuestion`.
 - `gh issue view <número> --json number,title,body,labels,milestone,state,url,comments`. Si falla, detente y explícalo. Si está cerrada, pregunta si continuar.
+- En las sesiones en la nube, `gh issue` y `gh pr` no funcionan (solo `gh api`): usa los equivalentes de [gh-en-la-nube.md](references/gh-en-la-nube.md).
 - **Rama base** según la fase de la issue: `fase:1-monolito` → `Monolithic`, `fase:2-hexagonal` → `Hexagonal`. Si la rama base no existe en `origin`, detente: la fase 2 no empieza hasta que se cierre la fase 1. **Nunca** uses `master`.
 - Localiza el plan:
   1. En `docs/plans/` de la rama base, el plan cuyo `**Issue:**` sea `#<número>`.
@@ -56,7 +57,7 @@ En orden, de una en una, respetando `**Depends on:**`. No empieces una tarea sin
 
 1. **Rojo.** Escribe primero el test JUnit que expresa el criterio de la tarea. Ejecuta `./mvnw test -Dtest=<Clase>` y confirma que **falla por el motivo esperado** (aserción o clase inexistente), no por un error del propio test.
 2. **Verde.** Escribe el código mínimo para que pase. Ejecuta `./mvnw verify`: deben pasar el test nuevo y **todos** los anteriores, incluidas las reglas de ArchUnit.
-3. **Refactor.** Aplica las convenciones de `CLAUDE.md` (lenguaje ubicuo, accesores estilo record, uso permitido de Lombok y `record`) sin cambiar el comportamiento, y repite `./mvnw verify`.
+3. **Refactor.** Aplica las convenciones de `CLAUDE.md` (lenguaje ubicuo, accesores estilo record, uso permitido de Lombok y `record`, Javadoc en español, textos del usuario en `i18n/`) sin cambiar el comportamiento, y repite `./mvnw verify`.
 4. **Criterios.** Comprueba uno a uno los de la tarea y márcalos `- [x]` solo si se cumplen de verdad.
 
 Casos especiales:
@@ -68,7 +69,7 @@ Casos especiales:
 ### 4. Cerrar la tarea
 
 1. En el plan del worktree, `### [ ] Tn` → `### [x] Tn`, con sus criterios marcados.
-2. **Un commit por tarea** con código, tests y plan, usando `/commit` si está disponible (Conventional Commits en español). Cuerpo: `Plan task Tn: <título>` y `Refs #<número>`. Añade los archivos por nombre.
+2. **Un commit por tarea** con código, tests y plan, con el formato de `/commit` (Conventional Commits en español) y sin pedir confirmación de cada mensaje. Cuerpo: `Plan task Tn: <título>` y `Refs #<número>`. Añade los archivos por nombre.
 3. Al terminar todas las tareas, pide una revisión al agente `revisor-ddd` sobre `git diff origin/<rama-base>...HEAD` y corrige lo que sea un problema real (en una tarea extra `Tn+1 — Correcciones de la revisión`, si hace falta).
 
 ### 5. Si algo se tuerce

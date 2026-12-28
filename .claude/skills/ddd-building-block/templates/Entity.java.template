@@ -18,27 +18,46 @@ public class {{Name}} {
         this.{{field}} = {{field}};
     }
 
-    /** Factoría con un verbo del lenguaje ubicuo (open, register, issue...). */
+    /**
+     * {{Qué crea}}, con un id generado. El nombre es un verbo del lenguaje ubicuo (open, register, issue...).
+     *
+     * @param {{field}} {{qué es}}
+     * @return {{la entidad creada}}
+     */
     public static {{Name}} {{factoryVerb}}({{Type}} {{field}}) {
         Objects.requireNonNull({{field}}, "{{El campo}} es obligatorio");
         return new {{Name}}(UUID.randomUUID(), {{field}});
     }
 
-    /** Cambio de estado mediante un método de negocio, nunca con un setter. */
+    /**
+     * {{Qué cambia y con qué regla}} ({{Rn}}). El estado solo cambia con métodos de negocio, nunca con un setter.
+     *
+     * @param new{{Field}} {{qué es}}
+     */
     public void {{businessMethod}}({{Type}} new{{Field}}) {
-        // Comprueba la invariante antes de cambiar el estado.
+        // Comprueba la invariante antes de cambiar el estado. Si no se cumple, lanza una subclase de DomainException
+        // con su código y sus datos (y documenta aquí su @throws): la traduce el adaptador de entrada (ADR 0029).
         this.{{field}} = Objects.requireNonNull(new{{Field}}, "{{El campo}} es obligatorio");
     }
 
+    /**
+     * Identidad de {{la entidad}}: dos instancias son la misma si tienen el mismo id.
+     *
+     * @return el identificador
+     */
     public UUID id() {
         return id;
     }
 
+    /**
+     * {{Descripción del campo}}.
+     *
+     * @return {{qué devuelve}}
+     */
     public {{Type}} {{field}}() {
         return {{field}};
     }
 
-    /** La identidad de una entidad es su id: dos instancias con los mismos datos son distintas. */
     @Override
     public boolean equals(Object other) {
         if (this == other) {

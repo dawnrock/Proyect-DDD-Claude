@@ -46,7 +46,7 @@ Alcances habituales: la capa o paquete afectado (`domain`, `application`, `persi
 1. Si hay cambios en staging, commitea solo esos. Si no, añade con `git add` los archivos relevantes por nombre (nunca `git add -A` ni `git add .`).
 2. Si los cambios mezclan propósitos independientes, propón dividirlos en varios commits.
 3. La descripción va en español, en imperativo, en minúscula, sin punto final y con un máximo de ~72 caracteres.
-4. Muestra el mensaje con `AskUserQuestion` y espera su conformidad. Si no le convence, propón otro.
+4. Si el usuario ha lanzado `/commit`, muestra el mensaje con `AskUserQuestion` y espera su conformidad; si no le convence, propón otro. Si el commit es un paso de `implement-plan`, `implement-plan-team` o `advance-issues`, no preguntes: commitea y sigue.
 5. Añade cuerpo solo si el *porqué* no es evidente. Si el commit cierra una tarea de un plan, el cuerpo es `Plan task Tn: <título>` y `Refs #<issue>`.
 6. Cambio incompatible: `!` tras el tipo y pie `BREAKING CHANGE: ...`.
 7. Usa `git commit -m` (varios `-m` para cuerpo y pies). Si hay una instrucción de atribución vigente para commits, añádela como último pie.

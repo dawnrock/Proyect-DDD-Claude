@@ -6,5 +6,11 @@ package {{package}}; // application (entrada) | domain.model (salida)
  */
 public interface {{PortName}} {
 
+    /**
+     * {{Qué hace la operación}}.
+     *
+     * @param {{param}} {{qué es}}
+     * @return {{qué devuelve}}
+     */
     {{ReturnType}} {{operation}}({{ParamType}} {{param}});
 }

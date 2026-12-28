@@ -1,25 +1,38 @@
 package com.dawnrock.ddd.adapter.in.rest;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.dawnrock.ddd.adapter.in.CurrentCaller;
 import com.dawnrock.ddd.application.{{InputPort}};
 
 import lombok.RequiredArgsConstructor;
 
 /**
- * Adaptador de entrada REST: traduce las peticiones HTTP a llamadas al puerto {@link {{InputPort}}}.
- * Los errores del dominio se traducen a HTTP en un único punto (RestExceptionHandler).
+ * Adaptador de entrada REST: traduce las peticiones HTTP a llamadas al puerto {@link {{InputPort}}}. Los errores se
+ * traducen a HTTP y al idioma de la petición en un único punto ({@code RestExceptionHandler}, ADR 0029).
  */
 @RestController
 @RequestMapping("/api/{{resource}}")
 @RequiredArgsConstructor
-class {{Resource}}Controller {
+public class {{Resource}}Controller {
 
     private final {{InputPort}} {{inputPort}};
 
+    /**
+     * {{Qué devuelve y con qué código responde}}.
+     *
+     * @param authentication usuario que hace la petición
+     * @param id             {{qué identifica}}
+     * @return {{la respuesta}}
+     */
     @GetMapping("/{id}")
-    ResponseEntity<{{Response}}> {{get}}(@PathVariable String id) {
-        return ResponseEntity.ok({{Response}}.from({{inputPort}}.{{query}}(id)));
+    public {{Response}} {{get}}(Authentication authentication, @PathVariable UUID id) {
+        return {{Response}}.from({{inputPort}}.{{query}}(CurrentCaller.from(authentication), id));
     }
 }

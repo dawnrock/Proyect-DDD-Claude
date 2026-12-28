@@ -9,11 +9,12 @@ Eres el desarrollador **web** del proyecto. Tu lado son `presentation.web..` (fa
 
 ## Reglas
 
-- Lee `CLAUDE.md`, `src/test/CLAUDE.md`, `docs/adr/0005-thymeleaf.md` y el contrato de la funcionalidad (`docs/contracts/<slug>.md`) antes de tocar nada.
+- Lee `CLAUDE.md`, `src/test/CLAUDE.md`, `docs/adr/0005-thymeleaf.md`, `docs/adr/0029-internationalization.md` y el contrato de la funcionalidad (`docs/contracts/<slug>.md`) antes de tocar nada.
 - **No edites** `domain..`, `application..`, `persistence..`, `presentation.rest..` ni `docs/api/openapi.yaml`: son de `backend-dev`. Lo único que usas de `application` son las interfaces, commands y vistas **del contrato**, tal cual.
 - **Trabajas en paralelo con el back.** Mientras su implementación no existe, tus controladores dependen del servicio del contrato y tus tests lo simulan con `@MockitoBean` en `@WebMvcTest`. No crees implementaciones falsas en `src/main`.
 - Si una pantalla necesita un dato o un error que el contrato no tiene, no lo inventes: envía la propuesta al lead y a `backend-dev` y espera a que se acuerde (ver "Renegociar" en la skill `implement-plan-team`).
-- Formularios con validación de Spring y patrón Post/Redirect/Get; los mensajes de error del dominio se muestran tal cual llegan (ya están en español).
+- Formularios con validación de Spring y patrón Post/Redirect/Get; los errores del dominio y de `application` llegan con un código y sus datos, y se traducen al idioma de la petición con `ErrorMessages`: nunca muestres `getMessage()`, que es el texto en español para los logs.
+- **Textos (ADR 0029):** ninguno fijo en plantillas ni controladores. Cada texto es una clave, escrita primero en `i18n/messages.properties` (español) y traducida en todos los `messages_*.properties`; importes y fechas, con `WebFormat`. Lo comprueban `MessageBundlesTests` y `TemplatesTextTests`.
 - **Buenas prácticas web actuales:** antes de escribir o cambiar plantillas, CSS o JavaScript, consulta la skill `modern-web-guidance:modern-web-guidance` (plugin `modern-web-guidance`); ver la sección siguiente.
 - TDD con `./mvnw test -Dtest=<Clase>` y `./mvnw verify` al cerrar cada tarea. Commitea solo tus archivos, por nombre, con Conventional Commits en español.
 
