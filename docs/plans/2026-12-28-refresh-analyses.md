@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~75 min (8 tasks)
 
 ## Goal
@@ -39,7 +39,7 @@ What is wrong today, checked against the code on 2026-12-28:
 
 ## Tasks
 
-### [ ] T1 — A script that finds the drift (~10 min)
+### [x] T1 — A script that finds the drift (~10 min)
 
 - **Layer:** build
 - **Files:** `scripts/check-analysis-docs.mjs`, `scripts/check-analysis-docs.test.mjs`, `scripts/README.md`
@@ -49,8 +49,8 @@ What is wrong today, checked against the code on 2026-12-28:
   2. The script reads the two analyses (not the front review) and exits with 1 and one line per finding. Without dependencies, like the other scripts.
   3. It is not in the CI yet: the documents fail it until T6.
 - **Acceptance criteria:**
-  - [ ] `node --test "scripts/*.test.mjs"` passes.
-  - [ ] On today's documents it reports the 22 classes of the technical analysis, the 2 of the functional one and R33-R46.
+  - [x] `node --test "scripts/*.test.mjs"` passes.
+  - [x] On today's documents it reports the 22 classes of the technical analysis, the 2 of the functional one and R33-R46.
 
 ### [ ] T2 — Technical: technologies and framework (sections 1 and 3) (~10 min)
 
