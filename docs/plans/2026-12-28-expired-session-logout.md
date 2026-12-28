@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~30 min (4 tasks)
 
 ## Goal
@@ -37,7 +37,7 @@ No domain, application or persistence change, and no new dependency.
 
 ## Tasks
 
-### [ ] T1 — Move the sign-out to its own class (~5 min)
+### [x] T1 — Move the sign-out to its own class (~5 min)
 
 - **Layer:** adapter.in
 - **Files:** `WebLogout.java`, `WebSecurityConfig.java`
@@ -45,7 +45,7 @@ No domain, application or persistence change, and no new dependency.
 - **What to do:**
   1. Move `logoutSuccess` to `WebLogout` without changing its behaviour; `WebSecurityConfigOAuth2Tests` and `WebSecurityTests` already cover it.
 - **Acceptance criteria:**
-  - [ ] `./mvnw verify` passes without touching any test.
+  - [x] `./mvnw verify` passes without touching any test.
 
 ### [ ] T2 — Signing out of an expired session (~15 min)
 

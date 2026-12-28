@@ -12,8 +12,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.HeaderWriter;
@@ -21,8 +19,6 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.ExceptionMappingAuthenticationFailureHandler;
-import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
-import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 
 import com.dawnrock.ddd.adapter.in.Auth0Properties;
@@ -113,7 +109,7 @@ public class WebSecurityConfig {
                         .addHeaderWriter(new StaticHeadersWriter(PERMISSIONS_POLICY_HEADER,
                                 ContentSecurityPolicies.PERMISSIONS_POLICY))
                         .addHeaderWriter(contentSecurityPolicy(auth0Origin(auth0Properties))))
-                .logout(logout -> logout.logoutSuccessHandler(logoutSuccess(auth0)))
+                .logout(logout -> logout.logoutSuccessHandler(new WebLogout(auth0).success()))
                 .exceptionHandling(errors -> {
                     // htmx (#125): una sesión caducada lleva al login con HX-Redirect en vez de pintarlo en el panel
                     HtmxLoginRedirect htmx = HtmxLoginRedirect.forPages("/login", "/error/403");
@@ -158,27 +154,6 @@ public class WebSecurityConfig {
                 .defaultSuccessUrl("/", true)
                 .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUsers))
                 .failureHandler(failures));
-    }
-
-    /**
-     * Tras cerrar la sesión: la de Auth0 ({@link OAuth2AuthenticationToken}) también cierra la sesión en Auth0, que
-     * vuelve a {@code {baseUrl}/login?logout}; cualquier otra va directa a {@code /login?logout}.
-     */
-    private static LogoutSuccessHandler logoutSuccess(ClientRegistrationRepository registrations) {
-        SimpleUrlLogoutSuccessHandler local = new SimpleUrlLogoutSuccessHandler();
-        local.setDefaultTargetUrl("/login?logout");
-        if (registrations == null) {
-            return local;
-        }
-        OidcClientInitiatedLogoutSuccessHandler auth0 = new OidcClientInitiatedLogoutSuccessHandler(registrations);
-        auth0.setPostLogoutRedirectUri("{baseUrl}/login?logout");
-        return (request, response, authentication) -> {
-            if (authentication instanceof OAuth2AuthenticationToken) {
-                auth0.onLogoutSuccess(request, response, authentication);
-            } else {
-                local.onLogoutSuccess(request, response, authentication);
-            }
-        };
     }
 
     /** Un bloqueo por demasiados intentos (#130) va a {@code /login?blocked}; el resto de fallos, a {@code /login?error}. */
