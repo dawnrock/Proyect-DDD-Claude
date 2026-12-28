@@ -140,7 +140,7 @@ What the code does today and what the design rests on:
   - [x] Without events given up or waiting, the page has no new section.
   - [x] The administrator retries with a redirect; a customer gets 403, and without the CSRF token too.
 
-### [ ] T7 — End to end (~5 min)
+### [x] T7 — End to end (~5 min)
 
 - **Side:** both
 - **Layer:** tests
@@ -149,7 +149,7 @@ What the code does today and what the design rests on:
 - **What to do:**
   1. With a ledger listener that fails until told otherwise: deposit, five attempts moving the clock, one alert, the page shows the event and «Pendiente de conciliar»; the consumer recovers, the administrator retries on the web, one pass, and the page shows «Cuadran» with a single entry for that deposit.
 - **Acceptance criteria:**
-  - [ ] The test passes, and fails if the retry does not reset `attempts` (checked by breaking it).
+  - [x] The test passes, and fails if the retry does not reset `attempts` (checked by breaking it).
 
 ### [ ] T8 — Documentation (~5 min)
 
