@@ -66,6 +66,7 @@ The simulated tax agency and the outbox consumers run inside the application pro
 | **F11** | Application → Telegram Bot API (security alerts) | The type of a security event, how many times it was repeated and in how long; no personal data (ADR 0031) | The bot token, in the URL (`APP_ALERTS_TELEGRAM_BOT_TOKEN`), TLS | B3 |
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "stepBefore"}}}%%
 flowchart TB
     subgraph B1["B1 · Internet"]
         BR["Browser"]
@@ -80,6 +81,7 @@ flowchart TB
         API["API chain<br/>ApiSecurityConfig"]
         HEX["Hexagon<br/>application + domain"]
         OUT["Outbox relay"]
+        SEV["Security events"]
         TAX["Tax agency<br/>(simulated)"]
     end
     subgraph B3A["B3 · Identity provider"]
@@ -87,6 +89,12 @@ flowchart TB
     end
     subgraph B3D["B3 · Database"]
         DB[("Neon PostgreSQL")]
+    end
+    subgraph B3R["B3 · Exchange rates"]
+        FX["Frankfurter<br/>(ECB rates)"]
+    end
+    subgraph B3T["B3 · Alerts"]
+        TG["Telegram<br/>Bot API"]
     end
     subgraph B4["B4 · GitHub"]
         GH["Repository + Actions<br/>secrets, third-party actions"]
@@ -99,17 +107,18 @@ flowchart TB
     BR -- "F2 OIDC + PKCE" --> A0
     WEB --> HEX
     API --> HEX
-    WEB -- "F4 token, JWKS" --> A0
-    API -- "F4 JWKS" --> A0
+    B2 -- "F4" --> A0
     HEX -- "F5 TLS" --> DB
     OUT -- "F6 events" --> HEX
     HEX -- "F7" --> TAX
+    HEX -- "F10" ---> FX
+    SEV -- "F11" ----> TG
     GH -- "F9 build + image" --> HEX
 
     classDef node fill:#f2f2f2,stroke:#333,color:#111
     classDef store fill:#d9d9d9,stroke:#333,color:#111
     classDef hostile fill:#ffffff,stroke:#333,stroke-dasharray:4 3,color:#111
-    class BR,AC,CF,WEB,API,HEX,OUT,TAX,A0,GH node
+    class BR,AC,CF,WEB,API,HEX,OUT,SEV,TAX,A0,FX,TG,GH node
     class DB store
     class ATT hostile
     style B1 fill:#ffffff,stroke:#666
@@ -117,6 +126,8 @@ flowchart TB
     style B2 fill:#fafafa,stroke:#333,stroke-width:2px
     style B3A fill:#ffffff,stroke:#666
     style B3D fill:#ffffff,stroke:#666
+    style B3R fill:#ffffff,stroke:#666
+    style B3T fill:#ffffff,stroke:#666
     style B4 fill:#ffffff,stroke:#666
 ```
 
