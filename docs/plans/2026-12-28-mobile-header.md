@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~20 min (3 tasks)
 
 ## Goal
@@ -37,7 +37,7 @@ What was measured with the real application and what the design rests on:
 
 ## Tasks
 
-### [ ] T1 — The markup says what can be shortened (~7 min)
+### [x] T1 — The markup says what can be shortened (~7 min)
 
 - **Layer:** adapter.in
 - **Files:** `layout.html`, `AccountListControllerTests`, `GeneralLedgerHeaderLinkTests`
@@ -46,8 +46,8 @@ What was measured with the real application and what the design rests on:
   1. Red: the logout button and the ledger link have their text inside `header-label`, in the page and without `aria-hidden`; the username is inside `header-user` and in its `title`.
   2. Green: add the classes and the `title` to the fragment.
 - **Acceptance criteria:**
-  - [ ] The new tests fail before the change and pass after it.
-  - [ ] The text «Cerrar sesión» and «Libro mayor» is still in the HTML in the four languages.
+  - [x] The new tests fail before the change and pass after it.
+  - [x] The text «Cerrar sesión» and «Libro mayor» is still in the HTML in the four languages.
 
 ### [ ] T2 — The styles (~8 min)
 

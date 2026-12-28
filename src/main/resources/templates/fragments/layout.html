@@ -32,16 +32,17 @@
         <a class="navbar-brand d-inline-flex align-items-center" th:href="@{/}">
             <img th:src="@{/brand/monabank-horizontal.svg}" class="brand-logo" alt="monA Bank">
         </a>
-        <!--/* El selector de idioma (#223) se ve con sesión o sin ella. En un móvil estrecho, con un usuario largo, este bloque
-             baja a otra línea: ms-auto lo deja a la derecha. */-->
-        <div class="d-flex align-items-center gap-3 ms-auto">
+        <!--/* El selector de idioma (#223) se ve con sesión o sin ella. Si no cabe junto al logo, este bloque baja a otra línea:
+             ms-auto lo deja a la derecha. En el móvil, los textos con header-label se ocultan a la vista (queda el icono) y el
+             usuario se recorta si no cabe (#300): lo que se añada aquí hay que medirlo a 320 px. */-->
+        <div class="header-actions d-flex align-items-center gap-3 ms-auto">
             <nav th:replace="~{fragments/language :: selector}"></nav>
             <!--/* Solo el administrador (#259, R41): lo decide WebModelAdvice, y WebExceptionHandler en las páginas de error. */-->
-            <a class="small d-inline-flex align-items-center gap-1" th:if="${showGeneralLedger}" th:href="@{/bank/general-ledger}"><svg th:replace="~{fragments/icons :: icon('book-open')}"></svg><span th:text="#{layout.general-ledger}">Libro mayor</span></a>
+            <a class="header-action small d-inline-flex align-items-center gap-1" th:if="${showGeneralLedger}" th:href="@{/bank/general-ledger}"><svg th:replace="~{fragments/icons :: icon('book-open')}"></svg><span class="header-label" th:text="#{layout.general-ledger}">Libro mayor</span></a>
             <!--/* Sin hx-boost: con Auth0, cerrar la sesión termina en el dominio de Auth0, que htmx no puede navegar. */-->
             <form class="d-flex align-items-center gap-3 m-0 small text-body-secondary" th:if="${currentUser != null}" th:action="@{/logout}" method="post" hx-boost="false">
-                <span class="d-inline-flex align-items-center gap-1"><svg th:replace="~{fragments/icons :: icon('user-round')}"></svg><span th:text="${currentUser}">usuario</span></span>
-                <button class="btn btn-link btn-sm p-0 d-inline-flex align-items-center gap-1" type="submit"><svg th:replace="~{fragments/icons :: icon('log-out')}"></svg><span th:text="#{layout.logout}">Cerrar sesión</span></button>
+                <span class="header-user d-inline-flex align-items-center gap-1"><svg th:replace="~{fragments/icons :: icon('user-round')}"></svg><span class="header-username" th:title="${currentUser}" th:text="${currentUser}">usuario</span></span>
+                <button class="header-action btn btn-link btn-sm p-0 d-inline-flex align-items-center gap-1" type="submit"><svg th:replace="~{fragments/icons :: icon('log-out')}"></svg><span class="header-label" th:text="#{layout.logout}">Cerrar sesión</span></button>
             </form>
         </div>
     </nav>

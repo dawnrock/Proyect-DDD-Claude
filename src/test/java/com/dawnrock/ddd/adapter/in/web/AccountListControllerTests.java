@@ -224,6 +224,25 @@ class AccountListControllerTests extends AccountWebTestSupport {
                     .andExpect(content().string(containsString("Cerrar sesión")));
         }
 
+        @ParameterizedTest(name = "{0}: {1}")
+        @CsvSource({"es, Cerrar sesión", "en, Sign out", "ca, Tanca la sessió", "eu, Itxi saioa"})
+        @DisplayName("En el móvil, el texto de Cerrar sesión se puede ocultar a la vista y el lector de pantalla lo sigue leyendo")
+        void theLogoutTextCanBeHiddenFromSightButStaysInThePage(String language, String text) throws Exception {
+            when(queries.listAccounts(any(Caller.class))).thenReturn(List.of());
+
+            mvc.perform(get("/").header("Accept-Language", language))
+                    .andExpect(content().string(containsString("<span class=\"header-label\">" + text + "</span></button>")));
+        }
+
+        @Test
+        @DisplayName("Un nombre de usuario que no cabe se puede recortar, y entero va en el title")
+        void aUsernameThatDoesNotFitCanBeCutAndTheTitleCarriesItWhole() throws Exception {
+            when(queries.listAccounts(any(Caller.class))).thenReturn(List.of());
+
+            mvc.perform(get("/"))
+                    .andExpect(content().string(containsString("<span class=\"header-username\" title=\"admin\">admin</span>")));
+        }
+
         @Test
         @DisplayName("La página 404 también lleva la cabecera con el usuario")
         void the404PageAlsoHasTheHeaderWithTheUser() throws Exception {

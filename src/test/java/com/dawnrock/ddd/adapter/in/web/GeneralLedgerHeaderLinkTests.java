@@ -13,6 +13,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.test.context.support.WithMockUser;
 
@@ -40,6 +42,17 @@ class GeneralLedgerHeaderLinkTests extends AccountWebTestSupport {
         mvc.perform(get("/"))
                 .andExpect(content().string(containsString(LINK)))
                 .andExpect(content().string(containsString("Libro mayor")));
+    }
+
+    @ParameterizedTest(name = "{0}: {1}")
+    @CsvSource({"es, Libro mayor", "en, General ledger", "ca, Llibre major", "eu, Liburu nagusia"})
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("El texto del enlace se puede ocultar a la vista en el móvil, pero sigue en la página para el lector de pantalla")
+    void theLinkTextCanBeHiddenFromSightButStaysInThePage(String language, String text) throws Exception {
+        twoAccounts();
+
+        mvc.perform(get("/").header("Accept-Language", language))
+                .andExpect(content().string(containsString("<span class=\"header-label\">" + text + "</span></a>")));
     }
 
     @Test
