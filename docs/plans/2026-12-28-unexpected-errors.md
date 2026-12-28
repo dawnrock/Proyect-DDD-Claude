@@ -5,8 +5,8 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** draft
-- **Total estimate:** ~60 min (7 tasks)
+- **Status:** in progress
+- **Total estimate:** ~65 min (7 tasks)
 
 ## Goal
 
@@ -14,7 +14,7 @@
 
 ### Out of scope
 
-- The other errors Spring answers by itself: on the web, a 400 (`/accounts/not-a-uuid`) also gets the Whitelabel page; in the API, a 404 of an unknown path and a 405 get Spring's JSON. See «Open questions».
+- The API errors other than the 500 that Spring answers by itself: a 404 of an unknown path and a 405 get its JSON.
 - `docs/ia/pendientes.md`, review of #150: turning `DataIntegrityViolationException` and `OptimisticLockingFailureException` into 4xx errors. They stay 500, now with our answer.
 - Alerts for 500s (Telegram, `security` logger): an unexpected failure is not a security event (ADR 0031).
 - `Monolithic`: frozen.
@@ -34,11 +34,11 @@ Tried on 2026-12-28 in a throwaway copy, with the application on a real port and
 
 | Layer / package | File | Change |
 | --------------- | ---- | ------ |
-| `adapter.in.web` | `src/main/resources/templates/error/500.html` | New page, like `error/404` |
+| `adapter.in.web` | `src/main/resources/templates/error/500.html`, `4xx.html` | New pages, like `error/404` |
 | `adapter.in.rest` | `ApiUnexpectedErrorFilter.java` | New filter: logs the exception and writes the 500 |
 | `adapter.in.rest` | `ApiSecurityConfig.java` | The filter, first in the API chain |
 | `adapter.in.rest` | `RestExceptionHandler.java` | Spring's own 500s, with our title, detail and `code` |
-| resources | `i18n/messages*.properties` (four files) | `error-page.500.*`, `problem.unexpected.*` |
+| resources | `i18n/messages*.properties` (four files) | `error-page.500.*`, `error-page.4xx.*`, `problem.unexpected.*` |
 | resources | `application.properties` | `spring.web.error.include-*=never` |
 | `docs` | `openapi.yaml`, `CHANGELOG.md`, `threat-model.md`, `docs/ia/` | 500 in the contract (2.10.0), W18 and P13 covered |
 
@@ -46,18 +46,20 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
 
 ## Tasks
 
-### [ ] T1 — Web page for the 500 (~10 min)
+### [x] T1 — Web pages for the 500 and the other 4xx (~15 min)
 
 - **Layer:** adapter.in (web)
-- **Files:** `templates/error/500.html`, `i18n/messages*.properties`, `static/js/app.js` (comment), `src/test/java/com/dawnrock/ddd/UnexpectedErrorsTests.java`
+- **Files:** `templates/error/500.html`, `templates/error/4xx.html`, `i18n/messages*.properties`, `static/js/app.js` (comment), `src/test/java/com/dawnrock/ddd/UnexpectedErrorsTests.java`
 - **Depends on:** —
 - **What to do:**
   1. Red: `UnexpectedErrorsTests` (`@SpringBootTest` on a random port, `demo` profile, `CheckingAccountQueries` mocked to throw an `IllegalStateException` with a recognisable message). Sign in as `ada` and ask for `/`: 500 with our page, in Spanish and with `Accept-Language: en`.
   2. `error/500.html` copied from `error/404.html`, with the Lucide icon `server-crash`, and `error-page.500.title` and `error-page.500.detail` in the four languages. The text says that something failed on our side, not the user's, and to check the account's movements before repeating an operation.
-  3. The comment of `app.js` that lists our own error pages names the 500 too.
+  3. `error/4xx.html`, which Spring Boot uses for any 4xx without its own page: the status in the label, `error-page.4xx.title` and `error-page.4xx.detail`. Red with `/accounts/not-a-uuid`.
+  4. The comment of `app.js` that lists our own error pages names them too.
 - **Acceptance criteria:**
-  - [ ] The page has the bank's layout and follows the language of the request.
-  - [ ] It contains neither the exception's message nor «Whitelabel».
+  - [x] The page has the bank's layout and follows the language of the request.
+  - [x] It contains neither the exception's message nor «Whitelabel».
+  - [x] A 400 gets the generic page, and the 403 and the 404 keep theirs.
 
 ### [ ] T2 — Filter that answers the API's unexpected errors (~10 min)
 
@@ -135,6 +137,7 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
 **Specific:**
 
 - [ ] An unexpected failure on the web shows `error/500` with the bank's layout, in the language of the request.
+- [ ] Any other 4xx on the web without its own page shows the generic one.
 - [ ] In the API it gives a 500 `ProblemDetail` with title and detail translated and the code `server.unexpected`, also when it fails before reaching the controller.
 - [ ] Neither answer includes the exception's message, and the whole failure is in the log.
 - [ ] The errors already translated (400, 401, 403, 404, 415, 422, 429, 503) do not change.
@@ -159,7 +162,7 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
 
 ## Risks and open questions
 
-- **Open question for the user:** the Whitelabel page also appears on the web for a 400 (`/accounts/not-a-uuid`). Add a generic `error/4xx` page in T1 (~5 min more)? Recommended: yes, it is the same gap and Spring Boot finds it the same way. Without an answer, it stays out.
+- **Answered (2026-12-28):** the user wants the generic `error/4xx` page too: on the web, a 400 (`/accounts/not-a-uuid`) also got the Whitelabel page. It is part of T1.
 - If the common layout is what fails, `error/500` fails too and the container's page appears. Accepted: the page uses the same fragments as the 403 and the 404.
 - A failure after part of the response has been sent cannot be turned into our answer; it is only logged.
 - Catalan and Basque texts add to the pending native review (`pendientes.md`).

@@ -98,8 +98,8 @@
         }
     });
 
-    // htmx no pinta las respuestas de error. Si el servidor devuelve una página de error (las propias 403 y 404, o la de
-    // Spring para el resto), sustituye al contenido de la página, como haría el navegador sin JavaScript al navegar a
+    // htmx no pinta las respuestas de error. Si el servidor devuelve una página de error (403, 404, 500 o la genérica
+    // 4xx, #282), sustituye al contenido de la página, como haría el navegador sin JavaScript al navegar a
     // ella, en vez de dejar el clic sin respuesta (#125, ampliado a todos los errores con la navegación de #126).
     document.addEventListener('htmx:beforeSwap', (event) => {
         const { xhr } = event.detail;
