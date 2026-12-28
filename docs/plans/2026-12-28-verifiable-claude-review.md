@@ -55,7 +55,7 @@ Decisions:
   - [x] `node --test "scripts/*.test.mjs"` passes, and the new tests were seen failing first.
   - [x] With `REVIEW` empty the script exits with 1 and publishes nothing (test with a local HTTP server in place of GitHub).
 
-### [ ] T2 — Workflow with its own prompt and two jobs (~10 min)
+### [x] T2 — Workflow with its own prompt and two jobs (~10 min)
 
 - **Layer:** build
 - **Files:** `.github/workflows/claude-code-review.yml`
@@ -66,8 +66,8 @@ Decisions:
   3. Job `claude-review-result`: `needs: claude-review`, `if: !cancelled()` except for Dependabot, `pull-requests: write`; runs the script with the values passed through `env:`.
   4. `concurrency` per PR with `cancel-in-progress`.
 - **Acceptance criteria:**
-  - [ ] `check-pinned-actions.mjs` and `check-workflow-expressions.mjs` pass.
-  - [ ] No step that runs Claude has a token with write access.
+  - [x] `check-pinned-actions.mjs` and `check-workflow-expressions.mjs` pass.
+  - [x] No step that runs Claude has a token with write access.
 
 ### [ ] T3 — Merge rule of `implement-plan` (~5 min)
 
