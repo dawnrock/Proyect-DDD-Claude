@@ -25,7 +25,7 @@ Out of scope: Auth0's and Neon's own security, Render's and Cloudflare's infrast
 | **A1 · Accounts and balances** | `checking_account` and transactions (Neon) | Money: an unauthorised withdrawal or transfer, or a wrong balance. |
 | **A2 · Identities** | Auth0 users; local users (`users`, BCrypt); the links `sub` ↔ user | Whoever holds one acts as that customer or as the administrator. |
 | **A3 · Customer personal data** | Customer (name, DNI/NIE, e-mail) in Neon | GDPR-relevant personal data. A DNI/NIE identifies a person. |
-| **A4 · Secrets** | Render variables (`SPRING_DATASOURCE_*`, `APP_AUTH_AUTH0_*`, `APP_JWT_SECRET`); GitHub secrets (`CLAUDE_CODE_OAUTH_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) | They give access to everything above, or to the CI. |
+| **A4 · Secrets** | Render variables (`SPRING_DATASOURCE_*`, `APP_AUTH_AUTH0_*`, `APP_JWT_SECRET`, `APP_ALERTS_TELEGRAM_*`); GitHub secrets (`CLAUDE_CODE_OAUTH_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) | They give access to everything above, or to the CI. |
 | **A5 · Integrity of the code and the build** | GitHub repository, Actions, Maven and npm dependencies, the Docker image | A compromised build runs with all of the above. |
 | **A6 · Event and audit trail** | Outbox table, application logs on Render | Being able to tell who did what, and to deliver what was promised. |
 | **A7 · The bank's books** | General ledger (`journal_entry`, `journal_line`, Neon; #259) | What the bank owes its customers and what it earns: a wrong or leaked ledger misstates both. |
@@ -46,7 +46,7 @@ Out of scope: Auth0's and Neon's own security, Render's and Cloudflare's infrast
 Four boundaries:
 - **B1 · Internet ↔ the edge:** Cloudflare and Render's proxy.
 - **B2 · The edge ↔ the application:** the Spring Boot container.
-- **B3 · The application ↔ managed services:** Auth0 and Neon, drawn as two boxes.
+- **B3 · The application ↔ external services:** Auth0, Neon, Frankfurter and Telegram.
 - **B4 · GitHub ↔ the CI runners.**
 
 The simulated tax agency and the outbox consumers run inside the application process today. They are listed because a real adapter would add a boundary.
@@ -63,6 +63,7 @@ The simulated tax agency and the outbox consumers run inside the application pro
 | **F8** | Cloudflare → Render → application | `X-Forwarded-For`: the client IP that the limits count. `X-Forwarded-Proto`: HTTPS, which decides HSTS | Client IP: `ClientIpResolver` with the Cloudflare and internal ranges of `app.security.trusted-proxies` (#133). Scheme: Tomcat's remote-IP handling (`server.forward-headers-strategy=native`), with its default internal proxies | B1, B2 |
 | **F9** | GitHub ↔ CI runners | Source code, third-party actions, Maven and npm packages, repository secrets | GitHub's `GITHUB_TOKEN` with per-job `permissions`; secrets absent on Dependabot PRs | B4 |
 | **F10** | Application → Frankfurter (ECB exchange rates, `prod`) | A currency pair out, a rate and a date back; no customer data | None (public service, no key), TLS | B3 |
+| **F11** | Application → Telegram Bot API (security alerts) | The type of a security event, how many times it was repeated and in how long; no personal data (ADR 0031) | The bot token, in the URL (`APP_ALERTS_TELEGRAM_BOT_TOKEN`), TLS | B3 |
 
 ```mermaid
 flowchart TB
@@ -222,7 +223,7 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 
 ## Not applicable
 
-- **A10 · Server-side request forgery.** The application makes no outbound HTTP call built from user input. The only outbound calls are to Auth0, at URLs fixed by configuration (`APP_AUTH_AUTH0_*`), and there is no HTTP client in the code besides Spring Security's own.
+- **Server-side request forgery (part of A01:2025).** No outbound call goes to a host that a user can choose, and the two clients of the project (the JDK `HttpClient` of F10 and F11) do not follow redirects. There are three destinations: Auth0, at URLs fixed by configuration (`APP_AUTH_AUTH0_*`), called by Spring Security; Frankfurter (F10), whose base URL is configuration (`app.exchange-rates.base-url`) and where only the currency codes vary; and Telegram (F11), a constant in `TelegramSecurityAlerts`.
 - **File uploads.** Nothing accepts files; multipart is disabled (`spring.servlet.multipart.enabled=false`, #113).
 - **Deserialisation of untrusted types.** Jackson binds JSON to records and enums, with no polymorphic typing (`@JsonTypeInfo` or default typing is not used). There is no Java serialisation of request data.
 - **XML external entities (XXE).** The application parses no XML.

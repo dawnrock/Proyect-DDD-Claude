@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~40 min (5 tasks)
 
 ## Goal
@@ -62,7 +62,7 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
 
 ## Tasks
 
-### [ ] T1 — Outbound calls: flow F11 and the SSRF reason (~5 min)
+### [x] T1 — Outbound calls: flow F11 and the SSRF reason (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`
@@ -71,8 +71,8 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
   1. Add flow **F11 · Application → Telegram Bot API** to the flow table: event type, count and time window out, no personal data (ADR 0031); the bot token travels in the URL; TLS; boundary B3.
   2. Rewrite the SSRF entry of «Not applicable» with the three destinations above, who fixes each host, and that no redirects are followed. Title: «Server-side request forgery (part of A01:2025)».
 - **Acceptance criteria:**
-  - [ ] Every use of `HttpClient` in `src/main/java` has its flow in the table (`git grep -l "HttpClient.newBuilder" src/main/java`).
-  - [ ] The entry no longer says that there is no HTTP client besides Spring Security's.
+  - [x] Every use of `HttpClient` in `src/main/java` has its flow in the table (`git grep -l "HttpClient.newBuilder" src/main/java`).
+  - [x] The entry no longer says that there is no HTTP client besides Spring Security's.
 
 ### [ ] T2 — Draw F10 and F11 in the diagram (~10 min)
 
