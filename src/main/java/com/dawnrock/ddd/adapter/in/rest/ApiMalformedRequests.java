@@ -2,6 +2,7 @@ package com.dawnrock.ddd.adapter.in.rest;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.util.Optional;
 
 import org.apache.tomcat.util.http.InvalidParameterException;
 import org.springframework.http.HttpStatus;
@@ -52,22 +53,31 @@ final class ApiMalformedRequests implements RequestRejectedHandler {
                 messages.text(locale, "problem.malformed.detail"), RestExceptionHandler.MALFORMED);
     }
 
-    /** Si el fallo es un rechazo del cortafuegos de Spring Security, que llega a {@link #handle} si nadie lo captura. */
-    static boolean isRejectedByTheFirewall(Throwable failure) {
-        return isCausedBy(failure, RequestRejectedException.class);
+    /**
+     * Si al fallo ya le responde el servidor con su código: un rechazo del cortafuegos de Spring Security, que llega a
+     * {@link #handle} si nadie lo captura, o un cuerpo de formulario demasiado grande, que Tomcat responde con un 413.
+     */
+    static boolean isAnsweredByTheServer(Throwable failure) {
+        return find(failure, RequestRejectedException.class).isPresent()
+                || find(failure, InvalidParameterException.class).filter(e -> !isBadRequest(e)).isPresent();
     }
 
     /** Si el fallo es un parámetro que Tomcat no ha podido descodificar. */
     static boolean isUndecodableParameter(Throwable failure) {
-        return isCausedBy(failure, InvalidParameterException.class);
+        return find(failure, InvalidParameterException.class).filter(ApiMalformedRequests::isBadRequest).isPresent();
     }
 
-    private static boolean isCausedBy(Throwable failure, Class<? extends Throwable> type) {
+    private static boolean isBadRequest(InvalidParameterException exception) {
+        return exception.getErrorCode() == HttpStatus.BAD_REQUEST.value();
+    }
+
+    /** La primera causa de ese tipo: Spring envuelve en una {@link ServletException} lo que falla en un controlador. */
+    private static <T extends Throwable> Optional<T> find(Throwable failure, Class<T> type) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (type.isInstance(cause)) {
-                return true;
+                return Optional.of(type.cast(cause));
             }
         }
-        return false;
+        return Optional.empty();
     }
 }

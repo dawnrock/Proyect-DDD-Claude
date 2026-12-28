@@ -54,7 +54,7 @@ final class ApiUnexpectedErrorFilter extends OncePerRequestFilter {
         try {
             chain.doFilter(request, response);
         } catch (ServletException | RuntimeException e) {
-            if (response.isCommitted() || ApiMalformedRequests.isRejectedByTheFirewall(e)) {
+            if (response.isCommitted() || ApiMalformedRequests.isAnsweredByTheServer(e)) {
                 throw e;
             }
             if (ApiMalformedRequests.isUndecodableParameter(e)) {

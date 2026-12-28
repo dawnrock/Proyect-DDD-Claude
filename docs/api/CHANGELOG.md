@@ -8,7 +8,8 @@ Compatible addition.
 
 - **Every operation documents the 500** (`InternalServerError`): an unexpected failure answers a `ProblemDetail` in the language of `Accept-Language`, also when it happens before the operation starts (for example, while the token is checked). Until now it was the framework's own JSON (`timestamp`, `status`, `error`, `path`), which the contract did not mention. The answer never says what failed.
 - **New error code:** `server.unexpected`.
-- **A malformed address, parameter or header** (one that never reaches an operation) now answers the 400 `ProblemDetail` the contract already promised, with `request.malformed`; it was the framework's JSON too.
+- **A malformed address, parameter or header under `/api/`** that Spring rejects before an operation now answers the 400 `ProblemDetail` the contract already promised, with `request.malformed`; it was the framework's JSON too. What the server itself (Tomcat) cannot read, such as control characters in a header, still gets its own 400.
+- **`POST /api/auth/token`** answers that 500, not a 401 `auth.bad-credentials`, when the user cannot be looked up.
 
 ## 2.9.0 · 2026-12-07 (#261)
 

@@ -6,7 +6,7 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
 - **Status:** in progress
-- **Total estimate:** ~75 min (8 tasks)
+- **Total estimate:** ~85 min (9 tasks)
 
 ## Goal
 
@@ -148,6 +148,17 @@ Added on 2026-12-28 while running the contract tests of T7, with the user's "yes
   2. `decisiones.md`: why a filter and not an `@ExceptionHandler`. `pendientes.md`: remove the entry of W18 and P13, and note what stays out of scope. Status and history.
 - **Acceptance criteria:**
   - [x] No row of the threat model is `open`, and the CI's project status check passes.
+
+### [x] T9 — Fixes from the review (~10 min)
+
+- **Layer:** adapter.in (rest), docs
+- **Files:** `ApiMalformedRequests.java`, `ApiUnexpectedErrorFilter.java`, `RestExceptionHandler.java`, their tests, `UnexpectedErrorsTests.java`, `docs/api/CHANGELOG.md`, `docs/ia/`
+- **Depends on:** T6, T8
+- **What to do:** what the `revisor-ddd` agent found: keep Tomcat's 413 for an oversized form (T6 made it a 400); a failure while looking up the user in `POST /api/auth/token` was a 401 without a log (from before this issue); test the `spring.web.error.include-*` properties and the web's log; say in the docs what Tomcat still answers.
+- **Acceptance criteria:**
+  - [x] An oversized form gives 413, as in `Hexagonal`.
+  - [x] A failure looking up the user gives the logged 500, not a 401.
+  - [x] Removing one of the three properties breaks a test.
 
 ## Global acceptance criteria
 

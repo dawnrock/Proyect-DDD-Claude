@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -121,9 +122,18 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(problem);
     }
 
-    /** Credenciales erróneas al pedir un token ({@link TokenController}): 401 sin decir si falla el usuario o la contraseña. */
+    /**
+     * Credenciales erróneas al pedir un token ({@link TokenController}): 401 sin decir si falla el usuario o la contraseña.
+     * Si lo que falla es la búsqueda del usuario (por ejemplo, la base de datos), es un fallo nuestro: se registra y se
+     * responde con el 500 (#282).
+     */
     @ExceptionHandler(AuthenticationException.class)
-    ResponseEntity<ProblemDetail> handleBadCredentials(AuthenticationException exception) {
+    ResponseEntity<ProblemDetail> handleAuthenticationFailure(AuthenticationException exception) {
+        if (exception instanceof InternalAuthenticationServiceException) {
+            log.error("Fallo imprevisto en la API", exception);
+            return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .body(problems.unexpected());
+        }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)

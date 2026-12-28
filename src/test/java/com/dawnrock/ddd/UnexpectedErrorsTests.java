@@ -21,11 +21,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.env.Environment;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -45,6 +47,9 @@ class UnexpectedErrorsTests {
 
 	@LocalServerPort
 	private int port;
+
+	@Autowired
+	private Environment environment;
 
 	@MockitoBean
 	private CheckingAccountQueries queries;
@@ -84,13 +89,14 @@ class UnexpectedErrorsTests {
 
 		@Test
 		@DisplayName("Un fallo imprevisto enseña la página 500 del banco, sin el mensaje de la excepción")
-		void anUnexpectedFailureShowsTheBanksPageWithoutTheExceptionMessage() throws Exception {
+		void anUnexpectedFailureShowsTheBanksPageWithoutTheExceptionMessage(CapturedOutput output) throws Exception {
 			HttpResponse<String> response = page("/", "es");
 
 			assertThat(response.statusCode()).isEqualTo(500);
 			assertThat(response.body()).contains("Error 500", "Algo ha fallado", "Volver al inicio", "monabank-horizontal")
 					.doesNotContain(SECRET, "IllegalStateException", "Whitelabel");
 			assertThat(response.headers().firstValue("Content-Security-Policy")).isPresent();
+			assertThat(output).as("el fallo entero queda en el log").contains("IllegalStateException: " + SECRET);
 		}
 
 		@Test
@@ -156,5 +162,12 @@ class UnexpectedErrorsTests {
 		assertThat(response.body()).contains("\"title\":\"Invalid request\"", "\"code\":\"request.malformed\"",
 				"The request is malformed");
 		assertThat(output).doesNotContain("Fallo imprevisto en la API");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"include-message", "include-stacktrace", "include-binding-errors"})
+	@DisplayName("El controlador de errores de Spring no dice nada de la excepción, aunque DevTools lo active en local")
+	void theErrorControllerNeverTellsAnythingAboutTheException(String setting) {
+		assertThat(environment.getProperty("spring.web.error." + setting)).isEqualTo("never");
 	}
 }

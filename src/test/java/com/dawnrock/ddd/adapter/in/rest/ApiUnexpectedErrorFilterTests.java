@@ -26,6 +26,7 @@ import com.dawnrock.ddd.adapter.in.ErrorMessages;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -147,6 +148,19 @@ class ApiUnexpectedErrorFilterTests {
         };
 
         assertThatExceptionOfType(ServletException.class)
+                .isThrownBy(() -> filter("es").doFilter(request, response, chain));
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(output).doesNotContain("Fallo imprevisto en la API");
+    }
+
+    @Test
+    @DisplayName("Un cuerpo demasiado grande sigue su camino: Tomcat responde 413, no es una petición mal formada")
+    void aBodyThatIsTooLargeKeepsTomcats413(CapturedOutput output) {
+        FilterChain chain = (req, res) -> {
+            throw new InvalidParameterException("demasiado grande", HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
+        };
+
+        assertThatExceptionOfType(InvalidParameterException.class)
                 .isThrownBy(() -> filter("es").doFilter(request, response, chain));
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(output).doesNotContain("Fallo imprevisto en la API");
