@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -27,7 +29,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -298,6 +305,57 @@ class WebSecurityTests {
     void aPostWithoutCsrfTokenIsRejectedWith403() throws Exception {
         mvc.perform(post("/accounts/new"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Nested
+    @DisplayName("Vida máxima de la sesión (#290, ADR 0008)")
+    class SessionMaximumLifetime {
+
+        private static final Duration DEFAULT_MAX_LIFETIME = Duration.ofHours(8);
+
+        @Test
+        @DisplayName("Una sesión iniciada que supera su vida máxima lleva al login")
+        void aSignedInSessionOlderThanTheMaximumLeadsToLogin() throws Exception {
+            MockHttpSession session = signedInSessionOfAge(DEFAULT_MAX_LIFETIME.plusMinutes(1));
+
+            mvc.perform(get("/").session(session))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login"));
+
+            assertThat(session.isInvalid()).isTrue();
+            verifyNoInteractions(commands, movements, queries);
+        }
+
+        @Test
+        @DisplayName("La misma petición con htmx recibe 401 con HX-Redirect al login")
+        void theSameRequestWithHtmxGetsHxRedirectToLogin() throws Exception {
+            mvc.perform(get("/").session(signedInSessionOfAge(DEFAULT_MAX_LIFETIME.plusMinutes(1)))
+                            .header("HX-Request", "true"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(header().string("HX-Redirect", "/login"));
+        }
+
+        @Test
+        @DisplayName("Una sesión iniciada que no llega a su vida máxima recibe su página")
+        void aYoungerSignedInSessionGetsItsPage() throws Exception {
+            mvc.perform(get("/").session(signedInSessionOfAge(DEFAULT_MAX_LIFETIME.minusMinutes(1))))
+                    .andExpect(status().isOk());
+        }
+
+        /** Una sesión con ada dentro, como la deja el inicio de sesión, creada hace el tiempo indicado. */
+        private MockHttpSession signedInSessionOfAge(Duration age) {
+            long creationTime = Instant.now().minus(age).toEpochMilli();
+            MockHttpSession session = new MockHttpSession() {
+                @Override
+                public long getCreationTime() {
+                    return creationTime;
+                }
+            };
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    new SecurityContextImpl(UsernamePasswordAuthenticationToken.authenticated("ada", null,
+                            AuthorityUtils.createAuthorityList("ROLE_USER"))));
+            return session;
+        }
     }
 
     @Nested

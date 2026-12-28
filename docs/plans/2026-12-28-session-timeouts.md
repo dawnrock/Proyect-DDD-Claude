@@ -46,7 +46,7 @@ A web session that stays active never expires today: only Spring Boot's implicit
 - **Acceptance criteria:**
   - [x] `./mvnw test -Dtest=SessionLifetimeFilterTests` passes.
 
-### [ ] T2 — Filter in the web chain (~10 min)
+### [x] T2 — Filter in the web chain (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `WebSecurityConfig.java`, `WebSecurityTests.java`
@@ -55,7 +55,7 @@ A web session that stays active never expires today: only Spring Boot's implicit
   1. First, a failing test: a signed-in session older than the maximum asks for `/` and is redirected to `/login`; the same request with `HX-Request: true` gets 401 with `HX-Redirect: /login`; a younger session gets its page.
   2. Register the filter with `addFilterBefore(…, SecurityContextHolderFilter.class)` and enable the properties. Check that the `@WebMvcTest` classes that import `WebSecurityConfig` still start.
 - **Acceptance criteria:**
-  - [ ] The new cases of `WebSecurityTests` pass, and they fail if the filter is removed.
+  - [x] The new cases of `WebSecurityTests` pass, and they fail if the filter is removed.
 
 ### [ ] T3 — Explicit timeouts in the configuration (~5 min)
 

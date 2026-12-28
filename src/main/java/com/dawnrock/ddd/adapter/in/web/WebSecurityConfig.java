@@ -1,9 +1,11 @@
 package com.dawnrock.ddd.adapter.in.web;
 
+import java.time.Clock;
 import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -17,12 +19,11 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.HeaderWriter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
-import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.ExceptionMappingAuthenticationFailureHandler;
-import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 
 import com.dawnrock.ddd.adapter.in.Auth0Properties;
 import com.dawnrock.ddd.adapter.in.AuthProperties;
@@ -36,13 +37,15 @@ import com.dawnrock.ddd.adapter.in.TooManyLoginAttemptsException;
  * la API). Inicio de sesión con formulario propio (si {@code app.auth.local}, que por defecto sí), con Auth0 (si hay
  * registro de cliente, ADR 0024) y sesión, CSRF activo, {@code /accounts/new} solo para
  * administradores y la página 403 propia. A htmx, una sesión caducada le responde 401 con {@code HX-Redirect}
- * al login ({@link HtmxLoginRedirect}, #125).
+ * al login ({@link HtmxLoginRedirect}, #125). La sesión caduca por inactividad y, aunque tenga actividad, al llegar a su
+ * vida máxima ({@link SessionLifetimeFilter}, #290).
  *
  * <p>Públicos: {@code /login}, los estilos, los scripts y las librerías del frontend (ADR 0016), los logos de la
  * marca ({@code /brand/**}, ADR 0022), la salud del actuator y las páginas de error. El resto exige sesión.
  */
 @Configuration
 @Import(OAuth2LoginFailureHandler.class)
+@EnableConfigurationProperties(SessionLifetimeProperties.class)
 public class WebSecurityConfig {
 
     private static final String CONTENT_SECURITY_POLICY_HEADER = "Content-Security-Policy";
@@ -61,6 +64,8 @@ public class WebSecurityConfig {
      * @param auth            propiedades de autenticación; {@code local} activa el inicio de sesión con contraseña
      * @param auth0Properties propiedades de Auth0; su dominio fija el origen permitido en la política de contenido
      * @param oauth2Failures  manejador de los fallos del inicio de sesión con Auth0
+     * @param sessionLifetime vida máxima de la sesión (#290)
+     * @param clock           reloj de la aplicación, si lo hay, para medir la edad de la sesión
      * @return la cadena de filtros de seguridad de la web
      * @throws Exception si no se puede construir la configuración de seguridad
      */
@@ -69,7 +74,8 @@ public class WebSecurityConfig {
     public SecurityFilterChain webSecurity(HttpSecurity http, ClientIpAuthenticationDetailsSource clientIp,
                                            ObjectProvider<ClientRegistrationRepository> registrations,
                                            ObjectProvider<LinkedOidcUserService> oidcUsers, AuthProperties auth,
-                                           Auth0Properties auth0Properties, OAuth2LoginFailureHandler oauth2Failures)
+                                           Auth0Properties auth0Properties, OAuth2LoginFailureHandler oauth2Failures,
+                                           SessionLifetimeProperties sessionLifetime, ObjectProvider<Clock> clock)
             throws Exception {
         ClientRegistrationRepository auth0 = registrations.getIfAvailable();
         if (auth0 != null) {
@@ -86,6 +92,9 @@ public class WebSecurityConfig {
                     .permitAll());
         }
         return http
+                // Antes de que Spring Security lea la sesión: con la caducada, el resto ve una petición anónima
+                .addFilterBefore(new SessionLifetimeFilter(sessionLifetime, clock.getIfAvailable(Clock::systemUTC)),
+                        SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/login", "/login/link", "/signup/**", "/css/**", "/js/**", "/webjars/**", "/vendor/**", "/brand/**", "/actuator/health", "/error", "/error/**",
                                 "/openapi.yaml", "/api-docs", "/api-docs/**").permitAll()
@@ -107,10 +116,7 @@ public class WebSecurityConfig {
                 .logout(logout -> logout.logoutSuccessHandler(logoutSuccess(auth0)))
                 .exceptionHandling(errors -> {
                     // htmx (#125): una sesión caducada lleva al login con HX-Redirect en vez de pintarlo en el panel
-                    AccessDeniedHandlerImpl errorPage = new AccessDeniedHandlerImpl();
-                    errorPage.setErrorPage("/error/403");
-                    HtmxLoginRedirect htmx = new HtmxLoginRedirect("/login",
-                            new LoginUrlAuthenticationEntryPoint("/login"), errorPage);
+                    HtmxLoginRedirect htmx = HtmxLoginRedirect.forPages("/login", "/error/403");
                     errors.authenticationEntryPoint(htmx).accessDeniedHandler(htmx);
                 })
                 .build();
