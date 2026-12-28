@@ -1,6 +1,6 @@
 # 0001 · AI architecture with Claude Code
 
-- **Status:** accepted · 2026-10-23
+- **Status:** accepted · 2026-10-23 · amended on 2026-12-28 (#291: `claude.yml` removed)
 
 ## Context
 
@@ -18,5 +18,9 @@ The project is a way to practise DDD in Java and working with agents at the same
 - Tasks always start from an issue with a phase milestone; the plan is versioned in `docs/plans/` and published on the issue.
 - Notifications are optional: without a token, nothing fails.
 - The Claude workflows need the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`) and, since GitHub runs the issue workflows from the default branch, that branch must be the active phase's (ADR 0002).
+
+## Amendment · `claude.yml` removed (#291, 2026-12-28)
+
+The workflow that ran Claude on an `@claude` mention is gone. None of its 396 runs ever started Claude, and it would have run with a write token, in `auto` mode and with the repository's permissions, which allow Maven. Requests to Claude go through its sessions; `claude-code-review.yml` stays and does not depend on it. To bring it back, take it from the git history and limit it first, like the review (`--restricted`, `dontAsk`, read-only token; #287).
 
 Details of each piece: [docs/ia/arquitectura-ia.md](../ia/arquitectura-ia.md).
