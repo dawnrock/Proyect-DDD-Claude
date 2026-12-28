@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#280, Top 10:2025)
+- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#282, unexpected errors)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -162,7 +162,7 @@ Letters:
 | W15 | **D** An Auth0 outage blocks every sign-in | No fallback in production; the way back is `APP_AUTH_LOCAL=true` | accepted | `pendientes.md` «Realistic mode» |
 | W16 | **S/E** A public deployment keeps the demo users' public password (`demo`, in the README), so anyone with an Auth0 account links the **administrator** to themselves (W3), or signs in as them in the local-mode rollback | With the `prod` profile, in either authentication mode, the application does not start while a configured user (`app.security.users[*]`, checked with BCrypt whatever the salt, or `APP_ADMIN_PASSWORD`) can sign in with `demo`. Render's hashes were checked on 2026-12-02: none is `demo`. Users already in the database but no longer configured are not checked | covered / accepted | #242, `DemoPasswordCheck`, `ProdProfileTests`; `pendientes.md` «Threat model» |
 | W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with `management.endpoint.health.roles=ADMIN`: only the administrator (a form sign-in or an Auth0 identity linked to them, both `ROLE_ADMIN`) sees the details. Anonymous visitors and customers only get the status | covered | #243, `application.properties`, `theHealthDetailsAreForTheAdministratorOnly` |
-| W18 | **I** An unexpected failure (500) is answered by the framework: Spring Boot's «Whitelabel Error Page», in English and without the bank's layout, which tells an attacker the framework and the customer nothing | In the packaged jar (production) no exception message or stack trace is shown (tried on 2026-12-28), and the failure is logged. With `./mvnw spring-boot:run`, DevTools turns both on: local mode only, because the jar does not include it. There is no `error/500` page: only `error/403` and `error/404` | open | #282 |
+| W18 | **I** An unexpected failure (500), or a request Spring rejects by itself (400), is answered by the framework: Spring Boot's «Whitelabel Error Page», in English and without the bank's layout, which tells an attacker the framework and the customer nothing | Own pages `error/500` and `error/4xx`, translated and without anything of the exception, which is whole in the log. `spring.web.error.include-*=never`, because DevTools turns them on in local mode | covered | #282, `UnexpectedErrorsTests` |
 
 ### API: F3 API client ↔ REST, F4 application → Auth0
 
@@ -180,7 +180,7 @@ Letters:
 | P10 | **D** Token-endpoint brute force or sign-up floods through the API | `POST /api/auth/token` and `POST /api/customers` share the web's limits. Both exist only in local mode | covered | ADR 0017, ADR 0018 |
 | P11 | **D** Auth0's keys cannot be read | 503 with `auth.unavailable`; no cached fallback beyond the decoder's own cache | accepted | `Auth0UnavailableException`, `ApiErrorResponses`; `pendientes.md` «The API with Auth0 tokens» |
 | P12 | **E** A customer calls an administrator operation, or operates on someone else's account | `hasRole("ADMIN")` on `POST /api/accounts`, the IBAN regeneration and `/api/bank/**` (the general ledger, #259, 403 `error.forbidden.general-ledger`; its manual entries, #260, 403 `error.forbidden.journal-entries`); the use cases check `Caller` (`caller.admin()`, `AccountAccess`); no method security, with the checks in `application` (ArchUnit) | covered | `ApiSecurityConfig`, `AccountAccess`, `nobodyUsesMethodSecurity` |
-| P13 | **I** An unexpected failure (500) in the API answers with Spring Boot's JSON (`timestamp`, `status`, `error`, `path`), not with `ProblemDetail`, so clients have no stable `code` | In the packaged jar (production) no exception message or stack trace is shown (tried on 2026-12-28), and the failure is logged. With `./mvnw spring-boot:run`, DevTools turns both on: local mode only, because the jar does not include it. `RestExceptionHandler` has no handler for the unexpected | open | #282 |
+| P13 | **I** An unexpected failure (500) in the API, or a request the firewall rejects (400), is answered with Spring Boot's JSON (`timestamp`, `status`, `error`, `path`), so clients have no stable `code` | `ApiUnexpectedErrorFilter`, first in the API chain, answers a `ProblemDetail` with `server.unexpected`, also when the failure happens before the controller; `ApiMalformedRequests`, `request.malformed`. Nothing of the exception goes out; the unexpected ones are logged whole | covered | #282, `UnexpectedErrorsTests`, `ApiUnexpectedErrorsTests`, `ApiUnexpectedErrorFilterTests` |
 
 ### Data and background work: F5 Neon, F6 outbox, F7 tax agency, F10 exchange rates, F11 alerts
 
@@ -263,8 +263,6 @@ The categories of the [2025 edition](https://owasp.org/Top10/2025/). Documents, 
 
 ## Open threats
 
-| Rows | Threat | Issue |
-| ---- | ------ | ----- |
-| W18, P13 | Unexpected failures (500) get the framework's answer, on the web and in the API | #282 |
+None at the moment: #282 closed W18 and P13, the last open rows.
 
 New open threats get their own issue, created with the user's "yes".

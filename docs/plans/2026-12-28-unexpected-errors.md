@@ -138,7 +138,7 @@ Added on 2026-12-28 while running the contract tests of T7, with the user's "yes
   - [x] `npx @redocly/cli@2.71.0 lint docs/api/openapi.yaml` without errors and `scripts/check-contract-version.mjs` passes.
   - [x] `node scripts/contract-test.mjs` passes, and fails with the operation broken on purpose.
 
-### [ ] T8 — Threat model and project status (~10 min)
+### [x] T8 — Threat model and project status (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`, `docs/ia/estado-del-proyecto.md`, `decisiones.md`, `pendientes.md`, `historial.md`
@@ -147,7 +147,7 @@ Added on 2026-12-28 while running the contract tests of T7, with the user's "yes
   1. W18 and P13 to «covered», with their tests; «Open threats» empty again; «Last reviewed».
   2. `decisiones.md`: why a filter and not an `@ExceptionHandler`. `pendientes.md`: remove the entry of W18 and P13, and note what stays out of scope. Status and history.
 - **Acceptance criteria:**
-  - [ ] No row of the threat model is `open`, and the CI's project status check passes.
+  - [x] No row of the threat model is `open`, and the CI's project status check passes.
 
 ## Global acceptance criteria
 
