@@ -85,7 +85,7 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
 - **Acceptance criteria:**
   - [x] No document says that a failed sign-up leaves the customer or the user behind.
 
-### [ ] T4 — Project status (~10 min)
+### [x] T4 — Project status (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/estado-del-proyecto.md`, `docs/ia/decisiones.md`, `docs/ia/pendientes.md`, `docs/ia/historial.md`
@@ -94,7 +94,7 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
   1. `pendientes.md`: remove «Half-finished sign-up» (#198), the failed user creation in «Customer sign-up» (#103) and «Users vs. customers» (#150); add the owner check.
   2. `estado-del-proyecto.md`, `decisiones.md` and a row in `historial.md`.
 - **Acceptance criteria:**
-  - [ ] The three entries are gone and the next step is still the voices of January (#192-#194).
+  - [x] The three entries are gone and the next step is still the voices of January (#192-#194).
 
 ## Global acceptance criteria
 
