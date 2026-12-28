@@ -56,4 +56,14 @@ public final class ForbiddenOperationException extends OperationNotAllowedExcept
         return new ForbiddenOperationException("error.forbidden.journal-entries",
                 "Solo un administrador puede asentar o anular asientos manuales");
     }
+
+    /**
+     * Consultar y reintentar los eventos sin entregar es solo del administrador, gestor del libro mayor (R41, #298).
+     *
+     * @return el error con el código de «eventos sin entregar» y su texto en español
+     */
+    public static ForbiddenOperationException manageFailedEvents() {
+        return new ForbiddenOperationException("error.forbidden.failed-events",
+                "Solo un administrador puede consultar o reintentar los eventos sin entregar");
+    }
 }

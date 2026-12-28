@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~55 min (T0 + 8 tasks)
 
 ## Goal
@@ -46,7 +46,7 @@ What the code does today and what the design rests on:
 
 ## Tasks
 
-### [ ] T0 — Contract (~5 min)
+### [x] T0 — Contract (~5 min)
 
 - **Side:** both
 - **Layer:** application · docs
@@ -58,9 +58,9 @@ What the code does today and what the design rests on:
      - `FailedEventSummary`: `type` (logical name, `MoneyDeposited`), `accountId`, `occurredOn` and `nextAttemptAt`, empty if it was given up.
      - `int retryFailedEvents(Caller)`: how many were put back; `0` if there were none.
      - Error: `ForbiddenOperationException` (`error.forbidden.failed-events`) for whoever is not an administrator → 403. No REST.
-  2. Create the types; `backend-dev` and `web-dev` review and agree on it.
+  2. Create the types; The two sides are done by one implementer, in sequence (the user's decision, 2026-12-28), so there is no round of reviews.
 - **Acceptance criteria:**
-  - [ ] Contract agreed and frozen in a commit; `./mvnw verify` compiles against it.
+  - [x] Contract agreed and frozen in a commit; `./mvnw verify` compiles against it.
 
 ### [ ] T1 — Use cases (~5 min)
 
