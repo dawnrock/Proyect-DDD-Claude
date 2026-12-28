@@ -73,7 +73,7 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
   - [x] A failed sign-up does not use the limit's quota.
   - [x] The password is hashed outside the unit.
 
-### [ ] T3 — Decisions, contract and threat model (~10 min)
+### [x] T3 — Decisions, contract and threat model (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/adr/0012-customer-self-sign-up.md`, `docs/adr/0018-sign-up-limit.md`, `docs/adr/0019-real-persistence.md`, `docs/adr/0024-oauth2-oidc-auth0.md`, `docs/contracts/auth0-sign-up.md`, `docs/arquitectura/threat-model.md`
@@ -83,7 +83,7 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
   2. Contract `auth0-sign-up.md`, step 5: the race undoes the sign-up and gives the slot back.
   3. Threat model: D14 also covers the sign-up, with `SignUpAtomicityTests`; «Last reviewed».
 - **Acceptance criteria:**
-  - [ ] No document says that a failed sign-up leaves the customer or the user behind.
+  - [x] No document says that a failed sign-up leaves the customer or the user behind.
 
 ### [ ] T4 — Project status (~10 min)
 

@@ -55,7 +55,7 @@ The demo profile (`DomainModelRunner`, T21) registers the demo customers with an
 
 ### Credentials: `adapter.in.CustomerRegistration`
 
-The application must not know Spring Security, so the user creation stays in the input adapters, in the shared root package `adapter.in` (like `SecuritySupport`), used by `adapter.in.web` and `adapter.in.rest`. It depends on the input ports only.
+The application must not know Spring Security, so the user creation stays in the input adapters, in the shared root package `adapter.in` (like `SecuritySupport`), used by `adapter.in.web` and `adapter.in.rest`. It depends on the input ports only (and, since #285, on `UnitOfWork`, ADR 0019).
 
 ```java
 @Component
@@ -66,7 +66,7 @@ public class CustomerRegistration {
 public class UsernameTakenException extends RuntimeException { public UsernameTakenException(String username); }  // public: web and REST tests throw it from mocks
 ```
 
-`register` order: (1) username taken (exists as a Spring Security user **or** `isUsernameTaken`) → `UsernameTakenException`, nothing opened; (2) password shorter than 8 → `IllegalArgumentException`; (3) `signUp`; (4) create the user. If (3) fails, no user exists. Steps 1-4 run under one lock (`synchronized`); if step 4 still finds the username taken it is reported as `UsernameTakenException`. Residual risk (step 4 failing for another reason leaves a customer without a login) is recorded in ADR 0012. The short-password `IllegalArgumentException` of step (2) never reaches the web in practice: step 2 of the form already requires 8 characters. `isUsernameTaken` is true when the username belongs to a customer (`CustomerOwnershipRepository`) **or** already owns an account (`AccountOwnershipRepository`, e.g. demo data). `SecuritySupport` changes the return type of its user-store bean to `UserDetailsManager` (still a `UserDetailsService`) so `CustomerRegistration` can create users; web and REST tests do not build it and mock `CustomerRegistration` with `@MockitoBean`.
+`register` order: (1) username taken (exists as a Spring Security user **or** `isUsernameTaken`) → `UsernameTakenException`, nothing opened; (2) password shorter than 8 → `IllegalArgumentException`; (3) `signUp`; (4) create the user. If (3) fails, no user exists. Steps 1-4 run under one lock (`synchronized`); if step 4 still finds the username taken it is reported as `UsernameTakenException`. Since #285, (3) and (4) are one transaction: if (4) fails, nothing is saved. The short-password `IllegalArgumentException` of step (2) never reaches the web in practice: step 2 of the form already requires 8 characters. `isUsernameTaken` is true when the username belongs to a customer (`CustomerOwnershipRepository`) **or** already owns an account (`AccountOwnershipRepository`, e.g. demo data). `SecuritySupport` changes the return type of its user-store bean to `UserDetailsManager` (still a `UserDetailsService`) so `CustomerRegistration` can create users; web and REST tests do not build it and mock `CustomerRegistration` with `@MockitoBean`.
 
 **Who is a customer (web):** a non-admin caller whose `listAccounts(caller)` is not empty. After T21 every account belongs to a registered customer, so this matches the back; `NotACustomerException` stays as the service's safety net.
 

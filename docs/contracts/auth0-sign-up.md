@@ -29,7 +29,7 @@ public class CustomerRegistration {
 Steps 1 and 2 reserve nothing and do not count for the sign-up limit nor for the probing counter (they reveal nothing about a document or a username).
 3. The same steps as `register`: reserve a sign-up slot (ADR 0018), check the username (users and `CheckingAccountQueries.isUsernameTaken`), `AccountOpeningCommands.signUp(command)`; any failure gives the slot back and, for a taken username or document, counts for the probing limit (#139).
 4. Create the user with role `USER` and an **unusable password** (BCrypt of 32 random bytes that are never kept): no form login, no `POST /api/auth/token`, with any password.
-5. `ExternalIdentities.link(pending.provider(), pending.subject(), command.username())`. If another tab linked the same `sub` between step 2 and here, `link` throws `IdentityAlreadyLinkedException` **after** the customer and the user exist: nothing is undone (same criterion as a failed user creation, #150), the slot is not given back, and the web's silent return signs in with the user already linked. Accepted risk, noted in `pendientes.md`.
+5. `ExternalIdentities.link(pending.provider(), pending.subject(), command.username())`. If another tab linked the same `sub` between step 2 and here, `link` throws `IdentityAlreadyLinkedException` and, since #285, the whole sign-up is undone (steps 3 to 5 are one transaction) and the slot is given back; the web's silent return signs in with the user already linked. The same goes for any other failure in steps 4 or 5: the customer can repeat the sign-up.
 
 The method is `synchronized`, like `register`; the unusable password is encoded with the injected `PasswordEncoder` (no new collaborator for it).
 
