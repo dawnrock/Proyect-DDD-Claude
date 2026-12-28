@@ -10,7 +10,8 @@ import java.util.function.Supplier;
  *
  * <p>Lo que garantiza cualquier implementación (contrato {@code UnitOfWorkContract}, tests): el trabajo se ejecuta una
  * vez, se devuelve su resultado, su excepción se propaga sin perder la unidad para los siguientes, y dos unidades no se
- * solapan sobre los mismos datos.
+ * solapan sobre los mismos datos. Una unidad abierta dentro de otra en el mismo hilo se une a ella: con una base de
+ * datos, si la exterior falla, también se deshace lo que guardó la interior (#285).
  */
 public interface UnitOfWork {
 

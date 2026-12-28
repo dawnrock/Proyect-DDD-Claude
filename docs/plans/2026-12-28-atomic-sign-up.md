@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~40 min (4 tasks)
 
 ## Goal
@@ -46,7 +46,7 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
 
 ## Tasks
 
-### [ ] T1 — A failed outer unit undoes the inner one (~5 min)
+### [x] T1 — A failed outer unit undoes the inner one (~5 min)
 
 - **Layer:** application · tests
 - **Files:** `src/main/java/com/dawnrock/ddd/application/UnitOfWork.java`, `src/test/java/com/dawnrock/ddd/adapter/out/persistence/TransactionalUnitOfWorkTests.java`
@@ -55,7 +55,7 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
   1. `TransactionalUnitOfWorkTests`: if the outer unit fails after the inner one has finished, what the inner one saved is undone. It is a characterization test: see it fail with `PROPAGATION_REQUIRES_NEW` and revert. (`UnitOfWorkContract` already checks that a nested unit does not block.)
   2. Say in the port's Javadoc that a nested unit joins the outer one: today only the adapter's says it.
 - **Acceptance criteria:**
-  - [ ] The rollback of the outer unit undoes the inner one, and the test has been seen in red.
+  - [x] The rollback of the outer unit undoes the inner one, and the test has been seen in red.
 
 ### [ ] T2 — One unit for customer, user and link (~15 min)
 
