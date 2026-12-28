@@ -1,2 +1,4 @@
 /mvnw text eol=lf
-*.cmd text eol=crlf
+# Sin conversión de finales de línea: el Maven Wrapper oficial trae mvnw.cmd con CRLF y Dependabot lo sube así. Con
+# «text eol=crlf», git exigía LF en el repositorio y daba el archivo por modificado tras cada actualización.
+*.cmd -text
