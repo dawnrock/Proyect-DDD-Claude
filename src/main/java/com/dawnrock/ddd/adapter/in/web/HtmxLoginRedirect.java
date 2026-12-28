@@ -11,6 +11,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.csrf.MissingCsrfTokenException;
 
 /**
@@ -40,6 +42,18 @@ final class HtmxLoginRedirect implements AuthenticationEntryPoint, AccessDeniedH
         this.loginUrl = loginUrl;
         this.loginPage = loginPage;
         this.errorPage = errorPage;
+    }
+
+    /**
+     * Con las páginas de la web: redirección a la de login y, en el resto de denegaciones, la página de error.
+     *
+     * @param loginUrl     página de login
+     * @param errorPageUrl página a la que se reenvía una denegación
+     */
+    static HtmxLoginRedirect forPages(String loginUrl, String errorPageUrl) {
+        AccessDeniedHandlerImpl errorPage = new AccessDeniedHandlerImpl();
+        errorPage.setErrorPage(errorPageUrl);
+        return new HtmxLoginRedirect(loginUrl, new LoginUrlAuthenticationEntryPoint(loginUrl), errorPage);
     }
 
     static boolean isHtmx(HttpServletRequest request) {

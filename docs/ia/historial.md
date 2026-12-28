@@ -124,3 +124,4 @@
 | 2026-12-28 | #288 | #287 | The automatic review can no longer be green without a review: own prompt with Opus on every commit instead of the `code-review` plugin, a read-only job that reviews and another that publishes the comment and fails without it (`publish-claude-review.mjs`); threat S10 |
 | 2026-12-28 | #289 | — | Dismissing a blocking finding of the automatic review always needs the user's "yes": step 7 bis of `implement-plan`, for the findings of every commit of the PR |
 | 2026-12-28 | #292 | #291 | `claude.yml` removed: it never started Claude and would have had write access; the protection of `Hexagonal` on GitHub is written down in the decisions |
+| 2026-12-28 | #293 | #290 | Web sessions end 8 hours after they are created, even if active (`SessionLifetimeFilter`), and the 30 idle minutes are explicit; found by `security-watch` (OWASP Session Management) |
