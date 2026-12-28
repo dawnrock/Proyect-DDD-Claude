@@ -112,6 +112,7 @@ flowchart TB
     OUT -- "F6 events" --> HEX
     HEX -- "F7" --> TAX
     HEX -- "F10" ---> FX
+    OUT -- "F11" ----> TG
     SEV -- "F11" ----> TG
     GH -- "F9 build + image" --> HEX
 
