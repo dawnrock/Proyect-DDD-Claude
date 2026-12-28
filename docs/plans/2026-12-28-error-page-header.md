@@ -50,7 +50,7 @@ What the code does today and what the design rests on (tried on a copy of the pr
   - [x] Without the CSRF condition, the test of the rejected address fails (checked by breaking it).
   - [x] The ArchUnit rules pass.
 
-### [ ] T2 — Documentation (~5 min)
+### [x] T2 — Documentation (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/decisiones.md`, `historial.md`, `estado-del-proyecto.md`
@@ -58,7 +58,7 @@ What the code does today and what the design rests on (tried on a copy of the pr
 - **What to do:**
   1. Correct the decision of #282 («Web: only templates»): the header's data now reaches them through `WebModelAdvice`, and why the rejected address is left out. Update the status and the history.
 - **Acceptance criteria:**
-  - [ ] `node scripts/check-analysis-docs.mjs` passes.
+  - [x] `node scripts/check-analysis-docs.mjs` passes.
 
 ## Global acceptance criteria
 

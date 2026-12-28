@@ -129,3 +129,4 @@
 | 2026-12-28 | #297 | #296 | The technical and functional analyses describe today's application (they were frozen at #103), and `check-analysis-docs.mjs` fails the CI when they name a class that does not exist or miss a rule of the glossary |
 | 2026-12-28 | #299 | #298 | An event that cannot be delivered is retried over half an hour (Flyway V8), alerts by Telegram when its attempts run out, and the administrator sees it in «Libro mayor» and retries it |
 | 2026-12-28 | #301 | #300 | The header no longer overflows on a phone: «Libro mayor» and «Cerrar sesión» are icons below 576 px and a long username is cut |
+| 2026-12-28 | #303 | #302 | The 404, 4xx and 500 pages keep the user, «Cerrar sesión» and «Libro mayor» in the header: `WebModelAdvice` also covers Spring Boot's error controller |
