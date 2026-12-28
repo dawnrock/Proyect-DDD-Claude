@@ -40,9 +40,9 @@ public class FailedEventService implements FailedEventQueries, FailedEventComman
     @Override
     public int retryFailedEvents(Caller caller) {
         requireAdministrator(caller);
-        int putBack = unitOfWork.execute(events::putBack);
-        log.info("Auditoría · eventos sin entregar · reintentados {} · por {}", putBack, caller.username());
-        return putBack;
+        int requeued = unitOfWork.execute(events::requeue);
+        log.info("Auditoría · eventos sin entregar · reintentados {} · por {}", requeued, caller.username());
+        return requeued;
     }
 
     private static void requireAdministrator(Caller caller) {

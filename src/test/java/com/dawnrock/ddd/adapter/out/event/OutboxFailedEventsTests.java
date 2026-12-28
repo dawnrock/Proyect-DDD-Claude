@@ -76,14 +76,14 @@ class OutboxFailedEventsTests {
 
     @Test
     @DisplayName("Al volver a la cola, el agotado y el que espera se entregan en la pasada siguiente, y los demás no cambian")
-    void putBackEventsAreDeliveredOnTheNextPassAndTheRestDoNotChange() {
+    void requeuedEventsAreDeliveredOnTheNextPassAndTheRestDoNotChange() {
         oneEventInEachState();
         reset(spring);
 
-        int putBack = inTransaction(failedEvents::putBack);
+        int requeued = inTransaction(failedEvents::requeue);
         relay.relayPending();
 
-        assertThat(putBack).isEqualTo(2);
+        assertThat(requeued).isEqualTo(2);
         verify(spring).publishEvent(deposited(1));
         verify(spring).publishEvent(deposited(2));
         verify(spring).publishEvent(deposited(4));
@@ -94,10 +94,10 @@ class OutboxFailedEventsTests {
 
     @Test
     @DisplayName("Un evento que vuelve a la cola tiene otra vez todos sus intentos y conserva el último error")
-    void anEventPutBackHasAllItsAttemptsAgainAndKeepsTheLastError() {
+    void aRequeuedEventHasAllItsAttemptsAgainAndKeepsTheLastError() {
         oneEventInEachState();
 
-        inTransaction(failedEvents::putBack);
+        inTransaction(failedEvents::requeue);
 
         OutboxEventEntity row = inTransaction(() -> repository.findAll().stream()
                 .filter(event -> event.accountId.equals(account(1))).findFirst().orElseThrow());

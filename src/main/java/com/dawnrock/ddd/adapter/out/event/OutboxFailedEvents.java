@@ -39,8 +39,8 @@ class OutboxFailedEvents implements FailedEvents {
     }
 
     @Override
-    public int putBack() {
-        return repository.putBackUndelivered();
+    public int requeue() {
+        return repository.requeueUndelivered();
     }
 
     /** Lo que se enseña de una fila: sin el último error, que es un mensaje interno. */

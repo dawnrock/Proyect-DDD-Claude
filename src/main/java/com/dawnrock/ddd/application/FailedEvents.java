@@ -35,5 +35,5 @@ public interface FailedEvents {
      *
      * @return cuántos eran
      */
-    int putBack();
+    int requeue();
 }

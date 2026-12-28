@@ -40,7 +40,7 @@ interface OutboxEventJpaRepository extends JpaRepository<OutboxEventEntity, Long
     @Query("""
             update OutboxEventEntity e set e.attempts = 0, e.failedAt = null, e.nextAttemptAt = null
             where e.publishedAt is null and (e.failedAt is not null or e.nextAttemptAt is not null)""")
-    int putBackUndelivered();
+    int requeueUndelivered();
 
     /** Borra los eventos publicados antes de {@code cutoff}; los pendientes y los fallidos se quedan. */
     long deleteByPublishedAtBefore(Instant cutoff);

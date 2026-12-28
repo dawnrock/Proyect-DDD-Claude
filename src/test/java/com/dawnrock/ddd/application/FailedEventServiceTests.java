@@ -128,7 +128,7 @@ class FailedEventServiceTests {
         }
 
         @Override
-        public int putBack() {
+        public int requeue() {
             int found = rows.size();
             rows.clear();
             return found;

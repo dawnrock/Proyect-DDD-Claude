@@ -34,10 +34,10 @@ public class FailedEventsWebController {
      */
     @PostMapping("/bank/general-ledger/failed-events/retry")
     public String retry(RedirectAttributes redirect, Authentication authentication) {
-        int putBack = commands.retryFailedEvents(CurrentCaller.from(authentication));
-        redirect.addFlashAttribute(AccountDetailView.MESSAGE, putBack == 0
+        int requeued = commands.retryFailedEvents(CurrentCaller.from(authentication));
+        redirect.addFlashAttribute(AccountDetailView.MESSAGE, requeued == 0
                 ? messages.text("notice.failed-events.none")
-                : messages.text("notice.failed-events.retried", putBack));
+                : messages.text("notice.failed-events.retried", requeued));
         return LEDGER;
     }
 }
