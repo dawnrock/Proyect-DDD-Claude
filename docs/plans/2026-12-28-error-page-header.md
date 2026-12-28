@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~15 min (2 tasks)
 
 ## Goal
@@ -36,7 +36,7 @@ What the code does today and what the design rests on (tried on a copy of the pr
 
 ## Tasks
 
-### [ ] T1 — The header's data reaches Spring Boot's error pages (~10 min)
+### [x] T1 — The header's data reaches Spring Boot's error pages (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `WebModelAdvice`, `UnexpectedErrorsTests`
@@ -46,9 +46,9 @@ What the code does today and what the design rests on (tried on a copy of the pr
   2. Green: `assignableTypes = ErrorController.class`, and the user only when the request has its CSRF token. Update the Javadoc, which says that the error pages have no session.
   3. Tests that already pass and must keep passing: without a session, an unknown stylesheet (`/css/no-existe.css`) shows no logout button; the page of a rejected address shows none either; the JSON answer has only its four fields.
 - **Acceptance criteria:**
-  - [ ] The tests of step 1 fail before the change and pass after it.
-  - [ ] Without the CSRF condition, the test of the rejected address fails (checked by breaking it).
-  - [ ] The ArchUnit rules pass.
+  - [x] The tests of step 1 fail before the change and pass after it.
+  - [x] Without the CSRF condition, the test of the rejected address fails (checked by breaking it).
+  - [x] The ArchUnit rules pass.
 
 ### [ ] T2 — Documentation (~5 min)
 
