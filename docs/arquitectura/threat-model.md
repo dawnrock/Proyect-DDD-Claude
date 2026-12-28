@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-07 (#260)
+- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (`security-watch`)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -191,12 +191,13 @@ Letters:
 | # | Threat | Measure | Status | Link |
 | - | ------ | ------- | ------ | ---- |
 | S1 | **T** A third-party action is moved to malicious code (a moved tag or branch) | Every `uses:` is pinned by full commit SHA with its version, and a guard fails the CI otherwise | covered | #230, `scripts/check-pinned-actions.mjs` |
-| S2 | **T** A vulnerable or compromised dependency | Dependabot every Monday (Maven and Actions), merged with the user's "yes"; `dependency-review` fails a PR that adds a high or critical vulnerability; static analysis with Find Security Bugs | covered | #204, ADR 0020, #205 |
+| S2 | **T** A vulnerable or compromised dependency | Dependabot every Monday (Maven and Actions), merged with the user's "yes"; `dependency-review` fails a PR that adds a high or critical vulnerability; static analysis with Find Security Bugs; every month `security-watch` checks every dependency against OSV, transitive ones included | covered | #204, ADR 0020, #205, `scripts/security-watch.mjs` |
 | S3 | **I** A pull request leaks repository secrets | Per-job `permissions` (read-only by default); secrets are not given to Dependabot's PRs, and `claude-code-review` skips them | covered | `.github/workflows/*.yml` |
 | S4 | **E** Text that mentions `@claude` runs the agent with write access (prompt injection from an issue, a PR comment or a review) | `claude.yml` runs on an `@claude` mention in an issue (opened or assigned), an issue or PR comment, or a review. The workflow token is read-only (`contents`, `pull-requests`, `issues`, `actions: read`). `id-token: write` lets the action obtain its own GitHub App token through OIDC, whose scope is the Claude app's (likely with write access; not checked here). It relies on the action's default check that the author has write access to the repository (`allowed_non_write_users` is not set) | covered / accepted | `claude.yml` |
 | S8 | **T/I** Script injection in the CI: a GitHub expression (`${{ github.ref_name }}`, an issue title, a PR body) written inside a `run:` script, which GitHub expands before the shell reads it; the Telegram step holds the Telegram secrets | No `run:` contains a `${{ }}` expression: values reach the script through `env:` or GitHub's default variables (`$GITHUB_REF_NAME`…), quoted, so the shell reads them as text. `check-workflow-expressions.mjs`, a step of the `verify` job, fails a PR that adds one | covered | #244, `ci.yml` (Telegram step), `scripts/check-workflow-expressions.mjs` |
+| S9 | **T/E** Text published by others (an advisory, an OWASP commit, an issue) tells the scheduled `security-watch` session what to do (prompt injection) | The script only collects titles, identifiers and links. The skill treats external text as data, may only write issues and comments, and never commits or implements: the user approves every plan. These are instructions to the agent, not a technical barrier: the session has the user's access to the repository | accepted | `.claude/skills/security-watch/SKILL.md` |
 | S5 | **T** Swagger UI loaded from a CDN is altered | A pinned version with SRI hashes, and its own CSP. It still runs a third-party script in the web origin | accepted | #111, ADR 0025, `static/api-docs/index.html`; `pendientes.md` «Swagger UI» |
-| S6 | **T** Code copied by hand (Motion, Sora) or tools pinned in `ci.yml` miss security updates | Updated by hand; Dependabot does not see them | accepted | `pendientes.md` «Dependabot» |
+| S6 | **T** Code copied by hand (Motion, Sora) or tools pinned in `ci.yml` miss security updates | Updated by hand; Dependabot does not see them. `security-watch` checks Motion, Swagger UI and the CI tools against OSV every month; Sora is only a font | accepted | `pendientes.md` «Dependabot», `scripts/security-watch.mjs` |
 | S7 | **T** The Docker base images change under the build | Floating tags (`maven:3.9-eclipse-temurin-21`, `eclipse-temurin:21-jre`) that pull the latest patch on every build | accepted (#204 decision) | `Dockerfile`, `decisiones.md` «Dependency updates» |
 
 ## Accepted risks
@@ -214,6 +215,7 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 | **Auth0 is a single point of failure for sign-in** | W15, P11 | Managed identity is the point of the realistic mode; the way back is `APP_AUTH_LOCAL=true` | ADR 0024 |
 | **Whoever knows a configured user's password, the administrator included, can link it to their Auth0 identity once** | W3 | The password is the proof of ownership, and linked users cannot be relinked. Unlinking does not exist yet. The public `demo` password is refused in `prod` (W16, #242), so the operator's own passwords are what remains | ADR 0024, `docs/deploy/render.md` |
 | **Auth0 Management API with tenant-wide `*:current_user*` scopes** | — (Auth0's tenant) | It is Auth0's tenant policy and cannot be set per application; hardening it is a tenant-wide change for later | `pendientes.md` «Realistic mode» |
+| **The scheduled `security-watch` session reads text written by others** | S9 | It only opens issues and plans that the user approves, and never commits; its limits are instructions, not permissions. Restricting the session's access is the alternative | `decisiones.md` «Security watch» |
 | **Swagger UI from jsDelivr** | S5 | Pinned version, SRI and its own CSP; serving it from a WebJar is the documented alternative | #111, ADR 0025 |
 | **Hand-copied libraries, tools pinned in `ci.yml`, floating Docker tags** | S6, S7 | Few, and visible; the Docker tags already bring the latest Java 21 and Maven 3.9 patches | #204 |
 | **A tax agency failure aborts the operation that triggered a review** | D6 | The agency is simulated and never fails; decided when a real adapter exists | #98 review |
@@ -232,7 +234,7 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 | -------- | ----- |
 | A01 Broken access control | W12, W14, W17, P12 |
 | A02 Cryptographic failures | W5, P1, D1 |
-| A03 Injection | W7, P5, D2 |
+| A03 Injection | W7, P5, D2, S9 |
 | A04 Insecure design | This model (ADR 0030); accepted risks argued above |
 | A05 Security misconfiguration | W8, W9, W16, W17, D4, P9 |
 | A06 Vulnerable and outdated components | S2, S6, S7 |

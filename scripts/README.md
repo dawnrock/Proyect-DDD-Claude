@@ -136,6 +136,22 @@ node scripts/check-workflow-expressions.mjs <directorio>
 
 Sus tests (`check-workflow-expressions.test.mjs`) se ejecutan con `node --test "scripts/*.test.mjs"`.
 
+## security-watch.mjs
+
+Recoge los datos de la skill `security-watch`: vulnerabilidades conocidas ([OSV](https://osv.dev), que incluye los avisos de GitHub) y cambios recientes de los documentos de OWASP que aplican al proyecto. No decide si algo nos afecta: eso lo hace la skill.
+
+```bash
+node scripts/security-watch.mjs                          # últimos 35 días, en Markdown
+node scripts/security-watch.mjs --days 90 --json
+NODE_USE_ENV_PROXY=1 node scripts/security-watch.mjs     # detrás de un proxy (sesiones en la nube)
+```
+
+- **Dependencias:** las del `pom.xml` con las transitivas (`dependency:list`), las acciones y herramientas con versión fija de `.github/workflows/`, Swagger UI y Motion. OSV no filtra por versión las acciones de GitHub, así que el script compara los rangos.
+- **OWASP:** Top 10, API Security, ASVS y las Cheat Sheets de la lista `CHEAT_SHEETS`; al añadir una tecnología nueva, se añade su guía.
+- **Salida:** código 1 si falló alguna fuente, y el informe dice cuál.
+
+Necesita Node 22, Java 21, git y acceso a `api.osv.dev`, `github.com` y Maven Central. No forma parte del CI; sus tests (`security-watch.test.mjs`), sí.
+
 ## build-brand.mjs
 
 Genera los SVG del logo de monA Bank (#178, [ADR 0022](../docs/adr/0022-brand-identity.md)) en `src/main/resources/static/brand/`: `monabank-stacked.svg` (bienvenidas), `monabank-horizontal.svg` (cabecera) y `favicon.svg`. Las letras van como trazos, y la gráfica se calcula con `static/js/brand-geometry.js`, el mismo módulo que usa la intro del login; sus tests (`brand-geometry.test.mjs`) también los ejecuta el CI.
