@@ -149,6 +149,8 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     /**
      * Los 400 que resuelve Spring (JSON mal formado, parámetros ausentes o de tipo incorrecto) usan el título del
      * contrato, traducido, y el código {@code request.malformed}; su detalle es el de Spring.
+     * Los 500 que resuelve él mismo (una respuesta que no se puede escribir) no llegan a {@link ApiUnexpectedErrorFilter}:
+     * se registran y se responden igual que allí (#282).
      */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception exception, Object body, HttpHeaders headers,
@@ -157,6 +159,11 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         if (response != null && response.getBody() instanceof ProblemDetail problem
                 && status.value() == HttpStatus.BAD_REQUEST.value()) {
             problems.complete(problem, BAD_REQUEST_TITLE, "request.malformed");
+        }
+        if (status.value() == HttpStatus.INTERNAL_SERVER_ERROR.value()) {
+            log.error("Fallo imprevisto en la API", exception);
+            return response == null ? null
+                    : ResponseEntity.status(status).headers(response.getHeaders()).body(problems.unexpected());
         }
         return response;
     }

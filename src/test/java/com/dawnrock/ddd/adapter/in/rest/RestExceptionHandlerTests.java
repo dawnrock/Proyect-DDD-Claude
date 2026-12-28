@@ -1,5 +1,9 @@
 package com.dawnrock.ddd.adapter.in.rest;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -10,7 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -131,6 +138,26 @@ class RestExceptionHandlerTests {
                     .andExpect(jsonPath("$.title").value("Tipo de contenido no admitido"))
                     .andExpect(jsonPath("$.detail").value(
                             "El tipo de contenido text/plain no está admitido: envía application/json"));
+        }
+    }
+
+    @Nested
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("Fallos imprevistos que resuelve Spring")
+    class UnexpectedFailures {
+
+        @Test
+        @DisplayName("Una respuesta que no se puede escribir da el mismo 500 que cualquier fallo imprevisto, y queda en el log")
+        void anUnwritableResponseGivesTheUnexpectedErrorAndIsLogged(CapturedOutput output) throws Exception {
+            mvc.perform(get("/test/errors/unwritable").header("Accept-Language", "en"))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.title").value("Unexpected error"))
+                    .andExpect(jsonPath("$.detail").value(startsWith("The request could not be completed")))
+                    .andExpect(jsonPath("$.code").value("server.unexpected"))
+                    .andExpect(content().string(not(containsString("detalle interno"))));
+
+            assertThat(output).contains("Fallo imprevisto en la API", "HttpMessageNotWritableException");
         }
     }
 }

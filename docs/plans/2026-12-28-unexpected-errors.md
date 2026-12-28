@@ -87,7 +87,7 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
   - [x] Both failures give the `ProblemDetail`, and the response keeps the CSP and `X-Content-Type-Options`.
   - [x] The existing tests of the 400, 401, 403, 404, 415, 422, 429 and 503 pass unchanged.
 
-### [ ] T4 — The 500s Spring resolves by itself (~5 min)
+### [x] T4 — The 500s Spring resolves by itself (~5 min)
 
 - **Layer:** adapter.in (rest)
 - **Files:** `RestExceptionHandler.java`, `RestExceptionHandlerTests.java`, `support/FailingTestController.java`
@@ -96,7 +96,7 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
   1. Red: a test endpoint that returns something Jackson cannot write.
   2. In `handleExceptionInternal`, a 500 is logged with `log.error` and gets the title, detail and `code` of T2. If PMD complains about coupling, the logic goes to `ApiProblems`, never to an exclusion.
 - **Acceptance criteria:**
-  - [ ] That endpoint answers our `ProblemDetail`, and the 400s keep `request.malformed`.
+  - [x] That endpoint answers our `ProblemDetail`, and the 400s keep `request.malformed`.
 
 ### [ ] T5 — Same answer with DevTools (~5 min)
 

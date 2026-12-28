@@ -31,6 +31,12 @@ public class FailingTestController {
     public record SampleRequest(@NotBlank String holderName, @Positive int amount) {
     }
 
+    public static class UnwritableResponse {
+        public String getDetail() {
+            throw new IllegalStateException("detalle interno que nadie debe ver");
+        }
+    }
+
     static class SampleBusinessRuleException extends DomainException {
         SampleBusinessRuleException() {
             // Sin clave en los ficheros de mensajes: el adaptador muestra el texto en español de la excepción
@@ -77,6 +83,12 @@ public class FailingTestController {
     @GetMapping("/invalid-value")
     public void invalidValue() {
         throw new InvalidValueException("validation.tax-id.format", "El documento debe ser un DNI o un NIE");
+    }
+
+    /** Una respuesta que Jackson no puede escribir: Spring la traduce él mismo a un 500 (#282). */
+    @GetMapping("/unwritable")
+    public UnwritableResponse unwritable() {
+        return new UnwritableResponse();
     }
 
     @PostMapping("/validation")
