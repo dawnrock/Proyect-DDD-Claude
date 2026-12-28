@@ -20,8 +20,8 @@ import lombok.extern.slf4j.Slf4j;
  * Relé del outbox de eventos (#165, ADR 0021): cada pocos segundos lee los eventos pendientes en el orden en que se
  * guardaron y los entrega a los consumidores ({@code @EventListener} de {@code application.listener}) por los eventos
  * de Spring. Cada evento se entrega y se marca en su propia transacción: si un consumidor falla, se cuenta el intento,
- * el resto sigue y ese evento se reintenta en la pasada siguiente, hasta {@code maxAttempts}. Entrega al menos una
- * vez: si el proceso cae entre la entrega y la marca, o si un consumidor falla después de que otro ya lo recibiera, el
+ * el resto sigue y ese evento espera cada vez más antes del siguiente ({@code retryDelays}, #298), hasta agotarlos.
+ * Entrega al menos una vez: si el proceso cae entre la entrega y la marca, o si un consumidor falla después de que otro ya lo recibiera, el
  * evento se entrega otra vez.
  */
 @Slf4j
@@ -36,6 +36,7 @@ public class OutboxRelay {
     private final OutboxProperties properties;
     private final Clock clock;
     private final TransactionTemplate transactions;
+    private final FailedEventAlerter alerter;
 
     /** Una sola pasada a la vez, también si un test la llama mientras corre la programada. */
     private final ReentrantLock lock = new ReentrantLock();
@@ -47,13 +48,14 @@ public class OutboxRelay {
         lock.lock();
         try {
             List<Long> pending = transactions.execute(status -> repository
-                    .findByPublishedAtIsNullAndFailedAtIsNullOrderByIdAsc(Limit.of(properties.batchSize()))
+                    .findDue(clock.instant(), Limit.of(properties.batchSize()))
                     .stream()
                     .map(row -> row.id)
                     .toList());
             if (pending != null) {
                 pending.forEach(this::deliver);
             }
+            alerter.announce();
         } finally {
             lock.unlock();
         }
@@ -73,7 +75,7 @@ public class OutboxRelay {
     /**
      * Entrega el evento y lo marca como publicado en una transacción. Si algo falla, también al confirmarla (un consumidor
      * que se une a ella y la marca para deshacer), esa transacción se deshace entera y el intento se anota en otra: así
-     * cuenta para {@code maxAttempts} y no bloquea a los eventos siguientes.
+     * cuenta como los demás y no bloquea a los eventos siguientes.
      */
     private void deliver(Long id) {
         try {
@@ -87,14 +89,15 @@ public class OutboxRelay {
     }
 
     private void recordFailure(Long id, RuntimeException failure) {
-        transactions.executeWithoutResult(status -> repository.findById(id).ifPresent(row -> {
-            row.recordFailedAttempt(failure.toString(), properties.maxAttempts(), clock.instant());
+        transactions.executeWithoutResult(status -> repository.findLockedById(id).ifPresent(row -> {
+            row.recordFailedAttempt(failure.toString(), properties.retryDelays(), clock.instant());
             if (row.failedAt != null) {
+                alerter.eventGivenUp();
                 log.error("Outbox · el evento {} {} falla tras {} intentos y no se reintentará: {}", row.id,
                         row.eventType, row.attempts, failure.toString());
             } else {
-                log.warn("Outbox · el evento {} {} ha fallado (intento {}), se reintentará: {}", row.id,
-                        row.eventType, row.attempts, failure.toString());
+                log.warn("Outbox · el evento {} {} ha fallado (intento {}), se reintentará a las {}: {}", row.id,
+                        row.eventType, row.attempts, row.nextAttemptAt, failure.toString());
             }
         }));
     }

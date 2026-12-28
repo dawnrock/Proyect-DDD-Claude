@@ -27,7 +27,7 @@ Since #257 a customer can pay pounds, dollars or Swiss francs into a euro accoun
 ## Consequences
 
 - The bank knows what it earns with each exchange, and its books balance by construction.
-- A movement appears in the ledger a few seconds after it happens. A delivery that fails five times leaves the movement without its entry, visible as a reconciliation difference and as a failed row in the outbox.
+- A movement appears in the ledger a few seconds after it happens. A delivery that fails five times leaves the movement without its entry, visible as a reconciliation difference. Since #298 the page also lists the undelivered events, the administrator can retry them, and the relay alerts by Telegram ([ADR 0021](0021-domain-event-outbox.md), amendment).
 - The summary reads every entry and every account; with many of them it should become a SQL aggregate (`pendientes.md`).
 - Manual entries (#260), revaluing the foreign-currency position at the day's rate (#261) and closing periods are left for later.
 

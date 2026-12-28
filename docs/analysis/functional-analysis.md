@@ -183,7 +183,7 @@ Un asiento del libro mayor, con al menos dos líneas en euros que cuadran (R38).
 
 ### 4.7 Eventos de dominio
 
-Los agregados registran lo que les pasa y la aplicación publica los eventos por el puerto `DomainEventPublisher`. Se guardan junto con el agregado, en la misma transacción, y se entregan **después**, unos dos segundos más tarde: un fallo de un consumidor nunca llega al usuario, y se reintenta hasta cinco veces.
+Los agregados registran lo que les pasa y la aplicación publica los eventos por el puerto `DomainEventPublisher`. Se guardan junto con el agregado, en la misma transacción, y se entregan **después**, unos dos segundos más tarde: un fallo de un consumidor nunca llega al usuario, y se intenta hasta cinco veces a lo largo de media hora. Si ni así se entrega, el banco recibe un aviso por Telegram y el administrador puede reintentarlo desde el libro mayor.
 
 | Evento | Cuándo | Va al libro mayor |
 | ------ | ------ | ----------------- |
@@ -239,6 +239,7 @@ Todos reciben el `Caller`, salvo el alta (no hay sesión) y la revisión diaria 
 | Hacer un asiento manual | Administrador | `POST /bank/general-ledger/entries` | `POST /api/bank/general-ledger/entries` | 201 |
 | Anular un asiento manual | Administrador | `POST /bank/general-ledger/entries/{id}/reversal` | `POST /api/bank/general-ledger/entries/{entryId}/reversal` | 201 |
 | Revalorizar la posición en divisa | Administrador; sistema, cada día | `POST /bank/general-ledger/revaluations` | `POST /api/bank/general-ledger/revaluations` | 200 |
+| Ver y reintentar los eventos sin entregar | Administrador | `GET /bank/general-ledger`, `POST /bank/general-ledger/failed-events/retry` | — | — |
 | Revisar segmentos | Reloj, cada día | — | — | — |
 
 Antes de cada retirada y de cada transferencia se revisa el segmento de la cuenta de origen si le toca, así que el cargo se evalúa ya con el segmento correcto. La revisión se guarda aunque el cargo falle después.
@@ -374,5 +375,5 @@ El enunciado completo y el test que demuestra cada regla están en el [glosario]
 - El cliente no puede cambiar su nombre, su correo ni su usuario, ni darse de baja o cerrar una cuenta. En modo local tampoco puede cambiar ni recuperar su contraseña; en producción se encarga Auth0.
 - La agencia tributaria y el aviso al cliente son simulados.
 - En Render, la revisión de segmentos y la revalorización diarias no se hacen si el servicio está dormido a esa hora. El administrador puede revalorizar a mano desde el libro mayor.
-- El libro mayor va unos segundos por detrás de las cuentas, el tiempo que tardan en entregarse los eventos. La página lo indica como «Pendiente de conciliar».
+- El libro mayor va unos segundos por detrás de las cuentas, el tiempo que tardan en entregarse los eventos. La página lo indica como «Pendiente de conciliar» y, si alguna entrega ha fallado, enseña los eventos sin entregar.
 - Un cliente puede averiguar si un IBAN existe intentando una transferencia (riesgo aceptado en el [ADR 0008](../adr/0008-spring-security.md)).

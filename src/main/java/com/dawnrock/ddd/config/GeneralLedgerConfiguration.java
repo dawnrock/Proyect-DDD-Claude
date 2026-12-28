@@ -5,6 +5,8 @@ import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.dawnrock.ddd.application.FailedEventService;
+import com.dawnrock.ddd.application.FailedEvents;
 import com.dawnrock.ddd.application.GeneralLedgerService;
 import com.dawnrock.ddd.application.RevaluationService;
 import com.dawnrock.ddd.application.UnitOfWork;
@@ -46,6 +48,19 @@ public class GeneralLedgerConfiguration {
     public RevaluationService revaluationService(JournalEntryRepository journal, ExchangeRateProvider rates,
                                                  UnitOfWork unitOfWork, Clock clock) {
         return new RevaluationService(journal, rates, unitOfWork, clock);
+    }
+
+    /**
+     * Implementa {@code FailedEventQueries} y {@code FailedEventCommands}: los eventos sin entregar (#298), los que el
+     * libro mayor todavía no ha podido asentar.
+     *
+     * @param events     eventos sin entregar
+     * @param unitOfWork unidad de trabajo de cada caso de uso
+     * @return el servicio de los eventos sin entregar
+     */
+    @Bean
+    public FailedEventService failedEventService(FailedEvents events, UnitOfWork unitOfWork) {
+        return new FailedEventService(events, unitOfWork);
     }
 
     /**

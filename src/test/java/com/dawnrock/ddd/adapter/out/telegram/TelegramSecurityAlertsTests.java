@@ -57,7 +57,7 @@ class TelegramSecurityAlertsTests {
     }
 
     private TelegramSecurityAlerts alerts(TelegramProperties properties, URI baseUri) {
-        return new TelegramSecurityAlerts(properties, baseUri);
+        return new TelegramSecurityAlerts(new TelegramBot(properties, baseUri));
     }
 
     private URI serverUri() {
@@ -109,11 +109,11 @@ class TelegramSecurityAlertsTests {
     @Test
     @DisplayName("Sin configurar no envía nada")
     void withoutConfigurationSendsNothing() throws InterruptedException {
-        TelegramSecurityAlerts alerts = alerts(new TelegramProperties(null, null), serverUri());
+        TelegramBot bot = new TelegramBot(new TelegramProperties(null, null), serverUri());
 
-        alerts.alert("LOGIN_LOCKED", 10, Duration.ofMinutes(10));
+        new TelegramSecurityAlerts(bot).alert("LOGIN_LOCKED", 10, Duration.ofMinutes(10));
 
-        assertThat(alerts.configured()).isFalse();
+        assertThat(bot.configured()).isFalse();
         assertThat(received.poll(1, TimeUnit.SECONDS)).isNull();
     }
 

@@ -6,10 +6,21 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 
-/** Reloj de pruebas que se puede adelantar: {@code clock.advance(Duration.ofDays(32))}. Empieza en el instante real. */
+/**
+ * Reloj de pruebas que se puede adelantar: {@code clock.advance(Duration.ofDays(32))}. Empieza en el instante
+ * real o en el que se le dé.
+ */
 public final class MutableClock extends Clock {
 
-    private Instant now = Instant.now();
+    private Instant now;
+
+    public MutableClock() {
+        this(Instant.now());
+    }
+
+    public MutableClock(Instant start) {
+        now = start;
+    }
 
     public void advance(Duration duration) {
         now = now.plus(duration);

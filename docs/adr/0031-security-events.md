@@ -57,4 +57,5 @@ OWASP A09 (security logging and monitoring failures) asks that attacks leave a t
 - A new event type is a new constant of `SecurityEvent`, a call to `SecurityEvents.record` and a test.
 - **A conscious exception in the hexagon:** `SecurityEvents`, in the shared support of `adapter.in`, calls the output port `SecurityAlerts` without going through an application service, like the ownership port (`CustomerOwnershipRepository`). `HexagonalArchitectureTests` allows it only for that support; it is not a new rule for the adapters.
 - **"One writer" is about the `security` logger only.** Other warnings that are not security events (for example the 400 of `RestExceptionHandler`) keep their own loggers.
+- **The bot is shared since #298:** `TelegramBot` holds the sending, used by `TelegramSecurityAlerts` and by `TelegramDeliveryAlerts`, the alert of the events that could not be delivered ([ADR 0021](0021-domain-event-outbox.md), amendment). Both use the same chat and variables, with a different prefix.
 - The threshold is capped at 1000, so the memory of the counters stays bounded whatever the configuration. `TelegramProperties.toString()` hides the token.

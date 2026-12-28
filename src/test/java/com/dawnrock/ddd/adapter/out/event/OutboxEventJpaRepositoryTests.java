@@ -2,6 +2,7 @@ package com.dawnrock.ddd.adapter.out.event;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -31,17 +32,35 @@ class OutboxEventJpaRepositoryTests {
         published.markPublished(NOW);
         save(published);
         OutboxEventEntity failed = row("MoneyWithdrawn");
-        failed.recordFailedAttempt("el consumidor falló", 1, NOW);
+        failed.recordFailedAttempt("el consumidor falló", List.of(), NOW);
         save(failed);
         OutboxEventEntity second = save(row("MoneyWithdrawn"));
         save(row("WithdrawalRejected"));
 
         List<OutboxEventEntity> pending = OutboxTestDatabase.inTransaction(() ->
-                repository.findByPublishedAtIsNullAndFailedAtIsNullOrderByIdAsc(Limit.of(2)));
+                repository.findDue(NOW, Limit.of(2)));
 
         assertThat(pending).extracting(event -> event.id).containsExactly(first.id, second.id);
         assertThat(pending.get(0).eventType).isEqualTo("MoneyDeposited");
         assertThat(pending.get(0).attempts).isZero();
+    }
+
+    @Test
+    @DisplayName("Un evento que espera a su siguiente intento no se lee hasta que le toca")
+    void anEventWaitingForItsNextAttemptIsNotReadUntilItIsDue() {
+        OutboxEventEntity waiting = row("MoneyDeposited");
+        waiting.recordFailedAttempt("el consumidor falló", List.of(Duration.ofMinutes(1)), NOW);
+        save(waiting);
+        OutboxEventEntity fresh = save(row("MoneyWithdrawn"));
+
+        assertThat(dueAt(NOW.plusSeconds(59))).containsExactly(fresh.id);
+        assertThat(dueAt(NOW.plusSeconds(60))).containsExactly(waiting.id, fresh.id);
+    }
+
+    private List<Long> dueAt(Instant now) {
+        return OutboxTestDatabase.inTransaction(() -> repository.findDue(now, Limit.of(10))).stream()
+                .map(event -> event.id)
+                .toList();
     }
 
     private OutboxEventEntity save(OutboxEventEntity row) {
