@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.dawnrock.ddd.application.DeliveryAlerts;
 import com.dawnrock.ddd.application.FailedEvent;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.MoneyDeposited;
@@ -31,7 +32,9 @@ import com.dawnrock.ddd.support.MutableClock;
 class OutboxFailedEventsTests {
 
     private static final Instant NOW = Instant.parse("2026-12-28T10:00:00Z");
-    private static final List<Duration> ONE_WAIT = List.of(Duration.ofMinutes(5));
+    /** Una sola espera, de cinco minutos: dos intentos. */
+    private static final OutboxProperties PROPERTIES =
+            new OutboxProperties(null, List.of(Duration.ofMinutes(5)), null, null);
 
     private final OutboxEventJpaRepository repository = OutboxTestDatabase.bean(OutboxEventJpaRepository.class);
     private final DomainEventTypes types = new DomainEventTypes();
@@ -39,7 +42,8 @@ class OutboxFailedEventsTests {
     private final ApplicationEventPublisher spring = mock(ApplicationEventPublisher.class);
     private final MutableClock clock = new MutableClock(NOW);
     private final OutboxRelay relay = new OutboxRelay(repository, types, spring,
-            new OutboxProperties(null, ONE_WAIT, null), clock, OutboxTestDatabase.bean(TransactionTemplate.class));
+            PROPERTIES, clock, OutboxTestDatabase.bean(TransactionTemplate.class),
+            new FailedEventAlerter(repository, mock(DeliveryAlerts.class), PROPERTIES, clock));
 
     @BeforeEach
     void setUp() {

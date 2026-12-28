@@ -112,7 +112,7 @@ What the code does today and what the design rests on:
 - **Acceptance criteria:**
   - [x] The text carries no personal data, and a Telegram that is down or answers 500 never throws.
 
-### [ ] T5 — The relay alerts, without flooding (~10 min)
+### [x] T5 — The relay alerts, without flooding (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -123,8 +123,8 @@ What the code does today and what the design rests on:
   2. After an alert it stays silent for `app.events.outbox.alert-silence` (10 min, as the security alerts). What fails meanwhile is announced in the first pass after the silence, so nothing stays unannounced while the application runs.
   3. An alert that throws only leaves a warning in the log.
 - **Acceptance criteria:**
-  - [ ] Three events given up in one pass produce one alert; another one within the silence produces a second alert only when it ends (with `MutableClock`).
-  - [ ] With an alert port that throws, the other events of the pass are delivered.
+  - [x] Three events given up in one pass produce one alert; another one within the silence produces a second alert only when it ends (with `MutableClock`).
+  - [x] With an alert port that throws, the other events of the pass are delivered.
 
 ### [ ] T6 — The section in «Libro mayor» (~10 min)
 

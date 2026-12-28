@@ -36,6 +36,7 @@ public class OutboxRelay {
     private final OutboxProperties properties;
     private final Clock clock;
     private final TransactionTemplate transactions;
+    private final FailedEventAlerter alerter;
 
     /** Una sola pasada a la vez, también si un test la llama mientras corre la programada. */
     private final ReentrantLock lock = new ReentrantLock();
@@ -54,6 +55,7 @@ public class OutboxRelay {
             if (pending != null) {
                 pending.forEach(this::deliver);
             }
+            alerter.announce();
         } finally {
             lock.unlock();
         }
@@ -90,6 +92,7 @@ public class OutboxRelay {
         transactions.executeWithoutResult(status -> repository.findById(id).ifPresent(row -> {
             row.recordFailedAttempt(failure.toString(), properties.retryDelays(), clock.instant());
             if (row.failedAt != null) {
+                alerter.eventGivenUp();
                 log.error("Outbox · el evento {} {} falla tras {} intentos y no se reintentará: {}", row.id,
                         row.eventType, row.attempts, failure.toString());
             } else {

@@ -1,7 +1,9 @@
 package com.dawnrock.ddd.adapter.out.event;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.willAnswer;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.inOrder;
@@ -26,6 +28,7 @@ import org.mockito.InOrder;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.dawnrock.ddd.application.DeliveryAlerts;
 import com.dawnrock.ddd.domain.model.DomainEvent;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.MoneyDeposited;
@@ -39,15 +42,17 @@ class OutboxRelayTests {
     private static final MonetaryAmount AMOUNT = new MonetaryAmount(new BigDecimal("10.00"), Currency.getInstance("EUR"));
     /** Con las esperas por defecto: 10 s, 1 min, 5 min y 30 min. */
     private static final int MAX_ATTEMPTS = 5;
+    private static final OutboxProperties PROPERTIES = new OutboxProperties(null, null, null, null);
     private static final Duration LONGEST_WAIT = Duration.ofMinutes(30);
 
     private final OutboxEventJpaRepository repository = OutboxTestDatabase.bean(OutboxEventJpaRepository.class);
     private final DomainEventTypes types = new DomainEventTypes();
     private final ApplicationEventPublisher spring = mock(ApplicationEventPublisher.class);
+    private final DeliveryAlerts alerts = mock(DeliveryAlerts.class);
     private final MutableClock clock = new MutableClock(NOW);
     private final OutboxRelay relay = new OutboxRelay(repository, types, spring,
-            new OutboxProperties(null, null, null), clock,
-            OutboxTestDatabase.bean(TransactionTemplate.class));
+            PROPERTIES, clock, OutboxTestDatabase.bean(TransactionTemplate.class),
+            new FailedEventAlerter(repository, alerts, PROPERTIES, clock));
 
     @BeforeEach
     void setUp() {
@@ -211,6 +216,82 @@ class OutboxRelayTests {
         assertThat(OutboxTestDatabase.inTransaction(() -> repository.findAll()))
                 .extracting(row -> row.id)
                 .containsExactlyInAnyOrder(recent, pending, failed);
+    }
+
+    @Test
+    @DisplayName("Un evento que todavía tiene intentos no avisa; tres que los agotan en la misma pasada dan un solo aviso")
+    void threeEventsGivenUpInTheSamePassGiveASingleAlert() {
+        everythingFails();
+        store(deposited());
+        store(withdrawn());
+        store(deposited());
+
+        failedPasses(MAX_ATTEMPTS - 1);
+        verify(alerts, never()).undelivered(anyLong());
+
+        relay.relayPending();
+        verify(alerts).undelivered(3);
+    }
+
+    @Test
+    @DisplayName("Lo que se agota durante el silencio se avisa al terminar este, con el total")
+    void whatIsGivenUpDuringTheSilenceIsAnnouncedWhenItEnds() {
+        everythingFails();
+        store(deposited());
+        failedPasses(MAX_ATTEMPTS - 1);
+        Long second = store(withdrawn());
+        OutboxTestDatabase.inTransaction(() -> {
+            repository.findById(second).orElseThrow().attempts = MAX_ATTEMPTS - 1;
+            return null;
+        });
+        Long third = store(withdrawn());
+        relay.relayPending();
+        verify(alerts).undelivered(2);
+
+        OutboxTestDatabase.inTransaction(() -> {
+            OutboxEventEntity row = repository.findById(third).orElseThrow();
+            row.attempts = MAX_ATTEMPTS - 1;
+            row.nextAttemptAt = null;
+            return null;
+        });
+        clock.advance(Duration.ofMinutes(9));
+        relay.relayPending();
+        verify(alerts, times(1)).undelivered(anyLong());
+
+        clock.advance(Duration.ofMinutes(1));
+        relay.relayPending();
+        verify(alerts).undelivered(3);
+
+        clock.advance(Duration.ofMinutes(30));
+        relay.relayPending();
+        verify(alerts, times(2)).undelivered(anyLong());
+    }
+
+    @Test
+    @DisplayName("Si el aviso falla, los demás eventos de la pasada se entregan y la pasada siguiente también corre")
+    void anAlertThatFailsDoesNotStopTheDelivery() {
+        DomainEvent failing = deposited();
+        store(failing);
+        willThrow(new IllegalStateException("falla")).given(spring).publishEvent(failing);
+        willThrow(new IllegalStateException("Telegram")).given(alerts).undelivered(anyLong());
+        failedPasses(MAX_ATTEMPTS - 1);
+        Long otherId = store(withdrawn());
+
+        assertThatNoException().isThrownBy(relay::relayPending);
+
+        verify(alerts).undelivered(1);
+        assertThat(row(otherId).publishedAt).isNotNull();
+    }
+
+    private void everythingFails() {
+        willThrow(new IllegalStateException("falla")).given(spring).publishEvent(any(Object.class));
+    }
+
+    private void failedPasses(int passes) {
+        for (int pass = 0; pass < passes; pass++) {
+            relay.relayPending();
+            clock.advance(LONGEST_WAIT);
+        }
     }
 
     private Long store(DomainEvent event) {
