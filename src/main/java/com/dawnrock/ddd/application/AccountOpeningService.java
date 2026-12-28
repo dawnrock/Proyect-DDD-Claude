@@ -116,9 +116,9 @@ public class AccountOpeningService implements AccountOpeningCommands {
     }
 
     /**
-     * Todo o nada sin deshacer: la unidad de trabajo no tiene rollback, así que primero se construye la cuenta (el
-     * dominio comprueba R1 y la divisa), luego se comprueba que el documento y el usuario estén libres (R30) y solo
-     * entonces se guarda. Un fallo antes de guardar no deja ni cliente, ni propiedad, ni cuenta.
+     * Primero comprueba y después guarda: construye la cuenta (el dominio comprueba R1 y la divisa), comprueba que el
+     * documento y el usuario estén libres (R30) y solo entonces guarda. Si algo falla más tarde, aquí o en la unidad que
+     * envuelva a esta (#285), la unidad de trabajo deshace lo guardado: no queda ni cliente, ni propiedad, ni cuenta.
      */
     @Override
     public AccountSummary signUp(SignUpCommand command) {

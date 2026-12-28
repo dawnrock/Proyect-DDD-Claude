@@ -5,8 +5,8 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** in progress
-- **Total estimate:** ~40 min (4 tasks)
+- **Status:** done
+- **Total estimate:** ~45 min (5 tasks)
 
 ## Goal
 
@@ -14,7 +14,7 @@
 
 ### Out of scope
 
-- Customers already left half-way in production, if there are any: the plan stops new ones. Finding them is an owner check (see «Risks and open questions»).
+- Customers already left half-way in production, if there are any: the plan stops new ones. The query found none (see «Risks and open questions»).
 - The administrator's account opening (`openAccount`): it gives a customer a username without creating a user on purpose.
 - Linking an existing user in `/login/link` (`ExternalIdentityLinking`): it writes a single row.
 - `Monolithic`: frozen.
@@ -91,39 +91,48 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
 - **Files:** `docs/ia/estado-del-proyecto.md`, `docs/ia/decisiones.md`, `docs/ia/pendientes.md`, `docs/ia/historial.md`
 - **Depends on:** T3
 - **What to do:**
-  1. `pendientes.md`: remove «Half-finished sign-up» (#198), the failed user creation in «Customer sign-up» (#103) and «Users vs. customers» (#150); add the owner check.
+  1. `pendientes.md`: remove «Half-finished sign-up» (#198), the failed user creation in «Customer sign-up» (#103) and «Users vs. customers» (#150). The owner check was done during the implementation.
   2. `estado-del-proyecto.md`, `decisiones.md` and a row in `historial.md`.
 - **Acceptance criteria:**
   - [x] The three entries are gone and the next step is still the voices of January (#192-#194).
+
+### [x] T5 — Fixes from the review (~5 min)
+
+- **Layer:** application (Javadoc), docs
+- **Files:** `AccountOpeningService.java`, `docs/arquitectura/fase-2-hexagonal.md`, `docs/ia/pendientes.md`
+- **Depends on:** T4
+- **What to do:** what the `revisor-ddd` agent found: the Javadoc of `signUp` still said there is no rollback, the architecture document did not mention the unit, and the cost of BCrypt in failed sign-ups was not written down.
+- **Acceptance criteria:**
+  - [x] The three texts match the code.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] If any step of the sign-up fails, nothing is saved: no customer, account, user, link or events.
-- [ ] After a failure, the customer can repeat the sign-up with the same data.
-- [ ] It holds for the Auth0 sign-up and for the classic one.
-- [ ] A failed sign-up does not use the sign-up limit's quota.
+- [x] If any step of the sign-up fails, nothing is saved: no customer, account, user, link or events.
+- [x] After a failure, the customer can repeat the sign-up with the same data.
+- [x] It holds for the Auth0 sign-up and for the classic one.
+- [x] A failed sign-up does not use the sign-up limit's quota.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1): n/a (the domain does not change).
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones.
-- [ ] If the API changes: n/a (`POST /api/customers` keeps its paths, bodies and codes).
-- [ ] Every new user-facing text has its key in every `messages*.properties` (ADR 0029): n/a (no new texts).
-- [ ] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
-- [ ] `docs/arquitectura/threat-model.md` updated (ADR 0030).
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a.
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1): n/a (the domain does not change).
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones.
+- [x] If the API changes: n/a (`POST /api/customers` keeps its paths, bodies and codes).
+- [x] Every new user-facing text has its key in every `messages*.properties` (ADR 0029): n/a (no new texts).
+- [x] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
+- [x] `docs/arquitectura/threat-model.md` updated (ADR 0030).
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a.
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
 - **PMD coupling:** `CustomerRegistration` gains a tenth collaborator. If it passes the threshold (20), the creation of the user with its link moves to its own class in `adapter.in`; the baseline is not touched.
 - **PostgreSQL vs. H2:** after a failed statement, PostgreSQL rejects any other in the same transaction. Nothing may query inside the unit after a database error; the one query in `createUser`'s `catch` only runs after an `IllegalArgumentException`, which does not come from the database.
-- **Owner check, not blocking:** whether production already has customers left half-way. A read-only query on Neon lists the customers with no user or no Auth0 link; the ones the administrator opened, and local users not linked yet, also appear there and are fine.
+- **Customers already half-way in production:** none. Read-only query on Neon on 2026-12-28, at the user's request: the 5 customers have a user, a role and an account, and there are no accounts without an owner. The one customer who signed up without an Auth0 link did it before the Auth0 sign-up existed, so they have the password they chose.
