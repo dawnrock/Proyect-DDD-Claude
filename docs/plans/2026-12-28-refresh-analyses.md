@@ -131,7 +131,7 @@ What is wrong today, checked against the code on 2026-12-28:
   - [x] `InMemory` only appears in the glossary as the name of a test that proves a rule.
   - [x] The SVG has been looked at rendered.
 
-### [ ] T8 — Check in the CI and project status (~5 min)
+### [x] T8 — Check in the CI and project status (~5 min)
 
 - **Layer:** build, docs
 - **Files:** `.github/workflows/ci.yml`, `docs/ia/estado-del-proyecto.md`, `decisiones.md`, `pendientes.md`, `historial.md`
@@ -140,7 +140,7 @@ What is wrong today, checked against the code on 2026-12-28:
   1. A step after the other script checks: `node scripts/check-analysis-docs.mjs`.
   2. `pendientes.md`: the note «Not yet up to date» of #150 goes away. `decisiones.md`: what the check covers and what it does not.
 - **Acceptance criteria:**
-  - [ ] With a made-up class in one document, or without R46, the script fails; restored, it passes.
+  - [x] With a made-up class in one document, or without R46, the script fails; restored, it passes.
 
 ## Global acceptance criteria
 

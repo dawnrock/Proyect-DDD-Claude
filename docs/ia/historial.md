@@ -126,3 +126,4 @@
 | 2026-12-28 | #292 | #291 | `claude.yml` removed: it never started Claude and would have had write access; the protection of `Hexagonal` on GitHub is written down in the decisions |
 | 2026-12-28 | #293 | #290 | Web sessions end 8 hours after they are created, even if active (`SessionLifetimeFilter`), and the 30 idle minutes are explicit; found by `security-watch` (OWASP Session Management) |
 | 2026-12-28 | #295 | #294 | Signing out of an expired session no longer shows the 403 page: it goes to Auth0's logout (or to the login without Auth0); found in the review of #290 |
+| 2026-12-28 | #297 | #296 | The technical and functional analyses describe today's application (they were frozen at #103), and `check-analysis-docs.mjs` fails the CI when they name a class that does not exist or miss a rule of the glossary |

@@ -63,6 +63,10 @@ jobs:
       - name: Sin expresiones en los scripts (OWASP A08)
         run: node scripts/check-workflow-expressions.mjs
 
+      # Los análisis de docs/analysis/ solo citan clases que existen y resumen todas las reglas del glosario (#296).
+      - name: Análisis al día
+        run: node scripts/check-analysis-docs.mjs
+
       - name: Contrato OpenAPI (Redocly)
         run: npx --yes @redocly/cli@2.71.0 lint docs/api/openapi.yaml
 
