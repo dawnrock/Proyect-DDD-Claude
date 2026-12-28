@@ -74,7 +74,7 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
   - [x] With the response committed, the exception goes on; an `IOException` too.
   - [x] The log has the exception with its stack trace (`OutputCaptureExtension`).
 
-### [ ] T3 — The filter in the API's security chain (~10 min)
+### [x] T3 — The filter in the API's security chain (~10 min)
 
 - **Layer:** adapter.in (rest)
 - **Files:** `ApiSecurityConfig.java`, `ApiUnexpectedErrorsTests.java`, `UnexpectedErrorsTests.java`
@@ -84,8 +84,8 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
   2. Add the filter before the first one of the chain (`DisableEncodeUrlFilter`), so it wraps the rest.
   3. One case on the real port, in `UnexpectedErrorsTests`.
 - **Acceptance criteria:**
-  - [ ] Both failures give the `ProblemDetail`, and the response keeps the CSP and `X-Content-Type-Options`.
-  - [ ] The existing tests of the 400, 401, 403, 404, 415, 422, 429 and 503 pass unchanged.
+  - [x] Both failures give the `ProblemDetail`, and the response keeps the CSP and `X-Content-Type-Options`.
+  - [x] The existing tests of the 400, 401, 403, 404, 415, 422, 429 and 503 pass unchanged.
 
 ### [ ] T4 — The 500s Spring resolves by itself (~5 min)
 

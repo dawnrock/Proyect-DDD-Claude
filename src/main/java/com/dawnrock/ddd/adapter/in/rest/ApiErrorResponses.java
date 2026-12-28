@@ -104,6 +104,14 @@ final class ApiErrorResponses implements AuthenticationEntryPoint, AccessDeniedH
         events.record(SecurityEvent.API_ACCESS_DENIED, clientIps.resolve(request), operation.messageCode());
     }
 
+    /**
+     * El filtro que responde a los fallos imprevistos (#282), con los mismos textos e idioma. No es un bean: Spring Boot
+     * registraría cualquier bean {@code Filter} para todas las peticiones, también las de la web.
+     */
+    ApiUnexpectedErrorFilter unexpectedErrors() {
+        return new ApiUnexpectedErrorFilter(messages, locales);
+    }
+
     /** La operación reservada al administrador que se intentaba, según la ruta. */
     private static ForbiddenOperationException reservedOperation(String path) {
         if (path.startsWith("/api/bank/")) {

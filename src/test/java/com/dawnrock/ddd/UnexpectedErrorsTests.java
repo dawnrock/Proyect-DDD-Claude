@@ -25,6 +25,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.dawnrock.ddd.application.CheckingAccountQueries;
+import com.dawnrock.ddd.support.ApiTokens;
 
 /**
  * Lo que ve el cliente cuando algo falla de forma imprevista (#282, OWASP A10:2025). Con un puerto real: la página de
@@ -111,5 +112,18 @@ class UnexpectedErrorsTests {
 			assertThat(response.statusCode()).isEqualTo(404);
 			assertThat(response.body()).contains("Error 404", "Página no encontrada");
 		}
+	}
+
+	@Test
+	@DisplayName("En la API, un fallo imprevisto da un 500 con ProblemDetail, en el idioma de la petición y sin el mensaje")
+	void inTheApiAnUnexpectedFailureGivesAProblemDetail() throws Exception {
+		HttpResponse<String> response = send(request("/api/accounts").header("Accept-Language", "en")
+				.header("Authorization", ApiTokens.bearer(http, "http://localhost:" + port, "ada", "demo")));
+
+		assertThat(response.statusCode()).isEqualTo(500);
+		assertThat(response.headers().firstValue("Content-Type"))
+				.hasValueSatisfying(type -> assertThat(type).startsWith("application/problem+json"));
+		assertThat(response.body()).contains("\"title\":\"Unexpected error\"", "\"code\":\"server.unexpected\"")
+				.doesNotContain(SECRET);
 	}
 }
