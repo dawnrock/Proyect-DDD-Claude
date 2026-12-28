@@ -40,7 +40,7 @@ En ambas fases el dominio no depende de Spring ni de `jakarta` y su estado es pr
 
 ## Convenciones
 
-- Código (clases, métodos, variables) y **documentación** (`docs/`: planes, contratos, ADR, arquitectura, glosario, OpenAPI; y las plantillas que los generan) en **inglés**. Toda la documentación está ya en inglés (#70). Excepciones, en español: `docs/analysis/` y los documentos de trabajo de los vídeos de `portfolio/video/<vídeo>/` (líneas argumentales, guion, storyboard y revisiones), que son para el usuario; los README de `portfolio/video/` siguen en inglés.
+- Código (clases, métodos, variables) y **documentación** (`docs/`: planes, contratos, ADR, arquitectura, glosario, OpenAPI; y las plantillas que los generan) en **inglés**. Toda la documentación está ya en inglés (#70). Excepción, en español: `docs/analysis/`, que es para el usuario. Los vídeos de portfolio no están en el repositorio: solo en el equipo del usuario.
 - Los comentarios del código y el **Javadoc**, en **español** (ADR 0036): todo lo público y protegido de `src/main/java` lleva comentario con sus `@param`, `@return` y `@throws` (lo exige Checkstyle en `./mvnw verify`); los tests no se documentan.
 - La conversación con el usuario, los commits y los `@DisplayName` siguen en español.
 - Textos para el usuario (ADR 0029): se escriben primero en español en `i18n/messages.properties` (idioma por defecto) y se traducen en los demás `messages_*.properties`; nunca texto fijo en el código ni en las plantillas. El dominio no traduce: sus excepciones llevan un código y argumentos, y traduce el adaptador de entrada. Los mensajes internos (`requireNonNull`, reconstitución, configuración, logs) siguen en español y no se traducen.
