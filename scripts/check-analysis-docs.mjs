@@ -7,8 +7,9 @@
 //   node scripts/check-analysis-docs.mjs                # la raíz del repositorio
 //   node scripts/check-analysis-docs.mjs <directorio>
 //
-// Solo mira nombres de clase con dos mayúsculas o más (`CheckingAccount`, no `Customer`). No ve una frase que deja de ser
-// cierta sin nombrar una clase, ni una tecnología nueva que nadie menciona: eso sigue siendo cosa de quien revisa.
+// Solo mira nombres de clase con dos mayúsculas o más (`CheckingAccount`, no `Customer`), y una clase que solo quede en
+// src/test cuenta como existente. No ve una frase que deja de ser cierta sin nombrar una clase, ni una tecnología nueva
+// que nadie menciona: eso sigue siendo cosa de quien revisa.
 
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -30,13 +31,16 @@ const EXTERNAL = new Set([
   'DisplayName', 'RequiredArgsConstructor',
 ]);
 
-const CLASS_NAME = /(?<![\w*…/.-])[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+(?![\w*…])/g;
+/** Un nombre con dos mayúsculas o más y alguna minúscula, también con siglas (`OAuth2…`) o tras un paquete. */
+const CLASS_NAME = /(?<![\w*…/-])(?=\w*[a-z])[A-Z][a-z0-9]*[A-Z][A-Za-z0-9]*(?![\w*…])/g;
+/** Cadenas, caracteres y comentarios en una sola pasada: así una cadena con «/*» no se toma por un comentario. */
+const NOT_CODE = /"{3}[\s\S]*?"{3}|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'|\/\*[\s\S]*?\*\/|\/\/.*$/gm;
 const INLINE_CODE = /`([^`]+)`/g;
 const RULE_ROW = /^\|\s*(R\d+)\s*\|/gm;
 
-/** Los tipos que declara un fichero Java, también los anidados, sin contar los comentarios. */
+/** Los tipos que declara un fichero Java, también los anidados, sin contar los comentarios ni las cadenas. */
 export function declaredTypes(source) {
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const code = source.replace(NOT_CODE, ' ');
   return new Set([...code.matchAll(/\b(?:class|record|interface|enum)\s+([A-Z]\w*)/g)].map((match) => match[1]));
 }
 

@@ -6,7 +6,7 @@
 
 ## 1. Resumen de tecnologías
 
-Las versiones exactas están en `pom.xml` y en `ci.yml`: Dependabot las actualiza cada semana.
+Las versiones exactas están en `pom.xml` y en `ci.yml`. Dependabot propone cada semana las de Maven y las de las acciones de GitHub; las herramientas del CI, Motion, las fuentes y Swagger UI se suben a mano.
 
 | Área | Tecnología | Ámbito |
 | ---- | ---------- | ------ |
@@ -52,7 +52,8 @@ Añadir una dependencia que no esté prevista en `CLAUDE.md` exige un ADR.
                  config: construye el hexágono y le entrega los adaptadores por sus puertos
 ```
 
-- **Las dependencias apuntan siempre hacia el hexágono** ([ADR 0006](../adr/0006-hexagonal-architecture.md)). Los adaptadores de entrada solo conocen los puertos de entrada y, del dominio, sus errores. Los de salida implementan un puerto y son de paquete: nadie los ve fuera del suyo.
+- **Las dependencias apuntan siempre hacia el hexágono** ([ADR 0006](../adr/0006-hexagonal-architecture.md)). Los adaptadores de entrada llaman a los puertos de entrada y, del dominio, solo conocen sus errores. Los de salida implementan los puertos que necesita el hexágono, y nadie los ve desde fuera.
+- **Dos excepciones, en el soporte de `adapter.in`:** el alta usa el puerto de salida `UnitOfWork`, para guardar el cliente y su usuario a la vez, y los eventos de seguridad usan `SecurityAlerts`.
 - **El núcleo no tiene anotaciones de Spring:** lo construyen las clases de `config`. La única excepción es `@EventListener` en `application.listener`.
 - Cada regla del diagrama es un test de ArchUnit (sección 5). Diseño completo en [`fase-2-hexagonal.md`](../arquitectura/fase-2-hexagonal.md) y comparación con la fase 1 en [`comparativa-capas-hexagonal.md`](../arquitectura/comparativa-capas-hexagonal.md).
 
@@ -107,13 +108,13 @@ Aporta la inyección de dependencias, el Tomcat embebido, la autoconfiguración 
 - **Producción** (perfil `prod`): PostgreSQL en Neon. **Local y tests:** H2 en memoria, en modo PostgreSQL. Los datos de producción sobreviven a los reinicios; los locales no.
 - El esquema lo crean las migraciones de `db/migration`; Hibernate solo comprueba que coincide.
 - **Las entidades JPA no son las del dominio.** Viven en `adapter.out.persistence`, y unos *mappers* reconstruyen los agregados con `reconstitute(...)`, que solo puede llamar la persistencia. **Por qué:** el dominio no conoce `jakarta`.
-- `TransactionalUnitOfWork` ejecuta cada caso de uso en una transacción y bajo un cerrojo justo: si algo falla, no se guarda nada, y dos operaciones no se pisan. El cerrojo vale para **una sola instancia**.
+- `TransactionalUnitOfWork` ejecuta cada unidad de trabajo en una transacción y bajo un cerrojo justo: si algo falla, esa unidad no guarda nada, y dos operaciones no se pisan. Casi todos los casos de uso son una sola unidad; la revisión del segmento antes de un cargo y cada divisa de una revalorización van en la suya. El cerrojo vale para **una sola instancia**.
 - La base de datos repite las unicidades importantes (número de cuenta, documento, usuario, origen de cada asiento) como última defensa.
 
 ### Jackson 3 y Bean Validation
 
 - Las peticiones y respuestas REST son `record`, que Jackson 3 lee y escribe sin configuración.
-- Las peticiones REST y los formularios web aplican las mismas restricciones, con los patrones declarados en los commands. Los errores se devuelven como **400**, con un mensaje por campo, antes de llegar al dominio. Los commands vuelven a validar al construirse.
+- Las peticiones REST y los formularios web aplican las mismas restricciones, con los patrones declarados en los commands. Un dato no válido no llega al dominio: la API responde **400**, con un mensaje por campo, y la web vuelve a mostrar el formulario con el error. Los commands vuelven a validar al construirse.
 
 ### Spring Security
 
@@ -129,7 +130,7 @@ Hay dos `SecurityFilterChain`:
 - **Auth0** ([ADR 0024](../adr/0024-oauth2-oidc-auth0.md)): en producción nadie entra con contraseña local (`app.auth.local=false`). La identidad de Auth0 se vincula una vez a un usuario del banco.
 - **Usuarios en la base de datos**, con la contraseña cifrada con BCrypt.
 - **La sesión web caduca** a los 30 minutos sin actividad y, como mucho, a las 8 horas ([ADR 0008](../adr/0008-spring-security.md)).
-- **Límites de intentos** de acceso ([ADR 0017](../adr/0017-login-attempt-limit.md)) y de altas ([ADR 0018](../adr/0018-sign-up-limit.md)), por IP y por usuario.
+- **Límites de intentos** de acceso, por usuario e IP y por IP ([ADR 0017](../adr/0017-login-attempt-limit.md)), y de altas, por IP y en total ([ADR 0018](../adr/0018-sign-up-limit.md)).
 - **Cabeceras de seguridad** con una Content-Security-Policy estricta ([ADR 0025](../adr/0025-security-headers.md)).
 - Spring comprueba los **roles en las URL**. De quién es cada cuenta lo decide la aplicación con un `Caller` sencillo, no `@PreAuthorize`: así la regla se prueba sin Spring.
 
@@ -158,7 +159,7 @@ La regla es «código generado fuera del dominio, código escrito a mano dentro�
 
 ### `record` ([ADR 0028](../adr/0028-records-for-data-carriers.md))
 
-Son `record` los objetos de valor y los eventos del dominio, los commands y las vistas de `application`, y las peticiones y respuestas de la API. Se construyen con factorías con nombre (`Caller.customer(…)`, `DepositCommand.of(…)`) y se validan en el constructor compacto, así que nunca existe uno no válido.
+Son `record` los objetos de valor y los eventos del dominio, los commands y las vistas de `application`, y las peticiones y respuestas de la API. Se construyen con factorías con nombre (`Caller.customer(…)`, `DepositCommand.of(…)`) o con el constructor. Los del dominio y los commands se validan en el constructor compacto, así que nunca existe uno no válido; las peticiones de la API las valida Bean Validation al llegar.
 
 El proyecto empezó usando Immutables para los commands, las vistas y las respuestas. Se quitó porque los `record` hacen lo mismo sin generar código ni añadir una dependencia.
 
@@ -167,7 +168,7 @@ El proyecto empezó usando Immutables para los commands, las vistas y las respue
 | Dónde | Anotación | Por qué |
 | ----- | --------- | ------- |
 | Adaptadores y soporte de seguridad | `@RequiredArgsConstructor` | Inyección por constructor de los campos `final`. Los servicios de aplicación no la usan: los construye `config` |
-| Adaptadores y consumidores de eventos | `@Slf4j` | Campo de log sin código repetitivo |
+| Adaptadores, consumidores de eventos y los dos servicios del libro mayor | `@Slf4j` | Campo de log sin código repetitivo |
 | Formularios web | `@Getter` y `@Setter` | Spring MVC y Thymeleaf enlazan los formularios al estilo JavaBean |
 | Tests | `@Builder` | Constructores de datos de prueba, su único uso permitido |
 | `domain..` | ninguna | Lombok deja `@lombok.Generated` en el bytecode y la regla del dominio lo rechaza ([ADR 0026](../adr/0026-domain-rules-in-archunit.md)). Los accesores y los `equals` se escriben a mano |
@@ -184,14 +185,14 @@ ArchUnit lee el bytecode compilado y hace fallar el build cuando se incumple una
 | ----- | --------- |
 | `dependenciesPointTowardsTheHexagon` | `onionArchitecture()`: modelo, servicios de dominio, aplicación y un adaptador por tecnología |
 | `inputPortsAreInterfaces`, `inputPortImplementationsAreApplicationServices`, `onlyConfigKnowsTheServicesBehindTheInputPorts` | Los puertos de entrada son interfaces, los implementan los servicios de `application` y solo `config` conoce a esos servicios |
-| `outputAdaptersOnlyImplementPortsOfTheHexagon`, `outputAdaptersOnlyKnowApplicationThroughItsPorts` | Un adaptador de salida implementa un puerto y no conoce más de `application` |
+| `outputAdaptersOnlyImplementPortsOfTheHexagon`, `outputAdaptersOnlyKnowApplicationThroughItsPorts` | Las interfaces propias que implementa un adaptador de salida son puertos, y no conoce más de `application` |
 | `inputAdaptersOnlyKnowTheDomainErrors` | Del dominio, los adaptadores de entrada solo ven los errores que traducen (D4) |
 | `webAndApiNeverShowAnExceptionMessage` | Al usuario le llega el texto traducido, nunca el mensaje interno de la excepción |
 | `onlyAdapterOutKnowsTheOutputAdapters`, `nobodyOutsideAdapterInDependsOnAdapterIn`, `theAdapterInSupportDoesNotKnowTheAdapters` | Aislamiento entre adaptadores y del soporte común de `adapter.in` |
 | `theCoreDoesNotDependOnSpring`, `onlyAdaptersAndConfigDependOnSpringWeb` | El hexágono no conoce Spring (salvo `@EventListener`), ni la web, ni los datos |
 | `theApplicationDoesNotDependOnSpringSecurity`, `nobodyUsesMethodSecurity` | Las credenciales se quedan en los adaptadores de entrada |
 | `theDomainOnlyDependsOnTheJdk`, `theDomainHasNoPublicSetters` | El dominio solo conoce el JDK (D1) y solo cambia por métodos de negocio |
-| `dataCarriersAreRecords` | Los objetos de datos de `application` y de la API son `record` |
+| `dataCarriersAreRecords` | Son `record` los commands, las vistas y las peticiones y respuestas de la API, reconocidos por el final de su nombre |
 | `onlyPersistenceReconstitutesAggregates` | Nadie más puede saltarse las reglas de apertura |
 | `onlyTheEventAdapterPublishesToSpring` | Los eventos llegan a los consumidores solo a través del outbox |
 | `nobodyDependsOnConfig`, `everyClassBelongsToTheHexagonOrAnAdapter` | `config` solo cablea; ninguna clase queda sin vigilar |
@@ -206,13 +207,13 @@ ArchUnit lee el bytecode compilado y hace fallar el build cuando se incumple una
 | Aplicación | JUnit 5 con dobles en memoria de los puertos | `MoneyMovementServiceTests`, `AccountOpeningServiceSignUpTests`, `GeneralLedgerServiceTests`, `MoneyMovementServiceConcurrencyTests` |
 | Contratos de los puertos | Clases abstractas `*Contract` que heredan los tests del adaptador JPA **y** los del doble en memoria | `CheckingAccountRepositoryContract`, `JournalEntryRepositoryContract`, `UnitOfWorkContract` |
 | Adaptadores de entrada | `@WebMvcTest`, `MockMvc`, `@MockitoBean` sobre los puertos | `AccountControllerTests`, `SignUpControllerTests`, `WebSecurityTests` |
-| Contexto completo | `@SpringBootTest` | `DddLabApplicationTests`, `RealisticModeTests`, `GeneralLedgerEndToEndTests`, `OutboxRestartTests` |
+| Contexto completo | `@SpringBootTest` | `DddLabApplicationTests`, `RealisticModeTests`, `GeneralLedgerEndToEndTests`, `SignUpAtomicityTests` |
 | Arquitectura | ArchUnit | Sección 5 |
 | API contra su contrato | Schemathesis, sobre el JAR arrancado | [ADR 0013](../adr/0013-contract-tests-schemathesis.md) |
 | Scripts | `node:test` | `scripts/*.test.mjs` |
 
 - **Por qué los contratos de los puertos:** los tests de aplicación usan dobles en memoria para ser rápidos. El contrato compartido demuestra que esos dobles se comportan como la base de datos.
-- **Convenciones** (`src/test/CLAUDE.md`): nombres de método en inglés y `@DisplayName` en español que describe la regla. Mockito solo simula puertos, nunca clases del dominio. Se trabaja con TDD estricto.
+- **Convenciones** (`src/test/CLAUDE.md`): nombres de método en inglés y `@DisplayName` en español que describe la regla. Mockito simula puertos o colaboradores de otra capa, nunca clases del dominio. Se trabaja con TDD estricto.
 
 ## 7. Contrato de la API y gestión de errores
 
@@ -243,12 +244,12 @@ ArchUnit lee el bytecode compilado y hace fallar el build cuando se incumple una
 
 - `./mvnw verify` es la definición de «terminado»: compila, ejecuta los tests y ArchUnit, y pasa el análisis estático ([ADR 0020](../adr/0020-static-analysis.md)). Checkstyle exige además el Javadoc en español ([ADR 0036](../adr/0036-javadoc-in-spanish.md)).
 - `spring-boot:run` arranca con el perfil `demo`.
-- **GitHub Actions**, en cada push y cada PR de `Monolithic` y `Hexagonal`:
+- **GitHub Actions.** `ci.yml` se ejecuta en cada push y cada PR de `Monolithic` y `Hexagonal`:
 
 | Workflow | Qué hace |
 | -------- | -------- |
 | `ci.yml` · `dependency-review` | Rechaza una PR que añada una dependencia con una vulnerabilidad grave conocida |
-| `ci.yml` · `verify` | Estado del proyecto actualizado, scripts, acciones fijadas por SHA, análisis al día, contrato OpenAPI, `./mvnw verify`, Javadoc y Schemathesis. Avisa por Telegram si falla |
+| `ci.yml` · `verify` | Estado del proyecto actualizado, tests de los scripts, workflows seguros (acciones fijadas por SHA y sin expresiones en los scripts), análisis al día, contrato OpenAPI, `./mvnw verify`, Javadoc y Schemathesis. Avisa por Telegram si falla |
 | `claude-code-review.yml` | Revisión automática de Claude en cada commit de una PR |
 | `htmx-latest-check.yml` | Una vez al mes, mira si htmx 4 ya es la versión estable |
 
@@ -276,6 +277,7 @@ Parte del objetivo del proyecto es practicar un flujo de trabajo asistido por IA
 ## 11. Deuda técnica
 
 - **Una sola instancia:** el cerrojo de la unidad de trabajo, las sesiones web y los contadores de los límites viven en memoria. Con varias instancias harían falta bloqueos en la base de datos y sesiones compartidas.
+- **Las tareas programadas dependen de que la aplicación esté despierta.** En el plan gratuito de Render, el servicio se duerme sin uso y las pasadas perdidas no se recuperan. Además, la revisión de las 3:00 usa la hora del servidor, no la de Madrid.
 - **Los tests usan H2, no PostgreSQL.** El modo de compatibilidad se acerca, pero no es lo mismo.
 - **Un evento que falla cinco veces** queda marcado y solo se ve en el log: no hay aviso ni pantalla para reintentarlo.
 - **El resumen del libro mayor** lee todos los asientos y todas las cuentas. Con muchos habría que calcularlo en la base de datos.

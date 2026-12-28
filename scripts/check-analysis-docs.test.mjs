@@ -30,6 +30,13 @@ describe('Una clase citada que no existe', () => {
     assert.deepEqual(missing('```\n│ OldCommands/Queries │\n```\n'), [{ file: 'a.md', line: 2, name: 'OldCommands' }]);
   });
 
+  test('también si empieza por siglas o va con su paquete o su clase exterior', () => {
+    assert.deepEqual(missing('`OAuth2OldHandler`').map((f) => f.name), ['OAuth2OldHandler']);
+    assert.deepEqual(missing('`JWTOldSupport`').map((f) => f.name), ['JWTOldSupport']);
+    assert.deepEqual(missing('`config.OldConfiguration`').map((f) => f.name), ['OldConfiguration']);
+    assert.deepEqual(missing('`CheckingAccount.OldInner`').map((f) => f.name), ['OldInner']);
+  });
+
   test('se señala una sola vez por línea', () => {
     assert.equal(missing('`OldService` y `OldService`').length, 1);
   });
@@ -48,9 +55,18 @@ describe('No se señala', () => {
     assert.deepEqual(missing('`*OldContract`, `OldQuery*` y `OldForm…`'), []);
   });
 
+  test('una constante ni unas siglas', () => {
+    assert.deepEqual(missing('`HIGH_NET_WORTH`, `REJECTED`, `EUR` y `POST /api/accounts`'), []);
+  });
+
   test('una palabra en mayúscula fuera de código, ni un método o una ruta en minúscula', () => {
     assert.deepEqual(missing('GitHub Actions y OpenAPI, `reviewSegments()`, `docs/api/openapi.yaml`'), []);
   });
+});
+
+test('Una cadena con /* no es un comentario: no se pierde lo que se declara después', () => {
+  const source = 'class First { String path = "/api/**"; record SecondRow() { } /** Fin. */ enum ThirdKind { A } }';
+  assert.deepEqual([...declaredTypes(source)].sort(), ['First', 'SecondRow', 'ThirdKind']);
 });
 
 test('Los tipos declarados incluyen los anidados, y no lo que dice un comentario', () => {

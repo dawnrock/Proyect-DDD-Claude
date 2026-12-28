@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~75 min (8 tasks)
 
 ## Goal
@@ -142,30 +142,37 @@ What is wrong today, checked against the code on 2026-12-28:
 - **Acceptance criteria:**
   - [x] With a made-up class in one document, or without R46, the script fails; restored, it passes.
 
+### [x] T9 — Corrections from the review (~10 min)
+
+- **Layer:** docs, build
+- **What was done:** 18 imprecise statements corrected (units of work per use case, consumers, web errors, limits, exceptions of the input adapters…), and the script now sees names that start with an acronym or carry their package, and no longer takes a string with `/*` for a comment.
+- **Acceptance criteria:**
+  - [x] The two script failures have a test that failed first.
+
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] Neither analysis states anything false that the issue lists.
-- [ ] Links between documents work.
-- [ ] `git diff origin/Hexagonal... -- src pom.xml` is empty.
+- [x] Neither analysis states anything false that the issue lists.
+- [x] Links between documents work.
+- [x] `git diff origin/Hexagonal... -- src pom.xml` is empty.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md`: n/a (only `node:test`).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: n/a.
-- [ ] Every new user-facing text has its key in `i18n/`: n/a.
-- [ ] Public and protected production code has its Javadoc in Spanish: n/a.
-- [ ] If it touches security, the threat model is updated: n/a (it only describes what exists).
-- [ ] Any new business term is in `docs/dominio/glosario.md`.
-- [ ] Documentation written or changed by this plan is in English, except `docs/analysis/` (Spanish, `CLAUDE.md`).
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md`: n/a (only `node:test`).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: n/a.
+- [x] Every new user-facing text has its key in `i18n/`: n/a.
+- [x] Public and protected production code has its Javadoc in Spanish: n/a.
+- [x] If it touches security, the threat model is updated: n/a (it only describes what exists).
+- [x] Any new business term is in `docs/dominio/glosario.md`.
+- [x] Documentation written or changed by this plan is in English, except `docs/analysis/` (Spanish, `CLAUDE.md`).
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 

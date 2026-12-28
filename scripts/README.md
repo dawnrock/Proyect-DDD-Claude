@@ -119,7 +119,7 @@ node scripts/check-analysis-docs.mjs <directorio>
 ```
 
 - **Una clase del JDK o de una librería** se añade por su nombre a la lista `EXTERNAL` del script.
-- **Lo que no ve:** nombres de una sola palabra (`Customer`), una frase que deja de ser cierta sin nombrar una clase o una tecnología nueva que nadie menciona.
+- **Lo que no ve:** nombres de una sola palabra (`Customer`), una clase que solo queda en `src/test`, una frase que deja de ser cierta sin nombrar una clase o una tecnología nueva que nadie menciona.
 
 Sus tests (`check-analysis-docs.test.mjs`) se ejecutan con `node --test "scripts/*.test.mjs"`.
 

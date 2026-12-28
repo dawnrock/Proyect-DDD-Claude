@@ -168,7 +168,8 @@ Un asiento del libro mayor, con al menos dos líneas en euros que cuadran (R38).
 | Cambio de divisa | Posición en divisa, a precio de mercado | Caja, por el importe convertido, y resultado por cambio, por el margen |
 | Revalorización con ganancia | Posición en divisa | Ganancias no realizadas |
 | Revalorización con pérdida | Pérdidas no realizadas | Posición en divisa |
-| Manual o anulación | Lo que indique el administrador, nunca depósitos de clientes | Ídem |
+| Manual | Lo que indique el administrador, nunca depósitos de clientes | Ídem |
+| Anulación | Lo que estaba al haber en el asiento anulado | Lo que estaba al debe |
 
 `LedgerAccount` tiene además las cuentas de gastos y de capital del banco, para los asientos manuales.
 
@@ -182,7 +183,7 @@ Un asiento del libro mayor, con al menos dos líneas en euros que cuadran (R38).
 
 ### 4.7 Eventos de dominio
 
-Los agregados registran lo que les pasa y la aplicación publica los eventos por el puerto `DomainEventPublisher`. Se guardan junto con el agregado, en la misma transacción, y se entregan **después**, unos dos segundos más tarde: un fallo de un consumidor nunca llega al usuario y se reintenta.
+Los agregados registran lo que les pasa y la aplicación publica los eventos por el puerto `DomainEventPublisher`. Se guardan junto con el agregado, en la misma transacción, y se entregan **después**, unos dos segundos más tarde: un fallo de un consumidor nunca llega al usuario, y se reintenta hasta cinco veces.
 
 | Evento | Cuándo | Va al libro mayor |
 | ------ | ------ | ----------------- |
@@ -193,7 +194,7 @@ Los agregados registran lo que les pasa y la aplicación publica los eventos por
 | `CustomerSegmentChanged` | El titular sube a alto patrimonio o vuelve a minorista | No |
 | `CurrencyExchanged` | Se canjea una cotización | Sí |
 
-Los reciben la auditoría (`AuditLogListener`, todos), el aviso simulado al cliente (`CustomerNotificationListener`, que solo escribe en el log los ingresos, las retiradas y los rechazos) y el libro mayor (`GeneralLedgerListener`). El alta de clientes y el cambio de IBAN no tienen eventos propios.
+Los reciben la auditoría (`AuditLogListener`, todos), el aviso simulado al cliente (`CustomerNotificationListener`, que escribe en el log los ingresos, las retiradas, los rechazos y los cambios de segmento) y el libro mayor (`GeneralLedgerListener`). El alta de clientes y el cambio de IBAN no tienen eventos propios.
 
 ### 4.8 Errores de dominio
 
@@ -216,7 +217,7 @@ Un valor mal formado (un IBAN, un documento o un correo) es otra cosa: `InvalidV
 
 ## 5. Casos de uso
 
-Todos reciben el `Caller`, salvo el alta (no hay sesión) y la revisión diaria de segmentos (la dispara el reloj). Cada uno guarda sus cambios en una transacción: o se guarda todo o nada.
+Todos reciben el `Caller`, salvo el alta (no hay sesión) y la revisión diaria de segmentos (la dispara el reloj). Lo que cambia el dinero se guarda en una transacción: o se guarda todo o nada.
 
 | Caso de uso | Quién | Web | REST | Resultado en la API |
 | ----------- | ----- | --- | ---- | ------------------- |
@@ -240,15 +241,17 @@ Todos reciben el `Caller`, salvo el alta (no hay sesión) y la revisión diaria 
 | Revalorizar la posición en divisa | Administrador; sistema, cada día | `POST /bank/general-ledger/revaluations` | `POST /api/bank/general-ledger/revaluations` | 200 |
 | Revisar segmentos | Reloj, cada día | — | — | — |
 
-Antes de cada retirada y de cada transferencia se revisa el segmento de la cuenta de origen si le toca, así que el cargo se evalúa ya con el segmento correcto.
+Antes de cada retirada y de cada transferencia se revisa el segmento de la cuenta de origen si le toca, así que el cargo se evalúa ya con el segmento correcto. La revisión se guarda aunque el cargo falle después.
 
 ### 5.1 Alta de un cliente
 
 ```
 nombre, documento, correo, usuario, depósito   [CustomerRegistration]
    │
+   ├─ con Auth0: ¿la identidad sigue vigente, con el correo verificado y sin vincular?
    ├─ ¿demasiadas altas seguidas? ......... TooManySignUpsException (429)
    ├─ ¿usuario ocupado? ................... UsernameTakenException (paso 2, 422)
+   ├─ en local: ¿contraseña muy corta? .... menos de 8 caracteres → 400
    └─ en una sola transacción:
         ├─ preparar la cuenta ............. depósito o divisa no válidos → 422 (paso 3)
         ├─ ¿el documento ya es cliente? ... DuplicateCustomerException (paso 1, 422)
@@ -279,11 +282,12 @@ Se registra como una retirada en el origen y un ingreso en el destino, cada uno 
 
 ```
 1. Cotizar: cuenta, importe y divisa
-   ├─ pedir el tipo del día ............... proveedor caído → 503
-   ├─ ¿divisa no admitida? ................ UnsupportedCurrencyPairException (R34, 422)
+   ├─ ¿la misma divisa de la cuenta? ...... UnsupportedCurrencyPairException (R34, 422)
+   ├─ pedir el tipo del día ............... proveedor caído → 503; divisa no admitida → 422
    └─ guardar la cotización, válida 30 segundos
 
 2. Aceptar: cuenta y cotización
+   ├─ ¿no existe o es de otra cuenta? ..... 404
    ├─ ¿caducada o ya usada? ............... 422 (R35, R36)
    └─ ingresar el importe convertido (R37)
         └─ después: asientos del cambio y del ingreso (R39, R42)
@@ -291,7 +295,7 @@ Se registra como una retirada en el origen y un ingreso en el destino, cada uno 
 
 ### 5.4 Revalorización
 
-Las divisas que el banco ha recibido valen distinto cada día. La revalorización pide el tipo de cada una y asienta la diferencia con su valor en libros. Primero pide **todos** los tipos: si el proveedor falla, no asienta nada (R46). Repetirla con los mismos tipos no cambia nada, porque cada fecha de tipo se asienta una sola vez.
+Las divisas que el banco ha recibido valen distinto cada día. La revalorización pide el tipo de cada una y asienta la diferencia con su valor en libros. Primero pide **todos** los tipos: si el proveedor falla, no asienta nada (R46). Después, cada divisa se asienta por separado. Repetirla con los mismos tipos no cambia nada, porque cada fecha de tipo se asienta una sola vez.
 
 ## 6. Reglas de negocio (resumen)
 
@@ -339,10 +343,10 @@ Las divisas que el banco ha recibido valen distinto cada día. La revalorizació
 | R40 | El margen ganado es el importe original a precio de mercado menos el importe convertido, y nunca es negativo |
 | R41 | Solo el administrador ve el libro mayor |
 | R42 | Cada ingreso y cada retirada aprobados se asientan una sola vez contra la caja, así que los depósitos de clientes coinciden con la suma de los saldos |
-| R43 | Un asiento manual lo hace solo el administrador, con un motivo de 500 caracteres como mucho, cuadrado y nunca sobre los depósitos de clientes; solo la línea de la posición en divisa lleva importe en divisa |
+| R43 | Un asiento manual lo hace solo el administrador, con un motivo de 500 caracteres como mucho, al menos dos líneas cuadradas y nunca sobre los depósitos de clientes; la línea de la posición en divisa lleva su importe en esa divisa, y ninguna otra |
 | R44 | Solo se puede anular un asiento manual, una vez, con otro asiento inverso y un motivo; ningún asiento se borra ni se cambia |
 | R45 | La revalorización asienta la diferencia entre el valor de la divisa al tipo del día y su valor en libros, como ganancia o como pérdida; sin diferencia no hay asiento |
-| R46 | Una divisa se revaloriza una sola vez por fecha de tipo; si el proveedor no puede dar todos los tipos, no se asienta nada |
+| R46 | Una divisa se revaloriza una sola vez por fecha de tipo; si el proveedor falla no se asienta nada, y una divisa que no publica se salta |
 
 El enunciado completo y el test que demuestra cada regla están en el [glosario](../dominio/glosario.md#business-rules). El CI comprueba que las dos listas tienen las mismas reglas.
 
@@ -351,10 +355,10 @@ El enunciado completo y el test que demuestra cada regla están en el [glosario]
 | Situación | REST | Web |
 | --------- | ---- | --- |
 | Regla de negocio incumplida (`DomainException`) | 422 `ProblemDetail` | Mensaje en el formulario |
-| Recurso inexistente o ajeno (`NotFoundException`) | 404 | Página 404 |
+| Recurso inexistente o ajeno (`NotFoundException`) | 404 | Página 404. Si lo que no existe es la cuenta de destino o la cotización, mensaje en el formulario |
 | Entrada no válida (validación, `IllegalArgumentException`) | 400, con `errors` por campo si falla la validación | Errores de campo en el formulario |
 | Falta el rol o no es cliente (`ForbiddenOperationException`, `NotACustomerException`) | 403 | Página 403 |
-| Sin autenticar, o con la sesión caducada | 401 | Pantalla de acceso |
+| Sin autenticar, o con la sesión caducada | 401 | Pantalla de acceso; si se estaba enviando un formulario sin htmx, página 403 |
 | Demasiados intentos de acceso o demasiadas altas | 429, con `Retry-After` | Mensaje con los minutos de espera |
 | Alta con un documento que ya es de un cliente | 422 | Vuelta al paso 1 |
 | Alta con un usuario ocupado | 422 | Vuelta al paso 2 |
@@ -369,5 +373,6 @@ El enunciado completo y el test que demuestra cada regla están en el [glosario]
 - «Abrir otra cuenta» y vincular la identidad de Auth0 solo existen en la web.
 - El cliente no puede cambiar su nombre, su correo ni su usuario, ni darse de baja o cerrar una cuenta. En modo local tampoco puede cambiar ni recuperar su contraseña; en producción se encarga Auth0.
 - La agencia tributaria y el aviso al cliente son simulados.
+- En Render, la revisión de segmentos y la revalorización diarias no se hacen si el servicio está dormido a esa hora. El administrador puede revalorizar a mano desde el libro mayor.
 - El libro mayor va unos segundos por detrás de las cuentas, el tiempo que tardan en entregarse los eventos. La página lo indica como «Pendiente de conciliar».
 - Un cliente puede averiguar si un IBAN existe intentando una transferencia (riesgo aceptado en el [ADR 0008](../adr/0008-spring-security.md)).
