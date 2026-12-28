@@ -104,6 +104,7 @@
 - **Automatic review of the PRs (#287, approved by the user on 2026-12-28):** one Opus review of every commit, published as a comment (relaunching it or reopening the PR adds another), with our own prompt instead of the `code-review` plugin, which could stop without reviewing and end in green.
   - **What a green means:** `claude-review-result` is green only if a review of that commit is published. It does not say the review is good or clean: read the comment before merging. `revisor-ddd` is still required before the PR.
   - **A blocking finding does not turn the check red** (a false positive would block the PR); it stops the merge through step 7 bis of `implement-plan`.
+  - **Dismissing a blocking finding always needs the user's "yes"** (2026-12-28), whether it is false, older than the PR or left for another issue: whoever writes the code does not dismiss its criticism. It covers the findings of every commit of the PR, not only the last review.
   - **Claude never publishes:** it returns data with a read-only token, in `--restricted` and `dontAsk` mode (the action's default is `auto` with the repository's permissions, which let it run Maven), and a script without a model publishes it.
 - **Security watch (approved by the user on 2026-12-28):** the `security-watch` skill looks every month at what OWASP and OSV publish and opens an issue with its plan only when it can name the file or setting that falls short; at most 3 per run, none when nothing applies.
   - **It never implements:** the user approves the plan and runs `/implement-plan`.
