@@ -74,7 +74,7 @@ What the code does today and what the design rests on:
 - **Acceptance criteria:**
   - [ ] `FailedEventServiceTests` passes, without Spring.
 
-### [ ] T2 — Wait between attempts (~10 min)
+### [x] T2 — Wait between attempts (~10 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -85,8 +85,8 @@ What the code does today and what the design rests on:
   2. `retry-delays=10s,1m,5m,30m` replaces `max-attempts`; an empty list means a single attempt, and a negative delay stops the start with a clear message.
   3. The pending query only takes rows that are due; the index of `V2` is recreated with the new column if the plan of the query needs it.
 - **Acceptance criteria:**
-  - [ ] The five attempts happen at 0 s, 10 s, 1 min 10 s, 6 min 10 s and 36 min 10 s, and the events behind are delivered meanwhile.
-  - [ ] `V8` applies over a database with rows of every state (pending, published, given up).
+  - [x] The five attempts happen at 0 s, 10 s, 1 min 10 s, 6 min 10 s and 36 min 10 s, and the events behind are delivered meanwhile.
+  - [x] `V8` applies over a database with rows of every state (pending, published, given up).
 
 ### [ ] T3 — The outbox puts failed events back (~5 min)
 

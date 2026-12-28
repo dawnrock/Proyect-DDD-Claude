@@ -1,7 +1,7 @@
 # Contract: undelivered events
 
 - **Issue:** [#298](https://github.com/dawnrock/Proyect-DDD-Claude/issues/298) · **Plan:** `docs/plans/2026-12-28-failed-events.md`
-- **Status:** agreed
+- **Status:** frozen in commit 6f4684d5
 - **Agreed by:** one implementer for both sides, by the user's decision of 2026-12-28 (the web side is one task of nine)
 
 The `/bank/**` security (`ADMIN`), the web 403 page, `ErrorMessages` and the notices of the ledger page are reused from `general-ledger.md` (#259) as they are. How the outbox waits, counts and alerts is internal to the back side.

@@ -1,6 +1,8 @@
 package com.dawnrock.ddd.adapter.out.event;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.Entity;
@@ -11,8 +13,8 @@ import jakarta.persistence.Table;
 
 /**
  * Fila del outbox de eventos de dominio (#165, ADR 0021): un evento guardado con su agregado, pendiente hasta que el relé
- * lo entrega ({@code publishedAt}) o se rinde tras demasiados intentos ({@code failedAt}). El {@code id} da el orden de
- * entrega.
+ * lo entrega ({@code publishedAt}) o se rinde tras demasiados intentos ({@code failedAt}). Entre un intento y otro espera
+ * hasta {@code nextAttemptAt} (#298). El {@code id} da el orden de entrega.
  */
 @Entity
 @Table(name = "domain_event_outbox")
@@ -32,6 +34,7 @@ class OutboxEventEntity {
     Instant recordedAt;
     Instant publishedAt;
     int attempts;
+    Instant nextAttemptAt;
     Instant failedAt;
     String lastError;
 
@@ -52,14 +55,18 @@ class OutboxEventEntity {
     }
 
     /**
-     * Un consumidor ha fallado al recibirlo: cuenta el intento y guarda el error. Al llegar a {@code maxAttempts} el
-     * evento se da por fallido y no se vuelve a intentar.
+     * Un consumidor ha fallado al recibirlo: cuenta el intento, guarda el error y espera lo que le toque antes
+     * del siguiente ({@code retryDelays}, una espera por fallo). Cuando ya no quedan esperas, el evento se da por fallido
+     * y no se vuelve a intentar.
      */
-    void recordFailedAttempt(String error, int maxAttempts, Instant at) {
+    void recordFailedAttempt(String error, List<Duration> retryDelays, Instant at) {
         attempts++;
         lastError = error == null || error.length() <= LAST_ERROR_LENGTH ? error : error.substring(0, LAST_ERROR_LENGTH);
-        if (attempts >= maxAttempts) {
+        if (attempts > retryDelays.size()) {
             failedAt = at;
+            nextAttemptAt = null;
+        } else {
+            nextAttemptAt = at.plus(retryDelays.get(attempts - 1));
         }
     }
 }

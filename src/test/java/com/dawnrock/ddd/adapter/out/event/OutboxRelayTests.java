@@ -12,11 +12,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Currency;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -30,19 +30,23 @@ import com.dawnrock.ddd.domain.model.DomainEvent;
 import com.dawnrock.ddd.domain.model.MonetaryAmount;
 import com.dawnrock.ddd.domain.model.MoneyDeposited;
 import com.dawnrock.ddd.domain.model.MoneyWithdrawn;
+import com.dawnrock.ddd.support.MutableClock;
 
 @DisplayName("Relé del outbox")
 class OutboxRelayTests {
 
     private static final Instant NOW = Instant.parse("2026-11-24T10:00:00Z");
     private static final MonetaryAmount AMOUNT = new MonetaryAmount(new BigDecimal("10.00"), Currency.getInstance("EUR"));
-    private static final int MAX_ATTEMPTS = 3;
+    /** Con las esperas por defecto: 10 s, 1 min, 5 min y 30 min. */
+    private static final int MAX_ATTEMPTS = 5;
+    private static final Duration LONGEST_WAIT = Duration.ofMinutes(30);
 
     private final OutboxEventJpaRepository repository = OutboxTestDatabase.bean(OutboxEventJpaRepository.class);
     private final DomainEventTypes types = new DomainEventTypes();
     private final ApplicationEventPublisher spring = mock(ApplicationEventPublisher.class);
+    private final MutableClock clock = new MutableClock(NOW);
     private final OutboxRelay relay = new OutboxRelay(repository, types, spring,
-            new OutboxProperties(null, MAX_ATTEMPTS, null), Clock.fixed(NOW, ZoneOffset.UTC),
+            new OutboxProperties(null, null, null), clock,
             OutboxTestDatabase.bean(TransactionTemplate.class));
 
     @BeforeEach
@@ -79,7 +83,7 @@ class OutboxRelayTests {
     }
 
     @Test
-    @DisplayName("Si un consumidor falla, los demás eventos se entregan y el fallido se reintenta en la siguiente pasada")
+    @DisplayName("Si un consumidor falla, los demás eventos se entregan y el fallido se reintenta tras su espera")
     void whenAConsumerFailsTheOthersAreDeliveredAndTheFailedOneIsRetried() {
         DomainEvent failing = deposited();
         DomainEvent other = withdrawn();
@@ -96,10 +100,15 @@ class OutboxRelayTests {
         assertThat(row(otherId).publishedAt).isEqualTo(NOW);
 
         reset(spring);
+        clock.advance(Duration.ofSeconds(9));
+        relay.relayPending();
+        verify(spring, never()).publishEvent(any(Object.class));
+
+        clock.advance(Duration.ofSeconds(1));
         relay.relayPending();
 
         verify(spring).publishEvent(failing);
-        assertThat(row(failingId).publishedAt).isEqualTo(NOW);
+        assertThat(row(failingId).publishedAt).isEqualTo(NOW.plusSeconds(10));
     }
 
     @Test
@@ -111,14 +120,51 @@ class OutboxRelayTests {
 
         for (int attempt = 0; attempt < MAX_ATTEMPTS + 2; attempt++) {
             relay.relayPending();
+            clock.advance(LONGEST_WAIT);
         }
 
         verify(spring, times(MAX_ATTEMPTS)).publishEvent(failing);
         OutboxEventEntity failed = row(id);
         assertThat(failed.attempts).isEqualTo(MAX_ATTEMPTS);
-        assertThat(failed.failedAt).isEqualTo(NOW);
+        assertThat(failed.failedAt).isEqualTo(NOW.plus(LONGEST_WAIT.multipliedBy(MAX_ATTEMPTS - 1L)));
+        assertThat(failed.nextAttemptAt).as("ya no espera a ningún intento").isNull();
         assertThat(failed.publishedAt).isNull();
         verify(spring, never()).publishEvent(withdrawn());
+    }
+
+    @Test
+    @DisplayName("Los cinco intentos se reparten en media hora: a los 0 s, 10 s, 1 min 10 s, 6 min 10 s y 36 min 10 s")
+    void theFiveAttemptsAreSpreadOverHalfAnHour() {
+        DomainEvent failing = deposited();
+        store(failing);
+        List<Duration> attempts = new ArrayList<>();
+        willAnswer(invocation -> {
+            attempts.add(Duration.between(NOW, clock.instant()));
+            throw new IllegalStateException("siempre falla");
+        }).given(spring).publishEvent(failing);
+
+        for (int pass = 0; pass <= Duration.ofMinutes(45).toSeconds() / 10; pass++) {
+            relay.relayPending();
+            clock.advance(Duration.ofSeconds(10));
+        }
+
+        assertThat(attempts).containsExactly(Duration.ZERO, Duration.ofSeconds(10), Duration.ofSeconds(70),
+                Duration.ofSeconds(370), Duration.ofSeconds(2170));
+    }
+
+    @Test
+    @DisplayName("Mientras un evento espera a su siguiente intento, los que van detrás se entregan")
+    void whileAnEventWaitsTheOnesBehindAreDelivered() {
+        DomainEvent failing = deposited();
+        store(failing);
+        willThrow(new IllegalStateException("falla")).given(spring).publishEvent(failing);
+        relay.relayPending();
+        Long behindId = store(withdrawn());
+
+        relay.relayPending();
+
+        verify(spring, times(1)).publishEvent(failing);
+        assertThat(row(behindId).publishedAt).isEqualTo(NOW);
     }
 
     @Test
@@ -156,7 +202,7 @@ class OutboxRelayTests {
         OutboxTestDatabase.inTransaction(() -> {
             repository.findById(old).orElseThrow().markPublished(NOW.minus(Duration.ofDays(8)));
             repository.findById(recent).orElseThrow().markPublished(NOW.minus(Duration.ofDays(1)));
-            repository.findById(failed).orElseThrow().recordFailedAttempt("falló", 1, NOW.minus(Duration.ofDays(30)));
+            repository.findById(failed).orElseThrow().recordFailedAttempt("falló", List.of(), NOW.minus(Duration.ofDays(30)));
             return null;
         });
 
