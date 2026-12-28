@@ -1,6 +1,6 @@
 # Contract: revaluation of the foreign-currency position
 
-- **Issue:** [#261](https://github.com/dawnrock/Proyect-DDD-Claude/issues/261) · **Plan:** `docs/plans/2026-12-07-fx-position-revaluation.md`
+- **Issue:** [#261](https://github.com/dawnrock/Proyect-DDD-Claude/issues/261) · **Plan:** in the issue
 - **Status:** frozen in commit b0eccc5
 - **Agreed by:** backend-dev, web-dev (one round; the lead merged both reviews, text only, and then moved `revalue` to its own port `RevaluationCommands` for PMD's coupling limit; both agreed in a second round)
 
