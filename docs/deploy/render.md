@@ -145,6 +145,7 @@ Since #196 (ADR 0024) the web can sign customers in with [Auth0](https://auth0.c
 3. Back in monA Bank, the first time, the link page asks once for a monA Bank username and password (for example a demo user). After «Vincular» the browser goes to Auth0 and back without asking again and lands on that user's accounts.
 4. Sign out and sign in with Auth0 again: no link page this time.
 5. «Cerrar sesión» goes through Auth0 and back to the login page with «Has cerrado la sesión». If Auth0 shows an error about the logout URL instead, its value in *Allowed Logout URLs* does not match `post_logout_redirect_uri` (the query string `?logout` included): copy the URL from the error into that field.
+6. **Expired session (#294):** sign in, leave the page open for more than 30 minutes and press «Cerrar sesión». Auth0 asks to confirm; after accepting, the login page shows «Has cerrado la sesión» and signing in asks for the password again.
 
 A failed Auth0 sign-in (wrong callback URL, a disabled user…) lands on the login form with «No se pudo iniciar sesión con Auth0». A link is permanent (no screen to undo it yet): it lives in the `external_identity` table.
 

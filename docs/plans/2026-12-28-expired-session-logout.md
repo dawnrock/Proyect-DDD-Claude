@@ -70,7 +70,7 @@ No domain, application or persistence change, and no new dependency.
 - **Acceptance criteria:**
   - [x] Without Auth0 it answers 302 to `/login?logout`; with it, 302 to the tenant's `/oidc/logout`.
 
-### [ ] T4 — Decision, threat model and status (~5 min)
+### [x] T4 — Decision, threat model and status (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/adr/0008-spring-security.md`, `docs/adr/0024-oauth2-oidc-auth0.md`, `docs/arquitectura/threat-model.md`, `docs/deploy/render.md`, `docs/ia/*`
@@ -80,7 +80,7 @@ No domain, application or persistence change, and no new dependency.
   2. Threat model: row W19 (**S**, the next person on a shared computer comes in with Auth0's session), covered when the customer signs out and accepted when our session simply expires.
   3. `docs/deploy/render.md`: the owner check. `docs/ia/`: remove the pending item of #290 and update the status.
 - **Acceptance criteria:**
-  - [ ] No current document says that signing out of an expired session leaves Auth0's open.
+  - [x] No current document says that signing out of an expired session leaves Auth0's open.
 
 ## Global acceptance criteria
 
