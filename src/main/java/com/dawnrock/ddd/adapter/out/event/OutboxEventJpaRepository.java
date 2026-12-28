@@ -2,9 +2,13 @@ package com.dawnrock.ddd.adapter.out.event;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -19,11 +23,18 @@ interface OutboxEventJpaRepository extends JpaRepository<OutboxEventEntity, Long
             order by e.id""")
     List<OutboxEventEntity> findDue(Instant now, Limit limit);
 
+    /**
+     * La fila, bloqueada hasta el final de la transacción: un reintento a mano que llegue mientras se anota un fallo espera
+     * a que termine, en lugar de perderse.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<OutboxEventEntity> findLockedById(Long id);
+
     /** Cuántos agotaron sus intentos. */
-    long countByFailedAtIsNotNull();
+    long countByPublishedAtIsNullAndFailedAtIsNotNull();
 
     /** Cuántos han fallado y esperan a su siguiente intento. */
-    long countByNextAttemptAtIsNotNull();
+    long countByPublishedAtIsNullAndNextAttemptAtIsNotNull();
 
     /** Los que han fallado alguna vez y siguen sin entregar, del más nuevo al más antiguo. */
     @Query("""

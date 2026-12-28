@@ -149,7 +149,7 @@ What the code does today and what the design rests on:
 - **What to do:**
   1. With a ledger listener that fails until told otherwise: deposit, five attempts moving the clock, one alert, the page shows the event and «Pendiente de conciliar»; the consumer recovers, the administrator retries on the web, one pass, and the page shows «Cuadran» with a single entry for that deposit.
 - **Acceptance criteria:**
-  - [x] The test passes, and fails if the retry does not reset `attempts` (checked by breaking it).
+  - [x] The test passes. That the retry resets `attempts` is checked, by breaking it, in `OutboxFailedEventsTests`: one good delivery does not show it here.
 
 ### [x] T8 — Documentation (~5 min)
 
@@ -162,6 +162,18 @@ What the code does today and what the design rests on:
   2. `pendientes.md`: «Event outbox» and «General ledger» no longer say that there is no alert, screen or retry.
 - **Acceptance criteria:**
   - [x] `node scripts/check-analysis-docs.mjs` passes and no document says that a failed event cannot be retried.
+
+### [x] T9 — Corrections from the review (~10 min)
+
+- **Side:** both
+- **Layer:** adapter.out, docs
+- **Files:** `OutboxRelay`, `OutboxEventJpaRepository`, `messages.properties`, ADR 0021, functional analysis, glossary
+- **Depends on:** T8
+- **What to do:**
+  1. A retry that arrives while the relay records a failure of the same event was overwritten: the relay now locks the row while it records it. The two counts leave out published rows.
+  2. Texts: «evento» everywhere on the page, five attempts (not five retries), no mention of `max-attempts`.
+- **Acceptance criteria:**
+  - [x] A test provokes the race inside the relay, and fails without the lock.
 
 ## Global acceptance criteria
 

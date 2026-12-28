@@ -14,6 +14,10 @@ import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -103,6 +107,50 @@ class OutboxFailedEventsTests {
                 .filter(event -> event.accountId.equals(account(1))).findFirst().orElseThrow());
         assertThat(row.attempts).isZero();
         assertThat(row.lastError).contains("no disponible");
+    }
+
+    @Test
+    @DisplayName("Un reintento que llega mientras se anota un fallo espera y no se pierde")
+    void aRequeueThatArrivesWhileAFailureIsBeingRecordedIsNotLost() throws Exception {
+        store(1);
+        willThrow(new IllegalStateException("falla")).given(spring).publishEvent(deposited(1));
+        relay.relayPending();
+        clock.advance(Duration.ofMinutes(5));
+        CompletableFuture<Integer> requeue = new CompletableFuture<>();
+        willThrow(new RequeuedWhileRecorded(requeue)).given(spring).publishEvent(deposited(1));
+
+        relay.relayPending();
+
+        assertThat(requeue.get(5, TimeUnit.SECONDS)).isEqualTo(1);
+        assertThat(inTransaction(failedEvents::failed)).isZero();
+        assertThat(inTransaction(() -> repository.findAll().getFirst().attempts)).isZero();
+    }
+
+    /** El relé pide el texto del fallo con la fila ya leída: justo entonces llega el reintento desde otro hilo. */
+    private final class RequeuedWhileRecorded extends IllegalStateException {
+
+        private final transient CompletableFuture<Integer> requeue;
+        private boolean asked;
+
+        RequeuedWhileRecorded(CompletableFuture<Integer> requeue) {
+            this.requeue = requeue;
+        }
+
+        @Override
+        public String toString() {
+            if (!asked) {
+                asked = true;
+                requeue.completeAsync(() -> inTransaction(failedEvents::requeue));
+                try {
+                    requeue.get(300, TimeUnit.MILLISECONDS);
+                } catch (TimeoutException e) {
+                    return "el reintento espera a que se anote el fallo";
+                } catch (InterruptedException | ExecutionException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+            return "falla";
+        }
     }
 
     /** Cuenta 1, agotado; 2, esperando; 3, entregado; 4, recién guardado. */

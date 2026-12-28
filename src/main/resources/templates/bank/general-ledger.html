@@ -98,7 +98,7 @@
     <!--/* Eventos sin entregar (#298): por qué el libro puede no cuadrar. Sin ninguno, la sección no existe. */-->
     <section class="mt-5" aria-labelledby="undelivered-title" th:unless="${undelivered.none()}">
         <h2 id="undelivered-title" class="h5 mb-3" th:text="#{bank.ledger.undelivered.title}">Eventos sin entregar</h2>
-        <div class="alert alert-warning d-flex align-items-center gap-2"><svg th:replace="~{fragments/icons :: icon('triangle-alert')}"></svg><span th:text="#{bank.ledger.undelivered.explanation}">Hay sucesos que todavía no se han entregado, y por eso el libro puede no cuadrar.</span></div>
+        <div class="alert alert-warning d-flex align-items-center gap-2"><svg th:replace="~{fragments/icons :: icon('triangle-alert')}"></svg><span th:text="#{bank.ledger.undelivered.explanation}">Hay eventos que todavía no se han entregado, y por eso el libro puede no cuadrar.</span></div>
         <dl class="row mb-2">
             <dt class="col-sm-4 col-md-3 fw-normal text-body-secondary" th:text="#{bank.ledger.undelivered.failed}">Sin más intentos</dt>
             <dd class="col-sm-8 col-md-9" th:text="${undelivered.failed()}">0</dd>
@@ -110,7 +110,7 @@
                 <caption class="visually-hidden" th:text="#{bank.ledger.undelivered.caption}">Eventos sin entregar más recientes</caption>
                 <thead>
                 <tr>
-                    <th scope="col" th:text="#{bank.ledger.undelivered.event}">Suceso</th>
+                    <th scope="col" th:text="#{bank.ledger.undelivered.event}">Evento</th>
                     <th scope="col" th:text="#{bank.ledger.undelivered.account}">Cuenta</th>
                     <th scope="col" th:text="#{bank.ledger.undelivered.date}">Fecha</th>
                     <th scope="col" th:text="#{bank.ledger.undelivered.next-attempt}">Siguiente intento</th>

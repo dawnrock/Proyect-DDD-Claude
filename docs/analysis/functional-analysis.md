@@ -183,7 +183,7 @@ Un asiento del libro mayor, con al menos dos líneas en euros que cuadran (R38).
 
 ### 4.7 Eventos de dominio
 
-Los agregados registran lo que les pasa y la aplicación publica los eventos por el puerto `DomainEventPublisher`. Se guardan junto con el agregado, en la misma transacción, y se entregan **después**, unos dos segundos más tarde: un fallo de un consumidor nunca llega al usuario, y se reintenta hasta cinco veces a lo largo de media hora. Si ni así se entrega, el banco recibe un aviso por Telegram y el administrador puede reintentarlo desde el libro mayor.
+Los agregados registran lo que les pasa y la aplicación publica los eventos por el puerto `DomainEventPublisher`. Se guardan junto con el agregado, en la misma transacción, y se entregan **después**, unos dos segundos más tarde: un fallo de un consumidor nunca llega al usuario, y se intenta hasta cinco veces a lo largo de media hora. Si ni así se entrega, el banco recibe un aviso por Telegram y el administrador puede reintentarlo desde el libro mayor.
 
 | Evento | Cuándo | Va al libro mayor |
 | ------ | ------ | ----------------- |

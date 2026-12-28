@@ -89,7 +89,7 @@ public class OutboxRelay {
     }
 
     private void recordFailure(Long id, RuntimeException failure) {
-        transactions.executeWithoutResult(status -> repository.findById(id).ifPresent(row -> {
+        transactions.executeWithoutResult(status -> repository.findLockedById(id).ifPresent(row -> {
             row.recordFailedAttempt(failure.toString(), properties.retryDelays(), clock.instant());
             if (row.failedAt != null) {
                 alerter.eventGivenUp();

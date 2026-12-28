@@ -25,12 +25,12 @@ class OutboxFailedEvents implements FailedEvents {
 
     @Override
     public long failed() {
-        return repository.countByFailedAtIsNotNull();
+        return repository.countByPublishedAtIsNullAndFailedAtIsNotNull();
     }
 
     @Override
     public long retrying() {
-        return repository.countByNextAttemptAtIsNotNull();
+        return repository.countByPublishedAtIsNullAndNextAttemptAtIsNotNull();
     }
 
     @Override

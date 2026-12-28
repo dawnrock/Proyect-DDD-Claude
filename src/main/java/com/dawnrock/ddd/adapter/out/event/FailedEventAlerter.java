@@ -44,7 +44,7 @@ class FailedEventAlerter {
         if (!unannounced || now.isBefore(silentUntil)) {
             return;
         }
-        long failed = repository.countByFailedAtIsNotNull();
+        long failed = repository.countByPublishedAtIsNullAndFailedAtIsNotNull();
         unannounced = false;
         if (failed == 0) {
             return;
