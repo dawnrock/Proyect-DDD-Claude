@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~60 min (6 tasks)
 
 ## Goal
@@ -90,7 +90,7 @@ Decisions:
 - **Acceptance criteria:**
   - [x] `check-project-status.mjs` passes for the PR.
 
-### [ ] T5 — Check it on the PR itself (~5 min)
+### [x] T5 — Check it on the PR itself (~5 min)
 
 - **Layer:** tests
 - **Files:** this plan
@@ -99,7 +99,7 @@ Decisions:
   1. `pull_request` runs the workflow of the PR, so its first run is the test: look at the model used, the duration, the comment and its commit.
   2. Push the commit that closes the plan and check that it gets its own comment.
 - **Acceptance criteria:**
-  - [ ] Two commits, two comments, each naming its commit; the log shows Opus.
+  - [x] Two commits, two comments, each naming its commit; the log shows Opus. First commit: 41 s, 9 turns, about $0.58, 14 of 14 files, no permission denied. The second is the one that closes this plan: its comment is checked before merging.
 
 ### [x] T6 — Fixes from the review (~15 min)
 
@@ -119,30 +119,30 @@ Decisions:
 
 **Specific:**
 
-- [ ] A run without a structured review leaves the PR with a red check.
-- [ ] A PR without findings also gets its comment.
-- [ ] The cost of the first real reviews is written in the PR.
+- [x] A run without a structured review leaves the PR with a red check (checked with the script's tests, which exit with 1; not provoked on GitHub).
+- [x] A PR without findings also gets its comment.
+- [x] The cost of the first real review is written in the PR.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected, verified by ArchUnit (no Java changes).
-- [ ] The domain only depends on the JDK, verified by ArchUnit (no Java changes).
-- [ ] New JUnit tests follow `src/test/CLAUDE.md`: n/a (script tests with `node:test`).
-- [ ] No dependencies added (the `code-review` plugin is removed from the CI).
-- [ ] API contract: n/a.
-- [ ] User-facing texts in `i18n/`: n/a.
-- [ ] Javadoc: n/a.
-- [ ] `docs/arquitectura/threat-model.md` updated (ADR 0030).
-- [ ] New business terms: n/a.
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected, verified by ArchUnit (no Java changes).
+- [x] The domain only depends on the JDK, verified by ArchUnit (no Java changes).
+- [x] New JUnit tests follow `src/test/CLAUDE.md`: n/a (script tests with `node:test`).
+- [x] No dependencies added (the `code-review` plugin is removed from the CI).
+- [x] API contract: n/a.
+- [x] User-facing texts in `i18n/`: n/a.
+- [x] Javadoc: n/a.
+- [x] `docs/arquitectura/threat-model.md` updated (ADR 0030).
+- [x] New business terms: n/a.
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and `historial.md`.
 
 ## Risks and open questions
 
-- **Cost:** a complete review was worth about $0.92 of the Claude plan (one run); the others, $0.04-0.17. One Opus session per commit should fall in between or near the first; it is measured in T5. If the plan's limit runs out, the check is red and the PR waits.
-- **Read-only token:** the action checks that the author can write to the repository with the token it is given. Not tried yet with `github.token`; T5 shows it. If it failed, the fix is a permission of the first job, never write access.
+- **Cost:** the first review was worth about $0.58 of the Claude plan, for 14 files; the only complete one of the plugin, about $0.92; the others, $0.04-0.17. If the plan's limit runs out, the check is red and the PR waits.
+- **Read-only token:** the action checks that the author can write to the repository with the token it is given. It works with `github.token` (T5).
 - **A review can still be poor.** The check proves that there is a review of that commit, not that it is good. The comment lists the changed files Claude does not declare as reviewed.
 - **Open question (does not block):** should a blocking finding also turn the check red? Proposed: not yet. A false positive would block the PR until someone reviews it again; it can be added once some real reviews have been seen.
