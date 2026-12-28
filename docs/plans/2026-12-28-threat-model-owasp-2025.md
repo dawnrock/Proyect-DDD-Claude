@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~40 min (5 tasks)
 
 ## Goal
@@ -115,7 +115,7 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
   - [x] Every row the 2021 map cited is still in the new one.
   - [x] Every row number the map cites exists in the tables.
 
-### [ ] T5 — Project status (~5 min)
+### [x] T5 — Project status (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/estado-del-proyecto.md`, `docs/ia/historial.md`
@@ -123,36 +123,36 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
 - **What to do:**
   1. Row in `historial.md`; `estado-del-proyecto.md` with the closed issue and the next step.
 - **Acceptance criteria:**
-  - [ ] The «Estado del proyecto actualizado» check of the CI passes.
+  - [x] The «Estado del proyecto actualizado» check of the CI passes.
 
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] The map uses the ten categories of 2025, and each one links its rows or says why it does not apply.
-- [ ] A10 is reviewed against the rows about failures, and what was missing has its row.
-- [ ] The SSRF entry names every real outbound call.
-- [ ] Older documents that cite 2021 categories can still be understood.
-- [ ] `git diff --stat origin/Hexagonal` only shows files under `docs/`.
+- [x] The map uses the ten categories of 2025, and each one links its rows or says why it does not apply.
+- [x] A10 is reviewed against the rows about failures, and what was missing has its row.
+- [x] The SSRF entry names every real outbound call.
+- [x] Older documents that cite 2021 categories can still be understood.
+- [x] `git diff --stat origin/Hexagonal` only shows files under `docs/`.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`: n/a (no code changes).
-- [ ] The phase architecture is respected, verified by ArchUnit: n/a (no code changes).
-- [ ] The domain only depends on the JDK (rule D1): n/a (no code changes).
-- [ ] New tests follow `src/test/CLAUDE.md`: n/a (no tests).
-- [ ] No dependencies added beyond the planned ones.
-- [ ] OpenAPI contract: n/a (the API does not change).
-- [ ] New user-facing texts in every `messages_*.properties`: n/a.
-- [ ] Javadoc in Spanish: n/a (no code changes).
-- [ ] `docs/arquitectura/threat-model.md` updated (ADR 0030): it is the goal of the plan.
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a.
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: `estado-del-proyecto.md`, `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`: n/a (no code changes).
+- [x] The phase architecture is respected, verified by ArchUnit: n/a (no code changes).
+- [x] The domain only depends on the JDK (rule D1): n/a (no code changes).
+- [x] New tests follow `src/test/CLAUDE.md`: n/a (no tests).
+- [x] No dependencies added beyond the planned ones.
+- [x] OpenAPI contract: n/a (the API does not change).
+- [x] New user-facing texts in every `messages_*.properties`: n/a.
+- [x] Javadoc in Spanish: n/a (no code changes).
+- [x] `docs/arquitectura/threat-model.md` updated (ADR 0030): it is the goal of the plan.
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a.
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: `estado-del-proyecto.md`, `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
-- **Decision of the user:** create an issue for the unexpected errors (a translated `error/500` page, a `ProblemDetail` for the API's 500 and its contract entry)? Recommended: yes, as a separate issue, small and with code. T3 needs the answer.
+- **Answered (2026-12-28):** the user said yes: #282. The question was: create an issue for the unexpected errors (a translated `error/500` page, a `ProblemDetail` for the API's 500 and its contract entry)? Recommended: yes, as a separate issue, small and with code. T3 needs the answer.
 - S1 and S8 appear in both A03 and A08, because OWASP itself overlaps the two for CI pipelines. The map repeats them on purpose.
