@@ -49,9 +49,10 @@ class OutboxEventEntity {
         this.recordedAt = recordedAt;
     }
 
-    /** El relé lo ha entregado: deja de estar pendiente. */
+    /** El relé lo ha entregado: deja de estar pendiente y ya no espera a ningún intento. */
     void markPublished(Instant at) {
         publishedAt = at;
+        nextAttemptAt = null;
     }
 
     /**

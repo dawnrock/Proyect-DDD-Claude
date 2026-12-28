@@ -88,7 +88,7 @@ What the code does today and what the design rests on:
   - [x] The five attempts happen at 0 s, 10 s, 1 min 10 s, 6 min 10 s and 36 min 10 s, and the events behind are delivered meanwhile.
   - [x] `V8` applies over a database with rows of every state (pending, published, given up).
 
-### [ ] T3 — The outbox puts failed events back (~5 min)
+### [x] T3 — The outbox puts failed events back (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -98,7 +98,7 @@ What the code does today and what the design rests on:
   1. `OutboxFailedEvents` (package-private) implements the port over the JPA repository: the two counts, latest and put back, with one update; `last_error` stays as the trace of the previous failure.
   2. Published rows, and pending ones that have not failed, never change.
 - **Acceptance criteria:**
-  - [ ] An event given up and another one waiting are put back, and the next `relayPending()` delivers both.
+  - [x] An event given up and another one waiting are put back, and the next `relayPending()` delivers both.
 
 ### [ ] T4 — Telegram delivery alert (~5 min)
 
