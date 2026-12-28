@@ -184,9 +184,9 @@ Convenciones (`src/test/CLAUDE.md`): nombres de método en `snake_case` y `@Disp
   3. Lint del contrato OpenAPI con Redocly.
   4. `./mvnw -B verify`.
   5. Aviso por Telegram si falla.
-- `claude-code-review.yml` y `claude.yml` añaden una revisión automática de Claude en las PR.
+- `claude-code-review.yml` añade una revisión automática de Claude en cada commit de una PR.
 - **Despliegue:** el `Dockerfile` construye la imagen y cada rama se publica como un servicio web en Render ([guía](../deploy/render.md)); la imagen apaga la consola H2 y la contraseña de demostración se sustituye por variables de entorno.
-- Protección de ramas: `master` y `Monolithic` congeladas (salvo excepciones que autoriza el usuario); `Hexagonal` es la rama por defecto y solo cambia por PR con `verify` en verde.
+- Protección de ramas: `master` y `Monolithic` congeladas (salvo excepciones que autoriza el usuario); `Hexagonal` es la rama por defecto y solo cambia por PR con `verify`, `dependency-review` y `claude-review-result` en verde (lo exige GitHub).
 
 ## 9. Herramientas de IA (Claude Code)
 

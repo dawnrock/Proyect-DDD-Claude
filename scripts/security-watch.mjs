@@ -46,7 +46,7 @@ const CHEAT_SHEETS = [
   'Injection_Prevention_in_Java', 'Java_Security', 'Logging', 'Logging_Vocabulary', 'Query_Parameterization',
   'SQL_Injection_Prevention', 'Server_Side_Request_Forgery_Prevention', 'Transaction_Authorization',
   'User_Privacy_Protection',
-  // Entrega: CI, dependencias, Docker, secretos y los agentes de claude.yml
+  // Entrega: CI, dependencias, Docker, secretos y el agente de claude-code-review.yml
   'CI_CD_Security', 'Docker_Security', 'GitHub_Actions_Security', 'LLM_Prompt_Injection_Prevention',
   'Secrets_Management', 'Software_Supply_Chain_Security', 'Vulnerable_Dependency_Management',
 ];
