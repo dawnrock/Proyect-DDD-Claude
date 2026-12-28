@@ -69,7 +69,8 @@ class CustomerRegistrationExternalIdentityTests {
         fixture = ApplicationServicesFixture.builder().accounts(accounts).build();
         return new CustomerRegistration(fixture.accountOpeningService(), fixture.queryService(), users, encoder, limit,
                 SecurityEventsFixture.withoutAlerts(),
-                externalIdentities, NOW_CLOCK, new AuthProperties(true));
+                externalIdentities, NOW_CLOCK, new AuthProperties(true),
+                PersistenceTestAdapters.unitOfWork());
     }
 
     private static CommandBuilders.SignUpBuilder signUp() {
@@ -251,8 +252,8 @@ class CustomerRegistrationExternalIdentityTests {
     }
 
     @Test
-    @DisplayName("Si otra pestaña vincula la identidad justo antes del enlace, la excepción llega y no se deshace nada")
-    void aLinkRaceReachesTheCallerAndUndoesNothing() {
+    @DisplayName("Si otra pestaña vincula la identidad justo antes del enlace, la excepción llega y el hueco se devuelve")
+    void aLinkRaceReachesTheCallerAndGivesTheSlotBack() {
         ExternalIdentities racing = new ExternalIdentities() {
             @Override
             public Optional<String> usernameOf(String provider, String subject) {
@@ -264,12 +265,12 @@ class CustomerRegistrationExternalIdentityTests {
                 throw new IdentityAlreadyLinkedException(provider, username);
             }
         };
-        registration = registrationWith(new SignUpLimitProperties(1_000, 1_000, Duration.ofHours(1), 1_000), racing);
+        registration = registrationWith(new SignUpLimitProperties(1, 1, Duration.ofHours(1), 1), racing);
 
         assertThatExceptionOfType(IdentityAlreadyLinkedException.class).isThrownBy(
                 () -> registration.registerWithExternalIdentity(signUp().build(), freshPending(), IP));
 
-        assertThat(accounts.findAll()).hasSize(1);
-        assertThat(users.userExists("margaret")).isTrue();
+        // Que no quede nada guardado lo comprueba SignUpAtomicityTests: el doble en memoria no deshace
+        assertThat(limit.lockedFor(IP)).isEmpty();
     }
 }

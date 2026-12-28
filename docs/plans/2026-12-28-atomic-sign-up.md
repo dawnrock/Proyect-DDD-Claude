@@ -57,7 +57,7 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
 - **Acceptance criteria:**
   - [x] The rollback of the outer unit undoes the inner one, and the test has been seen in red.
 
-### [ ] T2 — One unit for customer, user and link (~15 min)
+### [x] T2 — One unit for customer, user and link (~15 min)
 
 - **Layer:** adapter.in
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/CustomerRegistration.java`, `src/test/java/com/dawnrock/ddd/SignUpAtomicityTests.java`, the four `CustomerRegistration*Tests.java`
@@ -68,10 +68,10 @@ Checked on 2026-12-28 with a temporary integration test (H2) that makes `Externa
   3. Green: `CustomerRegistration` receives `UnitOfWork`. Order: reserve the slot → check username and password → hash the password → `unitOfWork.execute(signUp, createUser, link)`. All of it inside the `try` that gives the slot back.
   4. Update the Javadoc of the class and of the two methods, and remove the comments that say nothing is undone.
 - **Acceptance criteria:**
-  - [ ] A failure in any step leaves the eight tables as they were.
-  - [ ] Repeating the sign-up after the failure works, with the same document and username.
-  - [ ] A failed sign-up does not use the limit's quota.
-  - [ ] The password is hashed outside the unit.
+  - [x] A failure in any step leaves the eight tables as they were.
+  - [x] Repeating the sign-up after the failure works, with the same document and username.
+  - [x] A failed sign-up does not use the limit's quota.
+  - [x] The password is hashed outside the unit.
 
 ### [ ] T3 — Decisions, contract and threat model (~10 min)
 
