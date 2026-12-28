@@ -34,7 +34,7 @@ A web session that stays active never expires today: only Spring Boot's implicit
 
 ## Tasks
 
-### [ ] T1 — Session lifetime properties and filter (~10 min)
+### [x] T1 — Session lifetime properties and filter (~10 min)
 
 - **Layer:** adapter.in
 - **Files:** `SessionLifetimeProperties.java`, `SessionLifetimeFilter.java` and `SessionLifetimeFilterTests.java`, in `adapter.in.web`
@@ -44,7 +44,7 @@ A web session that stays active never expires today: only Spring Boot's implicit
   2. Write the record in the style of `LoginAttemptsProperties` (default in the compact constructor, `IllegalStateException` if zero or negative).
   3. Write the filter as a package-private `OncePerRequestFilter` that uses `getSession(false)` and the core's `Clock` when there is one (`ObjectProvider<Clock>`, as in `PendingIdentitySession`). It is not a bean, so Spring Boot does not also register it for `/api/**`.
 - **Acceptance criteria:**
-  - [ ] `./mvnw test -Dtest=SessionLifetimeFilterTests` passes.
+  - [x] `./mvnw test -Dtest=SessionLifetimeFilterTests` passes.
 
 ### [ ] T2 — Filter in the web chain (~10 min)
 
