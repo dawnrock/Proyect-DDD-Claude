@@ -105,11 +105,14 @@ Decisión del usuario (2026-11-17): **cuando el usuario pide una PR** (al lanzar
 1. Al abrirla, suscríbete a su actividad (o, sin esa herramienta, vuelve a mirar los checks cuando acaben) y espera a que terminen. No hagas sondeo con `sleep`.
 2. Fusiona solo si se cumple **todo**:
    - todos los checks del commit de cabeza han terminado con `success` (`verify`, `claude-review-result` y los que haya);
-   - la revisión automática no deja hallazgos bloqueantes sin resolver: lee el comentario «Revisión automática de Claude» de `github-actions[bot]` (de otro autor no vale) cuyo «Commit revisado» es el de cabeza; si hay varios, el último. El verde de `claude-review-result` solo dice que esa revisión existe, no que esté limpia. Un hallazgo bloqueante se arregla o, si compruebas que no es real, se explica en la PR;
+   - la revisión automática no deja hallazgos bloqueantes sin resolver: lee **todos** los comentarios «Revisión automática de Claude» de `github-actions[bot]` (de otro autor no valen), también los de commits anteriores. Uno de ellos debe tener como «Commit revisado» el de cabeza. El verde de `claude-review-result` solo dice que esa revisión existe, no que esté limpia. Un hallazgo bloqueante solo se resuelve arreglándolo o con el «sí» del usuario (punto 4);
    - no hay conflictos con la rama base;
    - la base es `Hexagonal` o, si la issue es una excepción autorizada, `Monolithic`; **nunca `master`**.
 3. Fusiona igual que el botón **Merge pull request** de GitHub con su opción por defecto, **Create a merge commit** (no «Squash and merge» ni «Rebase and merge»), fijando la cabeza esperada para no fusionar un commit que no has visto en verde: `gh pr merge <n> --merge --match-head-commit <sha>` (o `expectedHeadSha` con el SHA completo en la herramienta de GitHub).
 4. Si un check falla o hay un hallazgo bloqueante, **no fusiones**: arregla la causa en la misma rama, sube el arreglo y vuelve a esperar. Nunca desactives un test para ponerlo en verde.
+   - Comprueba primero el hallazgo. Si es real, empieza por un test que falle.
+   - **Descartar un hallazgo bloqueante necesita siempre el «sí» del usuario** (2026-12-28), también con `/advance-issues`: porque sea falso, porque ya estuviera antes de la PR o porque se deje para otra issue. Pregunta con `AskUserQuestion`, con el hallazgo, la prueba y tu recomendación; mientras no conteste, la PR espera. Con su «sí», escribe en la PR el motivo.
+   - Vale para los hallazgos bloqueantes de todos los commits de la PR: que no salga en la revisión siguiente no lo resuelve.
 5. No fusiones si el usuario dice que la deje abierta, si la PR es un borrador o si en el informe quedó algo pendiente de su decisión.
 6. Después de fusionar: deja de seguir la PR y borra sus ramas y worktrees como en el paso 8.
 
