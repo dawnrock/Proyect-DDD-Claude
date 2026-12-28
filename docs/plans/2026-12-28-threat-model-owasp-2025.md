@@ -101,7 +101,7 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
   - [x] Every new row has a status and a link to a class, a test, an ADR or an issue.
   - [x] «Open threats» lists the same rows as the tables marked **open**.
 
-### [ ] T4 — Top 10 map of 2025 (~10 min)
+### [x] T4 — Top 10 map of 2025 (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`
@@ -111,9 +111,9 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
   2. One sentence before the table: documents, comments and issues before 2026-12-28 cite the 2021 numbers, and the second column translates them.
   3. Write «OWASP A04:2021» in the header, where the issue is cited, and set «Last reviewed».
 - **Acceptance criteria:**
-  - [ ] The ten categories of 2025 are there, each with rows or a reason.
-  - [ ] Every row the 2021 map cited is still in the new one.
-  - [ ] Every row number the map cites exists in the tables.
+  - [x] The ten categories of 2025 are there, each with rows or a reason.
+  - [x] Every row the 2021 map cited is still in the new one.
+  - [x] Every row number the map cites exists in the tables.
 
 ### [ ] T5 — Project status (~5 min)
 

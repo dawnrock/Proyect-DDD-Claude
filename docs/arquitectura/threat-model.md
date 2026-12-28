@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (`security-watch`)
+- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#280, Top 10:2025)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -233,20 +233,22 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 - **XML external entities (XXE).** The application parses no XML.
 - **Payment card data.** There are no cards: only account balances and transfers between accounts of the same bank.
 
-## OWASP Top 10 (2021) map
+## OWASP Top 10:2025 map
 
-| Category | Where |
-| -------- | ----- |
-| A01 Broken access control | W12, W14, W17, P12 |
-| A02 Cryptographic failures | W5, P1, D1 |
-| A03 Injection | W7, P5, D2, S9 |
-| A04 Insecure design | This model (ADR 0030); accepted risks argued above |
-| A05 Security misconfiguration | W8, W9, W16, W17, D4, P9 |
-| A06 Vulnerable and outdated components | S2, S6, S7 |
-| A07 Identification and authentication failures | W1-W5, W16, P1-P4 |
-| A08 Software and data integrity failures | S1, S4, S5, S8, D5 |
-| A09 Security logging and monitoring failures | W10, P7 (ADR 0031) |
-| A10 Server-side request forgery | Not applicable (above) |
+The categories of the [2025 edition](https://owasp.org/Top10/2025/). Documents, code comments and issues from before 2026-12-28 cite the 2021 numbers: the second column translates them.
+
+| 2025 | In 2021 | Where |
+| ---- | ------- | ----- |
+| A01 Broken access control | A01, and A10 (server-side request forgery) | W12, W14, W17, P12; request forgery is not applicable (above) |
+| A02 Security misconfiguration | A05 | W8, W9, W16, W17, D4, P9 |
+| A03 Software supply chain failures | A06 (vulnerable and outdated components), widened | S1, S2, S6, S7, S8 |
+| A04 Cryptographic failures | A02 | W5, P1, D1 |
+| A05 Injection | A03 | W7, P5, D2, S9 |
+| A06 Insecure design | A04 | This model (ADR 0030); accepted risks argued above |
+| A07 Authentication failures | A07 | W1-W5, W16, P1-P4 |
+| A08 Software or data integrity failures | A08 | S1, S4, S5, S8, D5 |
+| A09 Security logging and alerting failures | A09 | W10, P7, D15 (ADR 0031) |
+| A10 Mishandling of exceptional conditions | New | Error answers: W11, W18, P8, P13. Failing open: P4. A failure half-way: D3, D5, D14. An external service down: W15, P11, D6, D8, D9, D13, D15 |
 
 ## Open threats
 
