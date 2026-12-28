@@ -682,7 +682,7 @@ class DddLabApplicationTests {
 					.followRedirects(HttpClient.Redirect.NORMAL).build();
 			HttpResponse<String> home = browser.send(HttpRequest.newBuilder(location)
 					.header("Accept", "text/html").GET().build(), HttpResponse.BodyHandlers.ofString());
-			assertThat(home.body()).contains("<span>ada</span>");
+			assertThat(home.body()).containsPattern("<span[^>]*>ada</span>");
 		}
 
 		@Test

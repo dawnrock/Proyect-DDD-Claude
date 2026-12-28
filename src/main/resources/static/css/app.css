@@ -174,6 +174,17 @@ h1, .h1, .h2, .h3 { font-weight: 600; letter-spacing: -0.005em; }
 .app-header { border-bottom: 1px solid var(--mona-line); }
 .app-header .btn-link { color: var(--mona-ink-2); text-decoration: none; min-height: 44px; }
 .app-header .btn-link:hover, .app-header .btn-link:focus-visible { color: var(--mona-ink); }
+/* La cabecera nunca es más ancha que la pantalla (#300): el usuario se recorta si no cabe y, en el móvil, «Libro mayor» y
+   «Cerrar sesión» se quedan en su icono de 44 px. El texto se oculta como .visually-hidden: el lector lo sigue leyendo. */
+.header-actions, .header-actions > form, .header-user { min-width: 0; }
+.header-username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header-user > svg, .header-action { flex-shrink: 0; }
+.header-label { white-space: nowrap; }
+@media (max-width: 575.98px) {
+    .app-header .header-actions, .app-header .header-actions > form { gap: 0.5rem !important; }   /* gana a gap-3 */
+    .header-action { min-width: 44px; min-height: 44px; justify-content: center; }
+    .header-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 /* Selector de idioma (#223, ADR 0029): pequeño y discreto; el idioma activo, en blanco y subrayado con el turquesa de la
    marca. Cada enlace mide 44 px de alto para el dedo. En las puertas, sin cabecera, va en la esquina superior derecha. */
