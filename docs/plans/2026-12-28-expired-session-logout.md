@@ -5,8 +5,8 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** in progress
-- **Total estimate:** ~30 min (4 tasks)
+- **Status:** done
+- **Total estimate:** ~40 min (5 tasks)
 
 ## Goal
 
@@ -82,31 +82,46 @@ No domain, application or persistence change, and no new dependency.
 - **Acceptance criteria:**
   - [x] No current document says that signing out of an expired session leaves Auth0's open.
 
+### [x] T5 — Corrections of the review (~10 min)
+
+- **Layer:** adapter.in, docs
+- **Files:** `WebLogout.java`, `WebSecurityTests.java`, ADR 0008 and 0024
+- **Depends on:** T4
+- **What was done:**
+  1. With nobody signed in, a token of the old session (`InvalidCsrfTokenException`, when another tab has already opened a new session) also leads to the login. T2 only covered the missing token.
+  2. ADR 0008 names the exception of the sign-out, and ADR 0024 the case of the local login.
+- **Acceptance criteria:**
+  - [x] The new test fails before the change and passes after it.
+
+Deviations: T3 used a maximum lifetime of 20 seconds instead of 1 minute, and `spotbugs-exclude.xml` has a new exclusion, limited to `WebLogout.ofExpiredSession`, with its reason.
+
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] Signing out of an expired session never shows the 403 page.
-- [ ] A live session cannot be closed without its CSRF token.
+- [x] Signing out of an expired session never shows the 403 page.
+- [x] A live session cannot be closed without its CSRF token.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: n/a.
-- [ ] Every new user-facing text has its key in every `messages_*.properties` (ADR 0029): n/a, `/login?logout` already has its notice.
-- [ ] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
-- [ ] `docs/arquitectura/threat-model.md` updated (ADR 0030).
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a.
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: n/a.
+- [x] Every new user-facing text has its key in every `messages_*.properties` (ADR 0029): n/a, `/login?logout` already has its notice.
+- [x] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
+- [x] `docs/arquitectura/threat-model.md` updated (ADR 0030).
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a.
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
+
+Approved by the user on 2026-12-28 with the recommendations below.
 
 - **Is Auth0's confirmation acceptable?** Recommendation: yes. It only appears on an expired session, and Auth0 recommends not to skip it. Whoever leaves without confirming keeps Auth0's session open, but the page tells them. Turning it off is a setting of the whole tenant. Keeping the ID token in a cookie to avoid it would leave personal data in the browser.
 - **Why not `/v2/logout`?** Auth0 recommends the OIDC endpoint, and its documentation, read through a web search (auth0.com is not reachable from this session), does not say whether `/v2/logout` skips the confirmation.

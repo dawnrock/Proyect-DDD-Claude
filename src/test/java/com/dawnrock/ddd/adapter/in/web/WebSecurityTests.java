@@ -382,6 +382,14 @@ class WebSecurityTests {
         }
 
         @Test
+        @DisplayName("Si otra pestaña ya ha abierto una sesión nueva sin entrar, el token antiguo no vale y también lleva al login")
+        void withTheTokenOfTheOldSessionItDoesTheSame() throws Exception {
+            mvc.perform(post("/logout").with(csrf().useInvalidToken()))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login?logout"));
+        }
+
+        @Test
         @DisplayName("Una sesión viva no se cierra sin token CSRF, aunque aún no tenga ninguno guardado")
         void aLiveSessionIsNotClosedWithoutACsrfToken() throws Exception {
             assertThatTheSessionStaysOpen(post("/logout"));

@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
-import org.springframework.security.web.csrf.MissingCsrfTokenException;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -62,7 +62,8 @@ final class WebLogout {
      * petición antes de cerrar nada; en vez de la página 403, se cierra también la sesión de Auth0, que puede seguir
      * abierta, y se acaba en el login.
      *
-     * <p>Solo si nadie ha iniciado sesión: una sesión viva puede no tener aún token guardado, y sin él no se cierra.
+     * <p>Solo si nadie ha iniciado sesión: una sesión viva no se cierra sin su token. Sin nadie dentro da igual que el token
+     * falte o que sea el de la sesión antigua, porque otra pestaña haya abierto ya una nueva.
      *
      * @param otherwise lo que reciben las demás denegaciones, y también las peticiones de htmx, que no pueden seguir una
      *                  redirección a Auth0
@@ -78,7 +79,7 @@ final class WebLogout {
     }
 
     private static boolean isSignOutOfExpiredSession(HttpServletRequest request, AccessDeniedException denied) {
-        return denied instanceof MissingCsrfTokenException
+        return denied instanceof CsrfException
                 && SecurityContextHolder.getContext().getAuthentication() == null
                 && SIGN_OUT.matches(request)
                 && !HtmxLoginRedirect.isHtmx(request);
