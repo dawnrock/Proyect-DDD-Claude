@@ -39,7 +39,7 @@
 | A07 Authentication Failures | A07 | W1-W5, W16, P1-P4 |
 | A08 Software or Data Integrity Failures | A08 | S1, S4, S5, S8, D5 |
 | A09 Security Logging & Alerting Failures | A09 | W10, P7 (ADR 0031) |
-| A10 Mishandling of Exceptional Conditions (new) | — | W11, P8 (messages), P4 (fails open), P11, D3, D5, D6, D8, D9, D13, and the new rows of T3 |
+| A10 Mishandling of Exceptional Conditions (new) | — | W11, P8 (messages), P4 (fails open), P11, D5, D6, D8, D9, D13, and the new rows of T3 (D3 was left out in the review: it is about concurrency) |
 
 **Outbound calls today** (the model only names Auth0 in «Not applicable»):
 
