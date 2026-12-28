@@ -104,7 +104,6 @@
 - **Exchange rates (#257, ADR 0032):**
   - **Owner check after the deploy:** done by the user on 2026-12-07: on Render, 100 GBP quoted and deposited with the ECB rate from Frankfurter (no 503), so the adapter's URL and response shape (taken from the documentation; the cloud session could not reach `api.frankfurter.dev`) are right. If it ever answers 503, the URL or the shape changed (`APP_EXCHANGE_RATES_BASE_URL`).
   - The Frankfurter response body size is not limited (threat model D8), and expired quotes are never deleted from `currency_quote`.
-  - The threat model's diagram does not draw F10 yet (diagrams are shown to the user before they are committed).
   - In es and en the web shows GBP as «GBP», not «£» (that is how the JDK formats it); `WebFormat.money` was not changed.
   - **Review leftovers (`revisor-ddd`, minor):** `Transaction` takes `Instant.now()` while `CurrencyQuote.redeem` uses the `Clock`, so a converted deposit's instant can differ slightly from its redemption's; the margin is validated both in `CurrencyQuoteFactory` and in `CurrencyQuote`; `redeem` on another account throws `IllegalArgumentException` (the service filters it first, as a 404); a provider rate is accepted however old its date is (ECB rates skip weekends and holidays).
 

@@ -74,7 +74,7 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
   - [x] Every use of `HttpClient` in `src/main/java` has its flow in the table (`git grep -l "HttpClient.newBuilder" src/main/java`).
   - [x] The entry no longer says that there is no HTTP client besides Spring Security's.
 
-### [ ] T2 — Draw F10 and F11 in the diagram (~10 min)
+### [x] T2 — Draw F10 and F11 in the diagram (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`, `docs/ia/pendientes.md`
@@ -84,8 +84,8 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
   2. Render it and **show it to the user before committing** (agreement in `pendientes.md`).
   3. Remove the «does not draw F10 yet» entry from `pendientes.md`.
 - **Acceptance criteria:**
-  - [ ] The diagram renders without errors and has every flow of the table, F1 to F11.
-  - [ ] The user has seen it.
+  - [x] The diagram renders without errors and has every flow of the table, F1 to F11.
+  - [x] The user has seen it.
 
 ### [x] T3 — Review A10: rows for what fails (~10 min)
 
