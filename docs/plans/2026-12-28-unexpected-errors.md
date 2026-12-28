@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~85 min (9 tasks)
 
 ## Goal
@@ -164,29 +164,29 @@ Added on 2026-12-28 while running the contract tests of T7, with the user's "yes
 
 **Specific:**
 
-- [ ] An unexpected failure on the web shows `error/500` with the bank's layout, in the language of the request.
-- [ ] Any other 4xx on the web without its own page shows the generic one.
-- [ ] In the API it gives a 500 `ProblemDetail` with title and detail translated and the code `server.unexpected`, also when it fails before reaching the controller.
-- [ ] Neither answer includes the exception's message, and the whole failure is in the log.
-- [ ] The errors already translated (400, 401, 403, 404, 415, 422, 429, 503) do not change.
-- [ ] W18 and P13 are «covered».
+- [x] An unexpected failure on the web shows `error/500` with the bank's layout, in the language of the request.
+- [x] Any other 4xx on the web without its own page shows the generic one.
+- [x] In the API it gives a 500 `ProblemDetail` with title and detail translated and the code `server.unexpected`, also when it fails before reaching the controller.
+- [x] Neither answer includes the exception's message, and the whole failure is in the log.
+- [x] The errors already translated (400, 401, 403, 404, 415, 422, 429, 503) do not change.
+- [x] W18 and P13 are «covered».
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1): n/a (the domain does not change).
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones.
-- [ ] `docs/api/openapi.yaml` reflects the change with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, the lint has no errors and `node scripts/contract-test.mjs` passes.
-- [ ] Every new user-facing text has its key in `i18n/messages.properties` and in every `messages_*.properties` (ADR 0029).
-- [ ] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
-- [ ] `docs/arquitectura/threat-model.md` updated (ADR 0030).
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a.
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1): n/a (the domain does not change).
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones.
+- [x] `docs/api/openapi.yaml` reflects the change with `info.version` bumped per ADR 0014 and an entry in `docs/api/CHANGELOG.md`, the lint has no errors and `node scripts/contract-test.mjs` passes.
+- [x] Every new user-facing text has its key in `i18n/messages.properties` and in every `messages_*.properties` (ADR 0029).
+- [x] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
+- [x] `docs/arquitectura/threat-model.md` updated (ADR 0030).
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a.
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
 
