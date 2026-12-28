@@ -119,7 +119,7 @@ What is wrong today, checked against the code on 2026-12-28:
   - [x] The script finds nothing in either document.
   - [x] Every path of `openapi.yaml` is in the table of use cases.
 
-### [ ] T7 — Persistence leftovers in the glossary and the phase-2 design (~10 min)
+### [x] T7 — Persistence leftovers in the glossary and the phase-2 design (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/dominio/glosario.md`, `docs/arquitectura/fase-2-hexagonal.md`, `docs/arquitectura/img/hexagonal.svg`
@@ -128,8 +128,8 @@ What is wrong today, checked against the code on 2026-12-28:
   1. Glossary: the ports name their JPA implementation (`JpaCustomerRepository`, `DatabaseAccountNumberSequence`, `TransactionalUnitOfWork`…), and «Persistence» describes what the database guarantees. The tests cited by the rules do not change.
   2. `fase-2-hexagonal.md`: «Every output adapter is simulated» becomes what each one is today. In the SVG, only the persistence label changes.
 - **Acceptance criteria:**
-  - [ ] `InMemory` only appears in the glossary as the name of a test that proves a rule.
-  - [ ] The SVG has been looked at rendered.
+  - [x] `InMemory` only appears in the glossary as the name of a test that proves a rule.
+  - [x] The SVG has been looked at rendered.
 
 ### [ ] T8 — Check in the CI and project status (~5 min)
 

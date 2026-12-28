@@ -44,7 +44,7 @@ com.dawnrock.ddd
 
 - Dependencies always point into the hexagon; adapters do not know each other.
 - The core carries no Spring annotations: `config` builds it and hands it its adapters, which it receives by their port types (it imports no class of `adapter.out`). The only exception is `@EventListener` on the event consumers.
-- Every output adapter is simulated (in memory / fake), which is enough to show the architecture.
+- Output adapters: persistence (JPA), the event outbox, the exchange rates (Frankfurter in production, a fixed table elsewhere) and the Telegram alerts are real; the tax agency is simulated.
 - Checked by `HexagonalArchitectureTests` (ArchUnit, #22), which replaced the provisional `LayeredArchitectureTests` (the phase-1 rules live on in the `Monolithic` branch). Its backbone is `onionArchitecture()`:
 
   | Ring | Packages |
@@ -66,7 +66,7 @@ A pull request that changes authentication, authorisation, an external call, a s
 
 ## Persistence (#150, ADR 0019)
 
-PostgreSQL managed by Neon in production (`prod` profile, credentials from `SPRING_DATASOURCE_*`), H2 in PostgreSQL mode locally and in the tests (one database per Spring test context). The schema is versioned with Flyway (`src/main/resources/db/migration`) and Hibernate only validates it. JPA entities are not the aggregates: the adapters translate, and they rebuild aggregates with `reconstitute(...)`, which checks that the stored state is coherent (the balance matches the approved transactions) and records no events. Only `adapter.out.persistence` may call it (`solo_la_persistencia_reconstituye_agregados`). The in-memory adapters are test doubles in `src/test`.
+PostgreSQL managed by Neon in production (`prod` profile, credentials from `SPRING_DATASOURCE_*`), H2 in PostgreSQL mode locally and in the tests (one database per Spring test context). The schema is versioned with Flyway (`src/main/resources/db/migration`) and Hibernate only validates it. JPA entities are not the aggregates: the adapters translate, and they rebuild aggregates with `reconstitute(...)`, which checks that the stored state is coherent (the balance matches the approved transactions) and records no events. Only `adapter.out.persistence` may call it (`onlyPersistenceReconstitutesAggregates`). The in-memory adapters are test doubles in `src/test`.
 
 ## How adapters are tested
 
