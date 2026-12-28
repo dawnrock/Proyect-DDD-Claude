@@ -79,7 +79,7 @@ Decisions:
 - **Acceptance criteria:**
   - [x] Only step 7 bis changes. Approving this plan is the explicit approval that changes in `.claude/` need.
 
-### [ ] T4 — Documentation and project status (~10 min)
+### [x] T4 — Documentation and project status (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`, `docs/ia/arquitectura-ia.md`, `docs/ia/decisiones.md`, `docs/ia/estado-del-proyecto.md`, `docs/ia/historial.md`, `docs/ia/pendientes.md`
@@ -88,7 +88,7 @@ Decisions:
   1. Threat model: new row S10, a PR's text that tells the reviewer what to do (prompt injection): read-only token, no app token, and a script publishes. What remains: it could still get a favourable review. Adjust S3 to the new jobs.
   2. AI architecture: the two jobs. Decisions: what a green means now, and that `revisor-ddd` is still required.
 - **Acceptance criteria:**
-  - [ ] `check-project-status.mjs` passes for the PR.
+  - [x] `check-project-status.mjs` passes for the PR.
 
 ### [ ] T5 — Check it on the PR itself (~5 min)
 
