@@ -38,7 +38,7 @@ public class WebModelAdvice {
      *
      * @param authentication sesión de la petición; puede ser {@code null}
      * @param csrf           token CSRF de la petición; {@code null} si se rechazó antes de la cadena de seguridad
-     * @return {@code true} si la sesión es de administrador
+     * @return {@code true} si la sesión es de administrador y la petición tiene token CSRF
      */
     @ModelAttribute(SHOW_GENERAL_LEDGER)
     public boolean showGeneralLedger(Authentication authentication,
