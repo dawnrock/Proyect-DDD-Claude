@@ -68,7 +68,7 @@
   <!-- Output adapters -->
   <g font-size="12" fill="#111827">
     <rect x="760" y="183" width="220" height="64" rx="10" fill="#ffffff" stroke="#374151" stroke-width="2"/>
-    <text x="870" y="210" text-anchor="middle" font-size="14" font-weight="700">Persistence (in memory)</text>
+    <text x="870" y="210" text-anchor="middle" font-size="14" font-weight="700">Persistence (JPA)</text>
     <text x="870" y="230" text-anchor="middle" fill="#4b5563">adapter.out.persistence</text>
 
     <rect x="760" y="268" width="220" height="64" rx="10" fill="#ffffff" stroke="#374151" stroke-width="2"/>

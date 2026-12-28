@@ -109,6 +109,20 @@ git ls-remote --tags https://github.com/actions/checkout 'v7.0.1*'
 
 Dependabot (`.github/dependabot.yml`, ecosistema `github-actions`) propone cada lunes las versiones nuevas con la SHA y el comentario ya actualizados. Sus tests (`check-pinned-actions.test.mjs`) se ejecutan con `node --test "scripts/*.test.mjs"`.
 
+## check-analysis-docs.mjs
+
+Análisis al día (#296). Falla, con el documento y la línea, si el análisis técnico o el funcional de `docs/analysis/` citan una clase que no está declarada en `src/`, o si el resumen de reglas del funcional no tiene las mismas que el glosario.
+
+```bash
+node scripts/check-analysis-docs.mjs                  # la raíz del repositorio
+node scripts/check-analysis-docs.mjs <directorio>
+```
+
+- **Una clase del JDK o de una librería** se añade por su nombre a la lista `EXTERNAL` del script.
+- **Lo que no ve:** nombres de una sola palabra (`Customer`), una clase que solo queda en `src/test`, una frase que deja de ser cierta sin nombrar una clase o una tecnología nueva que nadie menciona.
+
+Sus tests (`check-analysis-docs.test.mjs`) se ejecutan con `node --test "scripts/*.test.mjs"`.
+
 ## check-workflow-expressions.mjs
 
 Sin expresiones en los scripts del CI (#244, OWASP A08 · inyección de script). Lo ejecuta el CI en cada PR: falla si algún `run:` de `.github/workflows/` (en una línea o en un bloque `|` o `>`) lleva una expresión `${{ … }}`, y lista el fichero y la línea de cada una.
