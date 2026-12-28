@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#290, session timeouts)
+- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#294, signing out of an expired session)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -163,6 +163,7 @@ Letters:
 | W16 | **S/E** A public deployment keeps the demo users' public password (`demo`, in the README), so anyone with an Auth0 account links the **administrator** to themselves (W3), or signs in as them in the local-mode rollback | With the `prod` profile, in either authentication mode, the application does not start while a configured user (`app.security.users[*]`, checked with BCrypt whatever the salt, or `APP_ADMIN_PASSWORD`) can sign in with `demo`. Render's hashes were checked on 2026-12-02: none is `demo`. Users already in the database but no longer configured are not checked | covered / accepted | #242, `DemoPasswordCheck`, `ProdProfileTests`; `pendientes.md` «Threat model» |
 | W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with `management.endpoint.health.roles=ADMIN`: only the administrator (a form sign-in or an Auth0 identity linked to them, both `ROLE_ADMIN`) sees the details. Anonymous visitors and customers only get the status | covered | #243, `application.properties`, `theHealthDetailsAreForTheAdministratorOnly` |
 | W18 | **I** An unexpected failure (500), or a request Spring rejects by itself (400), is answered by the framework: Spring Boot's «Whitelabel Error Page», in English and without the bank's layout, which tells an attacker the framework and the customer nothing | Own pages `error/500` and `error/4xx`, translated and without anything of the exception, which is whole in the log. `spring.web.error.include-*=never`, because DevTools turns them on in local mode | covered | #282, `UnexpectedErrorsTests` |
+| W19 | **S** On a shared computer, the next person comes in with the Auth0 session the customer left open | «Cerrar sesión» ends our session and Auth0's, also when ours had already expired (then Auth0 asks to confirm). If the customer does not sign out, or leaves without confirming, Auth0's session outlives ours for as long as the tenant says | covered (signing out) / accepted (not signing out) | #294, ADR 0024, `WebLogout` |
 
 ### API: F3 API client ↔ REST, F4 application → Auth0
 
@@ -257,7 +258,7 @@ The categories of the [2025 edition](https://owasp.org/Top10/2025/). Documents, 
 | A04 Cryptographic failures | A02 | W5, P1, D1 |
 | A05 Injection | A03 | W7, P5, D2, S9 |
 | A06 Insecure design | A04 | This model (ADR 0030); accepted risks argued above |
-| A07 Authentication failures | A07 | W1-W5, W16, P1-P4 |
+| A07 Authentication failures | A07 | W1-W5, W16, W19, P1-P4 |
 | A08 Software or data integrity failures | A08 | S1, S4, S5, S8, D5 |
 | A09 Security logging and alerting failures | A09 | W10, P7, D15 (ADR 0031) |
 | A10 Mishandling of exceptional conditions | New | Error answers: W11, W18, P8, P13. Failing open: P4. A failure half-way: D5, D14. An external service down or answering wrongly: W15, P11, D6, D8, D9, D13, D15 |

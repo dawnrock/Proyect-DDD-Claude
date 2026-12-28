@@ -355,20 +355,68 @@ class WebSecurityTests {
             mvc.perform(get("/").session(signedInSessionOfAge(DEFAULT_MAX_LIFETIME.minusMinutes(1))))
                     .andExpect(status().isOk());
         }
+    }
 
-        /** Una sesión con ada dentro, como la deja el inicio de sesión, creada hace el tiempo indicado. */
-        private MockHttpSession signedInSessionOfAge(Duration age) {
-            long creationTime = Instant.now().minus(age).toEpochMilli();
-            MockHttpSession session = new MockHttpSession() {
-                @Override
-                public long getCreationTime() {
-                    return creationTime;
-                }
-            };
-            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                    new SecurityContextImpl(UsernamePasswordAuthenticationToken.authenticated("ada", null,
-                            AuthorityUtils.createAuthorityList("ROLE_USER"))));
-            return session;
+    @Nested
+    @DisplayName("Cerrar una sesión que ya ha caducado (#294)")
+    class SigningOutOfAnExpiredSession {
+
+        @Test
+        @DisplayName("Sin sesión ni token CSRF, cerrar sesión lleva al login con su aviso y no a la página 403")
+        void withoutASessionItLeadsToTheLoginNotice() throws Exception {
+            mvc.perform(post("/logout"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login?logout"));
+        }
+
+        @Test
+        @DisplayName("Con una sesión que supera su vida máxima, también")
+        void withASessionOlderThanTheMaximumItDoesTheSame() throws Exception {
+            MockHttpSession session = signedInSessionOfAge(Duration.ofHours(9));
+
+            mvc.perform(post("/logout").session(session))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login?logout"));
+
+            assertThat(session.isInvalid()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Si otra pestaña ya ha abierto una sesión nueva sin entrar, el token antiguo no vale y también lleva al login")
+        void withTheTokenOfTheOldSessionItDoesTheSame() throws Exception {
+            mvc.perform(post("/logout").with(csrf().useInvalidToken()))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login?logout"));
+        }
+
+        @Test
+        @DisplayName("Una sesión viva no se cierra sin token CSRF, aunque aún no tenga ninguno guardado")
+        void aLiveSessionIsNotClosedWithoutACsrfToken() throws Exception {
+            assertThatTheSessionStaysOpen(post("/logout"));
+        }
+
+        @Test
+        @DisplayName("Una sesión viva no se cierra con un token CSRF inválido")
+        void aLiveSessionIsNotClosedWithAnInvalidCsrfToken() throws Exception {
+            assertThatTheSessionStaysOpen(post("/logout").with(csrf().useInvalidToken()));
+        }
+
+        @Test
+        @DisplayName("Cualquier otro formulario enviado sin sesión sigue recibiendo la página 403")
+        void anyOtherFormWithoutASessionStillGetsThe403Page() throws Exception {
+            mvc.perform(post("/accounts/" + UUID.randomUUID() + "/deposits"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(forwardedUrl("/error/403"));
+        }
+
+        private void assertThatTheSessionStaysOpen(MockHttpServletRequestBuilder logout) throws Exception {
+            MockHttpSession session = signedInSessionOfAge(Duration.ofMinutes(1));
+
+            mvc.perform(logout.session(session))
+                    .andExpect(status().isForbidden())
+                    .andExpect(forwardedUrl("/error/403"));
+
+            mvc.perform(get("/").session(session)).andExpect(status().isOk());
         }
     }
 
@@ -420,5 +468,20 @@ class WebSecurityTests {
             mvc.perform(get("/login").secure(true))
                     .andExpect(header().exists("Strict-Transport-Security"));
         }
+    }
+
+    /** Una sesión con ada dentro, como la deja el inicio de sesión, creada hace el tiempo indicado. */
+    private MockHttpSession signedInSessionOfAge(Duration age) {
+        long creationTime = Instant.now().minus(age).toEpochMilli();
+        MockHttpSession session = new MockHttpSession() {
+            @Override
+            public long getCreationTime() {
+                return creationTime;
+            }
+        };
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                new SecurityContextImpl(UsernamePasswordAuthenticationToken.authenticated("ada", null,
+                        AuthorityUtils.createAuthorityList("ROLE_USER"))));
+        return session;
     }
 }

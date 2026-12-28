@@ -53,7 +53,7 @@
   - **Tried on Render on 2026-11-27:** the user signed in with Auth0 and linked their user (the first try failed once with no trace; see «Realistic mode»). Not confirmed yet whether Auth0 accepts `post_logout_redirect_uri` with `?logout` against *Allowed Logout URLs*; the guide says how to fix it if it does not.
   - **No unlinking and no linking from a signed-in session;** the foreign key to `users` stops deleting a linked user (no user deletion exists yet).
   - **Pending identity:** honoured for 10 minutes but only dropped when read, so an idle session may keep `sub` and e-mail until it ends; the failure handler does not rotate the anonymous session id (the final sign-in does). Linking has no limit per session or per `sub`, only the login's per user + IP and per IP (#196 review).
-  - **Signing out of an expired session does not reach Auth0 (#290 review):** the CSRF token is gone with our session, so «Cerrar sesión» shows the 403 page and Auth0's session stays open; on a shared computer, the next person could come in without a password. It already happened with the idle timeout. A fix would send an expired sign-out to Auth0's logout.
+  - **Owner check of the expired sign-out (#294):** on Render, step 6 of the manual check in `docs/deploy/render.md`. Auth0's confirmation page has only been read about, not seen.
 - **Sign-up through Auth0 (#198, ADR 0024):**
   - **Not tried against a real tenant yet;** manual check in `docs/deploy/render.md`.
 - **The API with Auth0 tokens (#197, ADR 0024):**
