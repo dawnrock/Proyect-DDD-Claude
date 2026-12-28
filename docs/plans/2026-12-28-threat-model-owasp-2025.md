@@ -87,7 +87,7 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
   - [ ] The diagram renders without errors and has every flow of the table, F1 to F11.
   - [ ] The user has seen it.
 
-### [ ] T3 — Review A10: rows for what fails (~10 min)
+### [x] T3 — Review A10: rows for what fails (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`, `docs/ia/pendientes.md`
@@ -98,8 +98,8 @@ Neither shows the exception message, so W11 and P8 stay covered. It is CWE-756 (
   3. Row for F11 (D15): Telegram is down or slow, and an alert is lost. Asynchronous, with a 5-second timeout and a warning in the log; the security event itself is already in the log. Check in `TelegramSecurityAlerts` and `SecurityEvents` before writing it.
   4. Update «Open threats» to match.
 - **Acceptance criteria:**
-  - [ ] Every new row has a status and a link to a class, a test, an ADR or an issue.
-  - [ ] «Open threats» lists the same rows as the tables marked **open**.
+  - [x] Every new row has a status and a link to a class, a test, an ADR or an issue.
+  - [x] «Open threats» lists the same rows as the tables marked **open**.
 
 ### [ ] T4 — Top 10 map of 2025 (~10 min)
 

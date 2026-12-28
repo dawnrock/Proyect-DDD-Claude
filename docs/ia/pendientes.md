@@ -30,6 +30,8 @@
     - **Same bot as CI (user's decision, 2026-12-04):** the token lives in GitHub, Render and `.claude/settings.local.json`; rotating it means changing all three.
     - Counters and the pseudonym key are in memory: lost on restart, and with several instances each counts on its own.
     - Successful API calls are not logged one by one (only rejections and stored transactions).
+    - A Telegram alert that fails is not retried (D15); the event stays in the `security` logger.
+  - **Unexpected failures (W18, P13, open in #282):** a 500 gets Spring Boot's default answer, on the web and in the API.
   - **CI script injection, limits of the guard (S8, #244 review):** `check-workflow-expressions.mjs` only reads the `run:` keys of `.github/workflows/`. A `with:` input that is code (`actions/github-script`'s `script:`) or a composite action in `.github/actions/` is not checked. Neither exists today; whoever adds one passes values through `env:` (`scripts/README.md`).
   - **Demo password, residual (W16, #242 review):**
     - `DemoPasswordCheck` only checks the **configured** users. A user already stored in Neon with the `demo` password but removed from `APP_SECURITY_USERS_*` (or renamed) would still get in. Today the four configured names are the only users with a configured password, so there is none.

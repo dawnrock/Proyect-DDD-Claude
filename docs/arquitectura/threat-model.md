@@ -151,6 +151,7 @@ Letters:
 | W15 | **D** An Auth0 outage blocks every sign-in | No fallback in production; the way back is `APP_AUTH_LOCAL=true` | accepted | `pendientes.md` «Realistic mode» |
 | W16 | **S/E** A public deployment keeps the demo users' public password (`demo`, in the README), so anyone with an Auth0 account links the **administrator** to themselves (W3), or signs in as them in the local-mode rollback | With the `prod` profile, in either authentication mode, the application does not start while a configured user (`app.security.users[*]`, checked with BCrypt whatever the salt, or `APP_ADMIN_PASSWORD`) can sign in with `demo`. Render's hashes were checked on 2026-12-02: none is `demo`. Users already in the database but no longer configured are not checked | covered / accepted | #242, `DemoPasswordCheck`, `ProdProfileTests`; `pendientes.md` «Threat model» |
 | W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with `management.endpoint.health.roles=ADMIN`: only the administrator (a form sign-in or an Auth0 identity linked to them, both `ROLE_ADMIN`) sees the details. Anonymous visitors and customers only get the status | covered | #243, `application.properties`, `theHealthDetailsAreForTheAdministratorOnly` |
+| W18 | **I** An unexpected failure (500) is answered by the framework: Spring Boot's «Whitelabel Error Page», in English and without the bank's layout, which tells an attacker the framework and the customer nothing | No exception message or stack trace is shown (tried on 2026-12-28), and the failure is logged. There is no `error/500` page: only `error/403` and `error/404` | open | #282 |
 
 ### API: F3 API client ↔ REST, F4 application → Auth0
 
@@ -168,8 +169,9 @@ Letters:
 | P10 | **D** Token-endpoint brute force or sign-up floods through the API | `POST /api/auth/token` and `POST /api/customers` share the web's limits. Both exist only in local mode | covered | ADR 0017, ADR 0018 |
 | P11 | **D** Auth0's keys cannot be read | 503 with `auth.unavailable`; no cached fallback beyond the decoder's own cache | accepted | `Auth0UnavailableException`, `ApiErrorResponses`; `pendientes.md` «The API with Auth0 tokens» |
 | P12 | **E** A customer calls an administrator operation, or operates on someone else's account | `hasRole("ADMIN")` on `POST /api/accounts`, the IBAN regeneration and `/api/bank/**` (the general ledger, #259, 403 `error.forbidden.general-ledger`; its manual entries, #260, 403 `error.forbidden.journal-entries`); the use cases check `Caller` (`caller.admin()`, `AccountAccess`); no method security, with the checks in `application` (ArchUnit) | covered | `ApiSecurityConfig`, `AccountAccess`, `nobodyUsesMethodSecurity` |
+| P13 | **I** An unexpected failure (500) in the API answers with Spring Boot's JSON (`timestamp`, `status`, `error`, `path`), not with `ProblemDetail`, so clients have no stable `code` | No exception message or stack trace is shown (tried on 2026-12-28), and the failure is logged. `RestExceptionHandler` has no handler for the unexpected | open | #282 |
 
-### Data and background work: F5 Neon, F6 outbox, F7 tax agency, F10 exchange rates
+### Data and background work: F5 Neon, F6 outbox, F7 tax agency, F10 exchange rates, F11 alerts
 
 | # | Threat | Measure | Status | Link |
 | - | ------ | ------- | ------ | ---- |
@@ -186,6 +188,8 @@ Letters:
 | D12 | **T/R** The administrator misstates the books with manual entries, or denies having posted one | Manual entries are append-only: never edited or deleted, corrected only by a reversal (R44); each one stores who posted it and why, and the service logs it; they can never touch customer deposits, so the reconciliation with the accounts (R42) holds whatever is posted (R43). One administrator acts alone: no four-eyes approval | covered / accepted | ADR 0034, R43, R44, `ManualJournalEntriesEndToEndTests` |
 | D13 | **T** A wrong rate from the exchange-rate provider (F10) is booked by a revaluation and misstates the foreign-currency position and the unrealized FX result | The rate is validated as in D8 before any booking; a revaluation stores its rate and date, so it can be traced; each revaluation brings the booked value to that day's rate whatever happened before, so the next one corrects a wrong rate; nothing is booked if the provider cannot answer (R46); revaluations never touch customer deposits (R42) | covered / accepted | ADR 0035, R45, R46, `FxRevaluationEndToEndTests` |
 | D10 | **T** Two simultaneous accepts redeem one quote twice | Optimistic lock (`@Version`) on `currency_quote`; the loser gets `QuoteAlreadyRedeemedException` and its unit of work rolls back | covered | ADR 0032, R36, `JpaCurrencyQuoteRepositoryTests` |
+| D14 | **T** A use case fails half-way and leaves the money moved on one side only, or an event of something that did not happen | One transaction per unit of work: if it fails, everything it saved is rolled back, the outbox rows included | covered | ADR 0019, ADR 0021, `TransactionalUnitOfWorkTests`, `OutboxDomainEventPublisherTests` |
+| D15 | **R/D** Telegram (F11) is down, slow or rejects the message, so a security alert is lost or delays the request that caused it | The alert is sent asynchronously with a 5-second timeout, and its failure never reaches the caller: it only leaves a warning, without the URL, which carries the token. The event itself is already in the `security` logger. A lost alert is not retried | covered / accepted | ADR 0031, `TelegramSecurityAlertsTests`, `SecurityEventsTests`; `pendientes.md` «Threat model» |
 
 ### Supply chain and CI: F9
 
@@ -246,6 +250,8 @@ Each one is a decision, with its reason. The entries in `docs/ia/pendientes.md` 
 
 ## Open threats
 
-None at the moment: #232 (ADR 0031) closed W10 and P7, the last open rows.
+| Rows | Threat | Issue |
+| ---- | ------ | ----- |
+| W18, P13 | Unexpected failures (500) get the framework's answer, on the web and in the API | #282 |
 
 New open threats get their own issue, created with the user's "yes".
