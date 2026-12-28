@@ -151,7 +151,7 @@ What the code does today and what the design rests on:
 - **Acceptance criteria:**
   - [x] The test passes, and fails if the retry does not reset `attempts` (checked by breaking it).
 
-### [ ] T8 — Documentation (~5 min)
+### [x] T8 — Documentation (~5 min)
 
 - **Side:** both
 - **Layer:** docs
@@ -161,7 +161,7 @@ What the code does today and what the design rests on:
   1. The analyses: the new ports and `app.events.outbox.alert-silence` in the technical one, whose debt entry about this goes away; the two use cases and the error in the functional one.
   2. `pendientes.md`: «Event outbox» and «General ledger» no longer say that there is no alert, screen or retry.
 - **Acceptance criteria:**
-  - [ ] `node scripts/check-analysis-docs.mjs` passes and no document says that a failed event cannot be retried.
+  - [x] `node scripts/check-analysis-docs.mjs` passes and no document says that a failed event cannot be retried.
 
 ## Global acceptance criteria
 

@@ -30,7 +30,7 @@ Las versiones exactas están en `pom.xml` y en `ci.yml`. Dependabot propone cada
 | Contrato de la API | OpenAPI 3 (`docs/api/openapi.yaml`): Redocly CLI, oasdiff y Schemathesis | CI |
 | CI | GitHub Actions + scripts de Node | CI |
 | Despliegue | `Dockerfile` + Render, con la base de datos en Neon | [guía](../deploy/render.md) |
-| Servicios externos | Auth0 (identidad), Frankfurter (tipos de cambio del BCE), Telegram (avisos de seguridad) | producción |
+| Servicios externos | Auth0 (identidad), Frankfurter (tipos de cambio del BCE), Telegram (avisos de seguridad y de eventos sin entregar) | producción |
 | Herramientas de IA | Claude Code (skills, agentes, hooks y revisión en el CI) | proceso de desarrollo |
 
 Añadir una dependencia que no esté prevista en `CLAUDE.md` exige un ADR.
@@ -68,6 +68,7 @@ Añadir una dependencia que no esté prevista en `CLAUDE.md` exige un ADR.
 | `CheckingAccountQueries` | `CheckingAccountQueryService` | Listar y consultar cuentas |
 | `GeneralLedgerCommands` y `GeneralLedgerQueries` | `GeneralLedgerService` | Asientos manuales, anulaciones y resumen del libro mayor |
 | `RevaluationCommands` | `RevaluationService` | Revalorizar la posición en divisa |
+| `FailedEventQueries`, `FailedEventCommands` | `FailedEventService` | Ver y reintentar los eventos sin entregar |
 
 **Puertos de salida:**
 
@@ -80,9 +81,10 @@ Añadir una dependencia que no esté prevista en `CLAUDE.md` exige un ADR.
 | `IncomeVerifier` | `domain.model` | `FakeTaxAgencyIncomeVerifier` (simulado) |
 | `AccountOwnershipRepository`, `CustomerOwnershipRepository` | `application` | Los adaptadores `Jpa*` |
 | `UnitOfWork` | `application` | `TransactionalUnitOfWork` |
-| `SecurityAlerts` | `application` | `TelegramSecurityAlerts` |
+| `SecurityAlerts`, `DeliveryAlerts` | `application` | `TelegramSecurityAlerts`, `TelegramDeliveryAlerts` |
+| `FailedEvents` | `application` | `OutboxFailedEvents` |
 
-Los cuatro de `application` están ahí porque la identidad del usuario, el límite de un caso de uso y los avisos de seguridad no son cosa del dominio.
+Los de `application` están ahí porque la identidad del usuario, el límite de un caso de uso, los avisos y la entrega de los eventos no son cosa del dominio.
 
 ## 3. Lenguaje y framework
 
@@ -140,7 +142,7 @@ Hay dos `SecurityFilterChain`:
 | ----- | ------ | -------- |
 | `SegmentReviewScheduler` | Cada día a las 3:00 | Revisa los segmentos que toquen |
 | `GeneralLedgerRevaluationScheduler` | Cada día a las 17:00, hora de Madrid | Revaloriza la posición en divisa, cuando el BCE ya ha publicado sus tipos |
-| `OutboxRelay` | Cada 2 segundos; limpieza a las 3:30 | Entrega los eventos pendientes y borra los publicados hace más de 7 días |
+| `OutboxRelay` | Cada 2 segundos; limpieza a las 3:30 | Entrega los eventos pendientes, avisa por Telegram de los que agotan sus intentos y borra los publicados hace más de 7 días |
 
 El reloj es un bean `Clock` que los tests sustituyen por uno que se puede adelantar.
 
@@ -236,7 +238,7 @@ ArchUnit lee el bytecode compilado y hace fallar el build cuando se incumple una
 
 ## 8. Eventos, seguridad y observabilidad
 
-- **Outbox** ([ADR 0021](../adr/0021-domain-event-outbox.md)): los eventos de dominio se guardan en la misma transacción que su agregado, y `OutboxRelay` los entrega después a los consumidores. **Por qué:** un evento no se pierde aunque la aplicación se pare a medias. La entrega es «al menos una vez», así que un consumidor puede recibir un evento repetido; el libro mayor lo tiene en cuenta y asienta cada uno una sola vez.
+- **Outbox** ([ADR 0021](../adr/0021-domain-event-outbox.md)): los eventos de dominio se guardan en la misma transacción que su agregado, y `OutboxRelay` los entrega después a los consumidores. **Por qué:** un evento no se pierde aunque la aplicación se pare a medias. La entrega es «al menos una vez», así que un consumidor puede recibir un evento repetido; el libro mayor lo tiene en cuenta y asienta cada uno una sola vez. Si un consumidor falla, hay cinco intentos repartidos en media hora (`app.events.outbox.retry-delays`: 10 s, 1 min, 5 min y 30 min), sin frenar a los eventos que van detrás. Cuando se agotan, avisa por Telegram, con un silencio de diez minutos entre avisos (`app.events.outbox.alert-silence`), y el administrador puede devolverlos a la cola desde el libro mayor.
 - **Eventos de seguridad** ([ADR 0031](../adr/0031-security-events.md)): bloqueos, altas rechazadas, tokens no válidos y similares van a un log propio, sin datos personales. Si un tipo se repite 10 veces en 10 minutos, llega un aviso por Telegram.
 - **Modelo de amenazas** ([ADR 0030](../adr/0030-threat-model.md)): [`threat-model.md`](../arquitectura/threat-model.md) recoge cada amenaza, cómo se cubre y qué riesgos se aceptan. Toda PR que toca seguridad lo actualiza.
 
@@ -279,7 +281,6 @@ Parte del objetivo del proyecto es practicar un flujo de trabajo asistido por IA
 - **Una sola instancia:** el cerrojo de la unidad de trabajo, las sesiones web y los contadores de los límites viven en memoria. Con varias instancias harían falta bloqueos en la base de datos y sesiones compartidas.
 - **Las tareas programadas dependen de que la aplicación esté despierta.** En el plan gratuito de Render, el servicio se duerme sin uso y las pasadas perdidas no se recuperan. Además, la revisión de las 3:00 usa la hora del servidor, no la de Madrid.
 - **Los tests usan H2, no PostgreSQL.** El modo de compatibilidad se acerca, pero no es lo mismo.
-- **Un evento que falla cinco veces** queda marcado y solo se ve en el log: no hay aviso ni pantalla para reintentarlo.
 - **El resumen del libro mayor** lee todos los asientos y todas las cuentas. Con muchos habría que calcularlo en la base de datos.
 - **Un fallo de la agencia tributaria** abortaría la retirada o la transferencia que provocó la revisión, y la pasada diaria entera. Hoy no ocurre, porque es simulada.
 - `Transaction.occurredOn` usa la hora del sistema y no el bean `Clock`, así que los tests adelantan el reloj en vez de fechar los movimientos.
