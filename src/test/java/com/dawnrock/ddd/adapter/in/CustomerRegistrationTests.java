@@ -73,7 +73,8 @@ class CustomerRegistrationTests {
         service = fixture.queryService();
         opening = fixture.accountOpeningService();
         return new CustomerRegistration(opening, service, manager, encoder, limit, SecurityEventsFixture.withoutAlerts(),
-                new InMemoryExternalIdentities(manager::userExists), Clock.systemUTC(), new AuthProperties(true));
+                new InMemoryExternalIdentities(manager::userExists), Clock.systemUTC(), new AuthProperties(true),
+                PersistenceTestAdapters.unitOfWork());
     }
 
     private static CommandBuilders.SignUpBuilder signUp() {
@@ -283,8 +284,8 @@ class CustomerRegistrationTests {
         }
 
         @Test
-        @DisplayName("Si el cliente ya se creó y falla la creación del usuario, el alta sigue contando: ocupa memoria")
-        void whenTheCustomerWasCreatedAndTheUserFailsTheSignUpStillCounts() {
+        @DisplayName("Si falla la creación del usuario, el alta se deshace entera y no gasta el cupo")
+        void whenTheUserFailsTheSignUpDoesNotUseTheQuota() {
             InMemoryUserDetailsManager failing = new InMemoryUserDetailsManager() {
                 @Override
                 public void createUser(UserDetails user) {
@@ -296,8 +297,8 @@ class CustomerRegistrationTests {
             assertThatExceptionOfType(IllegalStateException.class)
                     .isThrownBy(() -> registration.register(signUp().build(), PASSWORD, IP));
 
-            assertThat(accounts.findAll()).hasSize(1);
-            assertThat(limit.lockedFor(IP)).isPresent();
+            // Que no quede nada guardado lo comprueba SignUpAtomicityTests: el doble en memoria no deshace
+            assertThat(limit.lockedFor(IP)).isEmpty();
         }
     }
 
@@ -347,8 +348,8 @@ class CustomerRegistrationTests {
         }
 
         @Test
-        @DisplayName("Un usuario que se ocupa solo al crearlo, con el cliente ya guardado, no cuenta como sondeo")
-        void aUsernameTakenWhileCreatingItDoesNotCountAsProbing() {
+        @DisplayName("Un usuario que se ocupa solo al crearlo también cuenta como sondeo: revela que existe")
+        void aUsernameTakenWhileCreatingItCountsAsProbingToo() {
             InMemoryUserDetailsManager racing = new InMemoryUserDetailsManager() {
                 private boolean firstCheck = true;
 
@@ -370,7 +371,7 @@ class CustomerRegistrationTests {
             assertThatExceptionOfType(UsernameTakenException.class)
                     .isThrownBy(() -> registration.register(signUp().build(), PASSWORD, IP));
 
-            assertThat(limit.lockedFor(IP)).isEmpty();
+            assertThat(limit.lockedFor(IP)).isPresent();
         }
     }
 }

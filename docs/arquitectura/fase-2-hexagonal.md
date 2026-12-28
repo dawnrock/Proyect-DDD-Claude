@@ -108,7 +108,7 @@ State at the end of the phase: adapters behind input and output ports, domain ev
 | `AccountDetailView` | `adapter.in.web` | Shared component (#177): renders the account detail, or only its panel for htmx (#125), and the notice after an operation (Post/Redirect/Get without htmx); also tells whether the caller is a customer |
 | `SignUpController`, `SignUpForm`, `AnotherAccountForm` | `adapter.in.web` | Input adapter (web, #103): `/login` with two doors, the three-step public sign-up (`/signup`), signing in after it, and "Abrir otra cuenta" |
 | `CustomerController`, `SignUpRequest` | `adapter.in.rest` | Input adapter (REST, #103): public `POST /api/customers` |
-| `CustomerRegistration`, `UsernameTakenException` | `adapter.in` | Support shared by the input adapters (#103, ADR 0012): checks the username, calls `signUp` and creates the `USER` in the `UserDetailsManager`; credentials never reach the core |
+| `CustomerRegistration`, `UsernameTakenException` | `adapter.in` | Support shared by the input adapters (#103, ADR 0012): checks the username, calls `signUp`, creates the `USER` in the `UserDetailsManager` and links the Auth0 identity, all in one `UnitOfWork` (#285, ADR 0019; the only input adapter that uses that output port); credentials never reach the core |
 | `MovementForm`, `OpenAccountForm`, `TransferForm` | `adapter.in.web` | Web forms; the open-account form asks for the holder's NIF |
 | `WebExceptionHandler`, `WebModelAdvice`, `WebFormat` | `adapter.in.web` | Web support: 404 page, common model attributes, formatting (amounts, shortened IBAN, segment label) |
 | `WebSecurityConfig` | `adapter.in.web` | Input adapter: fallback security chain (form login) |

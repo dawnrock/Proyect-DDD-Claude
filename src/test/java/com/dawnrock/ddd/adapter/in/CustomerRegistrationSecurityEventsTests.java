@@ -46,7 +46,8 @@ class CustomerRegistrationSecurityEventsTests {
                 ApplicationServicesFixture.builder().accounts(PersistenceTestAdapters.accounts()).build();
         return new CustomerRegistration(fixture.accountOpeningService(), fixture.queryService(), users,
                 new SecuritySupport().passwordEncoder(), limit, events,
-                new InMemoryExternalIdentities(users::userExists), Clock.systemUTC(), new AuthProperties(true));
+                new InMemoryExternalIdentities(users::userExists), Clock.systemUTC(), new AuthProperties(true),
+                PersistenceTestAdapters.unitOfWork());
     }
 
     private static CommandBuilders.SignUpBuilder margaret() {

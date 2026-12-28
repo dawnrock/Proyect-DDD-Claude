@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#282, unexpected errors)
+- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#285, all-or-nothing sign-up)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -199,7 +199,7 @@ Letters:
 | D12 | **T/R** The administrator misstates the books with manual entries, or denies having posted one | Manual entries are append-only: never edited or deleted, corrected only by a reversal (R44); each one stores who posted it and why, and the service logs it; they can never touch customer deposits, so the reconciliation with the accounts (R42) holds whatever is posted (R43). One administrator acts alone: no four-eyes approval | covered / accepted | ADR 0034, R43, R44, `ManualJournalEntriesEndToEndTests` |
 | D13 | **T** A wrong rate from the exchange-rate provider (F10) is booked by a revaluation and misstates the foreign-currency position and the unrealized FX result | The rate is validated as in D8 before any booking; a revaluation stores its rate and date, so it can be traced; each revaluation brings the booked value to that day's rate whatever happened before, so the next one corrects a wrong rate; nothing is booked if the provider cannot answer (R46); revaluations never touch customer deposits (R42) | covered / accepted | ADR 0035, R45, R46, `FxRevaluationEndToEndTests` |
 | D10 | **T** Two simultaneous accepts redeem one quote twice | Optimistic lock (`@Version`) on `currency_quote`; the loser gets `QuoteAlreadyRedeemedException` and its unit of work rolls back | covered | ADR 0032, R36, `JpaCurrencyQuoteRepositoryTests` |
-| D14 | **T** A use case fails half-way and leaves the money moved on one side only, or an event of something that did not happen | One transaction per unit of work: if it fails, everything it saved is rolled back, the outbox rows included | covered | ADR 0019, ADR 0021, `TransactionalUnitOfWorkTests`, `OutboxDomainEventPublisherTests` |
+| D14 | **T** A use case fails half-way and leaves the money moved on one side only, an event of something that did not happen, or a customer who can neither sign in nor sign up again | One transaction per unit of work: if it fails, everything it saved is rolled back, the outbox rows included. The sign-up puts the customer, the user and the Auth0 link in the same one (#285) | covered | ADR 0019, ADR 0021, `TransactionalUnitOfWorkTests`, `OutboxDomainEventPublisherTests`, `SignUpAtomicityTests` |
 | D15 | **R/D** Telegram (F11) is down, slow or rejects the message, so a security alert is lost or delays the request that caused it | The alert is sent asynchronously with a 5-second timeout, and its failure never reaches the caller: it only leaves a warning, without the URL, which carries the token. The event itself is already in the `security` logger. A lost alert is not retried | covered / accepted | ADR 0031, `TelegramSecurityAlerts` (asynchronous sending and timeout, not covered by a test), `TelegramSecurityAlertsTests`, `SecurityEventsTests`; `pendientes.md` «Threat model» |
 
 ### Supply chain and CI: F9

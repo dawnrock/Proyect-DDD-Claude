@@ -1,6 +1,6 @@
 # Contract: manual journal entries
 
-- **Issue:** [#260](https://github.com/dawnrock/Proyect-DDD-Claude/issues/260) · **Plan:** `docs/plans/2026-12-07-manual-journal-entries.md`
+- **Issue:** [#260](https://github.com/dawnrock/Proyect-DDD-Claude/issues/260) · **Plan:** in [#260](https://github.com/dawnrock/Proyect-DDD-Claude/issues/260)
 - **Status:** frozen at `6f70c1a`
 - **Agreed by:** backend-dev, web-dev (rounds: 1; both agreed, backend-dev with three clarifications and web-dev with two, none in conflict; the teammates could not message each other, so the lead merged both reviews)
 

@@ -60,4 +60,15 @@ class TransactionalUnitOfWorkTests extends UnitOfWorkContract {
                 .isEqualTo(MonetaryAmount.euros("100.00"));
         assertThat(unitOfWork.execute(accounts::findAll)).hasSize(1);
     }
+
+    @Test
+    @DisplayName("Si falla la unidad exterior, se deshace también lo que guardó una interior ya terminada")
+    void whenTheOuterUnitFailsWhatTheInnerOneSavedIsRolledBackToo() {
+        assertThatIllegalStateException().isThrownBy(() -> unitOfWork.execute(() -> {
+            unitOfWork.execute(() -> accounts.save(TestAccounts.anAccount().open()));
+            throw new IllegalStateException("fallo después de la unidad interior");
+        }));
+
+        assertThat(unitOfWork.execute(accounts::findAll)).isEmpty();
+    }
 }

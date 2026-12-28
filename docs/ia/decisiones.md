@@ -171,6 +171,7 @@
   - **API: a filter, not `@ExceptionHandler(Exception.class)`.** `ApiUnexpectedErrorFilter` goes first in the `/api/**` chain, so it also sees what fails before a controller (the database while the token is checked), and it cannot steal the 503 of `ExchangeRateRestExceptionHandler`. It is not a bean: Spring Boot would register it for every request.
   - **A malformed request is not an unexpected failure.** The firewall's `RequestRejectedException` and Tomcat's `InvalidParameterException` give a 400 `request.malformed` (`ApiMalformedRequests`) and are not logged as errors. A new catch-all must keep them out, and Tomcat's 413 for an oversized form too.
   - **Web: only templates.** Spring Boot finds `error/500` and `error/4xx`; a `@WebMvcTest` does not reach them, so `UnexpectedErrorsTests` uses a real port.
+- **All-or-nothing sign-up (#285, ADR 0019 amended, 2026-12-28):** `CustomerRegistration` opens a `UnitOfWork` around the use case, the user and the Auth0 link, for both sign-ups. It is the only input adapter allowed to use that output port. The password is hashed before opening the unit. Any failed sign-up gives its slot back, and a username taken at the last moment counts for the probing limit. Rollback can only be tested with the real database (`SignUpAtomicityTests`): `InMemoryUnitOfWork` undoes nothing.
 
 ## Environment
 
