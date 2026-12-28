@@ -49,7 +49,7 @@ What was measured with the real application and what the design rests on:
   - [x] The new tests fail before the change and pass after it.
   - [x] The text «Cerrar sesión» and «Libro mayor» is still in the HTML in the four languages.
 
-### [ ] T2 — The styles (~8 min)
+### [x] T2 — The styles (~8 min)
 
 - **Layer:** adapter.in
 - **Files:** `app.css`
@@ -59,9 +59,9 @@ What was measured with the real application and what the design rests on:
   2. Below 576 px: `header-label` hidden from sight only, 44 × 44 px targets and a smaller gap.
   3. Measure it in the browser, before and after, with the application running.
 - **Acceptance criteria:**
-  - [ ] No overflow at 320, 360, 390, 430, 576, 768 and 1280 px, in the four languages, as administrator and as customer, with usernames of 5 and 30 characters.
-  - [ ] Below 576 px, the link and the button measure at least 44 × 44 px and keep their accessible name.
-  - [ ] From 576 px up, both labels are seen.
+  - [x] No overflow at 320, 360, 390, 430, 576, 768 and 1280 px, in the four languages, as administrator and as customer, with usernames of 5 and 30 characters.
+  - [x] Below 576 px, the link and the button measure at least 44 × 44 px and keep their accessible name.
+  - [x] From 576 px up, both labels are seen.
 
 ### [ ] T3 — Documentation (~5 min)
 
