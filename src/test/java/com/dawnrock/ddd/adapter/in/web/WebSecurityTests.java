@@ -336,6 +336,20 @@ class WebSecurityTests {
         }
 
         @Test
+        @DisplayName("Una operación con htmx en una sesión que supera su vida máxima va al login y no se hace")
+        void anHtmxOperationOnAnOldSessionLeadsToLoginAndIsNotDone() throws Exception {
+            MockHttpSession session = signedInSessionOfAge(DEFAULT_MAX_LIFETIME.plusMinutes(1));
+
+            mvc.perform(post("/accounts/" + UUID.randomUUID() + "/deposits").session(session)
+                            .header("HX-Request", "true"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(header().string("HX-Redirect", "/login"));
+
+            assertThat(session.isInvalid()).isTrue();
+            verifyNoInteractions(commands, movements, queries);
+        }
+
+        @Test
         @DisplayName("Una sesión iniciada que no llega a su vida máxima recibe su página")
         void aYoungerSignedInSessionGetsItsPage() throws Exception {
             mvc.perform(get("/").session(signedInSessionOfAge(DEFAULT_MAX_LIFETIME.minusMinutes(1))))

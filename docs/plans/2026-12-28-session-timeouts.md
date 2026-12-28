@@ -5,8 +5,8 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
-- **Status:** in progress
-- **Total estimate:** ~35 min (4 tasks)
+- **Status:** done
+- **Total estimate:** ~45 min (5 tasks)
 
 ## Goal
 
@@ -79,32 +79,48 @@ A web session that stays active never expires today: only Spring Boot's implicit
 - **Acceptance criteria:**
   - [x] Row W5 names both timeouts and links the ADR and `SessionLifetimeFilter`.
 
+### [x] T5 — Corrections of the review (~10 min)
+
+- **Layer:** adapter.in, docs
+- **Files:** `WebSecurityTests.java`, `DddLabApplicationTests.java`, ADR 0008, `docs/ia/pendientes.md`
+- **Depends on:** T4
+- **What was done:**
+  1. An htmx POST on an old session leads to the login and does nothing (the usual path of the account operations).
+  2. A test fixes both timeouts of `application.properties`.
+  3. The ADR and the pending items say that signing out of an expired session does not reach Auth0, and that the signed-in time can be shorter than 8 hours.
+- **Acceptance criteria:**
+  - [x] Without the filter and without the idle timeout, the new tests fail.
+
+Deviation from T2: building the 403 page moved from `WebSecurityConfig` to `HtmxLoginRedirect.forPages`, because the class went over PMD's coupling limit.
+
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] An active web session ends at its maximum lifetime, decided by the server.
-- [ ] Both timeouts are explicit in `application.properties` and justified in the ADR.
-- [ ] The API chain does not change.
+- [x] An active web session ends at its maximum lifetime, decided by the server.
+- [x] Both timeouts are explicit in `application.properties` and justified in the ADR.
+- [x] The API chain does not change.
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones (or justified in an ADR).
-- [ ] If the API changes: n/a.
-- [ ] Every new user-facing text has its key in every `messages_*.properties` (ADR 0029): n/a unless the notice of the open questions is added.
-- [ ] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
-- [ ] `docs/arquitectura/threat-model.md` updated (ADR 0030).
-- [ ] Any new business term is in `docs/dominio/glosario.md`: n/a.
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1, which also rejects Lombok; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones (or justified in an ADR).
+- [x] If the API changes: n/a.
+- [x] Every new user-facing text has its key in every `messages_*.properties` (ADR 0029): n/a unless the notice of the open questions is added.
+- [x] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
+- [x] `docs/arquitectura/threat-model.md` updated (ADR 0030).
+- [x] Any new business term is in `docs/dominio/glosario.md`: n/a.
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: issue status and next step in `docs/ia/estado-del-proyecto.md` (kept short), new decisions in `decisiones.md`, pending items in `pendientes.md` and a row in `historial.md`.
 
 ## Risks and open questions
+
+Approved by the user on 2026-12-28 with the recommendations below.
 
 - **Which maximum lifetime?** Recommendation: 8 hours, the top of OWASP's example for a working day and well below the 24 hours of AAL2. It is one property, so changing it later needs no code.
 - **Keep 30 minutes of inactivity?** Recommendation: yes. It is what applies today and is below the 1 hour of AAL2. OWASP's example for high-value applications is 2-5 minutes, too short for a demo.

@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Properties;
@@ -28,6 +29,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.env.Environment;
 
 import com.dawnrock.ddd.adapter.in.SecurityEvents;
 import com.dawnrock.ddd.adapter.in.cli.DomainModelRunner;
@@ -86,6 +88,15 @@ class DddLabApplicationTests {
 
 	@Autowired
 	private MoneyMovementCommands movements;
+
+	@Test
+	@DisplayName("La configuración fija los dos plazos de la sesión web: 30 minutos sin actividad y 8 horas como máximo (#290)")
+	void theConfigurationSetsBothWebSessionTimeouts() {
+		Environment environment = context.getEnvironment();
+
+		assertThat(environment.getProperty("server.servlet.session.timeout", Duration.class)).isEqualTo(Duration.ofMinutes(30));
+		assertThat(environment.getProperty("app.security.session.max-lifetime", Duration.class)).isEqualTo(Duration.ofHours(8));
+	}
 
 	@Test
 	void contextLoads() {
