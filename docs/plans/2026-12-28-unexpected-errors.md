@@ -98,7 +98,7 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
 - **Acceptance criteria:**
   - [x] That endpoint answers our `ProblemDetail`, and the 400s keep `request.malformed`.
 
-### [ ] T5 — Same answer with DevTools (~5 min)
+### [x] T5 — Same answer with DevTools (~5 min)
 
 - **Layer:** config
 - **Files:** `application.properties`
@@ -106,7 +106,7 @@ No domain, application or `adapter.out` change; no new dependency. The new code 
 - **What to do:**
   1. `spring.web.error.include-message`, `include-stacktrace` and `include-binding-errors` to `never`, with a comment: DevTools turns them on. The console still shows everything.
 - **Acceptance criteria:**
-  - [ ] With `./mvnw spring-boot:run`, `curl localhost:8080/error` no longer carries `message` (it does today).
+  - [x] With `./mvnw spring-boot:run`, `curl localhost:8080/error` no longer carries `message` (it does today).
 
 ### [ ] T6 — The 500 in the contract (~10 min)
 
