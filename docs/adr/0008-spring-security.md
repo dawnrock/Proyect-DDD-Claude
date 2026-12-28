@@ -1,6 +1,6 @@
 # 0008 · Authentication and roles with Spring Security
 
-- **Status:** accepted · 2026-10-25 (issue #50) · extended by [ADR 0012](0012-customer-self-sign-up.md) (customer self sign-up) · amended by [ADR 0015](0015-jwt-bearer-api.md) (the API uses JWT Bearer tokens instead of HTTP Basic) · amended by [ADR 0024](0024-oauth2-oidc-auth0.md) (the web also signs in with Auth0, linked to the local user)
+- **Status:** accepted · 2026-10-25 (issue #50) · extended by [ADR 0012](0012-customer-self-sign-up.md) (customer self sign-up) · amended by [ADR 0015](0015-jwt-bearer-api.md) (the API uses JWT Bearer tokens instead of HTTP Basic) · amended by [ADR 0024](0024-oauth2-oidc-auth0.md) (the web also signs in with Auth0, linked to the local user) · amended on 2026-12-28 (#290: session timeouts)
 
 ## Context
 
@@ -31,3 +31,18 @@ Add `spring-boot-starter-security` (and `spring-security-test` in test scope):
 - Hardening done after the review: the H2 console is admin-only (same-origin frames, no CSRF on its own forms) and the public `/actuator/health` shows only the status.
 - **Accepted risks** (local practice project): a user can learn whether an IBAN exists by trying a transfer (404 vs 201), which is inherent to transferring to any account; there is no limit on login attempts.
 - In phase 2 the chains become part of the `adapter.in.web` / `adapter.in.rest` adapters and `Caller` travels through the input ports.
+
+## Amendment · Session timeouts (#290, 2026-12-28)
+
+A web session that stayed active never expired, and the idle timeout was Spring Boot's default, written down nowhere. OWASP's Session Management guide asks to document both timeouts and to enforce them on the server.
+
+| Timeout | Value | Property | Enforced by | Bound (NIST SP 800-63B-4, AAL2) |
+| ------- | ----- | -------- | ----------- | ------------------------------- |
+| Idle | 30 minutes | `server.servlet.session.timeout` | the servlet container | 1 hour |
+| Maximum lifetime | 8 hours | `app.security.session.max-lifetime` | `SessionLifetimeFilter` | 24 hours |
+
+- **Why these values:** 8 hours cover a working day and 30 minutes keep what already applied. OWASP's 2-5 idle minutes for high-value applications are too short for a demo.
+- **Counted from the creation of the session,** which survives the change of id at sign-in. So it is never longer than counting from the sign-in, and it needs no new state.
+- **What the user sees:** the same as with the idle timeout. The filter runs before Spring Security reads the session, so the request is anonymous: redirect to `/login`, or 401 with `HX-Redirect` for htmx. A plain form sent at that moment gets the 403 page, because its CSRF token lived in the session.
+- **Relation with Auth0:** ending our session does not end Auth0's. If Auth0's is still alive, the customer can come back without typing the password; whoever only stole our cookie cannot. Asking Auth0 for the password again (`max_age` or `prompt=login`) was rejected: the aim is to limit a stolen cookie of ours.
+- **The API is not affected:** it has no session, and its tokens have their own lifetime (ADR 0015).

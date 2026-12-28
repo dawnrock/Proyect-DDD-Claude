@@ -67,7 +67,7 @@ A web session that stays active never expires today: only Spring Boot's implicit
 - **Acceptance criteria:**
   - [x] With `--app.security.session.max-lifetime=1m`, a session in the browser goes to `/login` after one minute although it is being used.
 
-### [ ] T4 — Decision, threat model and status (~10 min)
+### [x] T4 — Decision, threat model and status (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/adr/0008-spring-security.md`, `docs/arquitectura/threat-model.md`, `docs/ia/estado-del-proyecto.md`, `decisiones.md`, `historial.md`
@@ -77,7 +77,7 @@ A web session that stays active never expires today: only Spring Boot's implicit
   2. Update row W5 and the «Last reviewed» date of the threat model.
   3. Update the project status and its annexes.
 - **Acceptance criteria:**
-  - [ ] Row W5 names both timeouts and links the ADR and `SessionLifetimeFilter`.
+  - [x] Row W5 names both timeouts and links the ADR and `SessionLifetimeFilter`.
 
 ## Global acceptance criteria
 
