@@ -33,7 +33,9 @@ class {{Name}}Tests {
     @Test
     @DisplayName("{{No se puede crear un ... inválido}}")
     void {{cannotCreateAnInvalidOneInEnglishCamelCase}}() {
-        assertThatExceptionOfType(IllegalArgumentException.class)
-                .isThrownBy(() -> {{Name}}.of(null));
+        // El código es lo que traduce el adaptador de entrada (ADR 0029); una regla de negocio lanza una DomainException
+        assertThatExceptionOfType(InvalidValueException.class)
+                .isThrownBy(() -> {{Name}}.of({{valorInválido}}))
+                .satisfies(error -> assertThat(error.messageCode()).isEqualTo("validation.{{concept}}.{{detail}}"));
     }
 }

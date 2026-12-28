@@ -7,7 +7,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, AskUserQuestion, Bash(git:*), Bash
 
 Implementa en equipo el plan de la issue: $ARGUMENTS
 
-Eres el **lead**. Coordinas, redactas el contrato, integras y verificas; no implementas las tareas de ningún lado. Los teammates son `backend-dev` y `web-dev` (`.claude/agents/`). Todo lo de [implement-plan](../implement-plan/SKILL.md) sobre issue, rama base, TDD, commits, criterios globales, PR y Telegram aplica igual; aquí solo se describe lo que cambia.
+Eres el **lead**. Coordinas, redactas el contrato, integras y verificas; no implementas las tareas de ningún lado. Los teammates son `backend-dev` y `web-dev` (`.claude/agents/`). Todo lo de [implement-plan](../implement-plan/SKILL.md) sobre issue, rama base, TDD, commits, criterios globales, PR, fusión y `gh` en la nube aplica igual; aquí solo se describe lo que cambia.
 
 ## 0. Comprobaciones
 
@@ -49,7 +49,7 @@ Si un teammate necesita cambiar el contrato, **para su tarea**, envía la propue
 2. Haz las tareas `Side: both` (por ejemplo, un test de extremo a extremo con el servicio real en lugar del stub).
 3. Pide una revisión a `revisor-ddd` sobre `git diff origin/<rama-base>...HEAD` y corrige lo relevante.
 4. Criterios globales, actualización de `docs/ia/estado-del-proyecto.md` (obligatoria, ver paso 6.3 de `implement-plan`), `**Status:** done`, PR única contra la rama de la fase con `Closes #<número>` y fusión automática con los checks en verde, como en `implement-plan` (pasos 6-8 y 7 bis). En el cuerpo de la PR resume: contrato acordado (y renegociaciones), tareas por lado y commits de cada uno.
-5. Cierra el equipo. No borres todavía los worktrees ni las ramas `-back`/`-web`: se borran, como la de integración, cuando la PR esté fusionada (ver los pasos 7 bis y 9 de `implement-plan`).
+5. Cierra el equipo. No borres todavía los worktrees ni las ramas `-back`/`-web`: se borran, como la de integración, cuando la PR esté fusionada (ver los pasos 7 bis y 8 de `implement-plan`).
 
 ## 5. Informar
 

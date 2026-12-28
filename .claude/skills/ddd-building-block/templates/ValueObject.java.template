@@ -3,16 +3,28 @@ package {{package}};
 import java.util.Objects;
 
 /**
- * {{Descripción en español del concepto del lenguaje ubicuo}}.
+ * {{Descripción en español del concepto del lenguaje ubicuo}} ({{Rn del glosario}}).
+ *
+ * @param {{field}} {{qué es el componente, tal como llega}}
  */
 public record {{Name}}({{Type}} {{field}}) {
 
+    /** {{Qué comprueba y normaliza}} ({{Rn}}). */
     public {{Name}} {
+        // Mensaje interno (no lo ve el usuario): en español y sin traducir
         Objects.requireNonNull({{field}}, "{{El campo}} es obligatorio");
-        // Valida aquí las reglas del valor y normalízalo si hace falta.
-        // if (...) throw new IllegalArgumentException("...: " + {{field}});
+        // Un valor que puede provocar el usuario se rechaza con un código que traduce el adaptador (ADR 0029):
+        // if (...) {
+        //     throw new InvalidValueException("validation.{{concept}}.{{detail}}", "{{El mismo texto que messages.properties}}");
+        // }
     }
 
+    /**
+     * {{Qué caso común construye esta factoría}}.
+     *
+     * @param {{field}} {{qué es}}
+     * @return {{qué devuelve}}
+     */
     public static {{Name}} of({{Type}} {{field}}) {
         return new {{Name}}({{field}});
     }

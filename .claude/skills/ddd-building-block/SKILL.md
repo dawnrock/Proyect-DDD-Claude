@@ -16,9 +16,15 @@ Crea o modifica el bloque de dominio pedido: $ARGUMENTS
    - Objeto de valor → `templates/ValueObject.java.template` (un `record` con validación en el constructor compacto).
    - Entidad o raíz de agregado → `templates/Entity.java.template` (constructor privado + factoría estática, igualdad por id).
    - Test → `templates/BuildingBlockTests.java.template`.
-   Sustituye los marcadores `{{Name}}`, `{{package}}`, `{{field}}`… y elimina los que no apliquen.
-5. **TDD.** Escribe primero el test (rojo), luego el código (verde), siguiendo `src/test/CLAUDE.md`. Una regla de negocio = un test.
-6. **Verificación.** Ejecuta:
+   Sustituye los marcadores `{{Name}}`, `{{package}}`, `{{field}}`… y elimina los que no apliquen. Todo lo público y protegido lleva Javadoc en español con sus `@param`, `@return` y `@throws` (ADR 0036): sin él, Checkstyle hace fallar `./mvnw verify`.
+5. **Errores (ADR 0029).** El dominio no traduce: lleva un código y sus datos.
+   - Regla de negocio incumplida → una subclase de `DomainException` (clave `error.*`).
+   - Valor no válido que puede provocar el usuario → `InvalidValueException` (clave `validation.*` o `error.*`).
+   - Lo que el usuario nunca ve (`requireNonNull`, reconstitución) → mensaje interno en español, sin código.
+
+   Cada clave nueva va primero a `src/main/resources/i18n/messages.properties` y después a todos los `messages_*.properties` (`MessageBundlesTests` lo comprueba), y el error, al catálogo de `ErrorCatalogueTests`.
+6. **TDD.** Escribe primero el test (rojo), luego el código (verde), siguiendo `src/test/CLAUDE.md`. Una regla de negocio = un test.
+7. **Verificación.** Ejecuta:
    ```bash
    ./mvnw verify
    ```

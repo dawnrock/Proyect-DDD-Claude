@@ -15,6 +15,7 @@ Issue indicada por el usuario: $ARGUMENTS
 
 - Acepta `42`, `#42` o la URL. Si no hay número, pídelo con `AskUserQuestion`; no planifiques sin issue.
 - `gh issue view <número> --json number,title,body,labels,milestone,state,url,comments`
+- En las sesiones en la nube, `gh issue` y `gh pr` no funcionan (solo `gh api`): usa los equivalentes de [gh-en-la-nube.md](../implement-plan/references/gh-en-la-nube.md).
 - Si no existe o `gh` falla, detente y explícalo. Si está cerrada, pregunta si se planifica igualmente.
 - Determina la **fase** por la etiqueta `fase:1-monolito` / `fase:2-hexagonal` (o el milestone) y de ahí la **rama base**: `Monolithic` o `Hexagonal`. Si la rama actual no es la de la fase, avísalo: el análisis debe hacerse sobre el código de esa rama.
 
@@ -42,6 +43,8 @@ Cada tarea debe poder hacerse en **5-10 minutos**:
 - Ordena de dentro hacia fuera: `domain` → `application` → `persistence`/`adapter.out` → `presentation`/`adapter.in` → `docs`. Deja explícitas las dependencias.
 - `fix`: la primera tarea es un test que reproduce el error. `refactor`: la primera fija el comportamiento actual (tests de caracterización).
 - Todo comportamiento nuevo lleva su test JUnit en la misma tarea (TDD, ver `src/test/CLAUDE.md`).
+- Si hay textos nuevos para el usuario, la tarea que los usa añade su clave a `i18n/messages.properties` y a todos los `messages_*.properties` (ADR 0029).
+- Si la issue toca seguridad (autenticación, autorización, llamadas externas, secretos, límites), añade la tarea de actualizar `docs/arquitectura/threat-model.md` (ADR 0030).
 - Si cambia la arquitectura, incluye la tarea de la regla de ArchUnit y su validación rompiéndola.
 - Si toca la API, añade una tarea de capa `docs` tras la última de REST: actualizar `docs/api/openapi.yaml`, subir su `info.version` según ADR 0014 (mayor si `oasdiff breaking` encuentra cambios incompatibles, menor si solo añade, parche si solo documenta), añadir la entrada en `docs/api/CHANGELOG.md` y validarlo con `npx @redocly/cli lint docs/api/openapi.yaml`. El CI comprueba la subida de versión (`scripts/check-contract-version.mjs`).
 - **Si la issue toca back y web** (etiquetas `lado:back` y `lado:web`, o `equipo`), el plan se implementará en equipo con `implement-plan-team`:
