@@ -52,7 +52,7 @@ What is wrong today, checked against the code on 2026-12-28:
   - [x] `node --test "scripts/*.test.mjs"` passes.
   - [x] On today's documents it reports the 22 classes of the technical analysis, the 2 of the functional one and R33-R46.
 
-### [ ] T2 — Technical: technologies and framework (sections 1 and 3) (~10 min)
+### [x] T2 — Technical: technologies and framework (sections 1 and 3) (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/analysis/technical-analysis.md`
@@ -62,9 +62,9 @@ What is wrong today, checked against the code on 2026-12-28:
   2. Table: Spring Boot 4.2, PostgreSQL and Flyway, the OAuth2 client and resource server, Bootstrap, htmx and Lucide as WebJars, Checkstyle, PMD/CPD and SpotBugs, Schemathesis and oasdiff; Immutables goes away.
   3. Section 3: persistence with JPA (ADR 0019), Jackson with `record`s, the two security chains (web with a session, API with Bearer tokens; Auth0 in production, ADR 0015 and 0024), limits (ADR 0017 and 0018), headers (ADR 0025), web libraries (ADR 0016), languages (ADR 0029) and the scheduled tasks (segment review, outbox relay and its clean-up, revaluation).
 - **Acceptance criteria:**
-  - [ ] Every technology of the table is in `pom.xml`, the CI or the `Dockerfile`, and no direct dependency of `pom.xml` is missing.
+  - [x] Every technology of the table is in `pom.xml`, the CI or the `Dockerfile`, and no direct dependency of `pom.xml` is missing.
 
-### [ ] T3 — Technical: architecture, generated code and tests (sections 2, 4, 5 and 6) (~10 min)
+### [x] T3 — Technical: architecture, generated code and tests (sections 2, 4, 5 and 6) (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/analysis/technical-analysis.md`
@@ -75,9 +75,9 @@ What is wrong today, checked against the code on 2026-12-28:
   3. Section 5: the rules under their current names, read from `HexagonalArchitectureTests`, `DomainIsolationTests` and `AdapterTestIsolationTests`. The paragraph about `check-domain.mjs` goes away.
   4. Section 6: port contracts run against JPA and against the in-memory doubles, contract tests of the API and test names in camelCase.
 - **Acceptance criteria:**
-  - [ ] Every rule named in section 5 exists in those three classes.
+  - [x] Every rule named in section 5 exists in those three classes.
 
-### [ ] T4 — Technical: API, delivery, AI and debt (sections 7 to 10) (~10 min)
+### [x] T4 — Technical: API, delivery, AI and debt (sections 7 to 10) (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/analysis/technical-analysis.md`
@@ -89,8 +89,8 @@ What is wrong today, checked against the code on 2026-12-28:
   4. Section 9: today's skills (`advance-issues`, `security-watch`, `security-audit` included) and hooks.
   5. Section 10: only debt that is still true; the rest of the detail stays in `pendientes.md`.
 - **Acceptance criteria:**
-  - [ ] The script finds nothing in the technical analysis.
-  - [ ] Every statement of section 10 has been checked against the code.
+  - [x] The script finds nothing in the technical analysis.
+  - [x] Every statement of section 10 has been checked against the code.
 
 ### [ ] T5 — Functional: actors, areas and model (sections 1 to 4) (~10 min)
 
