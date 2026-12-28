@@ -39,6 +39,12 @@ final class ApiProblems {
         return problem(status, titleKey, messages.text(detailKey, arguments), code);
     }
 
+    /** Un fallo imprevisto (#282): los mismos textos y código que {@link ApiUnexpectedErrorFilter}. */
+    ProblemDetail unexpected() {
+        return fixed(HttpStatus.INTERNAL_SERVER_ERROR, ApiUnexpectedErrorFilter.UNEXPECTED_TITLE,
+                ApiUnexpectedErrorFilter.UNEXPECTED_DETAIL, ApiUnexpectedErrorFilter.UNEXPECTED);
+    }
+
     /** Un cuerpo que no pasa Bean Validation: los mensajes de cada campo ya llegan en el idioma de la petición. */
     ProblemDetail invalidFields(BindingResult result) {
         Map<String, String> errors = new LinkedHashMap<>();

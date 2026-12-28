@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Proyect-DDD-Claude · Checking accounts API
-  version: 2.9.0
+  version: 2.10.0
   description: |
     Versioned with SemVer (ADR 0014); the changes are in `docs/api/CHANGELOG.md`.
 
@@ -139,6 +139,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/accounts:
     get:
       tags: [accounts]
@@ -183,6 +185,8 @@ paths:
                 empty:
                   summary: No accounts (or a user who has none)
                   value: []
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     post:
       tags: [accounts]
       operationId: openAccount
@@ -248,6 +252,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/accounts/{id}:
     get:
       tags: [accounts]
@@ -300,6 +306,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/accounts/{id}/account-number:
     post:
       tags: [accounts]
@@ -334,6 +342,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/customers:
     post:
       tags: [customers]
@@ -392,6 +402,8 @@ paths:
           $ref: '#/components/responses/UnprocessableContent'
         '429':
           $ref: '#/components/responses/TooManySignUps'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/accounts/{id}/deposits:
     post:
       tags: [accounts]
@@ -433,6 +445,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/accounts/{id}/currency-quotes:
     post:
       tags: [accounts]
@@ -497,6 +511,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/accounts/{id}/converted-deposits:
@@ -558,6 +574,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/accounts/{id}/withdrawals:
     post:
       tags: [accounts]
@@ -611,6 +629,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/bank/general-ledger:
     get:
       tags: [bank]
@@ -688,6 +708,8 @@ paths:
                       reconciled: true
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/bank/general-ledger/entries:
     get:
       tags: [bank]
@@ -738,6 +760,8 @@ paths:
                   reversedBy: "c0a1b2d3-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     post:
       tags: [bank]
       operationId: postManualJournalEntry
@@ -797,6 +821,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/bank/general-ledger/entries/{entryId}/reversal:
     post:
       tags: [bank]
@@ -856,6 +882,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/bank/general-ledger/revaluations:
     post:
       tags: [bank]
@@ -899,6 +927,8 @@ paths:
                         status: "ALREADY_REVALUED"
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/transfers:
@@ -960,6 +990,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 components:
   parameters:
     AcceptLanguage:
@@ -1595,7 +1627,7 @@ components:
             `validation.*`, the keys of the message bundles); the API's own errors use fixed ones:
             `request.invalid-fields`, `request.malformed`, `request.invalid-argument`, `media-type.unsupported`,
             `auth.bad-credentials`, `auth.unauthenticated`, `auth.invalid-token`, `auth.unlinked-identity`,
-            `auth.unavailable`.
+            `auth.unavailable`, `server.unexpected`.
           examples: [error.initial-deposit.insufficient]
     ValidationProblemDetail:
       description: 400 error. If it comes from body validation, `errors` carries one message per invalid field.
@@ -1942,6 +1974,20 @@ components:
                 status: 422
                 detail: El asiento 5b9d3f0e-8a52-4c1e-9c43-0d6f7a1b2c3d ya está anulado
                 code: error.journal-entry.already-reversed
+    InternalServerError:
+      description: |
+        Something failed unexpectedly on the server. The answer says nothing about the cause, which is only in the
+        server's log. Before repeating an operation that moves money, check whether it was carried out.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: about:blank
+            title: Error inesperado
+            status: 500
+            detail: 'No se ha podido completar la petición por un problema nuestro: comprueba si llegó a hacerse antes de repetirla'
+            code: server.unexpected
     ServiceUnavailable:
       description: The exchange-rate provider cannot answer right now; try again later. There is no `Retry-After` header.
       content:

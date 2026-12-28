@@ -1,6 +1,6 @@
 # Contract: double-entry general ledger
 
-- **Issue:** [#259](https://github.com/dawnrock/Proyect-DDD-Claude/issues/259) · **Plan:** `docs/plans/2026-12-06-fx-margin-general-ledger.md`
+- **Issue:** [#259](https://github.com/dawnrock/Proyect-DDD-Claude/issues/259) · **Plan:** in [#259](https://github.com/dawnrock/Proyect-DDD-Claude/issues/259)
 - **Status:** frozen at `aaaf94f`
 - **Agreed by:** backend-dev, web-dev (rounds: 1; both agreed with clarifications that did not conflict; the teammates could not message each other, so the lead merged both reviews)
 

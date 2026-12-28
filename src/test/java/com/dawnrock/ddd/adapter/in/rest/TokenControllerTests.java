@@ -1,9 +1,13 @@
 package com.dawnrock.ddd.adapter.in.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -21,7 +25,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -51,6 +57,9 @@ class TokenControllerTests {
 
     @Autowired
     private JwtDecoder decoder;
+
+    @MockitoSpyBean
+    private UserDetailsManager users;
 
     private String tokenFor(String username, String password) throws Exception {
         String body = mvc.perform(post("/api/auth/token").contentType(MediaType.APPLICATION_JSON)
@@ -163,5 +172,17 @@ class TokenControllerTests {
                 .andExpect(jsonPath("$.title").value("Petición no válida"))
                 .andExpect(jsonPath("$.errors.username").exists())
                 .andExpect(jsonPath("$.errors.password").exists());
+    }
+
+    @Test
+    @DisplayName("Si falla la búsqueda del usuario, es un fallo imprevisto y no unas credenciales erróneas")
+    void aFailureLookingUpTheUserIsAnUnexpectedErrorAndNotBadCredentials() throws Exception {
+        doThrow(new IllegalStateException("base de datos caída")).when(users).loadUserByUsername("ada");
+
+        mvc.perform(post("/api/auth/token").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\": \"ada\", \"password\": \"demo\"}"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("server.unexpected"))
+                .andExpect(content().string(not(containsString("base de datos"))));
     }
 }

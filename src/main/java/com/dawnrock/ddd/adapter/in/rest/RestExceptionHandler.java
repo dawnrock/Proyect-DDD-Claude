@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -50,6 +51,8 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     static final String UNSUPPORTED_MEDIA_TYPE_TITLE = "problem.unsupported-media-type.title";
     static final String TOO_MANY_ATTEMPTS_TITLE = "problem.too-many-attempts.title";
     static final String TOO_MANY_SIGN_UPS_TITLE = "problem.too-many-sign-ups.title";
+    /** Código de una petición mal formada: la que no entiende Spring y la que no llega a un controlador. */
+    static final String MALFORMED = "request.malformed";
     private static final String MEDIA_TYPE_UNSUPPORTED = "media-type.unsupported";
 
     private final ApiProblems problems;
@@ -119,9 +122,18 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(problem);
     }
 
-    /** Credenciales erróneas al pedir un token ({@link TokenController}): 401 sin decir si falla el usuario o la contraseña. */
+    /**
+     * Credenciales erróneas al pedir un token ({@link TokenController}): 401 sin decir si falla el usuario o la contraseña.
+     * Si lo que falla es la búsqueda del usuario (por ejemplo, la base de datos), es un fallo nuestro: se registra y se
+     * responde con el 500 (#282).
+     */
     @ExceptionHandler(AuthenticationException.class)
-    ResponseEntity<ProblemDetail> handleBadCredentials(AuthenticationException exception) {
+    ResponseEntity<ProblemDetail> handleAuthenticationFailure(AuthenticationException exception) {
+        if (exception instanceof InternalAuthenticationServiceException) {
+            log.error("Fallo imprevisto en la API", exception);
+            return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .body(problems.unexpected());
+        }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
@@ -149,6 +161,8 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     /**
      * Los 400 que resuelve Spring (JSON mal formado, parámetros ausentes o de tipo incorrecto) usan el título del
      * contrato, traducido, y el código {@code request.malformed}; su detalle es el de Spring.
+     * Los 500 que resuelve él mismo (una respuesta que no se puede escribir) no llegan a {@link ApiUnexpectedErrorFilter}:
+     * se registran y se responden igual que allí (#282).
      */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception exception, Object body, HttpHeaders headers,
@@ -156,7 +170,12 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         ResponseEntity<Object> response = super.handleExceptionInternal(exception, body, headers, status, request);
         if (response != null && response.getBody() instanceof ProblemDetail problem
                 && status.value() == HttpStatus.BAD_REQUEST.value()) {
-            problems.complete(problem, BAD_REQUEST_TITLE, "request.malformed");
+            problems.complete(problem, BAD_REQUEST_TITLE, MALFORMED);
+        }
+        if (status.value() == HttpStatus.INTERNAL_SERVER_ERROR.value()) {
+            log.error("Fallo imprevisto en la API", exception);
+            return response == null ? null
+                    : ResponseEntity.status(status).headers(response.getHeaders()).body(problems.unexpected());
         }
         return response;
     }
