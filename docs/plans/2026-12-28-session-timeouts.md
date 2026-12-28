@@ -57,7 +57,7 @@ A web session that stays active never expires today: only Spring Boot's implicit
 - **Acceptance criteria:**
   - [x] The new cases of `WebSecurityTests` pass, and they fail if the filter is removed.
 
-### [ ] T3 — Explicit timeouts in the configuration (~5 min)
+### [x] T3 — Explicit timeouts in the configuration (~5 min)
 
 - **Layer:** config
 - **Files:** `src/main/resources/application.properties`
@@ -65,7 +65,7 @@ A web session that stays active never expires today: only Spring Boot's implicit
 - **What to do:**
   1. Add `server.servlet.session.timeout=30m` and `app.security.session.max-lifetime=8h`, with a comment in Spanish that gives the reason and the ADR.
 - **Acceptance criteria:**
-  - [ ] With `--app.security.session.max-lifetime=1m`, a session in the browser goes to `/login` after one minute although it is being used.
+  - [x] With `--app.security.session.max-lifetime=1m`, a session in the browser goes to `/login` after one minute although it is being used.
 
 ### [ ] T4 — Decision, threat model and status (~10 min)
 
