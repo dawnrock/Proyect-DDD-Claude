@@ -69,7 +69,7 @@ Decisions:
   - [x] `check-pinned-actions.mjs` and `check-workflow-expressions.mjs` pass.
   - [x] No step that runs Claude has a token with write access.
 
-### [ ] T3 — Merge rule of `implement-plan` (~5 min)
+### [x] T3 — Merge rule of `implement-plan` (~5 min)
 
 - **Layer:** docs
 - **Files:** `.claude/skills/implement-plan/SKILL.md`
@@ -77,7 +77,7 @@ Decisions:
 - **What to do:**
   1. In step 7 bis, name `claude-review-result` among the checks and ask to read the comment of the **head commit** before merging: its blocking findings are fixed or answered.
 - **Acceptance criteria:**
-  - [ ] Only step 7 bis changes. Approving this plan is the explicit approval that changes in `.claude/` need.
+  - [x] Only step 7 bis changes. Approving this plan is the explicit approval that changes in `.claude/` need.
 
 ### [ ] T4 — Documentation and project status (~10 min)
 

@@ -104,8 +104,8 @@ Decisión del usuario (2026-11-17): **cuando el usuario pide una PR** (al lanzar
 
 1. Al abrirla, suscríbete a su actividad (o, sin esa herramienta, vuelve a mirar los checks cuando acaben) y espera a que terminen. No hagas sondeo con `sleep`.
 2. Fusiona solo si se cumple **todo**:
-   - todos los checks del commit de cabeza han terminado con `success` (`verify`, `claude-review` y los que haya);
-   - la revisión automática no deja hallazgos bloqueantes sin resolver;
+   - todos los checks del commit de cabeza han terminado con `success` (`verify`, `claude-review-result` y los que haya);
+   - la revisión automática no deja hallazgos bloqueantes sin resolver: lee el comentario «Revisión automática de Claude» cuyo «Commit revisado» es el de cabeza. El verde de `claude-review-result` solo dice que esa revisión existe, no que esté limpia. Un hallazgo bloqueante se arregla o, si compruebas que no es real, se explica en la PR;
    - no hay conflictos con la rama base;
    - la base es `Hexagonal` o, si la issue es una excepción autorizada, `Monolithic`; **nunca `master`**.
 3. Fusiona igual que el botón **Merge pull request** de GitHub con su opción por defecto, **Create a merge commit** (no «Squash and merge» ni «Rebase and merge»), fijando la cabeza esperada para no fusionar un commit que no has visto en verde: `gh pr merge <n> --merge --match-head-commit <sha>` (o `expectedHeadSha` con el SHA completo en la herramienta de GitHub).
