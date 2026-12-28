@@ -140,12 +140,12 @@ Sus tests (`check-workflow-expressions.test.mjs`) se ejecutan con `node --test "
 
 Publica en la PR la revisión automática de Claude y falla si no la hay (#287). Lo ejecuta el job `claude-review-result` de `.github/workflows/claude-code-review.yml` en cada commit: Claude devuelve la revisión como datos y este script la comprueba y deja un comentario que nombra el commit revisado, también cuando no hay hallazgos.
 
-El check sale en rojo si Claude no devuelve ninguna revisión, si está incompleta, si no declara haber mirado ningún fichero de la PR o si GitHub no acepta el comentario. **Un hallazgo bloqueante no lo pone en rojo:** frena la fusión por la regla 7 bis de `implement-plan`, que obliga a leer el comentario.
+El check sale en rojo si Claude no devuelve ninguna revisión, si está incompleta (le falta un campo o Claude dice que no ha podido leer todos los cambios), si la PR ya tiene otro commit, si no declara haber mirado ningún fichero de la PR o si GitHub no acepta el comentario. **Un hallazgo bloqueante no lo pone en rojo:** frena la fusión por la regla 7 bis de `implement-plan`, que obliga a leer el comentario.
 
 Demuestra que hay una revisión de ese commit, no que sea buena; el comentario lista los ficheros cambiados que Claude no declara como revisados.
 
 ```bash
-REVIEW='{"summary":"…","reviewedFiles":["pom.xml"],"findings":[]}' PR_NUMBER=7 HEAD_SHA=<sha> \
+REVIEW='{"completed":true,"summary":"…","reviewedFiles":["pom.xml"],"findings":[]}' PR_NUMBER=7 HEAD_SHA=<sha> \
   GITHUB_REPOSITORY=owner/repo GH_TOKEN=… node scripts/publish-claude-review.mjs   # publica un comentario de verdad
 ```
 

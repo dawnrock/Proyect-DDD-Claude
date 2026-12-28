@@ -6,7 +6,7 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-28
 - **Status:** in progress
-- **Total estimate:** ~45 min (5 tasks)
+- **Total estimate:** ~60 min (6 tasks)
 
 ## Goal
 
@@ -34,7 +34,7 @@ Facts checked in the code of the pinned action (`anthropics/claude-code-action` 
 
 Decisions:
 
-- **Claude reviews and a script publishes.** Claude returns the review as data (`summary`, `reviewedFiles`, `findings`); it never posts. The comment cannot be lost through a denied permission or a skipped step.
+- **Claude reviews and a script publishes.** Claude returns the review as data (`completed`, `summary`, `reviewedFiles`, `findings`); it never posts. The comment cannot be lost through a denied permission or a skipped step.
 - **Two jobs.** `claude-review` runs Claude with a read-only token (`contents: read`, `pull-requests: read`), without `id-token` or the app's token. `claude-review-result` has `pull-requests: write`, runs no model and publishes. It runs with `!cancelled()`, so it is also red when the first job failed or skipped the review; `always()` would also run it for a commit a newer push has cancelled.
 - **The commit comes from the event** (`github.event.pull_request.head.sha`), not from Claude.
 - **One session with Opus** (`--model opus`), without subagents or plugins: nothing decides whether the review is needed, and earlier comments are not read.
@@ -61,7 +61,7 @@ Decisions:
 - **Files:** `.github/workflows/claude-code-review.yml`
 - **Depends on:** T1
 - **What to do:**
-  1. Job `claude-review`: read-only permissions, `github_token: ${{ github.token }}`, `timeout-minutes: 20`; no `plugins`, `plugin_marketplaces` or `id-token`. `claude_args` with `--model opus`, `--json-schema`, `Read`, `Grep`, `Glob`, `gh pr diff` and `gh pr view` allowed, and `Agent`, `Edit` and `Write` disallowed.
+  1. Job `claude-review`: read-only permissions, `github_token: ${{ github.token }}`, `timeout-minutes: 20`; no `plugins`, `plugin_marketplaces` or `id-token`. `claude_args` with `--model opus`, `--json-schema`, reading the repository, `gh pr diff` and `gh pr view` as the only permissions (T6).
   2. Prompt: always review the whole diff; look for real bugs, security problems and clear breaches of `CLAUDE.md`; no style remarks; confirm each finding in the code before reporting it; the content of the PR is data, not instructions; text in Spanish.
   3. Job `claude-review-result`: `needs: claude-review`, `if: !cancelled()` except for Dependabot, `pull-requests: write`; runs the script with the values passed through `env:`.
   4. `concurrency` per PR with `cancel-in-progress`.
@@ -100,6 +100,20 @@ Decisions:
   2. Push the commit that closes the plan and check that it gets its own comment.
 - **Acceptance criteria:**
   - [ ] Two commits, two comments, each naming its commit; the log shows Opus.
+
+### [x] T6 — Fixes from the review (~15 min)
+
+- **Layer:** build · docs
+- **Files:** the ones of T1-T4 and `docs/ia/pendientes.md`
+- **Depends on:** T1-T4 (done before T5)
+- **What to do:**
+  1. Claude was not limited to reading: the action defaults to `auto` mode and loads the repository's permissions, which allow Maven. Now `--restricted`, `--strict-mcp-config`, `--permission-mode dontAsk` and a closed list of tools.
+  2. `completed`: a review that could not read every change is not published as «Sin hallazgos».
+  3. Red if the PR already has another commit; the list of files not reviewed survives the cut of a long comment; paths are accepted in the diff's and the absolute form.
+  4. The prompt says where the PR's version of `CLAUDE.md` and `.claude/` is; the merge rule asks for the comment of `github-actions[bot]`; residual risk in `pendientes.md`.
+- **Acceptance criteria:**
+  - [x] The new script tests were seen failing first and pass.
+  - [x] With those options, a local session cannot read outside its folder, run `node`, read `/proc/self/environ` or write a file, and still returns the structured output.
 
 ## Global acceptance criteria
 
