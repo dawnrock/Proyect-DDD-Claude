@@ -100,7 +100,7 @@ What the code does today and what the design rests on:
 - **Acceptance criteria:**
   - [x] An event given up and another one waiting are put back, and the next `relayPending()` delivers both.
 
-### [ ] T4 — Telegram delivery alert (~5 min)
+### [x] T4 — Telegram delivery alert (~5 min)
 
 - **Side:** back
 - **Layer:** adapter.out
@@ -110,7 +110,7 @@ What the code does today and what the design rests on:
   1. Extract the sending to `TelegramBot` without changing behaviour: `TelegramSecurityAlertsTests` passes without edits to its assertions.
   2. `TelegramDeliveryAlerts` sends «⚠️ Eventos · N sin entregar tras agotar los intentos. Revísalos en Libro mayor». Only the number: no account, no type, no error text.
 - **Acceptance criteria:**
-  - [ ] The text carries no personal data, and a Telegram that is down or answers 500 never throws.
+  - [x] The text carries no personal data, and a Telegram that is down or answers 500 never throws.
 
 ### [ ] T5 — The relay alerts, without flooding (~10 min)
 
