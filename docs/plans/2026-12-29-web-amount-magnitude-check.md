@@ -94,7 +94,7 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
 - **Acceptance criteria:**
   - [x] The new row is present and linked; the document stays consistent (English).
 
-### [ ] T6 — Project status (~5 min)
+### [x] T6 — Project status (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/estado-del-proyecto.md`, `docs/ia/historial.md`
@@ -102,7 +102,7 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
 - **What to do:**
   1. Note #307 closed and the next step in `estado-del-proyecto.md` (kept short); add the history row.
 - **Acceptance criteria:**
-  - [ ] Status and history updated; CI status check passes.
+  - [x] Status and history updated; CI status check passes.
 
 ## Global acceptance criteria
 
