@@ -3,7 +3,7 @@ package com.dawnrock.ddd.adapter.in;
 /**
  * La comprobación del límite por operación de dinero que hacen los adaptadores de entrada (#309, ADR 0037): cuenta la
  * operación y, si algún límite (usuario, IP o total) está lleno, registra el rechazo como evento de seguridad (que
- * alimenta las alertas, ADR 0031) y lanza {@link TooManyOperationsException}. Lo crea {@link SecurityEventsSupport}.
+ * alimenta las alertas, ADR 0031) y lanza {@link TooManyOperationsException}. Lo crea {@link OperationRateLimitSupport}.
  */
 public class OperationRateLimitCheck {
 

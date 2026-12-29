@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Mecánica común de los límites de seguridad por ventana deslizante en memoria: el de inicio de sesión (ADR 0017), el
- * de altas (ADR 0018) y el de operaciones de dinero (ADR 0037). Cada límite guarda, por clave (usuario o IP), una cola
+ * Mecánica común de los límites de seguridad por ventana deslizante en memoria: el de altas (ADR 0018) y el de
+ * operaciones de dinero (ADR 0037). Cada límite guarda, por clave (usuario o IP), una cola
  * de instantes con las acciones recientes; estos métodos caducan las entradas viejas, calculan lo que falta para que
  * haya sitio y purgan en bloque. La ventana y los contadores son del límite que llama; esta clase no guarda estado.
  */
