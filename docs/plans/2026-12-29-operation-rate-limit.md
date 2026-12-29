@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-29
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~90 min (10 tasks)
 
 ## Goal
@@ -52,7 +52,7 @@ The reusable pieces already in `adapter.in`:
 
 ## Tasks
 
-### [ ] T1 — `OperationRateLimitProperties` (~8 min)
+### [x] T1 — `OperationRateLimitProperties` (~8 min)
 
 - **Layer:** adapter.in
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/OperationRateLimitProperties.java`, `src/test/java/com/dawnrock/ddd/adapter/in/OperationRateLimitPropertiesTests.java`
@@ -60,7 +60,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. Record `@ConfigurationProperties(prefix = "app.security.operations")` with `maxPerUser`, `maxPerIp`, `maxTotal`, `window`, modelled on `SignUpLimitProperties` (compact constructor fills defaults and validates: every limit positive, `window` positive, `maxTotal >= maxPerIp` and `>= maxPerUser`). Proposed defaults: `window = 1m`, `maxPerUser = 20`, `maxPerIp = 40`, `maxTotal = 200` (see open questions). Javadoc in Spanish.
 - **Acceptance criteria:**
-  - [ ] Defaults applied when a value is `null`; `IllegalStateException` on a non-positive limit/window and on `maxTotal` below `maxPerIp`/`maxPerUser` (test).
+  - [x] Defaults applied when a value is `null`; `IllegalStateException` on a non-positive limit/window and on `maxTotal` below `maxPerIp`/`maxPerUser` (test).
 
 ### [ ] T2 — `OperationRateLimit` limiter (~12 min)
 
