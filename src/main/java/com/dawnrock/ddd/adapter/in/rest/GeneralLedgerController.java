@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
 import com.dawnrock.ddd.application.GeneralLedgerCommands;
 import com.dawnrock.ddd.application.GeneralLedgerQueries;
 import com.dawnrock.ddd.application.RevaluationCommands;
@@ -41,6 +42,7 @@ public class GeneralLedgerController {
     private final GeneralLedgerQueries ledger;
     private final GeneralLedgerCommands entries;
     private final RevaluationCommands revaluations;
+    private final OperationRateLimitGuard rateLimit;
 
     /**
      * Devuelve el libro mayor: el saldo de cada cuenta contable, los totales por divisa y el total del libro. Solo lo ve
@@ -86,6 +88,7 @@ public class GeneralLedgerController {
     @PostMapping("/general-ledger/entries")
     public ResponseEntity<ManualEntryResponse> post(Authentication authentication,
                                                     @Valid @RequestBody ManualEntryRequest request) {
+        rateLimit.check(authentication.getName());
         // El formato que Bean Validation no ve (un importe en divisa sin divisa, una divisa inexistente) lo rechaza el command
         return ResponseEntity.status(HttpStatus.CREATED).body(ManualEntryResponse.from(
                 entries.post(CurrentCaller.from(authentication), request.toCommand())));

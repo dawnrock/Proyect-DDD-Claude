@@ -93,7 +93,7 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] When locked, `check` records one `OPERATION_RATE_LIMITED` event and throws `TooManyOperationsException` with the limiter's wait; otherwise it records nothing and returns (test with a fake limiter/clock and a `SecurityEvents` spy/fake).
 
-### [ ] T5 — Wire the limit into the REST money endpoints + 429 (~14 min)
+### [x] T5 — Wire the limit into the REST money endpoints + 429 (~14 min)
 
 - **Layer:** adapter.in.rest
 - **Files:** `AccountController.java`, `TransferController.java`, the manual-entry REST controller, `RestExceptionHandler.java`, and their `@WebMvcTest`s
@@ -101,7 +101,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. In each money endpoint (open account `POST /api/accounts`, deposit, withdrawal, transfer, manual entry) call `operationRateLimitCheck.check(ip, username)` before delegating, resolving the IP as the token endpoint does (request/`WebAuthenticationDetails` + `ClientIpResolver`) and the username from the authentication. Do **not** add it to the customer sign-up endpoint (kept under #131). Add `@ExceptionHandler(TooManyOperationsException.class)` to `RestExceptionHandler` returning `tooManyRequests(exception.retryAfter(), problems.of(TOO_MANY_OPERATIONS_TITLE, ...))`.
 - **Acceptance criteria:**
-  - [ ] Over the limit, the endpoint responds `429` with a `Retry-After` header and a `ProblemDetail`, and the use case is never called (`verifyNoInteractions`); under the limit it works as before (`@WebMvcTest`).
+  - [x] Over the limit, the endpoint responds `429` with a `Retry-After` header and a `ProblemDetail`, and the use case is never called (`verifyNoInteractions`); under the limit it works as before (`@WebMvcTest`).
 
 ### [ ] T6 — Wire the limit into the web money controllers (~14 min)
 

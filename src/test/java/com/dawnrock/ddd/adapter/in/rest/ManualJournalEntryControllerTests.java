@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -35,8 +38,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.ForbiddenOperationException;
 import com.dawnrock.ddd.application.GeneralLedgerCommands;
@@ -76,6 +81,23 @@ class ManualJournalEntryControllerTests {
 
     @MockitoBean
     private RevaluationCommands revaluations;
+
+    @MockitoBean
+    private OperationRateLimitGuard rateLimit;
+
+    @Test
+    @DisplayName("Un asiento manual que supera el límite por operación responde 429 con Retry-After y no llega al puerto")
+    void aManualEntryOverTheOperationLimitResponds429() throws Exception {
+        doThrow(new TooManyOperationsException(Duration.ofSeconds(30)))
+                .when(rateLimit).check(eq("admin"));
+
+        mvc.perform(post(ENTRIES).contentType(MediaType.APPLICATION_JSON).content(CASH_DIFFERENCE))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "30"))
+                .andExpect(jsonPath("$.title").value("Demasiadas operaciones"));
+
+        verifyNoInteractions(commands);
+    }
 
     private static ManualEntrySummary manual(Optional<UUID> reversedBy) {
         return new ManualEntrySummary(ID, "MANUAL", AT, "admin", "Descuadre de caja", List.of(

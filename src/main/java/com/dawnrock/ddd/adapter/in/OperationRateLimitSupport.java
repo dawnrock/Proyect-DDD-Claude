@@ -7,6 +7,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 /**
  * El límite por operación de dinero y su comprobación (#309, ADR 0037). Va aparte de {@link SecuritySupport} para no
  * recargar su acoplamiento; la importa {@link SecuritySupport}, así que llega a la aplicación y a los tests web que
@@ -39,5 +41,20 @@ public class OperationRateLimitSupport {
     @Bean
     public OperationRateLimitCheck operationRateLimitCheck(OperationRateLimit limit, SecurityEvents events) {
         return new OperationRateLimitCheck(limit, events);
+    }
+
+    /**
+     * El guardián que aplican los adaptadores de entrada: resuelve la IP de la petición en curso y comprueba el límite.
+     * La petición HTTP llega como proxy del ámbito de petición.
+     *
+     * @param check     la comprobación del límite por operación
+     * @param clientIps el resolutor de la IP del cliente
+     * @param request   la petición HTTP en curso
+     * @return el guardián del límite por operación
+     */
+    @Bean
+    public OperationRateLimitGuard operationRateLimitGuard(OperationRateLimitCheck check, ClientIpResolver clientIps,
+            HttpServletRequest request) {
+        return new OperationRateLimitGuard(check, clientIps, request);
     }
 }

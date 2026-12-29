@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -16,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Currency;
 import java.util.List;
@@ -38,8 +40,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.AccountDetails;
 import com.dawnrock.ddd.application.AccountNotFoundException;
 import com.dawnrock.ddd.application.AccountSummary;
@@ -81,6 +85,9 @@ class AccountControllerTests {
     @MockitoBean
     private CheckingAccountQueries queries;
 
+    @MockitoBean
+    private OperationRateLimitGuard rateLimit;
+
     private static AccountSummary summary() {
         return new AccountSummary(ID, IBAN, "Ada Lovelace", "RETAIL", new BigDecimal("100.00"), "EUR");
     }
@@ -94,6 +101,27 @@ class AccountControllerTests {
                 .andExpect(jsonPath("$.errors.amount").exists());
 
         verifyNoInteractions(commands, movements, queries);
+    }
+
+    @Nested
+    @DisplayName("Límite por operación")
+    @WithMockUser(username = "ada", roles = "USER")
+    class OperationRateLimited {
+
+        @Test
+        @DisplayName("Un ingreso que supera el límite por operación responde 429 con Retry-After y no llega al puerto")
+        void aDepositOverTheOperationLimitResponds429() throws Exception {
+            doThrow(new TooManyOperationsException(Duration.ofSeconds(30)))
+                    .when(rateLimit).check(eq("ada"));
+
+            mvc.perform(post("/api/accounts/{id}/deposits", ID).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"amount\": 50.00}"))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(header().string("Retry-After", "30"))
+                    .andExpect(jsonPath("$.title").value("Demasiadas operaciones"));
+
+            verifyNoInteractions(movements);
+        }
     }
 
     @Nested
