@@ -73,7 +73,7 @@ The reusable pieces already in `adapter.in`:
   - [x] Within the window, the `maxPerUser + 1`-th attempt by one user and the `maxPerIp + 1`-th from one IP return a positive wait; after the window slides they pass again (test).
   - [x] Two IPv6 addresses in the same /64 share the per-IP count; the total cap triggers independently of per-IP/per-user (test).
 
-### [ ] T3 — `TooManyOperationsException` + messages (~8 min)
+### [x] T3 — `TooManyOperationsException` + messages (~8 min)
 
 - **Layer:** adapter.in · i18n
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/TooManyOperationsException.java`, `src/main/resources/i18n/messages.properties` and every `messages_*.properties`, `src/test/java/com/dawnrock/ddd/adapter/in/TooManyOperationsExceptionTests.java`
@@ -81,7 +81,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. `TooManyOperationsException extends RuntimeException implements Translatable`, holding `retryAfter()` and `messageCode()` `error.operation.too-many` (and a `-minutes` variant with the wait as an argument, like the login/sign-up messages). Add the keys in Spanish to `messages.properties` and translate them in every `messages_*.properties`; add the REST `ProblemDetail` title key `problem.too-many-operations.title` / `.detail` alongside the existing too-many titles. Javadoc in Spanish.
 - **Acceptance criteria:**
-  - [ ] `messageCode()`/`messageArguments()` match the new keys (test); every `messages_*.properties` has the new keys (checked by the existing message-parity test, if any, and by `verify`).
+  - [x] `messageCode()`/`messageArguments()` match the new keys (test); every `messages_*.properties` has the new keys (checked by the existing message-parity test, if any, and by `verify`).
 
 ### [ ] T4 — `OperationRateLimitCheck` + security event + bean wiring (~10 min)
 
