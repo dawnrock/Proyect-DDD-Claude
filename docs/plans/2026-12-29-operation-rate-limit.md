@@ -133,7 +133,7 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] `redocly lint` has no errors; `info.version` bumped per ADR 0014 with its CHANGELOG entry; `scripts/check-contract-version.mjs` passes in CI.
 
-### [ ] T9 — Threat model + ADR 0037 (~10 min)
+### [x] T9 — Threat model + ADR 0037 (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`, `docs/adr/0037-operation-rate-limit.md`
@@ -141,7 +141,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. Update W20: move its "no per-operation rate limit … accepted residual" to covered (or add a dedicated row for operation flooding, D/W13-style), listing the new limit and that rejections are recorded as `OPERATION_RATE_LIMITED` and alerted (ADR 0031); update "Last reviewed". Write ADR 0037 "Operation rate limit" in the line of ADR 0017/0018 (in-memory, per IP + per user + total, single instance, security event + alert, accepted residuals).
 - **Acceptance criteria:**
-  - [ ] The threat model reflects the new control and ADR 0037 records the decision and its accepted residuals.
+  - [x] The threat model reflects the new control and ADR 0037 records the decision and its accepted residuals.
 
 ### [ ] T10 — Project status (~5 min)
 

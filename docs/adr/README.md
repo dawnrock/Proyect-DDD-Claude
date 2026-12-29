@@ -37,6 +37,7 @@
 | [0034](0034-manual-journal-entries.md) | Manual journal entries, append-only with reversal, never on customer deposits | Accepted |
 | [0035](0035-fx-position-revaluation.md) | Revaluation of the foreign-currency position: daily and on demand, idempotent by rate date | Accepted |
 | [0036](0036-javadoc-in-spanish.md) | Javadoc in Spanish: complete comments, a translated site, completeness checked by Checkstyle | Accepted |
+| [0037](0037-operation-rate-limit.md) | Per-operation rate limit: per user, per IP and a global cap, in memory, with a security event and alert | Accepted |
 
 ADR 0011 (the `integration` layer) only exists on `Monolithic`: it applies to phase 1.
 
