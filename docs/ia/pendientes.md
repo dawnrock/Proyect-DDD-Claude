@@ -113,14 +113,6 @@
 
 ## Render checks
 
-Only the user can do them, on the live service (<https://proyect-ddd-claude.onrender.com>). The user left them all for the end (2026-12-28): a new check on Render is added here, not in the entry of its area, and a check that is done is removed.
+Only the user can do them, on the live service (<https://proyect-ddd-claude.onrender.com>). A new check on Render is added here, not in the entry of its area, and a check that is done is removed.
 
-1. **New sign-up with Auth0 (#198, #233):** the most important one, because without the verification e-mail nobody new can sign up. Steps in [`render.md`](../deploy/render.md), «Sign-up through Auth0». With a new Auth0 user:
-   - Auth0 sends its verification e-mail (Database connection, *Authentication → Database → Username-Password-Authentication*).
-   - The wizard shows «Confirma tu correo» until it is confirmed; after signing in again it starts with the e-mail read-only and ends on the new account.
-2. **Signing out (#196, #206):** «Cerrar sesión» goes through Auth0 and back to the login page. It proves that *Allowed Logout URLs* accepts `?logout` and that the CSP (`form-action`) lets it through. Step 5 of the manual check in `render.md`, which says how to fix it.
-3. **Signing out of an expired session (#294):** step 6 of the same manual check. Auth0's confirmation page has only been read about, not seen.
-4. **Swagger UI «Authorize» with Auth0 (#197):** manual check in `render.md`, «The API with Auth0 tokens».
-5. **Security headers (#206):** `curl -sI https://proyect-ddd-claude.onrender.com/login` shows `Content-Security-Policy` and `Strict-Transport-Security` through Render and Cloudflare (Spring writes HSTS only on secure requests, which depends on the trusted `X-Forwarded-Proto`, #133).
-6. **Revaluation with a new rate (#261):** on a working day after 2026-12-07, press «Revalorizar ahora» (the daily pass does not run while the free service sleeps, and #267 to catch up on startup was dropped, the user's decision of 2026-12-08). If the ECB rate changed, the GBP row shows the revaluation, the last rate and its date, «Cuentas del banco» the unrealized gain or loss, and the summary «Cuadran».
-7. **Undelivered events (#298):** open «Libro mayor» as the administrator. If the section «Eventos sin entregar» appears, those events were lost before #298: press «Reintentar todos» and check that the books say «Cuadran» a few seconds later.
+None pending: the seven left for the end on 2026-12-28 were done on 2026-12-29 and all passed ([`historial.md`](historial.md)).
