@@ -62,18 +62,18 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
   - [x] T1 passes; existing `CommandValidationTests` / `CommandValidationCodesTests` stay green.
   - [x] No behaviour change for valid amounts (0.005–999,999,999.99) and for the existing `0.001`→positive-error case.
 
-### [ ] T3 — Mirror the REST amount bound on the web form DTOs (~10 min)
+### [x] T3 — Mirror the REST amount bound on the web form DTOs (~10 min)
 
 - **Layer:** adapter.in (web)
 - **Files:** `MovementForm.java`, `TransferForm.java`, `SignUpForm.java`, `OpenAccountForm.java`, `AnotherAccountForm.java`
 - **Depends on:** —
 - **What to do:**
-  1. Add `@Digits(integer = 9, fraction = 2, message = "{validation.amount.max}")` and `@DecimalMax(value = "999999999.99", message = "{validation.amount.max}")` to each amount / `initialDeposit` field (use the matching `validation.initial-deposit.max` code on the initial-deposit fields), keeping `@NotNull`/`@Positive` and the validation groups.
+  1. Mirror the REST DTOs exactly (`MovementRequest` et al. use `@DecimalMin("0.005")` + `@DecimalMax("999999999.99")`, not `@Digits` — `@Digits(fraction=2)` would wrongly reject the accepted `0.005`): replace `@Positive` with `@DecimalMin(value = "0.005", message = "{…positive}")` and `@DecimalMax(value = "999999999.99", message = "{…max}")` on each amount / `initialDeposit` field, keeping `@NotNull` and the validation groups.
 - **Acceptance criteria:**
-  - [ ] The web binding rejects a scientific-notation / over-scale amount as a field error before it reaches the command.
-  - [ ] `dataCarriersAreRecords` and other ArchUnit rules stay green (forms are classes with Lombok getters/setters, unchanged).
+  - [x] The web binding rejects a scientific-notation / over-scale amount as a field error before it reaches the command.
+  - [x] `dataCarriersAreRecords` and other ArchUnit rules stay green (forms are classes with Lombok getters/setters, unchanged).
 
-### [ ] T4 — Web binding tests (~5 min)
+### [x] T4 — Web binding tests (~5 min)
 
 - **Layer:** tests
 - **Files:** `DepositWebControllerTests.java`, `SignUpControllerTests.java`
@@ -82,7 +82,7 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
   1. POST a deposit with `amount=1E50000000` and assert a field error (HTTP 200 re-render), not a 302 and not a 500, and that it returns promptly.
   2. POST the sign-up account step with `initialDeposit=1E1000000000` and assert a field error, not a 500.
 - **Acceptance criteria:**
-  - [ ] Both tests pass; no `ArithmeticException` / 500 for either.
+  - [x] Both tests pass; no `ArithmeticException` / 500 for either (sabotage confirmed: reverting both guards makes the sign-up test 500 with `ArithmeticException`).
 
 ### [ ] T5 — Threat model row (~5 min)
 

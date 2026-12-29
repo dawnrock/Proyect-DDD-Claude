@@ -181,6 +181,20 @@ class DepositWebControllerTests extends AccountWebTestSupport {
         }
 
         @Test
+        @DisplayName("Un importe con un exponente enorme vuelve al detalle con el error del campo, sin un error del servidor")
+        void aHugeExponentAmountReturnsToTheDetailsWithTheFieldErrorNotAServerError() throws Exception {
+            when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
+
+            mvc.perform(ingresoDe("1E50000000", "EUR"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("accounts/detail"))
+                    .andExpect(model().attributeHasFieldErrors("depositForm", "amount"))
+                    .andExpect(content().string(containsString("El importe no puede superar")));
+
+            verify(movements, never()).deposit(any(Caller.class), any());
+        }
+
+        @Test
         @DisplayName("Un ingreso en una cuenta desconocida devuelve la página 404")
         void aDepositIntoAnUnknownAccountReturnsThe404Page() throws Exception {
             when(movements.deposit(any(Caller.class), any())).thenThrow(new AccountNotFoundException(ACCOUNT_ID));
