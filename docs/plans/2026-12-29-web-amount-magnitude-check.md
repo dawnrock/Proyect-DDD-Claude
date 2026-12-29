@@ -84,7 +84,7 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
 - **Acceptance criteria:**
   - [x] Both tests pass; no `ArithmeticException` / 500 for either (sabotage confirmed: reverting both guards makes the sign-up test 500 with `ArithmeticException`).
 
-### [ ] T5 — Threat model row (~5 min)
+### [x] T5 — Threat model row (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/arquitectura/threat-model.md`
@@ -92,7 +92,7 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
 - **What to do:**
   1. Add a row under the web flow (STRIDE **D**, OWASP A10:2025): "A crafted web amount forces disproportionate numeric work (DoS)", measure = magnitude/scale/precision checked before `setScale` and the same `@Digits`/`@DecimalMax` bound as REST on the web forms; status **covered**, linking `CommandValidation` and the form DTOs. Update the A10 map line if needed.
 - **Acceptance criteria:**
-  - [ ] The new row is present and linked; the document stays consistent (English).
+  - [x] The new row is present and linked; the document stays consistent (English).
 
 ### [ ] T6 — Project status (~5 min)
 

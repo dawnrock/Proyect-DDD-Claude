@@ -1,6 +1,6 @@
 # Threat model
 
-- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-28 (#298, undelivered events)
+- **Issue:** #231 (OWASP A04:2021) · **Decision:** [ADR 0030](../adr/0030-threat-model.md) · **Last reviewed:** 2026-12-29 (#307, web amount DoS)
 - **Statuses:**
   - **covered**: a measure exists and is linked;
   - **accepted**: a decision of the user, with its `pendientes.md` entry;
@@ -165,6 +165,7 @@ Letters:
 | W17 | **I** Any signed-in customer sees the health details (database, disk) | `management.endpoint.health.show-details=when-authorized` with `management.endpoint.health.roles=ADMIN`: only the administrator (a form sign-in or an Auth0 identity linked to them, both `ROLE_ADMIN`) sees the details. Anonymous visitors and customers only get the status | covered | #243, `application.properties`, `theHealthDetailsAreForTheAdministratorOnly` |
 | W18 | **I** An unexpected failure (500), or a request Spring rejects by itself (400), is answered by the framework: Spring Boot's «Whitelabel Error Page», in English and without the bank's layout, which tells an attacker the framework and the customer nothing | Own pages `error/500` and `error/4xx`, translated and without anything of the exception, which is whole in the log. `spring.web.error.include-*=never`, because DevTools turns them on in local mode | covered | #282, `UnexpectedErrorsTests` |
 | W19 | **S** On a shared computer, the next person comes in with the Auth0 session the customer left open | «Cerrar sesión» ends our session and Auth0's, also when ours had already expired (then Auth0 asks to confirm). If the customer does not sign out, or leaves without confirming, Auth0's session outlives ours for as long as the tenant says | covered (signing out) / accepted (not signing out) | #294, ADR 0024, `WebLogout` |
+| W20 | **D** A crafted web amount in scientific notation (`1E50000000` in ~12 bytes) forces disproportionate numeric work: it is expanded to a multi-million-digit integer before its magnitude is checked, tying up a worker thread for tens of seconds and, under a burst, exhausting the heap | `CommandValidation` checks sign, round-to-zero and the maximum with `compareTo` (which does not expand the value) **before** `setScale`, and the web forms carry the same `@DecimalMin`/`@DecimalMax` bound as the REST DTOs, so the value is rejected cheaply as a field error, never as an `ArithmeticException`. One instance, in-memory and no per-operation rate limit stays the accepted residual (W13, D3) | covered / accepted | #307, `CommandValidation`, `MovementForm`/`TransferForm`/`SignUpForm`/`OpenAccountForm`/`AnotherAccountForm`; `pendientes.md` «Web amount DoS» |
 
 ### API: F3 API client ↔ REST, F4 application → Auth0
 
