@@ -6,11 +6,11 @@
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-29
 - **Status:** draft
-- **Total estimate:** ~80 min (10 tasks)
+- **Total estimate:** ~90 min (10 tasks)
 
 ## Goal
 
-Add defence-in-depth rate limiting to the money-operation endpoints (deposit, withdrawal, transfer and the admin manual journal entry), per client IP (IPv6 counted per /64) and per authenticated user, in the input adapters. Over-limit requests are rejected cheaply — HTTP 429 with `Retry-After` on REST (`ProblemDetail`), or the operation's own page with a message on the web — **without touching the account**. This closes the residual left by the #307 pen test (threat **W20**: "No per-operation rate limit on the movements stays the accepted residual"): a client with a valid session (or a script holding one) can otherwise fire an unbounded burst of operations, each taking the global unit-of-work lock (D3, single instance) and degrading the service for everyone.
+Add defence-in-depth rate limiting to the money-operation endpoints (deposit, withdrawal, transfer, the admin manual journal entry, and account opening with a deposit) per client IP (IPv6 counted per /64) and per authenticated user, in the input adapters. Over-limit requests are rejected cheaply — HTTP 429 with `Retry-After` on REST (`ProblemDetail`), or the operation's own page with a message on the web — **without touching the account**. This closes the residual left by the #307 pen test (threat **W20**: "No per-operation rate limit on the movements stays the accepted residual"): a client with a valid session (or a script holding one) can otherwise fire an unbounded burst of operations, each taking the global unit-of-work lock (D3, single instance) and degrading the service for everyone.
 
 The limit reuses the in-memory sliding-window pattern already proven for the login (#130, ADR 0017) and sign-up (#131, ADR 0018) limits: `LimitKeys` for the IP key, `ClientIpResolver` for the real client IP behind Cloudflare/Render, a limiter modelled on `SignUpLimit`, its `@ConfigurationProperties`, and a `Translatable` exception translated per adapter exactly like `TooManyLoginAttemptsException` / `TooManySignUpsException`.
 
@@ -18,7 +18,7 @@ The limit reuses the in-memory sliding-window pattern already proven for the log
 
 - The domain and the application layer do not change: the limit is an input-adapter concern, like the login and sign-up limits (it sits in `adapter.in`, before delegating to the existing `MoneyMovementCommands` / manual-entry use cases).
 - No shared or distributed store: counters stay in memory, single instance, resetting on restart — consistent with the accepted stance of W13/D3 (`pendientes.md` "Login attempt limit", "Sign-up limit").
-- Account opening and customer sign-up endpoints: openings are admin-gated or already bounded by the sign-up limit for self-service customers; not money movements in the W20 sense. Left as a possible follow-up (see open questions).
+- The customer self sign-up endpoint (`SignUpController`, web; the sign-up REST endpoint): it keeps the sign-up limit (#131, ADR 0018) and is **not** also covered by the operation limit, to avoid double-limiting the same request. Account opening that is not sign-up (admin opening and an existing customer opening another account) **is** in scope.
 - Read-only queries (balances, general ledger): no account state changes and no heavy parse.
 - This is **not** a team (`equipo`) plan: it is shared `adapter.in` infrastructure built as one cohesive unit (like #130/#131), not a back↔web application-layer contract. Implement with `/implement-plan`.
 
@@ -33,7 +33,7 @@ The reusable pieces already in `adapter.in`:
 - `ClientIpResolver` — the real client IP (trusted proxies). Web controllers already take `HttpServletRequest` for this (see `SignUpController`); REST uses the request/authentication details.
 - `TooManyLoginAttemptsException` / `TooManySignUpsException implements Translatable` with `retryAfter()` and a `messageCode`.
 - `RestExceptionHandler.tooManyRequests(Duration, ProblemDetail)` — builds the 429 with `Retry-After` in whole seconds (rounded up, never below one). New handler mirrors the existing two.
-- Money-operation controllers already receive `Authentication` (→ username via `CurrentCaller.from`): web `DepositWebController`, `WithdrawalWebController`, `TransferWebController`, `ManualEntryWebController`; REST `AccountController` (deposit/withdrawal movements), `TransferController`, manual entry.
+- Money-operation controllers already receive `Authentication` (→ username via `CurrentCaller.from`): web `DepositWebController`, `WithdrawalWebController`, `TransferWebController`, `ManualEntryWebController`, `OpenAccountWebController` (POST `/accounts/new`, admin), `AnotherAccountWebController` (POST `/accounts/another`, customer); REST `AccountController` (POST `/api/accounts` open-admin, `/{id}/deposits`, `/{id}/withdrawals`), `TransferController`, the manual-entry REST controller.
 - Beans are built in `SecuritySupport` / `SecurityEventsSupport` (where `SignUpLimit` is created).
 
 | Layer / package | File | Change |
@@ -43,8 +43,8 @@ The reusable pieces already in `adapter.in`:
 | `adapter.in` | `TooManyOperationsException.java` | New `Translatable` exception with `retryAfter()` |
 | `adapter.in` | `OperationRateLimitCheck.java` | New controller-facing wrapper that throws when locked |
 | `config` | `SecuritySupport.java` (or `SecurityEventsSupport`) | Build the new beans (like `SignUpLimit`) |
-| `adapter.in.rest` | `RestExceptionHandler.java`, `AccountController.java`, `TransferController.java`, manual-entry controller | Call the check; map the exception to 429 |
-| `adapter.in.web` | `DepositWebController`, `WithdrawalWebController`, `TransferWebController`, `ManualEntryWebController` | Call the check; return the page with the message |
+| `adapter.in.rest` | `RestExceptionHandler.java`, `AccountController.java` (open + deposit + withdrawal), `TransferController.java`, manual-entry controller | Call the check; map the exception to 429 |
+| `adapter.in.web` | `DepositWebController`, `WithdrawalWebController`, `TransferWebController`, `ManualEntryWebController`, `OpenAccountWebController`, `AnotherAccountWebController` | Call the check; return the page with the message |
 | `resources/i18n` | `messages.properties` + every `messages_*.properties` | New user-facing keys |
 | `resources` | `application.properties` | `app.security.operations.*` defaults |
 | `docs` | `openapi.yaml`, `CHANGELOG.md`, `threat-model.md`, `adr/0037-operation-rate-limit.md`, `docs/ia/*` | API 429, threat model, ADR, project status |
@@ -92,23 +92,23 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [ ] `check` throws `TooManyOperationsException` with the limiter's wait when locked and returns normally otherwise (test with a fake limiter/clock).
 
-### [ ] T5 — Wire the limit into the REST money endpoints + 429 (~12 min)
+### [ ] T5 — Wire the limit into the REST money endpoints + 429 (~14 min)
 
 - **Layer:** adapter.in.rest
 - **Files:** `AccountController.java`, `TransferController.java`, the manual-entry REST controller, `RestExceptionHandler.java`, and their `@WebMvcTest`s
 - **Depends on:** T4
 - **What to do:**
-  1. In each money endpoint (deposit, withdrawal, transfer, manual entry) call `operationRateLimitCheck.check(ip, username)` before delegating, resolving the IP as the token endpoint does (request/`WebAuthenticationDetails` + `ClientIpResolver`) and the username from the authentication. Add `@ExceptionHandler(TooManyOperationsException.class)` to `RestExceptionHandler` returning `tooManyRequests(exception.retryAfter(), problems.of(TOO_MANY_OPERATIONS_TITLE, ...))`.
+  1. In each money endpoint (open account `POST /api/accounts`, deposit, withdrawal, transfer, manual entry) call `operationRateLimitCheck.check(ip, username)` before delegating, resolving the IP as the token endpoint does (request/`WebAuthenticationDetails` + `ClientIpResolver`) and the username from the authentication. Do **not** add it to the customer sign-up endpoint (kept under #131). Add `@ExceptionHandler(TooManyOperationsException.class)` to `RestExceptionHandler` returning `tooManyRequests(exception.retryAfter(), problems.of(TOO_MANY_OPERATIONS_TITLE, ...))`.
 - **Acceptance criteria:**
   - [ ] Over the limit, the endpoint responds `429` with a `Retry-After` header and a `ProblemDetail`, and the use case is never called (`verifyNoInteractions`); under the limit it works as before (`@WebMvcTest`).
 
-### [ ] T6 — Wire the limit into the web money controllers (~12 min)
+### [ ] T6 — Wire the limit into the web money controllers (~14 min)
 
 - **Layer:** adapter.in.web
-- **Files:** `DepositWebController.java`, `WithdrawalWebController.java`, `TransferWebController.java`, `ManualEntryWebController.java`, and their `@WebMvcTest`s
+- **Files:** `DepositWebController.java`, `WithdrawalWebController.java`, `TransferWebController.java`, `ManualEntryWebController.java`, `OpenAccountWebController.java`, `AnotherAccountWebController.java`, and their `@WebMvcTest`s
 - **Depends on:** T4
 - **What to do:**
-  1. In each POST, resolve the IP (`HttpServletRequest` + `ClientIpResolver`, as `SignUpController` does) and the username (`Authentication`), call the check, and when it throws return the operation's own view with a global error message (reusing the translated `error.operation.too-many*` key) instead of delegating. Keep the existing `@Valid`/`BindingResult` flow for normal requests.
+  1. In each POST (deposit, withdrawal, transfer, manual entry, open account `/accounts/new`, open another account `/accounts/another`), resolve the IP (`HttpServletRequest` + `ClientIpResolver`, as `SignUpController` does) and the username (`Authentication`), call the check, and when it throws return the operation's own view with a global error message (reusing the translated `error.operation.too-many*` key) instead of delegating. Keep the existing `@Valid`/`BindingResult` flow for normal requests. The customer sign-up controller (`SignUpController`) is left on the sign-up limit.
 - **Acceptance criteria:**
   - [ ] Over the limit, the controller returns the operation's view with the translated message and does not call the use case (`verifyNoInteractions`); under the limit it behaves as before (`@WebMvcTest`).
 
@@ -128,7 +128,7 @@ The reusable pieces already in `adapter.in`:
 - **Files:** `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md`
 - **Depends on:** T5
 - **What to do:**
-  1. Add the `429 Too Many Requests` response (with the `Retry-After` header and the shared `ProblemDetail` schema) to the deposit, withdrawal, transfer and manual-entry operations, reusing the existing too-many response shape if one exists. Bump `info.version` (minor: only adds a response; confirm with `oasdiff` that it is not breaking), add a `CHANGELOG.md` entry, and run `npx @redocly/cli lint docs/api/openapi.yaml` and `node scripts/contract-test.mjs`.
+  1. Add the `429 Too Many Requests` response (with the `Retry-After` header and the shared `ProblemDetail` schema) to the open-account, deposit, withdrawal, transfer and manual-entry operations, reusing the existing too-many response shape if one exists. Bump `info.version` (minor: only adds a response; confirm with `oasdiff` that it is not breaking), add a `CHANGELOG.md` entry, and run `npx @redocly/cli lint docs/api/openapi.yaml` and `node scripts/contract-test.mjs`.
 - **Acceptance criteria:**
   - [ ] `redocly lint` has no errors; `info.version` bumped per ADR 0014 with its CHANGELOG entry; `scripts/check-contract-version.mjs` passes in CI.
 
@@ -181,6 +181,6 @@ The reusable pieces already in `adapter.in`:
 
 - **Default limits (T1/T7).** Proposed `window = 1m`, `maxPerUser = 20`, `maxPerIp = 40`, `maxTotal = 200`: generous for a real user, tight enough to blunt a burst. To confirm with the user; easy to tune later via properties. A too-low value would annoy the demo (the CLI `demo` profile runs several operations at start, but as `system`/admin through the CLI adapter, which is not rate-limited).
 - **Where to insert the check.** Explicit call per controller (consistent with `SignUpLimitCheck`) vs. a shared `HandlerInterceptor` for the money POST paths. The plan uses explicit calls: easier to unit-test per `@WebMvcTest` and to resolve IP/username with the data each controller already has. An interceptor could be a later refactor.
-- **Account opening with a deposit.** Listed in the issue but left out of this plan's scope to keep it focused; openings are admin-gated or sign-up-limited. If the user wants it in, add an analogous wiring task for `OpenAccountWebController`/`AnotherAccountWebController` and the REST open endpoint.
-- **Security events / alerts.** The login and sign-up limits record rejections that feed the alert pipeline (`app.security.alerts`). This plan does not record operation-limit rejections to keep scope tight; it can be added (a `SecurityEvents` call in the check) as a follow-up or a small extra task if wanted.
+- **Account opening with a deposit (decided: in scope).** Covered by T5/T6 for `OpenAccountWebController` (`/accounts/new`), `AnotherAccountWebController` (`/accounts/another`) and the REST open endpoint (`POST /api/accounts`). The customer self sign-up endpoint stays on the sign-up limit (#131) to avoid double-limiting.
+- **Security events / alerts (open decision).** The login and sign-up limits record each rejection through `SecurityEvents` (ADR 0031); when a type of event passes its threshold within a window, one alert is sent through the `SecurityAlerts` port (Telegram). Recording operation-limit rejections the same way would make a flood raise an alert. To confirm with the user: if yes, the check also records the rejection (a small addition to T4 and the wiring) and the threat model/ADR note it; if no, the limit just rejects silently.
 - **Counters in memory, single instance.** Same accepted stance as W13/D3: reset on restart, not shared; a NAT or shared /64 shares the per-IP quota. Recorded as an accepted residual in ADR 0037.
