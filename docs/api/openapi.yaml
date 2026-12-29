@@ -578,6 +578,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyOperations'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/accounts/{id}/withdrawals:

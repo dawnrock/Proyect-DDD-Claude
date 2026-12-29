@@ -20,8 +20,10 @@ import java.util.Optional;
  *
  * <p>Cada operación se cuenta al empezar ({@link #register}), en una única operación atómica que mira los tres límites
  * <em>antes</em> de anotarla: así una ráfaga simultánea no pasa de ellos y un límite lleno no se alarga con los
- * intentos que rechaza. A diferencia del límite de altas, cuenta todos los intentos (no hay reserva ni devolución): lo
- * que se quiere acotar es el trabajo que provoca cada petición, tenga éxito o no.
+ * intentos que rechaza. A diferencia del límite de altas, no reserva ni devuelve: cuenta toda petición
+ * que llega a {@link #register}, tenga éxito o no, porque lo que se quiere acotar es el trabajo que provoca. En REST una
+ * petición con el cuerpo inválido la rechaza {@code @Valid} antes del controlador y no llega a contarse; la web comprueba
+ * el límite al entrar al POST, así que también cuenta un formulario inválido.
  *
  * <p>Los contadores no se comparten entre instancias y se pierden al reiniciar: basta para una sola instancia. Las
  * entradas caducadas se eliminan al consultarlas y, cada cierto número de operaciones, en bloque. Lo crea

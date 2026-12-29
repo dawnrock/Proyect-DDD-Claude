@@ -6,7 +6,7 @@ Changes to `docs/api/openapi.yaml`, newest first. Versioning policy: [ADR 0014](
 
 Compatible addition.
 
-- **The money operations document the 429** (`TooManyOperations`): opening an account (`POST /api/accounts`), a deposit, a withdrawal, a transfer and a manual journal entry now answer `429 Too Many Requests` with a `Retry-After` header (seconds) and a `ProblemDetail` when the per-operation rate limit is reached, for this user, from this IP or for all of them together in the last minute (ADR 0037). The answer does not say which limit was reached.
+- **The money operations document the 429** (`TooManyOperations`): opening an account (`POST /api/accounts`), a deposit, a foreign-currency deposit (`POST /api/accounts/{id}/converted-deposits`), a withdrawal, a transfer and a manual journal entry now answer `429 Too Many Requests` with a `Retry-After` header (seconds) and a `ProblemDetail` when the per-operation rate limit is reached, for this user, from this IP or for all of them together in the last minute (ADR 0037). The answer does not say which limit was reached.
 - **New error code:** `error.operation.too-many`.
 
 ## 2.10.0 · 2026-12-28 (#282)

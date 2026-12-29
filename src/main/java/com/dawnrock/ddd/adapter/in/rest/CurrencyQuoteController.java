@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
 import com.dawnrock.ddd.application.ConvertedDepositCommand;
 import com.dawnrock.ddd.application.CurrencyQuoteSummary;
 import com.dawnrock.ddd.application.ForeignCurrencyDepositCommands;
@@ -32,6 +33,8 @@ import lombok.RequiredArgsConstructor;
 public class CurrencyQuoteController {
 
     private final ForeignCurrencyDepositCommands foreignDeposits;
+
+    private final OperationRateLimitGuard rateLimit;
 
     /**
      * Cotiza un importe en otra divisa para la cuenta, con el tipo de mercado y el margen del banco. La cotización caduca
@@ -63,6 +66,7 @@ public class CurrencyQuoteController {
     @PostMapping("/converted-deposits")
     public ResponseEntity<TransactionResponse> deposit(
             Authentication authentication, @PathVariable UUID id, @Valid @RequestBody ConvertedDepositRequest request) {
+        rateLimit.check(authentication.getName());
         ConvertedDepositCommand command = new ConvertedDepositCommand(id, request.quoteId());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(AccountController.toResponse(foreignDeposits.deposit(CurrentCaller.from(authentication), command)));

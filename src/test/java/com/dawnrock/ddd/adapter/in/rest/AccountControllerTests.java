@@ -122,6 +122,36 @@ class AccountControllerTests {
 
             verifyNoInteractions(movements);
         }
+
+        @Test
+        @DisplayName("Una retirada que supera el límite por operación responde 429 con Retry-After y no llega al puerto")
+        void aWithdrawalOverTheOperationLimitResponds429() throws Exception {
+            doThrow(new TooManyOperationsException(Duration.ofSeconds(30)))
+                    .when(rateLimit).check(eq("ada"));
+
+            mvc.perform(post("/api/accounts/{id}/withdrawals", ID).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"amount\": 50.00}"))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(header().string("Retry-After", "30"))
+                    .andExpect(jsonPath("$.title").value("Demasiadas operaciones"));
+
+            verifyNoInteractions(movements);
+        }
+
+        @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
+        @DisplayName("Una apertura que supera el límite por operación responde 429 con Retry-After y no llega al puerto")
+        void anAccountOpeningOverTheOperationLimitResponds429() throws Exception {
+            doThrow(new TooManyOperationsException(Duration.ofSeconds(30)))
+                    .when(rateLimit).check(eq("admin"));
+
+            mvc.perform(post("/api/accounts").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(header().string("Retry-After", "30"))
+                    .andExpect(jsonPath("$.title").value("Demasiadas operaciones"));
+
+            verifyNoInteractions(commands);
+        }
     }
 
     @Nested

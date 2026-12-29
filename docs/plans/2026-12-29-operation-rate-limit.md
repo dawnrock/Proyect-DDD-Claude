@@ -153,6 +153,18 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] The four files are updated; the CI check on a `Closes #309` PR touching `estado-del-proyecto.md` passes.
 
+### [x] T11 — Review corrections (revisor-ddd)
+
+- **Layer:** adapter.in (rest + web), docs, build
+- **Files:** `CurrencyQuoteController`, `CurrencyQuoteWebController`, their tests, `AccountControllerTests`, `scripts/contract-test.mjs`, `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md`, `docs/adr/0037-operation-rate-limit.md`, `docs/arquitectura/threat-model.md`, `docs/ia/decisiones.md`, `OperationRateLimit` (Javadoc)
+- **What to do:**
+  1. The `revisor-ddd` review found that the foreign-currency deposit (`converted-deposits`, the redemption of a quote) moves money but was not limited: wire the guard in the REST `deposit` and the web `accept`, with their 429/message tests; add the 429 to `converted-deposits` in OpenAPI and extend the CHANGELOG, the ADR scope and threat W21.
+  2. Raise `app.security.operations.*` in `scripts/contract-test.mjs` so Schemathesis is not throttled (the ADR and `decisiones.md` already claim it does).
+  3. Add the missing 429 tests for the REST account opening and withdrawal (the limit lines had no test).
+  4. Fix the "request-scoped" wording of `OperationRateLimitGuard` (a singleton with a request-scoped `HttpServletRequest` proxy) and clarify `OperationRateLimit`'s Javadoc on what reaches it (a REST request rejected by `@Valid` is not counted; a web one is).
+- **Acceptance criteria:**
+  - [x] The foreign-currency deposit is limited on both adapters, with tests; the account opening and the withdrawal have a 429 test; `./mvnw verify` green; OpenAPI valid and version correct.
+
 ## Global acceptance criteria
 
 **Specific:**
