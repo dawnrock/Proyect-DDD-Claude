@@ -4,10 +4,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -61,11 +59,12 @@ public class SignUpLimit {
     public synchronized Optional<Duration> lockedFor(String ip) {
         String key = LimitKeys.of(ip);
         Instant now = clock.instant();
-        dropExpired(total, now);
-        return longest(
-                remainingFor(byIp, key, properties.maxPerIp(), now),
-                remaining(total, properties.maxTotal(), now),
-                remainingFor(failuresByIp, key, properties.maxFailuresPerIp(), now));
+        Duration window = properties.window();
+        SlidingWindowCounter.dropExpired(total, now, window);
+        return SlidingWindowCounter.longest(
+                SlidingWindowCounter.remainingFor(byIp, key, properties.maxPerIp(), now, window),
+                SlidingWindowCounter.remaining(total, properties.maxTotal(), now, window),
+                SlidingWindowCounter.remainingFor(failuresByIp, key, properties.maxFailuresPerIp(), now, window));
     }
 
     /**
@@ -97,7 +96,7 @@ public class SignUpLimit {
     public synchronized boolean recordFailure(String ip) {
         Instant now = clock.instant();
         Deque<Instant> recent = failuresByIp.computeIfAbsent(LimitKeys.of(ip), ignored -> new ArrayDeque<>());
-        dropExpired(recent, now);
+        SlidingWindowCounter.dropExpired(recent, now, properties.window());
         boolean wasLocked = recent.size() >= properties.maxFailuresPerIp();
         recent.addLast(now);
         while (recent.size() > properties.maxFailuresPerIp()) {
@@ -125,49 +124,11 @@ public class SignUpLimit {
         total.pollLast();
     }
 
-    private Optional<Duration> remainingFor(Map<String, Deque<Instant>> byKey, String ip, int max, Instant now) {
-        Deque<Instant> recent = byKey.get(ip);
-        if (recent == null) {
-            return Optional.empty();
-        }
-        dropExpired(recent, now);
-        if (recent.isEmpty()) {
-            byKey.remove(ip);
-            return Optional.empty();
-        }
-        return remaining(recent, max, now);
-    }
-
-    @SafeVarargs
-    private static Optional<Duration> longest(Optional<Duration>... remaining) {
-        return Arrays.stream(remaining).flatMap(Optional::stream).max(Duration::compareTo);
-    }
-
-    private Optional<Duration> remaining(Deque<Instant> recent, int max, Instant now) {
-        if (recent.size() < max) {
-            return Optional.empty();
-        }
-        // Nunca hay más de max (solo se reserva con sitio y los fallos se recortan): hay sitio cuando caduque la más antigua
-        return Optional.of(Duration.between(now, recent.peekFirst().plus(properties.window())));
-    }
-
-    private void dropExpired(Deque<Instant> recent, Instant now) {
-        Instant oldestThatCounts = now.minus(properties.window());
-        while (!recent.isEmpty() && !recent.peekFirst().isAfter(oldestThatCounts)) {
-            recent.removeFirst();
-        }
-    }
-
     private void pruneNowAndThen(Instant now) {
         if (++reservationsSincePrune < PRUNE_EVERY) {
             return;
         }
         reservationsSincePrune = 0;
-        for (Map<String, Deque<Instant>> byKey : List.of(byIp, failuresByIp)) {
-            byKey.values().removeIf(recent -> {
-                dropExpired(recent, now);
-                return recent.isEmpty();
-            });
-        }
+        SlidingWindowCounter.prune(now, properties.window(), byIp, failuresByIp);
     }
 }

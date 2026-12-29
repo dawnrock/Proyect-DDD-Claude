@@ -62,7 +62,7 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] Defaults applied when a value is `null`; `IllegalStateException` on a non-positive limit/window and on `maxTotal` below `maxPerIp`/`maxPerUser` (test).
 
-### [ ] T2 — `OperationRateLimit` limiter (~12 min)
+### [x] T2 — `OperationRateLimit` limiter (~12 min)
 
 - **Layer:** adapter.in
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/OperationRateLimit.java`, `src/test/java/com/dawnrock/ddd/adapter/in/OperationRateLimitTests.java`
@@ -70,8 +70,8 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. In-memory sliding-window limiter modelled on `SignUpLimit`, keyed by `LimitKeys.of(ip)` and by username, plus a total deque. One method `register(String ip, String username)` that records the attempt in the IP, user and total windows in a single `synchronized` step and returns `Optional<Duration>` with the longest wait if any cap is already full (checked **before** recording, so a full cap is not grown), else empty. Drop expired entries on read and prune in bulk every N registrations. Take a `Clock`. No reserve/release and no failure tracking: every attempt counts regardless of outcome.
 - **Acceptance criteria:**
-  - [ ] Within the window, the `maxPerUser + 1`-th attempt by one user and the `maxPerIp + 1`-th from one IP return a positive wait; after the window slides they pass again (test).
-  - [ ] Two IPv6 addresses in the same /64 share the per-IP count; the total cap triggers independently of per-IP/per-user (test).
+  - [x] Within the window, the `maxPerUser + 1`-th attempt by one user and the `maxPerIp + 1`-th from one IP return a positive wait; after the window slides they pass again (test).
+  - [x] Two IPv6 addresses in the same /64 share the per-IP count; the total cap triggers independently of per-IP/per-user (test).
 
 ### [ ] T3 — `TooManyOperationsException` + messages (~8 min)
 
