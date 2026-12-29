@@ -10,7 +10,7 @@
 
 ## Goal
 
-Add defence-in-depth rate limiting to the money-operation endpoints (deposit, withdrawal, transfer, the admin manual journal entry, and account opening with a deposit) per client IP (IPv6 counted per /64) and per authenticated user, in the input adapters. Over-limit requests are rejected cheaply — HTTP 429 with `Retry-After` on REST (`ProblemDetail`), or the operation's own page with a message on the web — **without touching the account**. This closes the residual left by the #307 pen test (threat **W20**: "No per-operation rate limit on the movements stays the accepted residual"): a client with a valid session (or a script holding one) can otherwise fire an unbounded burst of operations, each taking the global unit-of-work lock (D3, single instance) and degrading the service for everyone.
+Add defence-in-depth rate limiting to the money-operation endpoints (deposit, withdrawal, transfer, the admin manual journal entry, and account opening with a deposit) per client IP (IPv6 counted per /64) and per authenticated user, in the input adapters. Over-limit requests are rejected cheaply — HTTP 429 with `Retry-After` on REST (`ProblemDetail`), or the operation's own page with a message on the web — **without touching the account**, and each rejection is recorded as a security event (ADR 0031) so a sustained flood raises one alert through the `SecurityAlerts` port (Telegram), like the login/sign-up limits. This closes the residual left by the #307 pen test (threat **W20**: "No per-operation rate limit on the movements stays the accepted residual"): a client with a valid session (or a script holding one) can otherwise fire an unbounded burst of operations, each taking the global unit-of-work lock (D3, single instance) and degrading the service for everyone.
 
 The limit reuses the in-memory sliding-window pattern already proven for the login (#130, ADR 0017) and sign-up (#131, ADR 0018) limits: `LimitKeys` for the IP key, `ClientIpResolver` for the real client IP behind Cloudflare/Render, a limiter modelled on `SignUpLimit`, its `@ConfigurationProperties`, and a `Translatable` exception translated per adapter exactly like `TooManyLoginAttemptsException` / `TooManySignUpsException`.
 
@@ -41,7 +41,8 @@ The reusable pieces already in `adapter.in`:
 | `adapter.in` | `OperationRateLimitProperties.java` | New `@ConfigurationProperties(prefix = "app.security.operations")` record |
 | `adapter.in` | `OperationRateLimit.java` | New in-memory sliding-window limiter, per IP + per user + total |
 | `adapter.in` | `TooManyOperationsException.java` | New `Translatable` exception with `retryAfter()` |
-| `adapter.in` | `OperationRateLimitCheck.java` | New controller-facing wrapper that throws when locked |
+| `adapter.in` | `OperationRateLimitCheck.java` | New controller-facing wrapper that records a security event and throws when locked |
+| `adapter.in` | `SecurityEvent.java` | New enum constant `OPERATION_RATE_LIMITED` |
 | `config` | `SecuritySupport.java` (or `SecurityEventsSupport`) | Build the new beans (like `SignUpLimit`) |
 | `adapter.in.rest` | `RestExceptionHandler.java`, `AccountController.java` (open + deposit + withdrawal), `TransferController.java`, manual-entry controller | Call the check; map the exception to 429 |
 | `adapter.in.web` | `DepositWebController`, `WithdrawalWebController`, `TransferWebController`, `ManualEntryWebController`, `OpenAccountWebController`, `AnotherAccountWebController` | Call the check; return the page with the message |
@@ -82,15 +83,15 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [ ] `messageCode()`/`messageArguments()` match the new keys (test); every `messages_*.properties` has the new keys (checked by the existing message-parity test, if any, and by `verify`).
 
-### [ ] T4 — `OperationRateLimitCheck` + bean wiring (~8 min)
+### [ ] T4 — `OperationRateLimitCheck` + security event + bean wiring (~10 min)
 
 - **Layer:** adapter.in · config
-- **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/OperationRateLimitCheck.java`, `config` support class that builds `SignUpLimit` (e.g. `SecuritySupport`), `src/test/java/com/dawnrock/ddd/adapter/in/OperationRateLimitCheckTests.java`
+- **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/OperationRateLimitCheck.java`, `src/main/java/com/dawnrock/ddd/adapter/in/SecurityEvent.java`, `config`/support class that builds `SignUpLimit` and `SecurityEvents` (e.g. `SecurityEventsSupport`), `src/test/java/com/dawnrock/ddd/adapter/in/OperationRateLimitCheckTests.java`
 - **Depends on:** T2, T3
 - **What to do:**
-  1. Wrapper (like `SignUpLimitCheck`) with `check(String ip, String username)` that calls `OperationRateLimit.register` and throws `TooManyOperationsException(wait)` when locked. Build the `OperationRateLimit` and `OperationRateLimitCheck` beans in the same `@Configuration` that builds `SignUpLimit`, from the properties and the `Clock`.
+  1. Add the enum constant `SecurityEvent.OPERATION_RATE_LIMITED` (Spanish Javadoc; the name is part of the `event=` log format, ADR 0031). Wrapper (like `SignUpLimitCheck`) with `check(String ip, String username)` that calls `OperationRateLimit.register`; when locked it records `events.record(SecurityEvent.OPERATION_RATE_LIMITED, ip, "rate-limited")` (feeds the alert pipeline) and throws `TooManyOperationsException(wait)`. Build the `OperationRateLimit` and `OperationRateLimitCheck` beans in the same `@Configuration` that builds `SignUpLimit`/`SecurityEvents`, from the properties, the `Clock` and `SecurityEvents`.
 - **Acceptance criteria:**
-  - [ ] `check` throws `TooManyOperationsException` with the limiter's wait when locked and returns normally otherwise (test with a fake limiter/clock).
+  - [ ] When locked, `check` records one `OPERATION_RATE_LIMITED` event and throws `TooManyOperationsException` with the limiter's wait; otherwise it records nothing and returns (test with a fake limiter/clock and a `SecurityEvents` spy/fake).
 
 ### [ ] T5 — Wire the limit into the REST money endpoints + 429 (~14 min)
 
@@ -138,7 +139,7 @@ The reusable pieces already in `adapter.in`:
 - **Files:** `docs/arquitectura/threat-model.md`, `docs/adr/0037-operation-rate-limit.md`
 - **Depends on:** T5, T6
 - **What to do:**
-  1. Update W20: move its "no per-operation rate limit … accepted residual" to covered (or add a dedicated row for operation flooding, D/W13-style), listing the new limit; update "Last reviewed". Write ADR 0037 "Operation rate limit" in the line of ADR 0017/0018 (in-memory, per IP + per user + total, single instance, accepted residuals).
+  1. Update W20: move its "no per-operation rate limit … accepted residual" to covered (or add a dedicated row for operation flooding, D/W13-style), listing the new limit and that rejections are recorded as `OPERATION_RATE_LIMITED` and alerted (ADR 0031); update "Last reviewed". Write ADR 0037 "Operation rate limit" in the line of ADR 0017/0018 (in-memory, per IP + per user + total, single instance, security event + alert, accepted residuals).
 - **Acceptance criteria:**
   - [ ] The threat model reflects the new control and ADR 0037 records the decision and its accepted residuals.
 
@@ -182,5 +183,5 @@ The reusable pieces already in `adapter.in`:
 - **Default limits (T1/T7).** Proposed `window = 1m`, `maxPerUser = 20`, `maxPerIp = 40`, `maxTotal = 200`: generous for a real user, tight enough to blunt a burst. To confirm with the user; easy to tune later via properties. A too-low value would annoy the demo (the CLI `demo` profile runs several operations at start, but as `system`/admin through the CLI adapter, which is not rate-limited).
 - **Where to insert the check.** Explicit call per controller (consistent with `SignUpLimitCheck`) vs. a shared `HandlerInterceptor` for the money POST paths. The plan uses explicit calls: easier to unit-test per `@WebMvcTest` and to resolve IP/username with the data each controller already has. An interceptor could be a later refactor.
 - **Account opening with a deposit (decided: in scope).** Covered by T5/T6 for `OpenAccountWebController` (`/accounts/new`), `AnotherAccountWebController` (`/accounts/another`) and the REST open endpoint (`POST /api/accounts`). The customer self sign-up endpoint stays on the sign-up limit (#131) to avoid double-limiting.
-- **Security events / alerts (open decision).** The login and sign-up limits record each rejection through `SecurityEvents` (ADR 0031); when a type of event passes its threshold within a window, one alert is sent through the `SecurityAlerts` port (Telegram). Recording operation-limit rejections the same way would make a flood raise an alert. To confirm with the user: if yes, the check also records the rejection (a small addition to T4 and the wiring) and the threat model/ADR note it; if no, the limit just rejects silently.
+- **Security events / alerts (decided: in scope).** The check records each rejection as `SecurityEvent.OPERATION_RATE_LIMITED` through `SecurityEvents` (ADR 0031); when it passes its threshold within the window, one alert goes out through the `SecurityAlerts` port (Telegram), like the login/sign-up limits. Covered by T4; T9 notes it in the threat model and ADR 0037.
 - **Counters in memory, single instance.** Same accepted stance as W13/D3: reset on restart, not shared; a NAT or shared /64 shares the per-IP quota. Recorded as an accepted residual in ADR 0037.
