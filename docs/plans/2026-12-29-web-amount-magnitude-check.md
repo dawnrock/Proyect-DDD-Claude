@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-29
-- **Status:** draft
+- **Status:** in progress
 - **Total estimate:** ~45 min (6 tasks)
 
 ## Goal
@@ -37,7 +37,7 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
 
 ## Tasks
 
-### [ ] T1 — Red test for huge-exponent amounts in `CommandValidation` (~10 min)
+### [x] T1 — Red test for huge-exponent amounts in `CommandValidation` (~10 min)
 
 - **Layer:** tests
 - **Files:** `src/test/java/com/dawnrock/ddd/application/CommandValidationTests.java`
@@ -46,10 +46,10 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
   1. Add a test feeding `new BigDecimal("1E1000000000")` (overflow regime) and a large-but-non-overflow value (e.g. `new BigDecimal("1E50000000")`) to `requireValidMovement` and `requireValidInitialDeposit`.
   2. Assert it throws `InvalidValueException` (the over-max code), **not** `ArithmeticException`, and (optionally) returns within a short `assertTimeoutPreemptively` budget to pin the amplification.
 - **Acceptance criteria:**
-  - [ ] The new test currently **fails** (today it throws `ArithmeticException` / takes long).
-  - [ ] Method name in English camelCase + `@DisplayName` in Spanish (`src/test/CLAUDE.md`).
+  - [x] The new test currently **fails** (today it throws `ArithmeticException` / takes long).
+  - [x] Method name in English camelCase + `@DisplayName` in Spanish (`src/test/CLAUDE.md`).
 
-### [ ] T2 — Range-check before `setScale` in `CommandValidation` (~10 min)
+### [x] T2 — Range-check before `setScale` in `CommandValidation` (~10 min)
 
 - **Layer:** application
 - **Files:** `src/main/java/com/dawnrock/ddd/application/CommandValidation.java`
@@ -59,8 +59,8 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
   2. Apply the same guard order in `requireValidForeignAmount` (`:117`).
   3. Keep the existing message codes and Spanish comments.
 - **Acceptance criteria:**
-  - [ ] T1 passes; existing `CommandValidationTests` / `CommandValidationCodesTests` stay green.
-  - [ ] No behaviour change for valid amounts (0.005–999,999,999.99) and for the existing `0.001`→positive-error case.
+  - [x] T1 passes; existing `CommandValidationTests` / `CommandValidationCodesTests` stay green.
+  - [x] No behaviour change for valid amounts (0.005–999,999,999.99) and for the existing `0.001`→positive-error case.
 
 ### [ ] T3 — Mirror the REST amount bound on the web form DTOs (~10 min)
 

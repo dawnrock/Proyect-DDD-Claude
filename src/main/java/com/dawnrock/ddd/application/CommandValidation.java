@@ -1,7 +1,6 @@
 package com.dawnrock.ddd.application;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.Currency;
 
 import com.dawnrock.ddd.domain.model.InvalidValueException;
@@ -114,7 +113,8 @@ final class CommandValidation {
      */
     static void requireValidForeignAmount(BigDecimal amount, String currency) {
         int digits = Currency.getInstance(currency).getDefaultFractionDigits();
-        if (amount.setScale(digits, RoundingMode.HALF_UP).signum() <= 0 || amount.compareTo(MAX_AMOUNT) > 0) {
+        if (amount.signum() <= 0 || amount.compareTo(roundsToZeroThreshold(digits)) < 0
+                || amount.compareTo(MAX_AMOUNT) > 0) {
             throw new InvalidValueException("validation.journal-entry.foreign-amount",
                     "El importe en divisa debe ser positivo y no pasar de " + MAX_AMOUNT.toPlainString());
         }
@@ -122,14 +122,25 @@ final class CommandValidation {
 
     private static void requireValidAmount(BigDecimal amount, String currency, AmountRules rules) {
         int digits = Currency.getInstance(currency).getDefaultFractionDigits();
-        BigDecimal rounded = amount.setScale(digits, RoundingMode.HALF_UP);
-        if (rounded.signum() <= 0) {
+        // Se comprueba la magnitud con compareTo, que no expande el valor a un entero gigante, ANTES de redondear: así
+        // un importe con un exponente enorme (p. ej. 1E50000000) se rechaza enseguida en vez de obligar a construir un
+        // BigInteger de millones de cifras (#307). Un importe positivo que se redonda a cero (0.001 EUR) se rechaza
+        // como no positivo, igual que cuando se redondeaba con setScale.
+        if (amount.signum() <= 0 || amount.compareTo(roundsToZeroThreshold(digits)) < 0) {
             throw new InvalidValueException(rules.positiveCode(), rules.subject() + " debe ser positivo");
         }
         if (amount.compareTo(MAX_AMOUNT) > 0) {
             throw new InvalidValueException(rules.maxCode(),
                     rules.subject() + " no puede superar " + MAX_AMOUNT.toPlainString());
         }
+    }
+
+    /**
+     * Importe mínimo que, redondeado (HALF_UP) a {@code digits} decimales, no da cero: {@code 0,5 · 10^-digits} (0,005
+     * para los 2 decimales del euro). Por debajo, el importe se redondea a cero y se trata como no positivo.
+     */
+    private static BigDecimal roundsToZeroThreshold(int digits) {
+        return BigDecimal.valueOf(5L, digits + 1);
     }
 
     /**

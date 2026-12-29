@@ -1,12 +1,21 @@
 package com.dawnrock.ddd.application;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+
+import java.math.BigDecimal;
+import java.time.Duration;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import com.dawnrock.ddd.domain.model.InvalidValueException;
 
 /** Comprobaciones de formato con nombre que comparten los commands (#181). */
 class CommandValidationTests {
@@ -66,5 +75,62 @@ class CommandValidationTests {
                 .isThrownBy(() -> CommandValidation.requireIsoCurrency(currency))
                 .withMessage("La divisa %s no es un código ISO 4217 válido".formatted(currency));
         assertThatNoException().isThrownBy(() -> CommandValidation.requireIsoCurrency("USD"));
+    }
+
+    @Nested
+    @DisplayName("Al validar la magnitud de un importe")
+    class AmountMagnitude {
+
+        @Test
+        @DisplayName("Un importe con un exponente enorme se rechaza por pasarse del máximo, no con un error aritmético")
+        void aHugeExponentAmountIsRejectedAsOverMaxNotWithAnArithmeticError() {
+            BigDecimal huge = new BigDecimal("1E1000000000");
+            assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(huge, "EUR"))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.amount.max"));
+            assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidInitialDeposit(huge, "EUR"))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.initial-deposit.max"));
+        }
+
+        @Test
+        @DisplayName("Un importe en divisa con un exponente enorme también se rechaza sin error aritmético")
+        void aHugeExponentForeignAmountIsRejectedWithoutAnArithmeticError() {
+            assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidForeignAmount(new BigDecimal("1E1000000000"), "EUR"))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.journal-entry.foreign-amount"));
+        }
+
+        @Test
+        @DisplayName("Un importe desorbitado se rechaza enseguida, sin expandirlo a un entero gigante")
+        void aHugeAmountIsRejectedPromptlyWithoutExpandingIt() {
+            assertTimeoutPreemptively(Duration.ofSeconds(10), () -> assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal("1E50000000"), "EUR")));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"0.005", "100.00", "999999999.99"})
+        @DisplayName("Un importe válido en el rango permitido se acepta")
+        void aValidAmountInRangeIsAccepted(String amount) {
+            assertThatNoException()
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal(amount), "EUR"));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"0", "-5", "0.001"})
+        @DisplayName("Un importe no positivo o que se redondea a cero se rechaza como no positivo")
+        void aNonPositiveOrRoundsToZeroAmountIsRejectedAsNonPositive(String amount) {
+            assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal(amount), "EUR"))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.amount.positive"));
+        }
+
+        @Test
+        @DisplayName("Un importe por encima del máximo técnico se rechaza por pasarse del máximo")
+        void anAmountAboveTheTechnicalMaximumIsRejectedAsOverMax() {
+            assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal("1000000000"), "EUR"))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.amount.max"));
+        }
     }
 }
