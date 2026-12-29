@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-29
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~45 min (6 tasks)
 
 ## Goal
@@ -130,20 +130,20 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The hexagonal architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones.
-- [ ] API change: n/a (REST unchanged; web forms are not in the contract).
-- [ ] New user-facing text: n/a (reuses existing `validation.amount.max` / `validation.initial-deposit.max`).
-- [ ] Public and protected production code has its Javadoc in Spanish (the changed `CommandValidation` methods are package-private/private; no new public API).
-- [ ] Security: `docs/arquitectura/threat-model.md` updated (ADR 0030).
-- [ ] New business term: n/a.
-- [ ] Documentation written by this plan is in English.
-- [ ] Project status updated: `estado-del-proyecto.md`, `historial.md` (and `decisiones.md` if a decision is recorded).
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The hexagonal architecture is respected (dependencies point to the hexagon), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones.
+- [x] API change: n/a (REST unchanged; web forms are not in the contract).
+- [x] New user-facing text: n/a (reuses existing `validation.amount.max` / `validation.initial-deposit.max`).
+- [x] Public and protected production code has its Javadoc in Spanish (the changed `CommandValidation` methods are package-private/private; no new public API).
+- [x] Security: `docs/arquitectura/threat-model.md` updated (ADR 0030).
+- [x] New business term: n/a.
+- [x] Documentation written by this plan is in English.
+- [x] Project status updated: `estado-del-proyecto.md`, `historial.md` (and `decisiones.md` if a decision is recorded).
 
 ## Risks and open questions
 
