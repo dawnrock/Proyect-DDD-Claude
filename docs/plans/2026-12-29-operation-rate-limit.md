@@ -5,7 +5,7 @@
 - **Phase:** 2 · Hexagonal architecture
 - **Base branch:** `Hexagonal`
 - **Date:** 2026-12-29
-- **Status:** in progress
+- **Status:** done
 - **Total estimate:** ~90 min (10 tasks)
 
 ## Goal
@@ -169,26 +169,26 @@ The reusable pieces already in `adapter.in`:
 
 **Specific:**
 
-- [ ] Over the configured per-IP or per-user limit within the window, a money operation is rejected with `429` + `Retry-After` (REST) or the operation's page with the translated message (web), without calling the use case.
-- [ ] Under the limit, every money operation behaves exactly as before.
-- [ ] Limits are configurable via `app.security.operations.*`, with the IP counted per IPv6 /64 (`LimitKeys`).
+- [x] Over the configured per-IP or per-user limit within the window, a money operation is rejected with `429` + `Retry-After` (REST) or the operation's page with the translated message (web), without calling the use case.
+- [x] Under the limit, every money operation behaves exactly as before.
+- [x] Limits are configurable via `app.security.operations.*`, with the IP counted per IPv6 /64 (`LimitKeys`).
 
 **Fixed:**
 
-- [ ] All tasks and their criteria are checked.
-- [ ] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
-- [ ] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
-- [ ] The phase architecture is respected (hexagonal: dependencies point to the hexagon; the limit stays in `adapter.in`), verified by ArchUnit.
-- [ ] The domain only depends on the JDK (rule D1; ADR 0009 and 0026), verified by ArchUnit.
-- [ ] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
-- [ ] No dependencies added beyond the planned ones.
-- [ ] API changes: `docs/api/openapi.yaml` reflects the 429 with `info.version` bumped per ADR 0014 and a `docs/api/CHANGELOG.md` entry, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
-- [ ] Every new user-facing text has its key in `i18n/messages.properties` and in every `messages_*.properties` (ADR 0029).
-- [ ] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
-- [ ] Security: `docs/arquitectura/threat-model.md` updated (ADR 0030) and ADR 0037 added.
-- [ ] Any new business term is in `docs/dominio/glosario.md` (none expected: "operation rate limit" is infrastructure, not ubiquitous language).
-- [ ] Documentation written or changed by this plan is in English.
-- [ ] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md`, `historial.md`.
+- [x] All tasks and their criteria are checked.
+- [x] `./mvnw verify` ends in `BUILD SUCCESS` (JUnit + ArchUnit + static analysis).
+- [x] `./mvnw spring-boot:run` starts and `GET /actuator/health` returns `{"status":"UP"}`.
+- [x] The phase architecture is respected (hexagonal: dependencies point to the hexagon; the limit stays in `adapter.in`), verified by ArchUnit.
+- [x] The domain only depends on the JDK (rule D1; ADR 0009 and 0026), verified by ArchUnit.
+- [x] New tests follow `src/test/CLAUDE.md` (method name in English camelCase + `@DisplayName` in Spanish).
+- [x] No dependencies added beyond the planned ones.
+- [x] API changes: `docs/api/openapi.yaml` reflects the 429 with `info.version` bumped per ADR 0014 and a `docs/api/CHANGELOG.md` entry, `npx @redocly/cli lint docs/api/openapi.yaml` has no errors and `node scripts/contract-test.mjs` passes.
+- [x] Every new user-facing text has its key in `i18n/messages.properties` and in every `messages_*.properties` (ADR 0029).
+- [x] Public and protected production code has its Javadoc in Spanish (ADR 0036; Checkstyle).
+- [x] Security: `docs/arquitectura/threat-model.md` updated (ADR 0030) and ADR 0037 added.
+- [x] Any new business term is in `docs/dominio/glosario.md` (none expected: "operation rate limit" is infrastructure, not ubiquitous language).
+- [x] Documentation written or changed by this plan is in English.
+- [x] Project status updated: `estado-del-proyecto.md`, `decisiones.md`, `pendientes.md`, `historial.md`.
 
 ## Risks and open questions
 
