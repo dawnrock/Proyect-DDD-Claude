@@ -132,7 +132,7 @@ Hay dos `SecurityFilterChain`:
 - **Auth0** ([ADR 0024](../adr/0024-oauth2-oidc-auth0.md)): en producción nadie entra con contraseña local (`app.auth.local=false`). La identidad de Auth0 se vincula una vez a un usuario del banco.
 - **Usuarios en la base de datos**, con la contraseña cifrada con BCrypt.
 - **La sesión web caduca** a los 30 minutos sin actividad y, como mucho, a las 8 horas ([ADR 0008](../adr/0008-spring-security.md)).
-- **Límites de intentos** de acceso, por usuario e IP y por IP ([ADR 0017](../adr/0017-login-attempt-limit.md)), y de altas, por IP y en total ([ADR 0018](../adr/0018-sign-up-limit.md)).
+- **Límites de intentos** de acceso, por usuario e IP y por IP ([ADR 0017](../adr/0017-login-attempt-limit.md)), de altas, por IP y en total ([ADR 0018](../adr/0018-sign-up-limit.md)), y por operación de dinero (ingreso, ingreso en divisa, retirada, transferencia, asiento manual y apertura), por usuario, por IP y en total ([ADR 0037](../adr/0037-operation-rate-limit.md)).
 - **Cabeceras de seguridad** con una Content-Security-Policy estricta ([ADR 0025](../adr/0025-security-headers.md)).
 - Spring comprueba los **roles en las URL**. De quién es cada cuenta lo decide la aplicación con un `Caller` sencillo, no `@PreAuthorize`: así la regla se prueba sin Spring.
 
@@ -229,7 +229,7 @@ ArchUnit lee el bytecode compilado y hace fallar el build cuando se incumple una
 | Entrada no válida (validación, `IllegalArgumentException`) | 400 |
 | Sin token o con uno no válido | 401 |
 | Operación no permitida (`OperationNotAllowedException`) | 403 |
-| Demasiados intentos de acceso o altas | 429, con `Retry-After` |
+| Demasiados intentos de acceso, altas u operaciones de dinero | 429, con `Retry-After` |
 | Proveedor de tipos de cambio o claves de Auth0 no disponibles | 503 |
 | Fallo inesperado (`ApiUnexpectedErrorFilter`) | 500, sin ningún detalle interno |
 
