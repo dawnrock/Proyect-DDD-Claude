@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Proyect-DDD-Claude · Checking accounts API
-  version: 2.10.0
+  version: 2.11.0
   description: |
     Versioned with SemVer (ADR 0014); the changes are in `docs/api/CHANGELOG.md`.
 
@@ -40,7 +40,7 @@ info:
     | 404 | The requested resource does not exist, or it is another customer's account (its existence is not revealed) | Recurso inexistente |
     | 415 | The request body is not JSON (operations with a body) | Tipo de contenido no admitido |
     | 422 | A domain business rule is violated | Regla de negocio incumplida |
-    | 429 | Too many requests from one IP, with a `Retry-After` header in seconds: failed login attempts when asking for a token (ADR 0017) or customer sign-ups (ADR 0018) | Demasiados intentos / Demasiadas altas |
+    | 429 | Too many requests from one IP, with a `Retry-After` header in seconds: failed login attempts when asking for a token (ADR 0017), customer sign-ups (ADR 0018) or money operations by one user, from one IP or in total (ADR 0037) | Demasiados intentos / Demasiadas altas / Demasiadas operaciones |
     | 503 | An Auth0 access token was sent but Auth0's public keys cannot be read right now, so the token cannot be checked: try again later (the token is not rejected) | Servicio no disponible |
     | 503 | The exchange-rate provider cannot answer right now, so a foreign-currency deposit cannot be quoted: try again later (there is no `Retry-After`: the provider does not give one) | Servicio no disponible |
   contact:
@@ -252,6 +252,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyOperations'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/accounts/{id}:
@@ -445,6 +447,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyOperations'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/accounts/{id}/currency-quotes:
@@ -629,6 +633,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyOperations'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/bank/general-ledger:
@@ -821,6 +827,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyOperations'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/bank/general-ledger/entries/{entryId}/reversal:
@@ -990,6 +998,8 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyOperations'
         '500':
           $ref: '#/components/responses/InternalServerError'
 components:
@@ -1701,6 +1711,27 @@ components:
             status: 429
             detail: 'Demasiadas altas de clientes en este momento: inténtalo de nuevo más tarde'
             code: error.sign-up.too-many
+    TooManyOperations:
+      description: |
+        Too many money operations in the last minute, for this user, from this IP or for all of them together: try again
+        after `Retry-After` seconds. The answer does not say which limit was reached.
+      headers:
+        Retry-After:
+          description: Seconds until there is room for another operation.
+          schema:
+            type: integer
+            minimum: 1
+          example: 60
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: about:blank
+            title: Demasiadas operaciones
+            status: 429
+            detail: 'Demasiadas operaciones en este momento: inténtalo de nuevo más tarde'
+            code: error.operation.too-many
     Unauthorized:
       description: |
         Not authenticated, with a `WWW-Authenticate` header that asks for a Bearer token: no token, an invalid or

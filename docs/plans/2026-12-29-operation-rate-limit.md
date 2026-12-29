@@ -123,7 +123,7 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] The application starts with the block and the limiter reads these values (covered by T5/T6 full-context or a small properties test).
 
-### [ ] T8 — OpenAPI 429 on the money endpoints (~10 min)
+### [x] T8 — OpenAPI 429 on the money endpoints (~10 min)
 
 - **Layer:** docs
 - **Files:** `docs/api/openapi.yaml`, `docs/api/CHANGELOG.md`
@@ -131,7 +131,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. Add the `429 Too Many Requests` response (with the `Retry-After` header and the shared `ProblemDetail` schema) to the open-account, deposit, withdrawal, transfer and manual-entry operations, reusing the existing too-many response shape if one exists. Bump `info.version` (minor: only adds a response; confirm with `oasdiff` that it is not breaking), add a `CHANGELOG.md` entry, and run `npx @redocly/cli lint docs/api/openapi.yaml` and `node scripts/contract-test.mjs`.
 - **Acceptance criteria:**
-  - [ ] `redocly lint` has no errors; `info.version` bumped per ADR 0014 with its CHANGELOG entry; `scripts/check-contract-version.mjs` passes in CI.
+  - [x] `redocly lint` has no errors; `info.version` bumped per ADR 0014 with its CHANGELOG entry; `scripts/check-contract-version.mjs` passes in CI.
 
 ### [ ] T9 — Threat model + ADR 0037 (~10 min)
 
