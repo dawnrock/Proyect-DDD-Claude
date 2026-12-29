@@ -17,6 +17,12 @@ final class CommandValidation {
     /** Divisa de un command que no la indica (#219: el valor por defecto que antes daba Immutables). */
     static final String DEFAULT_CURRENCY = "EUR";
 
+    /**
+     * Valor sin escala del umbral de redondeo a cero: 5, que a escala {@code digits + 1} vale {@code 0,5 · 10^-digits}
+     * (la mitad de la unidad menor de la divisa). Un importe positivo por debajo se redondea a cero con HALF_UP (#307).
+     */
+    private static final long ROUND_TO_ZERO_HALF = 5L;
+
     private static final AmountRules MOVEMENT = new AmountRules("El importe", "validation.amount.positive",
             "validation.amount.max");
     private static final AmountRules INITIAL_DEPOSIT = new AmountRules("El depósito inicial",
@@ -124,7 +130,7 @@ final class CommandValidation {
         int digits = Currency.getInstance(currency).getDefaultFractionDigits();
         // Se comprueba la magnitud con compareTo, que no expande el valor a un entero gigante, ANTES de redondear: así
         // un importe con un exponente enorme (p. ej. 1E50000000) se rechaza enseguida en vez de obligar a construir un
-        // BigInteger de millones de cifras (#307). Un importe positivo que se redonda a cero (0.001 EUR) se rechaza
+        // BigInteger de millones de cifras (#307). Un importe positivo que se redondea a cero (0.001 EUR) se rechaza
         // como no positivo, igual que cuando se redondeaba con setScale.
         if (amount.signum() <= 0 || amount.compareTo(roundsToZeroThreshold(digits)) < 0) {
             throw new InvalidValueException(rules.positiveCode(), rules.subject() + " debe ser positivo");
@@ -140,7 +146,7 @@ final class CommandValidation {
      * para los 2 decimales del euro). Por debajo, el importe se redondea a cero y se trata como no positivo.
      */
     private static BigDecimal roundsToZeroThreshold(int digits) {
-        return BigDecimal.valueOf(5L, digits + 1);
+        return BigDecimal.valueOf(ROUND_TO_ZERO_HALF, digits + 1);
     }
 
     /**

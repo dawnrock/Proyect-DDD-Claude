@@ -151,6 +151,18 @@ class ManualEntryWebControllerTests {
         }
 
         @Test
+        @DisplayName("Un importe con un exponente enorme vuelve a la página con el error del campo, sin un error del servidor")
+        void aHugeExponentAmountComesBackWithTheFieldErrorNotAServerError() throws Exception {
+            mvc.perform(post(ENTRIES).with(csrf()).param("debitAccount", "OPERATING_EXPENSES")
+                            .param("creditAccount", "CASH").param("amount", "1E50000000").param("reason", "Prueba"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("bank/general-ledger"))
+                    .andExpect(content().string(containsString("El importe no puede superar")));
+
+            verifyNoInteractions(commands);
+        }
+
+        @Test
         @DisplayName("La misma cuenta en el debe y en el haber se rechaza en el formulario con su propio mensaje")
         void theSameAccountOnBothSidesIsRejectedByTheForm() throws Exception {
             mvc.perform(post(ENTRIES).with(csrf()).param("debitAccount", "CASH").param("creditAccount", "CASH")

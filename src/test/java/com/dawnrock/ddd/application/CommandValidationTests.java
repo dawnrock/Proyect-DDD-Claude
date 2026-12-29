@@ -132,5 +132,35 @@ class CommandValidationTests {
                     .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal("1000000000"), "EUR"))
                     .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.amount.max"));
         }
+
+        @Test
+        @DisplayName("Un importe justo por debajo del umbral de redondeo se rechaza; en el umbral exacto se acepta")
+        void anAmountJustBelowTheRoundingThresholdIsRejectedAndAtItIsAccepted() {
+            assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal("0.00499"), "EUR"))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.amount.positive"));
+            assertThatNoException()
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal("0.005"), "EUR"));
+        }
+
+        @Test
+        @DisplayName("En yenes (sin decimales), 0,5 se acepta porque redondea a 1 y 0,49 se rechaza por redondear a cero")
+        void inYenHalfIsAcceptedAndLessThanHalfIsRejected() {
+            assertThatNoException()
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal("0.5"), "JPY"));
+            assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidMovement(new BigDecimal("0.49"), "JPY"))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.amount.positive"));
+        }
+
+        @Test
+        @DisplayName("Un importe en divisa que se redondea a cero se rechaza, y en su umbral se acepta")
+        void aForeignAmountRoundingToZeroIsRejectedAndAtItsThresholdIsAccepted() {
+            assertThatExceptionOfType(InvalidValueException.class)
+                    .isThrownBy(() -> CommandValidation.requireValidForeignAmount(new BigDecimal("0.001"), "EUR"))
+                    .satisfies(e -> assertThat(e.messageCode()).isEqualTo("validation.journal-entry.foreign-amount"));
+            assertThatNoException()
+                    .isThrownBy(() -> CommandValidation.requireValidForeignAmount(new BigDecimal("0.005"), "EUR"));
+        }
     }
 }

@@ -104,12 +104,29 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
 - **Acceptance criteria:**
   - [x] Status and history updated; CI status check passes.
 
+### [x] T7 — Review corrections (`revisor-ddd`) (~15 min)
+
+- **Layer:** application · adapter.in (web) · config · tests · docs
+- **Files:** `CommandValidation.java`, `CommandValidationTests.java`, `ManualEntryForm.java`, `ManualEntryWebControllerTests.java`, `application.properties`, `FormPostSizeLimitTests.java`, `threat-model.md`, `pendientes.md`, `estado-del-proyecto.md`
+- **Depends on:** T1–T6
+- **What to do:**
+  1. Extract the magic number `5L` in `CommandValidation` to a named constant (`ROUND_TO_ZERO_HALF`) — Checkstyle `MagicNumber` failed `./mvnw verify`; fix the comment typo «se redonda».
+  2. Add threshold edge-case tests (`0.00499` rejected / `0.005` accepted, JPY `0.5` accepted / `0.49` rejected, foreign-amount round-to-zero).
+  3. **Sibling DoS (the reviewer's main finding, user approved closing it now):** the binding parses `new BigDecimal(text)` before validation and that parse is quadratic (~70 s for 2 M digits); cap the form body with `server.tomcat.max-http-form-post-size=64KB` and pin it with `FormPostSizeLimitTests` (`@WebMvcTest` cannot exercise the real connector).
+  4. **Sixth web form (user approved):** give `ManualEntryForm` (`amount` + `foreignAmount`) the same bound as `ManualEntryRequest`, with a binding test.
+  5. Update W20, `pendientes.md` and the project status to match.
+- **Acceptance criteria:**
+  - [x] `./mvnw verify` is green (Checkstyle included).
+  - [x] A 2 MB form body no longer reaches `new BigDecimal`; `FormPostSizeLimitTests` pins the 64 KB cap.
+  - [x] `ManualEntryForm` rejects a huge-exponent amount as a field error (admin-only), service not called.
+
 ## Global acceptance criteria
 
 **Specific:**
 
-- [ ] A ~12-byte crafted web amount (e.g. `1E50000000`, `1E1000000000`) no longer causes multi-second processing, `OutOfMemoryError` or an HTTP 500; it is a field error / `InvalidValueException`.
-- [ ] Web and REST apply the same amount bound (`decisiones.md` lines 33, 53).
+- [x] A ~12-byte crafted web amount (e.g. `1E50000000`, `1E1000000000`) no longer causes multi-second processing, `OutOfMemoryError` or an HTTP 500; it is a field error / `InvalidValueException`.
+- [x] Web and REST apply the same amount bound (`decisiones.md` lines 33, 53).
+- [x] A large plain numeric field can no longer tie up a thread: the form POST body is capped at 64 KB.
 
 **Fixed:**
 
@@ -130,5 +147,6 @@ No new user-facing text: the codes `validation.amount.max` and `validation.initi
 
 ## Risks and open questions
 
-- The `precision() - scale() > 9` guard encodes the 9 integer digits of `MAX_AMOUNT`; keep it in step with `MAX_AMOUNT` if that constant ever changes (a comment should say so).
-- Open question for a separate issue: add a global request body-size cap and a per-operation rate limit on movement endpoints as defence in depth (the threat model's accepted single-instance in-memory stance already covers ordinary load, but not this amplification).
+- The final implementation rejects by `signum`, a round-to-zero threshold (`0,5·10^-digits`, `ROUND_TO_ZERO_HALF`) and `compareTo(MAX_AMOUNT)` — all of which avoid expanding the value — instead of the `precision()`/`scale()` guard the draft sketched; the behaviour matches the old `setScale` version (checked for EUR, JPY and `digits = -1`).
+- The request body-size cap landed in this PR as `server.tomcat.max-http-form-post-size=64KB` (T7), after the review showed the plain-number parse was an equal-or-worse DoS. It applies to every form; all of the bank's forms are a few KB.
+- Still open, as a possible separate issue: a per-operation rate limit on the movement endpoints (defence in depth; only login and sign-up are limited today, and W13/D3 accept the single-instance, in-memory stance). `ConvertedDepositForm.amount` has no bound but is only a hidden pass-through.
