@@ -13,7 +13,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.Durations;
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.DepositCommand;
 import com.dawnrock.ddd.application.MoneyMovementCommands;
@@ -39,6 +42,8 @@ public class DepositWebController {
 
     private final ErrorMessages messages;
 
+    private final OperationRateLimitGuard rateLimit;
+
     /**
      * Ingresa un importe en la cuenta. Si se aprueba, muestra el aviso; si el formulario o el dominio lo rechazan, vuelve
      * a pintar el detalle con el error.
@@ -57,6 +62,12 @@ public class DepositWebController {
                           BindingResult result, Model model, RedirectAttributes redirect, Authentication authentication,
                           @RequestHeader(name = HtmxLoginRedirect.HX_REQUEST, defaultValue = "false") boolean htmx) {
         Caller caller = CurrentCaller.from(authentication);
+        try {
+            rateLimit.check(authentication.getName());
+        } catch (TooManyOperationsException e) {
+            result.reject("tooManyOperations",
+                    messages.text("error.operation.too-many-minutes", Durations.minutesRoundedUp(e.retryAfter())));
+        }
         DepositCommand command = result.hasErrors() ? null : toCommand(id, form, result);
         if (command != null) {
             try {

@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
 import com.dawnrock.ddd.application.AccountDetails;
@@ -58,6 +59,9 @@ abstract class AccountWebTestSupport {
 
     @MockitoBean
     protected CheckingAccountQueries queries;
+
+    @MockitoBean
+    protected OperationRateLimitGuard rateLimit;
 
     /** POST con token CSRF: la cadena web lo exige (ADR 0008). */
     protected static MockHttpServletRequestBuilder post(String url) {

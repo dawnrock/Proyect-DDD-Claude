@@ -74,6 +74,25 @@ class ManualEntryWebControllerTests {
     @MockitoBean
     private FailedEventQueries failedEvents;
 
+    @MockitoBean
+    private com.dawnrock.ddd.adapter.in.OperationRateLimitGuard rateLimit;
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    @DisplayName("Superado el límite por operación, el asiento vuelve al libro mayor con el mensaje y no llama al servicio")
+    void overTheOperationLimitTheManualEntryReturnsToTheLedgerWithoutCallingTheService() throws Exception {
+        org.mockito.Mockito.doThrow(new com.dawnrock.ddd.adapter.in.TooManyOperationsException(java.time.Duration.ofMinutes(5)))
+                .when(rateLimit).check("admin");
+
+        mvc.perform(postEntry())
+                .andExpect(status().isOk())
+                .andExpect(view().name("bank/general-ledger"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                        .attributeHasErrors("manualEntryForm"));
+
+        verifyNoInteractions(commands);
+    }
+
     @BeforeEach
     void stubTheLedger() {
         when(failedEvents.failedEvents(any(Caller.class))).thenReturn(new FailedEventsSummary(0, 0, List.of()));

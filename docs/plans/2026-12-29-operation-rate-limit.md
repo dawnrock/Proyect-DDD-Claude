@@ -103,7 +103,7 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] Over the limit, the endpoint responds `429` with a `Retry-After` header and a `ProblemDetail`, and the use case is never called (`verifyNoInteractions`); under the limit it works as before (`@WebMvcTest`).
 
-### [ ] T6 — Wire the limit into the web money controllers (~14 min)
+### [x] T6 — Wire the limit into the web money controllers (~14 min)
 
 - **Layer:** adapter.in.web
 - **Files:** `DepositWebController.java`, `WithdrawalWebController.java`, `TransferWebController.java`, `ManualEntryWebController.java`, `OpenAccountWebController.java`, `AnotherAccountWebController.java`, and their `@WebMvcTest`s
@@ -111,7 +111,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. In each POST (deposit, withdrawal, transfer, manual entry, open account `/accounts/new`, open another account `/accounts/another`), resolve the IP (`HttpServletRequest` + `ClientIpResolver`, as `SignUpController` does) and the username (`Authentication`), call the check, and when it throws return the operation's own view with a global error message (reusing the translated `error.operation.too-many*` key) instead of delegating. Keep the existing `@Valid`/`BindingResult` flow for normal requests. The customer sign-up controller (`SignUpController`) is left on the sign-up limit.
 - **Acceptance criteria:**
-  - [ ] Over the limit, the controller returns the operation's view with the translated message and does not call the use case (`verifyNoInteractions`); under the limit it behaves as before (`@WebMvcTest`).
+  - [x] Over the limit, the controller returns the operation's view with the translated message and does not call the use case (`verifyNoInteractions`); under the limit it behaves as before (`@WebMvcTest`).
 
 ### [ ] T7 — `application.properties` defaults (~5 min)
 

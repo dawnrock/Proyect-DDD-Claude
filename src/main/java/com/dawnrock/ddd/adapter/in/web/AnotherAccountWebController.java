@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.Durations;
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.AccountSummary;
 import com.dawnrock.ddd.application.Caller;
@@ -36,6 +39,8 @@ public class AnotherAccountWebController {
     private final AccountDetailView detailView;
 
     private final ErrorMessages messages;
+
+    private final OperationRateLimitGuard rateLimit;
 
     /**
      * Muestra el formulario para abrir otra cuenta al cliente que la pide. Si quien pide no es cliente, lanza
@@ -74,6 +79,12 @@ public class AnotherAccountWebController {
         Caller caller = CurrentCaller.from(authentication);
         if (caller.admin()) {
             throw new NotACustomerException(caller.username());
+        }
+        try {
+            rateLimit.check(authentication.getName());
+        } catch (TooManyOperationsException e) {
+            result.reject("tooManyOperations",
+                    messages.text("error.operation.too-many-minutes", Durations.minutesRoundedUp(e.retryAfter())));
         }
         OpenAnotherAccountCommand command = result.hasErrors() ? null : toCommand(form, result);
         if (command != null) {
