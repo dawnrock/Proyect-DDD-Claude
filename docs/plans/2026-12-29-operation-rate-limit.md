@@ -83,7 +83,7 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] `messageCode()`/`messageArguments()` match the new keys (test); every `messages_*.properties` has the new keys (checked by the existing message-parity test, if any, and by `verify`).
 
-### [ ] T4 — `OperationRateLimitCheck` + security event + bean wiring (~10 min)
+### [x] T4 — `OperationRateLimitCheck` + security event + bean wiring (~10 min)
 
 - **Layer:** adapter.in · config
 - **Files:** `src/main/java/com/dawnrock/ddd/adapter/in/OperationRateLimitCheck.java`, `src/main/java/com/dawnrock/ddd/adapter/in/SecurityEvent.java`, `config`/support class that builds `SignUpLimit` and `SecurityEvents` (e.g. `SecurityEventsSupport`), `src/test/java/com/dawnrock/ddd/adapter/in/OperationRateLimitCheckTests.java`
@@ -91,7 +91,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. Add the enum constant `SecurityEvent.OPERATION_RATE_LIMITED` (Spanish Javadoc; the name is part of the `event=` log format, ADR 0031). Wrapper (like `SignUpLimitCheck`) with `check(String ip, String username)` that calls `OperationRateLimit.register`; when locked it records `events.record(SecurityEvent.OPERATION_RATE_LIMITED, ip, "rate-limited")` (feeds the alert pipeline) and throws `TooManyOperationsException(wait)`. Build the `OperationRateLimit` and `OperationRateLimitCheck` beans in the same `@Configuration` that builds `SignUpLimit`/`SecurityEvents`, from the properties, the `Clock` and `SecurityEvents`.
 - **Acceptance criteria:**
-  - [ ] When locked, `check` records one `OPERATION_RATE_LIMITED` event and throws `TooManyOperationsException` with the limiter's wait; otherwise it records nothing and returns (test with a fake limiter/clock and a `SecurityEvents` spy/fake).
+  - [x] When locked, `check` records one `OPERATION_RATE_LIMITED` event and throws `TooManyOperationsException` with the limiter's wait; otherwise it records nothing and returns (test with a fake limiter/clock and a `SecurityEvents` spy/fake).
 
 ### [ ] T5 — Wire the limit into the REST money endpoints + 429 (~14 min)
 

@@ -21,5 +21,7 @@ public enum SecurityEvent {
     /** La API rechaza una operación reservada por falta de rol (403 de la cadena de seguridad). */
     API_ACCESS_DENIED,
     /** Una operación reservada llega al caso de uso y se rechaza ({@code ForbiddenOperationException}). */
-    OPERATION_FORBIDDEN
+    OPERATION_FORBIDDEN,
+    /** Una operación de dinero se rechaza por el límite por operación, por usuario o por IP (ADR 0037). */
+    OPERATION_RATE_LIMITED
 }

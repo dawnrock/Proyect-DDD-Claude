@@ -33,10 +33,9 @@ import com.dawnrock.ddd.application.OpenAccountCommand;
  * cuenta.
  */
 @Configuration
-@Import(SecurityEventsSupport.class)
+@Import({SecurityEventsSupport.class, OperationRateLimitSupport.class})
 @EnableConfigurationProperties({SecurityUsersProperties.class, AuthProperties.class, Auth0Properties.class,
-        LoginAttemptsProperties.class, TrustedProxiesProperties.class, SignUpLimitProperties.class,
-        OperationRateLimitProperties.class})
+        LoginAttemptsProperties.class, TrustedProxiesProperties.class, SignUpLimitProperties.class})
 public class SecuritySupport {
 
     private static final Set<String> ROLES = Set.of("ADMIN", "USER");
