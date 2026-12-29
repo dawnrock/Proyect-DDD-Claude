@@ -113,7 +113,7 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] Over the limit, the controller returns the operation's view with the translated message and does not call the use case (`verifyNoInteractions`); under the limit it behaves as before (`@WebMvcTest`).
 
-### [ ] T7 — `application.properties` defaults (~5 min)
+### [x] T7 — `application.properties` defaults (~5 min)
 
 - **Layer:** build/config
 - **Files:** `src/main/resources/application.properties`
@@ -121,7 +121,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. Add the `app.security.operations.*` block (`max-per-user`, `max-per-ip`, `max-total`, `window`) with the proposed defaults, next to the login/sign-up limits, with a Spanish comment referencing #309 and ADR 0037.
 - **Acceptance criteria:**
-  - [ ] The application starts with the block and the limiter reads these values (covered by T5/T6 full-context or a small properties test).
+  - [x] The application starts with the block and the limiter reads these values (covered by T5/T6 full-context or a small properties test).
 
 ### [ ] T8 — OpenAPI 429 on the money endpoints (~10 min)
 
