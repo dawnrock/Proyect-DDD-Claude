@@ -2,6 +2,8 @@ package com.dawnrock.ddd.adapter.in.web;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -28,9 +30,12 @@ public class ManualEntryForm {
     private String creditAccount = "CASH";
 
     @NotNull(message = "{validation.amount.required}")
-    @Positive(message = "{validation.amount.positive}")
+    @DecimalMin(value = "0.005", message = "{validation.amount.positive}")
+    @DecimalMax(value = "999999999.99", message = "{validation.amount.max}")
     private BigDecimal amount;
 
+    @Positive(message = "{validation.journal-entry.foreign-amount}")
+    @DecimalMax(value = "999999999.99", message = "{validation.journal-entry.foreign-amount}")
     private BigDecimal foreignAmount;
 
     private String foreignCurrency;

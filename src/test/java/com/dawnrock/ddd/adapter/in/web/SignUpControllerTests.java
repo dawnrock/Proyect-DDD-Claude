@@ -432,6 +432,17 @@ class SignUpControllerTests {
         }
 
         @Test
+        @DisplayName("Un depósito con un exponente enorme se queda en el paso 3 con el error del campo, sin un error del servidor")
+        void aHugeExponentDepositStaysOnStep3WithoutAServerError() throws Exception {
+            mvc.perform(post("/signup/account").session(sessionAfterStep2())
+                            .param("initialDeposit", "1E1000000000").param("conditionsAccepted", "true"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("signup/account"))
+                    .andExpect(content().string(containsString("El depósito inicial no puede superar")));
+            verifyNoInteractions(registration);
+        }
+
+        @Test
         @DisplayName("En inglés, la bienvenida sale en inglés (#225)")
         void inEnglishTheWelcomeComesInEnglish() throws Exception {
             when(registration.register(any(SignUpCommand.class), eq("clave-secreta-1"), any()))

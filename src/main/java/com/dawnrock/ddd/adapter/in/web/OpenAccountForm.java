@@ -2,10 +2,11 @@ package com.dawnrock.ddd.adapter.in.web;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
 
 import com.dawnrock.ddd.application.OpenAccountCommand;
 import com.dawnrock.ddd.application.SignUpCommand;
@@ -40,7 +41,8 @@ public class OpenAccountForm {
     private String ownerUsername;
 
     @NotNull(message = "{validation.initial-deposit.required}")
-    @Positive(message = "{validation.initial-deposit.positive}")
+    @DecimalMin(value = "0.005", message = "{validation.initial-deposit.positive}")
+    @DecimalMax(value = "999999999.99", message = "{validation.initial-deposit.max}")
     private BigDecimal initialDeposit;
 
     @Pattern(regexp = "[A-Z]{3}", message = "{validation.currency.format}")

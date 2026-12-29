@@ -4,10 +4,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import com.dawnrock.ddd.application.OpenAccountCommand;
@@ -79,7 +80,8 @@ public class SignUpForm {
     private String passwordRepetition;
 
     @NotNull(groups = AccountData.class, message = "{validation.initial-deposit.required}")
-    @Positive(groups = AccountData.class, message = "{validation.initial-deposit.positive}")
+    @DecimalMin(groups = AccountData.class, value = "0.005", message = "{validation.initial-deposit.positive}")
+    @DecimalMax(groups = AccountData.class, value = "999999999.99", message = "{validation.initial-deposit.max}")
     private BigDecimal initialDeposit;
 
     @Pattern(groups = AccountData.class, regexp = "[A-Z]{3}",
