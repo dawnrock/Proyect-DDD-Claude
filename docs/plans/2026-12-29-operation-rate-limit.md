@@ -143,7 +143,7 @@ The reusable pieces already in `adapter.in`:
 - **Acceptance criteria:**
   - [x] The threat model reflects the new control and ADR 0037 records the decision and its accepted residuals.
 
-### [ ] T10 — Project status (~5 min)
+### [x] T10 — Project status (~5 min)
 
 - **Layer:** docs
 - **Files:** `docs/ia/estado-del-proyecto.md`, `docs/ia/decisiones.md`, `docs/ia/pendientes.md`, `docs/ia/historial.md`
@@ -151,7 +151,7 @@ The reusable pieces already in `adapter.in`:
 - **What to do:**
   1. `estado-del-proyecto.md`: #309 in Done with its PR and the next-step sentence; update "Last updated". `decisiones.md`: the operation-limit decision (ADR 0037). `pendientes.md`: close the "Web amount DoS" per-operation-limit residual and note the remaining accepted in-memory/single-instance stance; its accepted residuals. `historial.md`: a row for the PR/#309.
 - **Acceptance criteria:**
-  - [ ] The four files are updated; the CI check on a `Closes #309` PR touching `estado-del-proyecto.md` passes.
+  - [x] The four files are updated; the CI check on a `Closes #309` PR touching `estado-del-proyecto.md` passes.
 
 ## Global acceptance criteria
 
