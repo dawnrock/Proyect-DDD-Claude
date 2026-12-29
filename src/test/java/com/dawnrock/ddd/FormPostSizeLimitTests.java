@@ -1,4 +1,4 @@
-package com.dawnrock.ddd.adapter.in.web;
+package com.dawnrock.ddd;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
