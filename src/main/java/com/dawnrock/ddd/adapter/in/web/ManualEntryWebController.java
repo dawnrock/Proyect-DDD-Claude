@@ -15,7 +15,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.Durations;
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.GeneralLedgerCommands;
 import com.dawnrock.ddd.application.ManualLineCommand;
@@ -51,6 +54,8 @@ public class ManualEntryWebController {
 
     private final ErrorMessages messages;
 
+    private final OperationRateLimitGuard rateLimit;
+
     private final WebFormat fmt;
 
     /**
@@ -68,6 +73,12 @@ public class ManualEntryWebController {
     public String post(@Valid @ModelAttribute(GeneralLedgerPage.FORM) ManualEntryForm form, BindingResult result,
                        Model model, RedirectAttributes redirect, Authentication authentication) {
         Caller caller = CurrentCaller.from(authentication);
+        try {
+            rateLimit.check(authentication.getName());
+        } catch (TooManyOperationsException e) {
+            result.reject("tooManyOperations",
+                    messages.text("error.operation.too-many-minutes", Durations.minutesRoundedUp(e.retryAfter())));
+        }
         if (!result.hasErrors() && form.getDebitAccount().equals(form.getCreditAccount())) {
             result.rejectValue("creditAccount", "same-account", messages.text("validation.manual-entry.same-account"));
         }

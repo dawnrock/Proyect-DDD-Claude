@@ -41,6 +41,22 @@ import com.dawnrock.ddd.domain.model.SameAccountTransferException;
 @WithMockUser(username = "admin", roles = "ADMIN")
 class TransferWebControllerTests extends AccountWebTestSupport {
 
+    @org.junit.jupiter.api.Test
+    @DisplayName("Superado el límite por operación, la operación vuelve a su formulario con el mensaje y no llama al servicio")
+    void overTheOperationLimitTheTransferReturnsToTheFormWithoutCallingTheService() throws Exception {
+        when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
+        org.mockito.Mockito.doThrow(new com.dawnrock.ddd.adapter.in.TooManyOperationsException(java.time.Duration.ofMinutes(5))).when(rateLimit).check("admin");
+
+        mvc.perform(post("/accounts/" + ACCOUNT_ID + "/transfers").param("targetAccountNumber", TARGET_IBAN)
+                .param("amount", "25.00").param("currency", "EUR"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("accounts/detail"))
+                .andExpect(model().attributeHasErrors("transferForm"));
+
+        verify(movements, never()).transfer(any(Caller.class), any());
+    }
+
+
     @Nested
     @DisplayName("Envío de transferencias")
     class EnvioDeTransferencias {

@@ -98,6 +98,21 @@ class CurrencyQuoteWebControllerTests extends AccountWebTestSupport {
         when(queries.findAccount(ADMIN, ACCOUNT_ID)).thenReturn(details());
     }
 
+    @Test
+    @DisplayName("Superado el límite por operación, el canje vuelve al detalle con el mensaje y no llama al servicio")
+    void overTheOperationLimitTheConvertedDepositReturnsToTheDetailWithoutCallingTheService() throws Exception {
+        org.mockito.Mockito.doThrow(new com.dawnrock.ddd.adapter.in.TooManyOperationsException(java.time.Duration.ofMinutes(5)))
+                .when(rateLimit).check("admin");
+
+        mvc.perform(accept())
+                .andExpect(status().isOk())
+                .andExpect(view().name("accounts/detail"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                        .attributeExists("quoteError"));
+
+        org.mockito.Mockito.verifyNoInteractions(foreign);
+    }
+
     @Nested
     @DisplayName("Cotizar el cambio")
     class Cotizar {

@@ -55,6 +55,10 @@ import com.dawnrock.ddd.support.ApiTokens;
 		"app.security.sign-ups.max-per-ip=1000",
 		"app.security.sign-ups.max-total=1000",
 		"app.security.sign-ups.max-failures-per-ip=1000",
+		// Igual con el límite por operación (#309): estas operaciones llegan como un solo usuario desde 127.0.0.1
+		"app.security.operations.max-per-user=1000",
+		"app.security.operations.max-per-ip=1000",
+		"app.security.operations.max-total=1000",
 		"app.security.users[0].username=admin",
 		"app.security.users[0].password-hash=" + DddLabApplicationTests.DEMO_HASH,
 		"app.security.users[0].role=ADMIN",

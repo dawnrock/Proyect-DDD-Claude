@@ -24,6 +24,7 @@ import com.dawnrock.ddd.application.OpenAccountCommand;
 import com.dawnrock.ddd.application.TransactionSummary;
 import com.dawnrock.ddd.application.WithdrawCommand;
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,8 @@ public class AccountController {
 
     private final CheckingAccountQueries queries;
 
+    private final OperationRateLimitGuard rateLimit;
+
     /**
      * Abre una cuenta corriente con su depósito inicial. Responde 201 con la cuenta y su URL en la cabecera
      * {@code Location}.
@@ -55,6 +58,7 @@ public class AccountController {
     @PostMapping
     public ResponseEntity<AccountSummaryResponse> openAccount(
             Authentication authentication, @Valid @RequestBody OpenAccountRequest request) {
+        rateLimit.check(authentication.getName());
         // Los campos del titular que falten quedan vacíos y la divisa que falte es EUR: lo hace el command
         OpenAccountCommand command = new OpenAccountCommand(request.holderName(), request.holderTaxId(),
                 request.holderEmail(), request.initialDeposit(), request.ownerUsername(), request.currency());
@@ -109,6 +113,7 @@ public class AccountController {
     @PostMapping("/{id}/deposits")
     public ResponseEntity<TransactionResponse> deposit(
             Authentication authentication, @PathVariable UUID id, @Valid @RequestBody MovementRequest request) {
+        rateLimit.check(authentication.getName());
         // Sin divisa en la petición, el command usa EUR
         DepositCommand command = new DepositCommand(id, request.amount(), request.currency());
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -127,6 +132,7 @@ public class AccountController {
     @PostMapping("/{id}/withdrawals")
     public ResponseEntity<TransactionResponse> withdraw(
             Authentication authentication, @PathVariable UUID id, @Valid @RequestBody MovementRequest request) {
+        rateLimit.check(authentication.getName());
         // Sin divisa en la petición, el command usa EUR
         WithdrawCommand command = new WithdrawCommand(id, request.amount(), request.currency());
         return ResponseEntity.status(HttpStatus.CREATED)

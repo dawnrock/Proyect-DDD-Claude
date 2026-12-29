@@ -11,7 +11,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.Durations;
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.AccountOpeningCommands;
 import com.dawnrock.ddd.application.AccountSummary;
 import com.dawnrock.ddd.application.OpenAccountCommand;
@@ -35,6 +38,8 @@ public class OpenAccountWebController {
     private final WebFormat fmt;
 
     private final ErrorMessages messages;
+
+    private final OperationRateLimitGuard rateLimit;
 
     /**
      * Muestra el formulario de alta de cuenta, vacío.
@@ -63,6 +68,12 @@ public class OpenAccountWebController {
     @PostMapping("/accounts/new")
     public String openAccount(@Valid @ModelAttribute("form") OpenAccountForm form, BindingResult result,
                               Model model, RedirectAttributes redirect, Authentication authentication) {
+        try {
+            rateLimit.check(authentication.getName());
+        } catch (TooManyOperationsException e) {
+            result.reject("tooManyOperations",
+                    messages.text("error.operation.too-many-minutes", Durations.minutesRoundedUp(e.retryAfter())));
+        }
         OpenAccountCommand command = result.hasErrors() ? null : toCommand(form, result);
         if (command != null) {
             try {

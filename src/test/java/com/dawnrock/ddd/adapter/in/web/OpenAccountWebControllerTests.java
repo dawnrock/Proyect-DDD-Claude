@@ -39,6 +39,22 @@ import com.dawnrock.ddd.domain.model.MonetaryAmount;
 @WithMockUser(username = "admin", roles = "ADMIN")
 class OpenAccountWebControllerTests extends AccountWebTestSupport {
 
+    @org.junit.jupiter.api.Test
+    @DisplayName("Superado el límite por operación, la operación vuelve a su formulario con el mensaje y no llama al servicio")
+    void overTheOperationLimitTheOpeningReturnsToTheFormWithoutCallingTheService() throws Exception {
+        org.mockito.Mockito.doThrow(new com.dawnrock.ddd.adapter.in.TooManyOperationsException(java.time.Duration.ofMinutes(5))).when(rateLimit).check("admin");
+
+        mvc.perform(post("/accounts/new").param("holderName", "Ana Pérez").param("holderTaxId", "12345678z")
+                .param("holderEmail", "ana@example.com").param("ownerUsername", "ana")
+                .param("initialDeposit", "100.00").param("currency", "EUR"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("accounts/new"))
+                .andExpect(model().attributeHasErrors("form"));
+
+        verifyNoInteractions(commands);
+    }
+
+
     @Nested
     @DisplayName("Alta de cuenta")
     class Alta {

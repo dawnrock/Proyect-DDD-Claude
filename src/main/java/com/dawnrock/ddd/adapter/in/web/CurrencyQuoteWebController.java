@@ -16,7 +16,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.Durations;
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.ConversionSummary;
 import com.dawnrock.ddd.application.ConvertedDepositCommand;
@@ -53,6 +56,8 @@ public class CurrencyQuoteWebController {
     private final ErrorMessages messages;
 
     private final Clock clock;
+
+    private final OperationRateLimitGuard rateLimit;
 
     /**
      * Cotiza el cambio de una divisa a la de la cuenta. Un error del formulario o del dominio se muestra en el formulario;
@@ -103,6 +108,13 @@ public class CurrencyQuoteWebController {
                          BindingResult result, Model model, RedirectAttributes redirect, Authentication authentication,
                          @RequestHeader(name = HtmxLoginRedirect.HX_REQUEST, defaultValue = "false") boolean htmx) {
         Caller caller = CurrentCaller.from(authentication);
+        try {
+            rateLimit.check(authentication.getName());
+        } catch (TooManyOperationsException e) {
+            model.addAttribute("quoteError",
+                    messages.text("error.operation.too-many-minutes", Durations.minutesRoundedUp(e.retryAfter())));
+            return detailView.render(id, caller, model, htmx);
+        }
         if (result.hasErrors()) {
             model.addAttribute("quoteError", messages.text("quote.invalid"));
         } else {

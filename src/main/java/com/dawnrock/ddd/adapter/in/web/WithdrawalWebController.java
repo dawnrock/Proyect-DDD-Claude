@@ -13,7 +13,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.Durations;
 import com.dawnrock.ddd.adapter.in.ErrorMessages;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.MoneyMovementCommands;
 import com.dawnrock.ddd.application.TransactionSummary;
@@ -39,6 +42,8 @@ public class WithdrawalWebController {
 
     private final ErrorMessages messages;
 
+    private final OperationRateLimitGuard rateLimit;
+
     /**
      * Procesa una retirada desde el detalle de la cuenta. Una retirada rechazada por el saldo se muestra como aviso de
      * rechazo; un error de dominio, en el formulario.
@@ -57,6 +62,12 @@ public class WithdrawalWebController {
                            BindingResult result, Model model, RedirectAttributes redirect, Authentication authentication,
                            @RequestHeader(name = HtmxLoginRedirect.HX_REQUEST, defaultValue = "false") boolean htmx) {
         Caller caller = CurrentCaller.from(authentication);
+        try {
+            rateLimit.check(authentication.getName());
+        } catch (TooManyOperationsException e) {
+            result.reject("tooManyOperations",
+                    messages.text("error.operation.too-many-minutes", Durations.minutesRoundedUp(e.retryAfter())));
+        }
         WithdrawCommand command = result.hasErrors() ? null : toCommand(id, form, result);
         if (command != null) {
             try {

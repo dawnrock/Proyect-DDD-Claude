@@ -12,6 +12,7 @@ import com.dawnrock.ddd.application.MoneyMovementCommands;
 import com.dawnrock.ddd.application.TransferCommand;
 import com.dawnrock.ddd.application.TransferSummary;
 import com.dawnrock.ddd.adapter.in.CurrentCaller;
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,8 @@ public class TransferController {
 
     private final MoneyMovementCommands movements;
 
+    private final OperationRateLimitGuard rateLimit;
+
     /**
      * Ejecuta una transferencia entre dos cuentas y responde 201 con su resultado. Si el saldo del origen no basta, la
      * transferencia llega con estado {@code REJECTED}, no como error.
@@ -39,6 +42,7 @@ public class TransferController {
     @PostMapping
     public ResponseEntity<TransferResponse> transfer(
             Authentication authentication, @Valid @RequestBody TransferRequest request) {
+        rateLimit.check(authentication.getName());
         // Sin divisa en la petición, el command usa EUR
         TransferCommand command = new TransferCommand(request.sourceAccountId(), request.targetAccountNumber(),
                 request.amount(), request.currency());

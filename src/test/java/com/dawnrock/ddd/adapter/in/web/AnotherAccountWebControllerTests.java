@@ -41,6 +41,20 @@ import com.dawnrock.ddd.domain.model.MonetaryAmount;
 @WithMockUser(username = "ada", roles = "USER")
 class AnotherAccountWebControllerTests extends AccountWebTestSupport {
 
+    @org.junit.jupiter.api.Test
+    @DisplayName("Superado el límite por operación, la operación vuelve a su formulario con el mensaje y no llama al servicio")
+    void overTheOperationLimitTheAnotherAccountReturnsToTheFormWithoutCallingTheService() throws Exception {
+        org.mockito.Mockito.doThrow(new com.dawnrock.ddd.adapter.in.TooManyOperationsException(java.time.Duration.ofMinutes(5))).when(rateLimit).check("ada");
+
+        mvc.perform(post("/accounts/another").param("initialDeposit", "100.00").param("currency", "EUR"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("accounts/another"))
+                .andExpect(model().attributeHasErrors("form"));
+
+        verifyNoInteractions(commands);
+    }
+
+
     private static final UUID FIRST = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
     private static final UUID SECOND = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
 

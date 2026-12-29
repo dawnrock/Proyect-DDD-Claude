@@ -360,7 +360,7 @@ El enunciado completo y el test que demuestra cada regla están en el [glosario]
 | Entrada no válida (validación, `IllegalArgumentException`) | 400, con `errors` por campo si falla la validación | Errores de campo en el formulario |
 | Falta el rol o no es cliente (`ForbiddenOperationException`, `NotACustomerException`) | 403 | Página 403 |
 | Sin autenticar, o con la sesión caducada | 401 | Pantalla de acceso; si se estaba enviando un formulario sin htmx, página 403 |
-| Demasiados intentos de acceso o demasiadas altas | 429, con `Retry-After` | Mensaje con los minutos de espera |
+| Demasiados intentos de acceso, demasiadas altas o demasiadas operaciones de dinero | 429, con `Retry-After` | Mensaje con los minutos de espera |
 | Alta con un documento que ya es de un cliente | 422 | Vuelta al paso 1 |
 | Alta con un usuario ocupado | 422 | Vuelta al paso 2 |
 | Proveedor de tipos de cambio no disponible | 503 | Mensaje en el formulario |

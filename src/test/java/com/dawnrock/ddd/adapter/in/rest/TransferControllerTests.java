@@ -2,7 +2,9 @@ package com.dawnrock.ddd.adapter.in.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Currency;
 import java.util.UUID;
@@ -29,8 +32,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.dawnrock.ddd.adapter.in.OperationRateLimitGuard;
 import com.dawnrock.ddd.adapter.in.SecuritySupport;
 import com.dawnrock.ddd.adapter.in.TestUsers;
+import com.dawnrock.ddd.adapter.in.TooManyOperationsException;
 import com.dawnrock.ddd.application.AccountNotFoundException;
 import com.dawnrock.ddd.application.Caller;
 import com.dawnrock.ddd.application.MoneyMovementCommands;
@@ -59,6 +64,24 @@ class TransferControllerTests {
 
     @MockitoBean
     private MoneyMovementCommands movements;
+
+    @MockitoBean
+    private OperationRateLimitGuard rateLimit;
+
+    @Test
+    @WithMockUser(username = "ada", roles = "USER")
+    @DisplayName("Una transferencia que supera el límite por operación responde 429 con Retry-After y no llega al puerto")
+    void aTransferOverTheOperationLimitResponds429() throws Exception {
+        doThrow(new TooManyOperationsException(Duration.ofSeconds(30)))
+                .when(rateLimit).check(eq("ada"));
+
+        mvc.perform(post("/api/transfers").contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "30"))
+                .andExpect(jsonPath("$.title").value("Demasiadas operaciones"));
+
+        verifyNoInteractions(movements);
+    }
 
     private static TransferSummary transfer(String status) {
         return new TransferSummary(SOURCE_ID, "ES9121000418450200051332", TARGET_ID, "ES7921000813610123456789",

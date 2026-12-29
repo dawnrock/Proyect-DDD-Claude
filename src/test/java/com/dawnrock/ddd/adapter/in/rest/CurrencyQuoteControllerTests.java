@@ -68,6 +68,9 @@ class CurrencyQuoteControllerTests {
     @MockitoBean
     private ForeignCurrencyDepositCommands foreignDeposits;
 
+    @MockitoBean
+    private com.dawnrock.ddd.adapter.in.OperationRateLimitGuard rateLimit;
+
     private static CurrencyQuoteSummary quote() {
         return new CurrencyQuoteSummary(QUOTE, ACCOUNT, new BigDecimal("100.00"), "GBP", new BigDecimal("116.42"),
                 "EUR", new BigDecimal("1.17"), new BigDecimal("0.005"), new BigDecimal("1.16415000"),
@@ -273,6 +276,20 @@ class CurrencyQuoteControllerTests {
             verify(foreignDeposits).deposit(any(Caller.class), captor.capture());
             assertThat(captor.getValue().accountId()).isEqualTo(ACCOUNT);
             assertThat(captor.getValue().quoteId()).isEqualTo(QUOTE);
+        }
+
+        @Test
+        @DisplayName("Un canje que supera el límite por operación responde 429 con Retry-After y no llega al puerto")
+        void aConvertedDepositOverTheOperationLimitResponds429() throws Exception {
+            org.mockito.Mockito.doThrow(new com.dawnrock.ddd.adapter.in.TooManyOperationsException(java.time.Duration.ofSeconds(30)))
+                    .when(rateLimit).check(eq("admin"));
+
+            depositWith(BODY)
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(header().string("Retry-After", "30"))
+                    .andExpect(jsonPath("$.title").value("Demasiadas operaciones"));
+
+            verifyNoInteractions(foreignDeposits);
         }
 
         @Test
